@@ -130,11 +130,19 @@ def main() -> int:
         print(proc.stderr.strip()[-2000:])
         return 2
     diverging, seen = parse_fmt_output(ROOT, proc.stdout)
+    if proc.returncode == 1 and not diverging and not seen:
+        # rc=1 legitimately means "diffs found" — those print on stdout. rc=1 with
+        # NOTHING listed is a crashed instrument (Windows: cargo fmt --all dies
+        # os error 206, the 32K command-line limit — Issue 1254), not a clean
+        # repo and not a blindness fact. Loud, before the blind floor can read it.
+        print("✗ fmt gate NO VERDICT — cargo fmt exited 1 but listed no file (crashed instrument?)")
+        print(proc.stderr.strip()[-2000:])
+        return 2
     if len(seen) < MIN_FILES:
         print(f"✗ fmt gate BLIND — rustfmt reported {len(seen)} file(s) < floor {MIN_FILES}")
         return 2
     if proc.returncode == 1 and not diverging:
-        print("✗ fmt gate NO VERDICT — cargo fmt exited 1 but listed no file")
+        print("✗ fmt gate NO VERDICT — cargo fmt exited 1 but listed no diverging file")
         return 2
 
     unpinned, stale = verdict(diverging, pins)
