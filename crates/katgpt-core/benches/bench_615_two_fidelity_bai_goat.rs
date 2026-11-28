@@ -78,7 +78,7 @@
 //! `B615_TREES=<n>` shrinks the suite for a dev shakedown; the shipped
 //! protocol default (and the bench record) is 100 trees/setting.
 
-#![cfg(feature = "two_fidelity_bai")]
+#![cfg(feature = "planning")]
 
 use arrayvec::ArrayVec;
 use katgpt_core::two_fidelity_bai::{

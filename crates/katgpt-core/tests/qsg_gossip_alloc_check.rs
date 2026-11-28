@@ -4,7 +4,7 @@
 //! scratch, pair source, and uniforms are all caller-owned. Same
 //! `counting_allocator` pattern as `group_invariance_probe_g4.rs` /
 //! `karc_alloc_check.rs`.
-#![cfg(feature = "qsg_gossip")]
+#![cfg(feature = "latent_geometry")]
 
 use katgpt_core::qsg_gossip::{
     MessageMode, QsgConfig, UniformStream, qsg_disagreement_v, qsg_gossip_run_into,

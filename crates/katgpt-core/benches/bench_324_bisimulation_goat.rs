@@ -16,7 +16,7 @@
 //!     --features bisimulation_operator_inference
 //! ```
 
-#![cfg(feature = "bisimulation_operator_inference")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::bisimulation::{
     BisimulationQuotient, OperatorSchema, TransitionGraphBuilder, infer_operators, partition_refine,

@@ -8,7 +8,7 @@
 //! The counting allocator (tests/common) is per-thread — this test is
 //! single-threaded by construction.
 
-#![cfg(feature = "fixed_log_softmax")]
+#![cfg(feature = "diagnostics")]
 
 #[path = "common/mod.rs"]
 mod common;

@@ -39,7 +39,7 @@
 //!
 //! Run: `cargo test --features fixed_log_softmax --test softmax_fix_spec_match`
 
-#![cfg(feature = "fixed_log_softmax")]
+#![cfg(feature = "diagnostics")]
 #![cfg(test)]
 
 use katgpt_core::softmax_fix::{fixed_log_softmax_target, fixed_log_softmax_target_f64};

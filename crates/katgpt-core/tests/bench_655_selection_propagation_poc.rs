@@ -47,7 +47,7 @@
 //!   --features selection_propagation --test bench_655_selection_propagation_poc -- --nocapture
 //! ```
 
-#![cfg(feature = "selection_propagation")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::selection_propagation::{
     PropagationBlend, PropagationConfig, SelectionPropagationScratch,

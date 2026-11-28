@@ -12,7 +12,7 @@
 //! cargo run -p katgpt-core --features switch_cost --example switch_cost_demo
 //! ```
 
-#![cfg(feature = "switch_cost")]
+#![cfg(feature = "planning")]
 
 use fastrand::Rng;
 use katgpt_core::switch_cost::{DEFAULT_ALPHA, FactorizedSwitchCost, SwitchCostTable};

@@ -137,7 +137,7 @@ pub mod relaxed_accept;
 #[cfg(any(feature = "decoding", feature = "decoding"))]
 pub mod contrast_combine;
 
-#[cfg(feature = "path_kernel_sim")]
+#[cfg(feature = "diagnostics")]
 pub mod path_kernel_sim;
 
 pub mod rating;
@@ -161,9 +161,9 @@ pub mod hint_regret;
 // the ONE upstream copy, standalone over the 2-method `WalkGraphView`
 // trait; store adapters stay consumer-side. Opt-in until a second consumer
 // adopts it.
-#[cfg(feature = "walk_rank")]
+#[cfg(feature = "attention_memory")]
 pub mod walk_rank;
-#[cfg(feature = "walk_rank")]
+#[cfg(feature = "attention_memory")]
 pub use walk_rank::{
     ContextBudget, WalkGraphView, WalkRankConfig, WalkRankedHit, budgeted_context, walk_rank,
 };
@@ -172,12 +172,12 @@ pub use walk_rank::{
 // extracted VERBATIM from the riir-scenelab scenario arena (the arena's
 // inline rule is the SPEC; adoption there must keep Elo tables + champion
 // choice byte-identical — pinned by the spec-match grid in-module).
-#[cfg(feature = "harness_evolution")]
+#[cfg(feature = "planning")]
 pub mod harness_evolution;
 
 pub mod state_probe;
 
-#[cfg(feature = "risk_control_exit")]
+#[cfg(feature = "compute_control")]
 pub mod risk_control_exit;
 
 #[cfg(feature = "distributional_steering")]
@@ -193,9 +193,9 @@ pub use entropic_tilt::{
     KL_BUDGET_LN2, solve_beta, tilt_advantages_into, tilt_advantages_loo_into, tilted_weights,
 };
 
-#[cfg(feature = "tether")]
+#[cfg(feature = "estimators")]
 pub mod tether;
-#[cfg(feature = "tether")]
+#[cfg(feature = "estimators")]
 pub use tether::{
     DEFAULT_EMA_DECAY, DEFAULT_RHO, DEFAULT_WINDOW, DEGENERATE_EPS, EvAccumulator, TetherBlend,
     TetherStats, control_variate_improves, fit_rho, horizon_decay, sse,
@@ -207,7 +207,7 @@ pub mod ignition;
 pub use ignition::{IgnitionSchedule, commit_time_star, ignition_time, order_by_ignition_into};
 
 pub mod conformal;
-#[cfg(feature = "limit_fixture")]
+#[cfg(feature = "diagnostics")]
 pub mod limit_fixture;
 
 #[cfg(feature = "latent_geometry")]
@@ -263,7 +263,7 @@ pub mod delta_mem;
 // gauges (lower-bound heuristics), and LS-snap consolidation. Opt-in pending
 // the Bench 951 GOAT (G0 falsifier included); `kron_chunk_wy` is its chunked
 // consolidation-replay arm.
-#[cfg(feature = "kron_memory")]
+#[cfg(feature = "attention_memory")]
 pub mod kron_memory;
 // hla — Higher-order Linear Attention substrate (cache types + streaming kernels), spun out to the
 // `katgpt-hla` crate (Issue 007 Phase E Tier 2 #4); re-exported as `katgpt_core::hla` for backwards compatibility.
@@ -303,10 +303,10 @@ pub mod shard_embedding;
 
 pub mod ssmax;
 
-#[cfg(feature = "scale_invariant_attn")]
+#[cfg(feature = "attention_memory")]
 pub mod scale_invariant;
 
-#[cfg(feature = "logit_regime")]
+#[cfg(feature = "diagnostics")]
 pub mod logit_regime;
 
 #[cfg(feature = "diagnostics")]
@@ -383,12 +383,12 @@ pub use ugc_schedule::{
     log_reveal_odds, reveal_grid_from_plan, reveal_odds,
 };
 
-#[cfg(feature = "minmax_partition")]
+#[cfg(feature = "planning")]
 pub mod partition;
 
-#[cfg(feature = "switch_cost")]
+#[cfg(feature = "planning")]
 pub mod switch_cost;
-#[cfg(feature = "switch_cost")]
+#[cfg(feature = "planning")]
 pub use switch_cost::{
     DEFAULT_ALPHA, FactorizedSwitchCost, NEUTRAL_ACC, SwitchCostSnapshot, SwitchCostTable, cdf_rank,
 };
@@ -604,7 +604,7 @@ pub use attention::{
     tiled_attention_batched, tiled_attention_forward, tiled_attention_forward_with_scores,
 };
 
-#[cfg(all(feature = "tiled_attention", feature = "scale_invariant_attn"))]
+#[cfg(all(feature = "tiled_attention", feature = "attention_memory"))]
 pub use attention::tiled_attention_forward_si;
 
 #[cfg(feature = "parallax_attn")]
@@ -771,7 +771,7 @@ pub mod subspace_intervention;
 #[cfg(feature = "decoding")]
 pub mod refinement_marginal;
 
-#[cfg(feature = "group_invariance_probe")]
+#[cfg(feature = "diagnostics")]
 pub mod group_invariance_probe;
 
 #[cfg(feature = "latent_trajectory_geometry")]
@@ -780,7 +780,7 @@ pub mod latent_trajectory_geometry;
 #[cfg(feature = "swe_trajectory_freeze")]
 pub mod swe_trajectory_freeze;
 
-#[cfg(feature = "latent_confounder_audit")]
+#[cfg(feature = "diagnostics")]
 pub mod latent_confounder_audit;
 
 #[cfg(feature = "leakage_probe")]
@@ -789,7 +789,7 @@ pub mod leakage_probe;
 #[cfg(feature = "diagnostics")]
 pub mod nuisance_fraction;
 
-#[cfg(feature = "interpolation_geometry")]
+#[cfg(feature = "diagnostics")]
 pub mod interpolation_geometry;
 
 pub mod viable_manifold_graph;
@@ -803,7 +803,7 @@ pub mod set_admission;
 #[cfg(feature = "set_admission")]
 pub mod set_admission_freeze;
 
-#[cfg(feature = "usage_rate_eviction")]
+#[cfg(feature = "attention_memory")]
 pub mod kv_eviction;
 
 #[cfg(feature = "canvas_schema")]
@@ -831,7 +831,7 @@ pub use subspace_phase_gate::{
     participation_ratio, phase_transition_gate, thin_svd, thin_svd_into,
 };
 
-#[cfg(feature = "group_invariance_probe")]
+#[cfg(feature = "diagnostics")]
 pub use group_invariance_probe::{
     GroupAction, Matrix, SubgroupClass, SubgroupReport, classify_subgroup, classify_subgroup_with,
     commutant_basis, commutant_binary_association, commutant_of_matrices, commutant_shift,
@@ -870,7 +870,7 @@ pub use swe_trajectory_freeze::{
     derive_directions_and_centroid,
 };
 
-#[cfg(feature = "latent_confounder_audit")]
+#[cfg(feature = "diagnostics")]
 pub use latent_confounder_audit::{AuditScratch, LatentConfounderAudit, audit_confounders};
 
 #[cfg(feature = "diagnostics")]
@@ -878,7 +878,7 @@ pub use nuisance_fraction::{
     RHO_CONVENTION, RhoError, RhoReport, RhoScratch, alignment_floor, rho_fraction,
 };
 
-#[cfg(feature = "interpolation_geometry")]
+#[cfg(feature = "diagnostics")]
 pub use interpolation_geometry::{
     EuclideanLatentSpace, FixtureRng, GaussianMixtureSpace, ImauveScore, InterventionReport,
     LatentSpace, imauve_score, intervention_battery,
@@ -970,9 +970,9 @@ pub mod compression_drafter;
 #[cfg(feature = "compression_drafter")]
 pub use compression_drafter::{CompressionDrafter, Lz4FlexDrafter};
 
-#[cfg(feature = "babel_codec")]
+#[cfg(feature = "formats_weights")]
 pub mod babel_codec;
-#[cfg(feature = "babel_codec")]
+#[cfg(feature = "formats_weights")]
 pub use babel_codec::{
     BabelCodec, BabelCommitment, BabelPair, CompressedLatent, FixedRuleTextCodec,
     SigmoidLatentCodec,
@@ -981,7 +981,7 @@ pub use babel_codec::{
 #[cfg(feature = "analytic_lattice")]
 pub mod analytic_lattice;
 
-#[cfg(feature = "lattice_memory")]
+#[cfg(feature = "attention_memory")]
 pub mod lattice_memory;
 #[cfg(feature = "analytic_lattice")]
 pub use analytic_lattice::{
@@ -1139,16 +1139,16 @@ pub use induced_cwm::{
 #[cfg(feature = "induced_cwm")]
 pub use induced_cwm::{InformationSet, NodeStats, ismcts_search_with_inference};
 
-#[cfg(feature = "bisimulation_operator_inference")]
+#[cfg(feature = "planning")]
 pub mod bisimulation;
-#[cfg(feature = "bisimulation_operator_inference")]
+#[cfg(feature = "planning")]
 pub use bisimulation::{
     BisimulationQuotient, OperatorDef, OperatorLabel, OperatorSchema, Plan, QuotientEdge,
     StateClassId, StateId, Transition, TransitionGraph, TransitionGraphBuilder, partition_refine,
     plan as bisimulation_plan,
 };
 
-#[cfg(feature = "bisimulation_operator_inference")]
+#[cfg(feature = "planning")]
 pub use bisimulation::consistency::{
     ApplicationOutcome, ConsistencyGateConfig, ConsistencyRegime, ConsistencyReport,
     PromotionVerdict, promotion_verdict, rule_consistency,
@@ -1263,9 +1263,9 @@ pub use saddle_escape::{
 #[cfg(feature = "guided_width_rollouts")]
 pub mod guided_width;
 
-#[cfg(feature = "marginal_rewind")]
+#[cfg(feature = "decoding")]
 pub mod marginal_rewind;
-#[cfg(feature = "marginal_rewind")]
+#[cfg(feature = "decoding")]
 pub use marginal_rewind::{RewindPlan, gamma_dial_plan, rewind_into, rewind_plan};
 
 #[cfg(feature = "metabolic_gate")]
@@ -1294,9 +1294,9 @@ pub mod loop_depth_probe;
 
 pub mod loop_alignment_probe;
 
-#[cfg(feature = "regime_probe")]
+#[cfg(feature = "diagnostics")]
 pub mod regime_probe;
-#[cfg(feature = "regime_probe")]
+#[cfg(feature = "diagnostics")]
 pub use regime_probe::{
     BasinReport, BasinScratch, EntropyGapReport, FrozenRenovator, basin_probe, basin_probe_into,
     basin_radius_bound, basin_radius_from_kappa, conditional_entropies_into,
@@ -1351,10 +1351,10 @@ pub use karc::lod_tier::{KarcLodTier, is_identity_projection, project_wout_lod_i
 pub mod karc_dp;
 pub use karc_dp::{KarcDpNoiseConfig, apply_dp_noise_to_wout};
 
-#[cfg(feature = "lif_graph")]
+#[cfg(feature = "latent_geometry")]
 pub mod lif_graph;
 
-#[cfg(feature = "mb_value")]
+#[cfg(feature = "estimators")]
 pub mod mb_value;
 
 pub mod hope;
@@ -1431,9 +1431,9 @@ pub use sleep_time::{
     consume_with_match_mode,
 };
 
-#[cfg(feature = "paired_loss_diagnostic")]
+#[cfg(feature = "diagnostics")]
 pub mod paired_loss;
-#[cfg(feature = "paired_loss_diagnostic")]
+#[cfg(feature = "diagnostics")]
 pub use paired_loss::{
     ClassGapReport, ClassGapRow, ClassSizeBound, CopyNGramTagger, FilterKind, FilterScratch,
     PairedLossGap, TokenClass, TokenTagger,
@@ -1511,7 +1511,7 @@ pub mod dllm_solver; // Discrete Critical Interval Solver Switching (Plan 222)
 #[cfg(feature = "decoding")]
 pub mod dllm;
 
-#[cfg(feature = "entropy_bounded_commit")]
+#[cfg(feature = "decoding")]
 pub mod entropy_bounded_commit;
 
 #[cfg(feature = "decoding")]
@@ -1550,7 +1550,7 @@ pub use salience::{
 #[cfg(feature = "channel_simd_align")]
 pub mod channel_simd;
 
-#[cfg(feature = "bf16_simd")]
+#[cfg(feature = "attention_memory")]
 pub mod bf16_convert;
 #[cfg(feature = "planning")]
 pub mod skill_opt;
@@ -1588,9 +1588,9 @@ pub mod steer_calibration;
 #[cfg(feature = "relevance_core")]
 pub use steer_calibration::{SteerCalibConfig, SteerCalibError, SteerDecision, calibrate_strength};
 
-#[cfg(feature = "sst_project")]
+#[cfg(feature = "formats_weights")]
 pub mod sst_certified;
-#[cfg(feature = "sst_project")]
+#[cfg(feature = "formats_weights")]
 pub use sst_certified::{
     SideBasis as SstSideBasis, SstAnatomy, SstAnchor, SstCertificate, SstError as SstCertError,
     SstFactorReport, SstRefusal, SstScratch, TailFactor, compose_tail, compose_tail_into,
@@ -1599,9 +1599,9 @@ pub use sst_certified::{
 
 // Issue 972 — the cross-tail interference instrument (delta-vs-delta
 // overlap inside the free tail; report-only, the same sst_project gate).
-#[cfg(feature = "sst_project")]
+#[cfg(feature = "formats_weights")]
 pub mod sst_cross_tail;
-#[cfg(feature = "sst_project")]
+#[cfg(feature = "formats_weights")]
 pub use sst_cross_tail::{
     CrossTailReport as SstCrossTailReport, CrossTailScratch, cross_tail_interference,
     cross_tail_interference_into,
@@ -1642,7 +1642,7 @@ pub use weight_edit_overlay::{
 // Alg 1 as a runtime latch + the §8 V-drift binary escape). The two legs'
 // QBR action distributions are exp-family by theorem (Lem 2.3) — the
 // documented softmax exception class; sigmoid on every gate/threshold.
-#[cfg(feature = "regret_guard")]
+#[cfg(feature = "compute_control")]
 pub mod regret_guard;
 pub use manifold_erasure::{
     ManceConfig, ManceError, ManceScratch, ManceStepInfo, ManceTangentCache,
@@ -1650,7 +1650,7 @@ pub use manifold_erasure::{
     mance_plus_step_into, manifold_erasure_loop_cached_into, manifold_erasure_loop_into,
     manifold_erasure_step, manifold_erasure_step_cached_into, manifold_erasure_step_into,
 };
-#[cfg(feature = "regret_guard")]
+#[cfg(feature = "compute_control")]
 pub use regret_guard::{
     RegretGapConfig, RegretGapGate, RegretGuardError, RegretStep, VDriftConfig, VDriftDetector,
     VDriftStep, suffix_average_pullback,
@@ -1682,9 +1682,9 @@ pub use signed_coupling::{
     signed_coupling_update_informed_into, signed_coupling_update_into,
 };
 
-#[cfg(feature = "qsg_gossip")]
+#[cfg(feature = "latent_geometry")]
 pub mod qsg_gossip;
-#[cfg(feature = "qsg_gossip")]
+#[cfg(feature = "latent_geometry")]
 pub use qsg_gossip::{
     MAX_K as QSG_MAX_K,
     // Aliased at the flat re-export only: factorized_action already exports
@@ -1710,18 +1710,18 @@ pub use qsg_gossip::{
     uniform_ordered_pair,
 };
 
-#[cfg(feature = "rrq_quant")]
+#[cfg(feature = "formats_weights")]
 pub mod rrq_quant;
-#[cfg(feature = "rrq_quant")]
+#[cfg(feature = "formats_weights")]
 pub use rrq_quant::{
     BITS_PER_STAGE, CODES_PER_BYTE, DEFAULT_DIRECT_RTN_BITS, DEFAULT_GROUP_SIZE, DEFAULT_N_STAGES,
     KS_FLAG_THRESHOLD, LEVELS_PER_STAGE, PMR_THRESHOLD_2_2, QuantStrategy, RrqStage, RrqWeights,
     peak_to_mean_ratio, select_quant_strategy,
 };
 
-#[cfg(feature = "selection_propagation")]
+#[cfg(feature = "attention_memory")]
 pub mod selection_propagation;
-#[cfg(feature = "selection_propagation")]
+#[cfg(feature = "attention_memory")]
 pub use selection_propagation::{
     PropagationBlend, PropagationConfig, PropagationOutcome, SelectionPropagationScratch,
     propagate_selection_to_fixpoint_into,
@@ -1761,10 +1761,10 @@ pub mod numeric_stability;
 
 pub mod kinematics;
 
-#[cfg(feature = "stale_residual")]
+#[cfg(feature = "decoding")]
 pub mod stale_residual;
 
-#[cfg(feature = "stale_residual")]
+#[cfg(feature = "decoding")]
 pub mod cond_audit;
 
 #[cfg(feature = "tpr")]
@@ -1788,7 +1788,7 @@ pub mod slt;
 #[cfg(feature = "attention_memory")]
 pub mod graph_stable_pool;
 
-#[cfg(feature = "pool_admission")]
+#[cfg(feature = "compute_control")]
 pub mod pool_admission;
 
 // Sigmoid-cut mean budget (Issue 956 T2b's capped-mean bisection lifted to
@@ -1798,7 +1798,7 @@ pub mod pool_admission;
 // zero deps beyond fast_sigmoid, no feature gate.
 pub mod sigmoid_budget;
 
-#[cfg(feature = "rate_control")]
+#[cfg(feature = "estimators")]
 pub mod rate_control;
 
 #[cfg(feature = "escalation_guard")]
@@ -1826,10 +1826,10 @@ pub mod distance_abstain;
 // Issue 985 — sigmoid-gated query-conditioned fixed-K soft read with
 // deterministic slot banks (the Research 656 Memorilla modelless floor;
 // opt-in, quality bet under test — NOT a promoted claim).
-#[cfg(feature = "soft_read")]
+#[cfg(feature = "attention_memory")]
 pub mod slot_bank;
 
-#[cfg(feature = "soft_read")]
+#[cfg(feature = "attention_memory")]
 pub mod soft_read;
 
 #[cfg(feature = "factorized_action")]
@@ -1843,7 +1843,7 @@ pub mod grouped_evidence;
 
 pub mod fitted_anchor_table;
 
-#[cfg(feature = "act_channel_moments")]
+#[cfg(feature = "diagnostics")]
 pub mod act_channel_moments;
 
 pub mod differential_anchor;
@@ -1851,10 +1851,10 @@ pub mod differential_anchor;
 #[cfg(feature = "attention_snr")]
 pub mod attention_snr;
 
-#[cfg(feature = "row_logit_floor")]
+#[cfg(feature = "attention_memory")]
 pub mod row_logit_floor;
 
-#[cfg(feature = "canonical_context")]
+#[cfg(feature = "attention_memory")]
 pub mod canonical_context;
 
 pub mod fitted_value_table;
@@ -1862,22 +1862,22 @@ pub mod fitted_value_table;
 #[cfg(feature = "habituation_filter")]
 pub mod habituation_filter;
 
-#[cfg(feature = "ladder_gate")]
+#[cfg(feature = "compute_control")]
 pub mod ladder_gate;
 
-#[cfg(feature = "chance_puct")]
+#[cfg(feature = "planning")]
 pub mod chance_puct;
 
-#[cfg(feature = "two_fidelity_bai")]
+#[cfg(feature = "planning")]
 pub mod two_fidelity_bai;
 
-#[cfg(feature = "exact_mass_admit")]
+#[cfg(feature = "attention_memory")]
 pub mod exact_mass_admit;
 
-#[cfg(feature = "exact_mass_admit")]
+#[cfg(feature = "attention_memory")]
 pub mod log_frontier;
 
-#[cfg(feature = "calibration_staleness")]
+#[cfg(feature = "diagnostics")]
 pub mod calibration_staleness;
 
 #[cfg(feature = "legal_token_set")]
@@ -1892,7 +1892,7 @@ pub mod extraction_wire;
 #[cfg(feature = "formats_weights")]
 pub mod runetrace;
 
-#[cfg(feature = "usage_rate_eviction")]
+#[cfg(feature = "attention_memory")]
 pub mod kv_sink_window;
 
 #[cfg(feature = "attention_memory")]

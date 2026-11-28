@@ -13,7 +13,7 @@
 //!   --features selection_propagation --bench bench_655_propagation_latency
 //! ```
 
-#![cfg(feature = "selection_propagation")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::selection_propagation::{
     PropagationConfig, SelectionPropagationScratch, propagate_selection_to_fixpoint_into,

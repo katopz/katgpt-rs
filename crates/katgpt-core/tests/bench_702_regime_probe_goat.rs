@@ -1,4 +1,4 @@
-#![cfg(feature = "regime_probe")]
+#![cfg(feature = "diagnostics")]
 //! Issue 740 T5–T7 — the regime-probe GOAT gate (bench number 702; the
 //! bench counter is monotonic and independent of the issue number).
 //!

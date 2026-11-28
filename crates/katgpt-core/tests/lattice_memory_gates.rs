@@ -20,7 +20,7 @@
 //! profile is not a capability, the feature is); without either, the
 //! disclosure test below still runs and prints the LOUD skip — a green run
 //! that measured nothing is not a G4 pass.
-#![cfg(feature = "lattice_memory")]
+#![cfg(feature = "attention_memory")]
 
 #[cfg(any(debug_assertions, feature = "alloc_tracking"))]
 #[global_allocator]

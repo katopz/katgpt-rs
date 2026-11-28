@@ -1,4 +1,4 @@
-#![cfg(feature = "path_kernel_sim")]
+#![cfg(feature = "diagnostics")]
 //! Issue 949 T8 — the G4 zero-alloc canary over the fingerprint hot path.
 //!
 //! Separate test binary (the `#[global_allocator]` convention —

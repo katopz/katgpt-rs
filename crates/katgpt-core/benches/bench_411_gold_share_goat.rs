@@ -17,7 +17,7 @@
 //!   --features gold_share_probe,sink_aware_attn --bench bench_411_gold_share_goat -- --nocapture
 //! ```
 
-#![cfg(feature = "gold_share_probe")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::data_probe::{GoldShareScratch, gold_share_flat};
 

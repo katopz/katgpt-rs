@@ -27,5 +27,5 @@ pub mod indicator_cascade;
 /// TriSpec distill). Implies `indicator_cascade`.
 pub mod margin_gate;
 
-#[cfg(feature = "remax_aggregation")]
+#[cfg(feature = "estimators")]
 pub mod remax;

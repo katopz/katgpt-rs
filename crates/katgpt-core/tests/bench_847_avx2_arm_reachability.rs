@@ -65,7 +65,7 @@
 //! The bar is 1.5× against a measured 5.0×: over 3× of slack, because this is a
 //! REACHABILITY assertion and not a perf budget.
 //!
-#![cfg(feature = "bf16_simd")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::bf16_convert::{bf16_bits_to_f32_into, bf16_bits_to_f32_scalar_into};
 use katgpt_core::simd_lut_dequant::{

@@ -29,7 +29,7 @@
 //! Determinism: SplitMix64 (the bench_576 convention), fixed seeds, no
 //! wall-clock inputs to any verdict (timing reported only, release-gated).
 
-#![cfg(feature = "risk_control_exit")]
+#![cfg(feature = "compute_control")]
 
 use katgpt_core::risk_control_exit::{
     CalibrateConfig, CalibrateScratch, DualExitPolicy, ExitTrace, ScheduleParams, TerminalVerdict,

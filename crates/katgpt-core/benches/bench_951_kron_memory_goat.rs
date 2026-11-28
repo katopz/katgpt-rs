@@ -33,7 +33,7 @@
 //!     --bench bench_951_kron_memory_goat -- --nocapture
 //! ```
 
-#![cfg(feature = "kron_memory")]
+#![cfg(feature = "attention_memory")]
 
 use std::hint::black_box;
 use std::time::Instant;

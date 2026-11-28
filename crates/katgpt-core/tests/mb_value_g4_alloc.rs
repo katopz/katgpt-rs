@@ -9,7 +9,7 @@
 //! The counting allocator (tests/common) is per-thread (Issue 714) — this
 //! test is single-threaded by construction.
 
-#![cfg(feature = "mb_value")]
+#![cfg(feature = "estimators")]
 
 #[path = "common/mod.rs"]
 mod common;

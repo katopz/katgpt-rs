@@ -73,7 +73,7 @@
 //! not a runtime capability. Stays opt-in until a consumer (MAG/TILR/Steering)
 //! benchmarks a quality gain from running the audit before deployment.
 
-// (Module gating is handled by `#[cfg(feature = "latent_confounder_audit")]`
+// (Module gating is handled by `#[cfg(feature = "diagnostics")]`
 // on the `mod` declaration in `lib.rs`; this file must NOT duplicate it.)
 
 // ─── Result types ───────────────────────────────────────────────────────────

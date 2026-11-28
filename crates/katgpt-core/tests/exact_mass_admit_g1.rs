@@ -15,7 +15,7 @@
 //!     --test exact_mass_admit_g1 -- --nocapture
 //! ```
 
-#![cfg(feature = "exact_mass_admit")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::exact_mass_admit::{MAX_BISECT_ITERS, exact_mass_admit, exact_mass_admit_into};
 use katgpt_core::log_frontier::LogFrontier;

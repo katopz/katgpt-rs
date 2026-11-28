@@ -61,7 +61,7 @@ pub fn tiled_attention_forward(
         scale,
         None,
         None,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 }
@@ -116,7 +116,7 @@ pub fn tiled_attention_forward_ssmax(
         ssmax_scale,
         None,
         None,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 }
@@ -142,7 +142,7 @@ pub fn tiled_attention_forward_ssmax(
 /// both are length temperatures, and stacking double-sharpens. In the
 /// parallax config the combination is a loud error; at this API level the
 /// two wrappers are separate calls, so the caller picks exactly one.
-#[cfg(all(feature = "tiled_attention", feature = "scale_invariant_attn"))]
+#[cfg(all(feature = "tiled_attention", feature = "attention_memory"))]
 #[allow(clippy::too_many_arguments)]
 pub fn tiled_attention_forward_si(
     q: &[f32],
@@ -182,7 +182,7 @@ pub fn tiled_attention_forward_si(
 /// measuring instrument, the sidecar the frozen carrier. Non-finite or
 /// non-positive `head_scale` fails loud at the
 /// [`crate::scale_invariant::SiArm::calibrated`] constructor.
-#[cfg(all(feature = "tiled_attention", feature = "scale_invariant_attn"))]
+#[cfg(all(feature = "tiled_attention", feature = "attention_memory"))]
 #[allow(clippy::too_many_arguments)]
 pub fn tiled_attention_forward_si_calibrated(
     q: &[f32],
@@ -237,7 +237,7 @@ pub fn tiled_attention_forward_with_scores(
         scale,
         scores_buf,
         None,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 }
@@ -257,7 +257,7 @@ fn tiled_attention_forward_impl(
     scale: f32,
     scores_buf: Option<&mut [f32]>,
     o_tile: Option<&mut [f32]>,
-    #[cfg(feature = "scale_invariant_attn")] si: Option<crate::scale_invariant::SiArm<'_>>,
+    #[cfg(feature = "attention_memory")] si: Option<crate::scale_invariant::SiArm<'_>>,
 ) {
     let expected = seq_len * head_dim;
     debug_assert_eq!(q.len(), expected, "Q slice length mismatch");
@@ -280,7 +280,7 @@ fn tiled_attention_forward_impl(
                 scale,
                 buf,
                 needed,
-                #[cfg(feature = "scale_invariant_attn")]
+                #[cfg(feature = "attention_memory")]
                 si,
             );
             return;
@@ -310,7 +310,7 @@ fn tiled_attention_forward_impl(
         scale,
         o_tile,
         &mut NoStats,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         si,
     );
 }
@@ -456,7 +456,7 @@ pub fn tiled_attention_forward_snr(
         scale,
         o_tile,
         &mut sink,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 }
@@ -489,7 +489,7 @@ fn tiled_attention_inner<S: TileStats>(
     // Per-row statistics sink. `NoStats` compiles every hook to nothing, so the
     // plain forward is the same machine code it was before the sink existed.
     stats: &mut S,
-    #[cfg(feature = "scale_invariant_attn")] si: Option<crate::scale_invariant::SiArm<'_>>,
+    #[cfg(feature = "attention_memory")] si: Option<crate::scale_invariant::SiArm<'_>>,
 ) {
     let log2e_scale = scale * std::f32::consts::LOG2_E;
     let q_tiles = seq_len.div_ceil(BR);
@@ -551,7 +551,7 @@ fn tiled_attention_inner<S: TileStats>(
             // t = (q_start + i) − (k_start + j); the sink key and future keys
             // pass through untouched inside `apply_inplace`. No-op when None
             // (the bit-identical flag-off path).
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             if let Some(arm) = si {
                 for i in 0..actual_br {
                     arm.lut.apply_inplace_calibrated(
@@ -653,7 +653,7 @@ fn attention_fallback(
     scale: f32,
     scores_buf: Option<&mut [f32]>,
     needed: usize,
-    #[cfg(feature = "scale_invariant_attn")] si: Option<crate::scale_invariant::SiArm<'_>>,
+    #[cfg(feature = "attention_memory")] si: Option<crate::scale_invariant::SiArm<'_>>,
 ) {
     if seq_len == 0 {
         return;
@@ -692,7 +692,7 @@ fn attention_fallback(
     // full score rows after QKᵀ, before the softmax pass. Same contract as
     // the tiled kernel's hook — sink key + future keys pass through; no-op
     // when None (bit-identical).
-    #[cfg(feature = "scale_invariant_attn")]
+    #[cfg(feature = "attention_memory")]
     if let Some(arm) = si {
         for i in 0..seq_len {
             arm.lut.apply_inplace_calibrated(
@@ -807,7 +807,7 @@ pub fn tiled_attention_batched(
                     scale,
                     Some(&mut scores[..scores_buf_size]),
                     Some(&mut o_tile[..o_tile_size]),
-                    #[cfg(feature = "scale_invariant_attn")]
+                    #[cfg(feature = "attention_memory")]
                     None,
                 );
             });
@@ -997,7 +997,7 @@ mod ssmax_tests {
     }
 }
 
-#[cfg(all(test, feature = "tiled_attention", feature = "scale_invariant_attn"))]
+#[cfg(all(test, feature = "tiled_attention", feature = "attention_memory"))]
 mod si_tests {
     use super::*;
     use crate::scale_invariant::ScaleInvariantLut;

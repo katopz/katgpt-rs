@@ -3,7 +3,7 @@
 //! convention: parallel tests share the global counting allocator —
 //! `bench_576_hint_regret_alloc_check.rs` pattern).
 
-#![cfg(feature = "risk_control_exit")]
+#![cfg(feature = "compute_control")]
 
 use katgpt_core::risk_control_exit::{
     CalibrateConfig, CalibrateScratch, DualExitPolicy, ExitVerdict, ScheduleParams,

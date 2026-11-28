@@ -41,7 +41,7 @@
 //! target/release/deps/bench_331_babel_codec_goat-* --nocapture
 //! ```
 
-#![cfg(feature = "babel_codec")]
+#![cfg(feature = "formats_weights")]
 
 use katgpt_core::{BabelCodec, BabelCommitment, FixedRuleTextCodec, SigmoidLatentCodec};
 use std::hint::black_box;

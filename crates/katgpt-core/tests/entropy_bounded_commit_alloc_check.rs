@@ -1,4 +1,4 @@
-#![cfg(feature = "entropy_bounded_commit")]
+#![cfg(feature = "decoding")]
 //! Issue 917 G4 — zero-allocation steady state for the EB commit policy.
 //!
 //! Separate single-fn binary (the `regime_probe_alloc_check` convention: a

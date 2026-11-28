@@ -22,7 +22,7 @@
 //!     --bench path_kernel_sim_goat -- --nocapture
 //! ```
 
-#![cfg(feature = "path_kernel_sim")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::path_kernel_sim::{
     FingerprintKernel, KnobScorer, SensitivityFingerprint, fingerprint_into, similarity,

@@ -9,7 +9,7 @@
 //! the lib — it would conflict with the test harness. Follows the
 //! `linking_fold_alloc_check.rs` pattern.
 
-#![cfg(feature = "hla_committed_belief_probe")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::committed_field_blend::pi_sensitivity::*;
 use katgpt_core::committed_field_blend::{ArchetypeFieldSource, CommittedFieldBlend};

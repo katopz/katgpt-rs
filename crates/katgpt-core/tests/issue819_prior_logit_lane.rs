@@ -1,4 +1,4 @@
-#![cfg(all(feature = "parallax_attn", feature = "prior_logit_lane"))]
+#![cfg(all(feature = "parallax_attn", feature = "attention_memory"))]
 //! Issue 819 T2 (Research 566) — per-key additive prior-logit lane gates.
 //!
 //! G1  lane-off bit-identity: `prior_logits = None` vs an all-zero table are
@@ -244,7 +244,7 @@ fn lane_composes_with_ssmax() {
         activation: ParallaxActivation::Sigmoid,
         ssmax: Some(SsmaxMode::Fixed { s_l: 1.0 }),
         prior_logits: lane_from(lane),
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         scale_invariant: None,
     };
     let w = forward_core(l, &cfg);

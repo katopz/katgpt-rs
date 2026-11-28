@@ -28,7 +28,7 @@
 //! - Lean proofs: `.proofs/KatgptProof/ScaleInvariant/{Basic,Sigmoid,Dominates}.lean`
 //! - Rust implementation: `crates/katgpt-core/src/scale_invariant.rs`
 
-#![cfg(feature = "scale_invariant_attn")]
+#![cfg(feature = "attention_memory")]
 #![cfg(test)]
 
 use katgpt_core::scale_invariant::{ScaleInvariantLut, gaussian_expectation};

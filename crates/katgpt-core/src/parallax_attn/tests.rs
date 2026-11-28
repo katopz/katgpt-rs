@@ -93,9 +93,9 @@ fn test_parallax_recovers_softmax_gate_zero() {
         ParallaxActivation::Softmax,
         None,
         None,
-        #[cfg(feature = "prior_logit_lane")]
+        #[cfg(feature = "attention_memory")]
         None,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 
@@ -158,9 +158,9 @@ fn test_parallax_recovers_softmax_zero_r() {
         ParallaxActivation::Softmax,
         None,
         None,
-        #[cfg(feature = "prior_logit_lane")]
+        #[cfg(feature = "attention_memory")]
         None,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 
@@ -265,9 +265,9 @@ fn test_parallax_sigmoid_recovers_base() {
         ParallaxActivation::Sigmoid,
         None,
         None,
-        #[cfg(feature = "prior_logit_lane")]
+        #[cfg(feature = "attention_memory")]
         None,
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         None,
     );
 
@@ -1040,9 +1040,9 @@ mod ssmax_composition_tests {
             gate_scale: 0.0,
             activation: ParallaxActivation::Sigmoid,
             ssmax: None,
-            #[cfg(feature = "prior_logit_lane")]
+            #[cfg(feature = "attention_memory")]
             prior_logits: None,
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             scale_invariant: None,
         };
 
@@ -1106,9 +1106,9 @@ mod ssmax_composition_tests {
             gate_scale: 0.0,
             activation: ParallaxActivation::Sigmoid,
             ssmax: Some(SsmaxMode::Fixed { s_l: 1.0 }),
-            #[cfg(feature = "prior_logit_lane")]
+            #[cfg(feature = "attention_memory")]
             prior_logits: None,
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             scale_invariant: None,
         };
 
@@ -1174,9 +1174,9 @@ mod ssmax_composition_tests {
             gate_scale: 0.0,
             activation: ParallaxActivation::Sigmoid,
             ssmax: Some(SsmaxMode::Fixed { s_l: 1.0 }),
-            #[cfg(feature = "prior_logit_lane")]
+            #[cfg(feature = "attention_memory")]
             prior_logits: None,
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             scale_invariant: None,
         };
 
@@ -1243,9 +1243,9 @@ mod ssmax_composition_tests {
             gate_scale: 0.0,
             activation: ParallaxActivation::Sigmoid,
             ssmax: Some(mode),
-            #[cfg(feature = "prior_logit_lane")]
+            #[cfg(feature = "attention_memory")]
             prior_logits: None,
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             scale_invariant: None,
         };
         let cfg_folded = ParallaxConfig {
@@ -1512,7 +1512,7 @@ mod ssmax_sink_aware_tests {
 
 // ── Scale-invariant schedule wiring (Plan 622 Phase 2, Research 610) ──
 
-#[cfg(all(feature = "parallax_attn", feature = "scale_invariant_attn"))]
+#[cfg(all(feature = "parallax_attn", feature = "attention_memory"))]
 mod scale_invariant_tests {
     use super::*;
     use crate::scale_invariant::ScaleInvariantLut;

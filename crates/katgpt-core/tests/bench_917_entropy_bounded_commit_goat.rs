@@ -1,4 +1,4 @@
-#![cfg(feature = "entropy_bounded_commit")]
+#![cfg(feature = "decoding")]
 //! Issue 917 — modelless oracle A/B for the EB commit policy.
 //!
 //! The lane G2 (NFE at matched quality on D2F / DDTree / DFlash) needs a

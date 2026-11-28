@@ -71,7 +71,7 @@
 //!   --bench bench_985_soft_read_goat -- --nocapture
 //! ```
 
-#![cfg(feature = "soft_read")]
+#![cfg(feature = "attention_memory")]
 
 #[path = "../tests/common/mod.rs"]
 mod common;

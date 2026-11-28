@@ -11,7 +11,7 @@
 //! and after the hot loop, assert delta is 0. Single test function for
 //! serial execution within the test binary.
 
-#![cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#![cfg(feature = "latent_geometry")]
 
 use katgpt_core::cross_resolution::CrossResolutionBases;
 use katgpt_core::velocity_field_ensemble::{

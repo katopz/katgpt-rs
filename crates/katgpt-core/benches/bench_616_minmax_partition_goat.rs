@@ -27,7 +27,7 @@
 //!   promoted primitive's determinism contract).
 //!
 //! Loud-zero defense: every timed loop's output feeds `black_box`.
-#![cfg(feature = "minmax_partition")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::partition::{
     Block, SMatrix, minmax_partition, minmax_partition_typed, partition_worst,

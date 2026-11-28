@@ -1,4 +1,4 @@
-#![cfg(feature = "sst_project")]
+#![cfg(feature = "formats_weights")]
 //! Issue 958 — the G4 zero-alloc canary over the armed hot paths.
 //!
 //! Separate test binary (the `#[global_allocator]` convention — crate-

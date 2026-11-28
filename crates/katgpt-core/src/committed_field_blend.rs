@@ -474,7 +474,7 @@ pub type TriArchetypeBlend = CommittedFieldBlend<3, 32>;
 // z-sensitivity (input → output); the π-sensitivity bound is a DIFFERENT
 // quantity computed on-the-fly here.
 
-#[cfg(feature = "hla_committed_belief_probe")]
+#[cfg(feature = "diagnostics")]
 pub mod pi_sensitivity {
     use super::*;
     use fastrand::Rng;
@@ -1197,7 +1197,7 @@ mod tests {
 
     // ─── Plan 414: HLA Committed-Belief π-Sensitivity Probe GOAT gate ─────
 
-    #[cfg(feature = "hla_committed_belief_probe")]
+    #[cfg(feature = "diagnostics")]
     mod plan414 {
         use super::*;
         use crate::committed_field_blend::pi_sensitivity::*;

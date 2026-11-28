@@ -13,7 +13,7 @@
 //! (Issue-021 law). Run: cargo bench -p katgpt-core --features
 //! regret_guard --bench issue979_regret_guard_goat
 
-#![cfg(feature = "regret_guard")]
+#![cfg(feature = "compute_control")]
 
 use std::hint::black_box;
 use std::time::Instant;

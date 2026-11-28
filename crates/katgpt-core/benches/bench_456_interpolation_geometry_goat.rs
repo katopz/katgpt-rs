@@ -35,7 +35,7 @@
 //!     --features interpolation_geometry -- --nocapture
 //! ```
 
-#![cfg(feature = "interpolation_geometry")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::interpolation_geometry::{
     EuclideanLatentSpace, FixtureRng, GaussianMixtureSpace, imauve_score, intervention_battery,

@@ -11,7 +11,7 @@
 //!     --features bisimulation_operator_inference --release
 //! ```
 
-#![cfg(feature = "bisimulation_operator_inference")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::bisimulation::{
     OperatorLabel, StateId, TransitionGraphBuilder, infer_operators, partition_refine, plan,

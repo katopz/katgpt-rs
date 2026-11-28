@@ -9,7 +9,7 @@
 //! Also pins: run-twice determinism, ring wraparound (T ≫ delay), refrac
 //! overlap under burst drive, and the delay semantics on a cascade graph.
 
-#![cfg(feature = "lif_graph")]
+#![cfg(feature = "latent_geometry")]
 
 use katgpt_core::lif_graph::{FixtureRng, LifParams, LifReservoir, SignedAdjacency};
 

@@ -21,7 +21,7 @@
 //! exported pieces — tilt a copy of the speaker row, `qsg_draw_categorical`
 //! from the tilted copy, `qsg_blend_listener_into` — exactly the recipe the
 //! module docs prescribe; the kernel itself stays neutral.
-#![cfg(feature = "qsg_gossip")]
+#![cfg(feature = "latent_geometry")]
 
 use katgpt_core::qsg_gossip::{
     MessageMode, QsgConfig, UniformStream, qsg_blend_listener_into, qsg_disagreement_v,

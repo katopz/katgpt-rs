@@ -20,7 +20,7 @@
 //! - **G4** — zero allocations, steady state (CountingAllocator, per-thread,
 //!   per Issue 741's release-runnable pattern).
 
-#![cfg(feature = "logit_regime")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::logit_regime::{kamath_regime, kamath_rho, normalized_entropy_nats};
 use katgpt_core::ssmax::{SsmaxConfig, SsmaxMode};

@@ -14,7 +14,7 @@
 //!     --test switch_cost_alloc_check --release -- --nocapture
 //! ```
 
-#![cfg(feature = "switch_cost")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::switch_cost::{DEFAULT_ALPHA, FactorizedSwitchCost, SwitchCostTable, cdf_rank};
 use std::hint::black_box;

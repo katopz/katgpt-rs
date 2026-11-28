@@ -15,7 +15,7 @@
 //! Fixture layout: magic `TPUF` (u32 LE) + u32 LE n + n(n-1)/2 f32 LE in
 //! ascending (i, j) order.
 
-#![cfg(feature = "minmax_partition")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::partition::{
     SMatrix, forced_min_blocks, minmax_partition, minmax_partition_typed, partition_worst,

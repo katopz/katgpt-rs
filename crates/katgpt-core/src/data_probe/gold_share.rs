@@ -60,7 +60,7 @@
 //! allocation after warmup. The two output buffers (`total_out`, `gold_out`)
 //! are `d_model`-length; the per-head accumulator is `n_heads * d_head`-length.
 //!
-//! Feature-gated behind `#[cfg(feature = "gold_share_probe")]`.
+//! Feature-gated behind `#[cfg(feature = "diagnostics")]`.
 
 // ──────────────────────────────────────────────────────────────────────────
 // Types

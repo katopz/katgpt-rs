@@ -31,12 +31,12 @@ pub mod state;
 // associative-memory ladder — fixed-rank RLS whose online state after N
 // writes equals the batch decayed-ridge solution. Opt-in; the axis law +
 // both honest limits live in the module doc.
-#[cfg(feature = "rls_depth_mem")]
+#[cfg(feature = "attention_memory")]
 pub mod rls;
 
 pub use hash::{ContextFeatures, FeatureHasher, OutcomeFeatures};
 pub use multi::{AggregationStrategy, MultiDomainMemory};
-#[cfg(feature = "rls_depth_mem")]
+#[cfg(feature = "attention_memory")]
 pub use rls::{RlsCtx, RlsMemoryState};
 pub use state::{DeltaMemoryConfig, DeltaMemorySnapshot, DeltaMemoryState};
 

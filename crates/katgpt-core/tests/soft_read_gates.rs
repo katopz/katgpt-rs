@@ -8,7 +8,7 @@
 //! --test soft_read_gates
 //! ```
 
-#![cfg(feature = "soft_read")]
+#![cfg(feature = "attention_memory")]
 
 #[path = "common/mod.rs"]
 mod common;

@@ -16,7 +16,7 @@
 //!   --features bf16_simd --bench bench_800_bf16_simd
 //! ```
 
-#![cfg(feature = "bf16_simd")]
+#![cfg(feature = "attention_memory")]
 
 use std::hint::black_box;
 use std::time::Instant;

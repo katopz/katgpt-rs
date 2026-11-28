@@ -32,7 +32,7 @@
 //! cargo bench -p katgpt-core --features lattice_memory,engram,alloc_tracking \
 //!     --bench bench_938_lattice_3d_goat -- --g4-only
 //! ```
-#![cfg(feature = "lattice_memory")]
+#![cfg(feature = "attention_memory")]
 
 use std::hint::black_box;
 use std::time::Instant;

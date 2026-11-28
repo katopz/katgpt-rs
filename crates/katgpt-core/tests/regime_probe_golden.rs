@@ -1,4 +1,4 @@
-#![cfg(feature = "regime_probe")]
+#![cfg(feature = "diagnostics")]
 //! Issue 740 T1/T2/T4 — golden vectors + determinism gates for the regime
 //! probes (katgpt-core, feature `regime_probe`).
 //!

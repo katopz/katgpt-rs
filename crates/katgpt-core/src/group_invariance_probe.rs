@@ -969,7 +969,7 @@ fn null_space(a: &mut [Vec<f32>], n_cols: usize) -> Vec<Vec<f32>> {
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
-#[cfg(feature = "group_invariance_probe")]
+#[cfg(feature = "diagnostics")]
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;

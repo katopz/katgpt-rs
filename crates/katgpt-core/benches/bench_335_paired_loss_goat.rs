@@ -58,7 +58,7 @@
 //! cargo run -p katgpt-core --features paired_loss_diagnostic --bench bench_335_paired_loss_goat --release -- --nocapture
 //! ```
 
-#![cfg(feature = "paired_loss_diagnostic")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::paired_loss::{
     ClassSizeBound, CopyNGramTagger, FilterKind, FilterScratch, PairedLossGap, TokenClass,

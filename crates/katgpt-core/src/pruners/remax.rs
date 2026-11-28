@@ -75,7 +75,7 @@ const EPS: f32 = 1e-8;
 /// # Examples
 ///
 /// ```
-/// # #[cfg(feature = "remax_aggregation")]
+/// # #[cfg(feature = "estimators")]
 /// # {
 /// use katgpt_core::pruners::remax::expected_max_over_m;
 ///
@@ -143,7 +143,7 @@ pub fn expected_max_over_m(pi: &[f32], q: &[f32], m: f32) -> f32 {
 /// # Examples
 ///
 /// ```
-/// # #[cfg(feature = "remax_aggregation")]
+/// # #[cfg(feature = "estimators")]
 /// # {
 /// use katgpt_core::pruners::remax::expected_improvement;
 ///

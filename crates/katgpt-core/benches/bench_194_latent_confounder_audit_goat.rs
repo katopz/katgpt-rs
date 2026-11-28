@@ -15,7 +15,7 @@
 //!     --features latent_confounder_audit
 //! ```
 
-#![cfg(feature = "latent_confounder_audit")]
+#![cfg(feature = "diagnostics")]
 #![allow(clippy::type_complexity)] // Pair-of-pairs type is inherent to the API.
 
 use katgpt_core::latent_confounder_audit::{AuditScratch, audit_confounders};

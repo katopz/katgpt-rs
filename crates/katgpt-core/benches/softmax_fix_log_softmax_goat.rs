@@ -21,7 +21,7 @@
 //! cargo run -p katgpt-core --features fixed_log_softmax --bench softmax_fix_log_softmax_goat --release -- --nocapture
 //! ```
 
-#![cfg(feature = "fixed_log_softmax")]
+#![cfg(feature = "diagnostics")]
 
 use std::hint::black_box;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};

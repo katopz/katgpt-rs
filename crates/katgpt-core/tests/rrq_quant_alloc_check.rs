@@ -21,7 +21,7 @@
 //! allowed to allocate — they build the owned stage Vecs. They are NOT gated
 //! here.
 
-#![cfg(feature = "rrq_quant")]
+#![cfg(feature = "formats_weights")]
 
 use katgpt_core::rrq_quant::RrqWeights;
 use std::hint::black_box;

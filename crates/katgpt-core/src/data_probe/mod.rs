@@ -101,7 +101,7 @@ pub mod sink_classify;
 /// of a layer's attention output. Detects the paper's recall-generation
 /// gap (signal in heads, lost in residual). Standalone norm computation
 /// (no deps); gated `gold_share_probe`.
-#[cfg(feature = "gold_share_probe")]
+#[cfg(feature = "diagnostics")]
 pub mod gold_share;
 
 /// Sketched Gaussianity Probe — multi-direction projection-normality for
@@ -126,7 +126,7 @@ pub mod cca;
 /// uncertainty/entropy axis beside the dispersion proxies above; the P2
 /// imbalance-collapse monitor's channel A (Issue 708, Research 437).
 /// Gated `knn_entropy` (opt-in — classic prior-art import, no consumer yet).
-#[cfg(feature = "knn_entropy")]
+#[cfg(feature = "estimators")]
 pub mod entropy;
 
 /// Two-channel imbalance collapse monitor (Issue 708 P2, Research 437 —
@@ -139,7 +139,7 @@ pub mod entropy;
 /// reporting only — never a controller. Gated `imbalance_monitor`
 /// (implies `knn_entropy`); first consumer surface: the `population_collapse`
 /// advisory latch on katgpt-pruners' `S2FCollapseDetector`.
-#[cfg(feature = "knn_entropy")]
+#[cfg(feature = "estimators")]
 pub mod imbalance;
 
 /// Conditional geometry (Plan 638, Research 675 — the riir-refine Issue 239
@@ -196,7 +196,7 @@ pub use sink_classify::forecast_stable_positions;
 
 // ── Re-exports (gold_share items, gated) ────────────────────────────────
 
-#[cfg(feature = "gold_share_probe")]
+#[cfg(feature = "diagnostics")]
 pub use gold_share::{GoldShareReport, GoldShareScratch, gold_share, gold_share_flat};
 
 // ── Re-exports (gaussianity items, gated) ──────────────────────────

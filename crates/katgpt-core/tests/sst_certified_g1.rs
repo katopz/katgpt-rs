@@ -1,4 +1,4 @@
-#![cfg(feature = "sst_project")]
+#![cfg(feature = "formats_weights")]
 //! Issue 958 — the G1 correctness battery for `sst_certified`.
 //!
 //! Arms (the issue's GOAT sketch):

@@ -10,7 +10,7 @@
 //! aspiration, the gate records the measured shape — the plan carries the
 //! deviation note).
 
-#![cfg(feature = "minmax_partition")]
+#![cfg(feature = "planning")]
 
 #[path = "common/mod.rs"]
 mod common;

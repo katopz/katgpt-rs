@@ -4,7 +4,7 @@
 //! parallel lib tests would corrupt the deltas). Mirrors
 //! `analytic_lattice_alloc_check.rs` / `rrq_quant_alloc_check`.
 
-#![cfg(feature = "selection_propagation")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::selection_propagation::{
     PropagationBlend, PropagationConfig, SelectionPropagationScratch,

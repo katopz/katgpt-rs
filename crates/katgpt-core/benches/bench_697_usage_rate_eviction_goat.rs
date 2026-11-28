@@ -83,7 +83,7 @@
 //! cargo test -p katgpt-core --features usage_rate_eviction --bench bench_697_usage_rate_eviction_goat --release -- --nocapture
 //! ```
 
-#![cfg(feature = "usage_rate_eviction")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::kv_eviction::{
     RunawayStats, UsageRow, UsageScoreTable, observe, runaway_gate, score, select_evict,

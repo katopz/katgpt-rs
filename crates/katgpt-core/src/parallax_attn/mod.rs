@@ -194,7 +194,7 @@ pub struct ParallaxConfig {
     /// `‖Δo‖ ≲ ε·(L−1)·e^{ω−δ}` — see the module-level doc above.
     /// Only present when the `prior_logit_lane` feature is enabled (and the
     /// `parallax_attn` feature that compiles this module).
-    #[cfg(feature = "prior_logit_lane")]
+    #[cfg(feature = "attention_memory")]
     pub prior_logits: Option<std::sync::Arc<[f32]>>,
     /// Optional scale-invariant schedule LUT (Plan 622 Phase 2, Research 610
     /// — arXiv:2505.17083). When `Some`, the forward applies the per-key
@@ -214,7 +214,7 @@ pub struct ParallaxConfig {
     /// bit-identical constant path. Only present when the
     /// `scale_invariant_attn` feature is enabled (and the `parallax_attn`
     /// feature that compiles this module).
-    #[cfg(feature = "scale_invariant_attn")]
+    #[cfg(feature = "attention_memory")]
     pub scale_invariant: Option<std::sync::Arc<crate::scale_invariant::ScaleInvariantLut>>,
 }
 
@@ -224,9 +224,9 @@ impl Default for ParallaxConfig {
             gate_scale: 1.0,
             activation: ParallaxActivation::default(),
             ssmax: None,
-            #[cfg(feature = "prior_logit_lane")]
+            #[cfg(feature = "attention_memory")]
             prior_logits: None,
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             scale_invariant: None,
         }
     }
@@ -290,7 +290,7 @@ fn apply_ssmax_to_row(row: &mut [f32], ssmax: Option<&crate::ssmax::SsmaxMode>) 
 /// rescales content scores multiplicatively, the lane shifts them
 /// additively — applied AFTER SSMax so the prior enters unscaled by the
 /// length temperature, and BEFORE normalization.
-#[cfg(feature = "prior_logit_lane")]
+#[cfg(feature = "attention_memory")]
 #[inline]
 fn apply_prior_lane_to_row(row: &mut [f32], prior_logits: Option<&[f32]>) {
     if let Some(lane) = prior_logits {
@@ -318,7 +318,7 @@ fn apply_prior_lane_to_row(row: &mut [f32], prior_logits: Option<&[f32]>) {
 /// row index. Applied BEFORE normalization, in place of (never beside) SSMax
 /// — the ordering law. The sink key (0) and future keys pass through inside
 /// [`crate::scale_invariant::ScaleInvariantLut::apply_inplace`].
-#[cfg(feature = "scale_invariant_attn")]
+#[cfg(feature = "attention_memory")]
 #[inline]
 fn apply_scale_invariant_to_row(
     row: &mut [f32],
@@ -568,7 +568,7 @@ pub fn tiled_attention_parallax_forward_retaining(
     // ORDERING LAW (Plan 622, Research 610): scale_invariant and ssmax are
     // BOTH length temperatures — arming both stacks two sharpeners and
     // double-sharpens attention. Loud config error in both profiles.
-    #[cfg(feature = "scale_invariant_attn")]
+    #[cfg(feature = "attention_memory")]
     assert!(
         parallax_config.scale_invariant.is_none() || parallax_config.ssmax.is_none(),
         "scale_invariant_attn and ssmax_temperature are both length temperatures — \
@@ -620,9 +620,9 @@ pub fn tiled_attention_parallax_forward_retaining(
             parallax_config.activation,
             attn_matrix.as_deref_mut(),
             parallax_config.ssmax.as_ref(),
-            #[cfg(feature = "prior_logit_lane")]
+            #[cfg(feature = "attention_memory")]
             parallax_config.prior_logits.as_deref(),
-            #[cfg(feature = "scale_invariant_attn")]
+            #[cfg(feature = "attention_memory")]
             parallax_config.scale_invariant.as_deref(),
         );
         return;
@@ -650,7 +650,7 @@ pub fn tiled_attention_parallax_forward_retaining(
         // Applied FIRST among the length lanes — it REPLACES SSMax (the
         // ordering law asserts they are never both armed above) and before
         // the additive prior lane. No-op when None.
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         apply_scale_invariant_to_row(
             &mut scratch.scores[..n],
             parallax_config.scale_invariant.as_deref(),
@@ -664,7 +664,7 @@ pub fn tiled_attention_parallax_forward_retaining(
         // Per-key additive prior-logit lane (Issue 819 T2). Applied AFTER the
         // SSMax rescale — the prior enters unscaled by the length temperature
         // — and BEFORE normalization. No-op when None.
-        #[cfg(feature = "prior_logit_lane")]
+        #[cfg(feature = "attention_memory")]
         apply_prior_lane_to_row(
             &mut scratch.scores[..n],
             parallax_config.prior_logits.as_deref(),
@@ -1074,8 +1074,8 @@ fn tiled_attention_core(
     activation: ParallaxActivation,
     mut attn_matrix: Option<&mut [f32]>,
     ssmax: Option<&crate::ssmax::SsmaxMode>,
-    #[cfg(feature = "prior_logit_lane")] prior_logits: Option<&[f32]>,
-    #[cfg(feature = "scale_invariant_attn")] si: Option<&crate::scale_invariant::ScaleInvariantLut>,
+    #[cfg(feature = "attention_memory")] prior_logits: Option<&[f32]>,
+    #[cfg(feature = "attention_memory")] si: Option<&crate::scale_invariant::ScaleInvariantLut>,
 ) {
     let d = head_dim;
     let n = seq_len;
@@ -1109,7 +1109,7 @@ fn tiled_attention_core(
         // Applied FIRST among the length lanes — it REPLACES SSMax (the
         // ordering law is asserted by the caller above) and before the
         // additive prior lane. No-op when None.
-        #[cfg(feature = "scale_invariant_attn")]
+        #[cfg(feature = "attention_memory")]
         apply_scale_invariant_to_row(&mut scores[..n], si, i);
 
         // SSMax: rescale scores by s_L · log(N) before normalization.
@@ -1119,7 +1119,7 @@ fn tiled_attention_core(
         // Per-key additive prior-logit lane (Issue 819 T2). Applied AFTER the
         // SSMax rescale (the prior enters unscaled) and BEFORE normalization.
         // No-op when None.
-        #[cfg(feature = "prior_logit_lane")]
+        #[cfg(feature = "attention_memory")]
         apply_prior_lane_to_row(&mut scores[..n], prior_logits);
 
         // Normalize attention weights (softmax or sigmoid)

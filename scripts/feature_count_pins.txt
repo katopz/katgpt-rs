@@ -16,7 +16,7 @@
 # Format (one per line, `#` comments):
 #   ceiling <crate> <count>
 #   grant <crate> <feature>  # <reason>
-ceiling katgpt-core 231
+ceiling katgpt-core 181
 grant katgpt-core decoding          # Plan 635 Tranche 2 family umbrella (additive, implies its round-1 members)
 grant katgpt-core planning          # Plan 635 Tranche 2 family umbrella
 grant katgpt-core attention_memory  # Plan 635 Tranche 2 family umbrella

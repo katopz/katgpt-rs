@@ -115,7 +115,7 @@ use crate::simd::simd_dot_f32;
 // Heterogeneous-D support (Phase 4) calls the lower-level project/reconstruct
 // functions directly to avoid CrossResScratch's resize-on-k-change behavior
 // (which would allocate when fields have different k values).
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 use crate::cross_resolution::{
     CrossResolutionBases, project_to_spectral_into, reconstruct_from_spectral_into,
 };
@@ -1069,7 +1069,7 @@ mod tests {
 /// `Box<dyn HeterogeneousVelocityField>` so the P entries can have different
 /// concrete types / native dims. Users who want static dispatch should
 /// implement the trait for an enum wrapping their concrete field types.
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 pub trait HeterogeneousVelocityField: Send + Sync {
     /// Evaluate the field at state `x`, writing the native-dim output into
     /// `out_native`. Caller-provided; length must equal `self.native_dim()`.
@@ -1092,7 +1092,7 @@ pub trait HeterogeneousVelocityField: Send + Sync {
 /// field is typically stored as `Box<dyn HeterogeneousVelocityField>` inside
 /// [`HeterogeneousEntry`], so there's still one heap allocation per entry for
 /// the trait object).
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 pub struct HeterogeneousClosureField<F>
 where
     F: Fn(&[f32], &mut [f32]) + Send + Sync,
@@ -1102,7 +1102,7 @@ where
     f: F,
 }
 
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 impl<F> HeterogeneousClosureField<F>
 where
     F: Fn(&[f32], &mut [f32]) + Send + Sync,
@@ -1114,7 +1114,7 @@ where
     }
 }
 
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 impl<F> HeterogeneousVelocityField for HeterogeneousClosureField<F>
 where
     F: Fn(&[f32], &mut [f32]) + Send + Sync,
@@ -1144,7 +1144,7 @@ where
 ///
 /// `bases.d_src` must equal `field.native_dim()`; `bases.d_dst` must equal
 /// the ensemble's `D`. Verified at construction.
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 pub struct HeterogeneousEntry {
     /// The heterogeneous field (boxed for trait-object dispatch).
     pub field: Box<dyn HeterogeneousVelocityField>,
@@ -1153,7 +1153,7 @@ pub struct HeterogeneousEntry {
     pub bases: CrossResolutionBases,
 }
 
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 impl HeterogeneousEntry {
     /// Construct an entry, verifying that `bases.d_src == field.native_dim()`.
     ///
@@ -1184,7 +1184,7 @@ impl HeterogeneousEntry {
 /// Allocation happens exactly once at construction (in
 /// [`HeterogeneousFitScratch::new`]). The hot path (`fit_into`, `eval_into`)
 /// performs zero allocations — verified by `test_heterogeneous_zero_alloc`.
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 pub struct HeterogeneousEnsemble<const P: usize, const D: usize> {
     /// The P heterogeneous entries (field + transport bases).
     pub entries: [HeterogeneousEntry; P],
@@ -1193,7 +1193,7 @@ pub struct HeterogeneousEnsemble<const P: usize, const D: usize> {
     pub eta: [f32; P],
 }
 
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 impl<const P: usize, const D: usize> HeterogeneousEnsemble<P, D> {
     /// Construct from `P` entries. All entries' `bases.d_dst` must equal `D`.
     pub fn new(entries: [HeterogeneousEntry; P]) -> Self {
@@ -1378,7 +1378,7 @@ impl<const P: usize, const D: usize> HeterogeneousEnsemble<P, D> {
 ///
 /// Construct once via [`Self::new`] (passing the entries so native buffer
 /// sizes can be queried); reuse across fits/evals.
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 pub struct HeterogeneousFitScratch<const P: usize, const D: usize> {
     /// `P×P` Gram matrix (row-major). `Vec<f32>` because stable Rust cannot
     /// express `[f32; P*P]` with const-generic `P`.
@@ -1405,7 +1405,7 @@ pub struct HeterogeneousFitScratch<const P: usize, const D: usize> {
     pub native_buf_j: Vec<f32>,
 }
 
-#[cfg(feature = "velocity_field_ensemble_heterogeneous")]
+#[cfg(feature = "latent_geometry")]
 impl<const P: usize, const D: usize> HeterogeneousFitScratch<P, D> {
     /// Construct scratch sized for the given entries.
     ///
@@ -1439,7 +1439,7 @@ impl<const P: usize, const D: usize> HeterogeneousFitScratch<P, D> {
     }
 }
 
-#[cfg(all(test, feature = "velocity_field_ensemble_heterogeneous"))]
+#[cfg(all(test, feature = "latent_geometry"))]
 mod heterogeneous_tests {
     use super::*;
     use crate::cross_resolution::CrossResolutionBases;

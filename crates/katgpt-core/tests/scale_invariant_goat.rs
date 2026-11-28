@@ -31,7 +31,7 @@
 //! - Plan: `.plans/622_scale_invariant_attn.md` (Phase 7)
 //! - Implementation: `crates/katgpt-core/src/scale_invariant.rs`
 
-#![cfg(feature = "scale_invariant_attn")]
+#![cfg(feature = "attention_memory")]
 #![cfg(test)]
 
 #[path = "common/mod.rs"]

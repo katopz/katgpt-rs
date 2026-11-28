@@ -12,7 +12,7 @@
 //!     --test switch_cost_663_poc g2 -- --nocapture
 //! ```
 
-#![cfg(feature = "switch_cost")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::switch_cost::{DEFAULT_ALPHA, FactorizedSwitchCost, SwitchCostTable, cdf_rank};
 use std::hint::black_box;

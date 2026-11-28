@@ -7,7 +7,7 @@
 //!
 //! Uses the paper's Table 1 toy geometry: 4 heads × 8 keys × d_head=2, half the keys gold.
 
-#![cfg(all(feature = "sink_aware_attn", feature = "gold_share_probe"))]
+#![cfg(all(feature = "sink_aware_attn", feature = "diagnostics"))]
 
 use katgpt_core::data_probe::{
     GoldShareReport, GoldShareScratch, SinkClassifierConfig, StableRankScratch, classify_all_sinks,

@@ -24,7 +24,7 @@
 //!
 //! Green-zero rule: whole-file `#![cfg]` + `required-features` row.
 
-#![cfg(feature = "regret_guard")]
+#![cfg(feature = "compute_control")]
 
 use katgpt_core::regret_guard::{
     RegretGapConfig, RegretGapGate, RegretGuardError, VDriftConfig, VDriftDetector,

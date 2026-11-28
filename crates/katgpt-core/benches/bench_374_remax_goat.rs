@@ -42,7 +42,7 @@
 //! /tmp/remax_bench/release/bench_374_remax_goat-* --nocapture
 //! ```
 
-#![cfg(feature = "remax_aggregation")]
+#![cfg(feature = "estimators")]
 
 use katgpt_core::pruners::remax::{expected_improvement_per_action_inplace, expected_max_over_m};
 use std::hint::black_box;

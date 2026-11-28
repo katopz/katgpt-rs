@@ -25,7 +25,7 @@
 //! cargo bench -p katgpt-core --features walk_rank --bench walk_rank_goat
 //! ```
 
-#![cfg(feature = "walk_rank")]
+#![cfg(feature = "attention_memory")]
 
 use std::collections::HashMap as StdHashMap;
 use std::hint::black_box;

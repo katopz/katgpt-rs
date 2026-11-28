@@ -249,7 +249,7 @@ const EXP_ARG_BOUND_F64: f64 = 709.782_712_893_384;
 /// contract and attention's O(1) mixtures stay untouched).
 ///
 /// Panics if `z.len() != out.len()` or `z` is empty.
-#[cfg(feature = "fixed_log_softmax")]
+#[cfg(feature = "diagnostics")]
 pub fn fixed_log_softmax(z: &[f32], out: &mut [f32]) {
     assert_eq!(
         z.len(),
@@ -279,7 +279,7 @@ pub fn fixed_log_softmax(z: &[f32], out: &mut [f32]) {
 /// Issue 959 T6 consumer shape) delegate here rather than widening
 /// first; narrowing the INPUTS would be a numerics change, not a
 /// delegation (the [`crate::exact_sigmoid_f64`] law).
-#[cfg(feature = "fixed_log_softmax")]
+#[cfg(feature = "diagnostics")]
 pub fn fixed_log_softmax_f64(z: &[f64], out: &mut [f64]) {
     assert_eq!(
         z.len(),
@@ -304,7 +304,7 @@ pub fn fixed_log_softmax_f64(z: &[f64], out: &mut [f64]) {
 /// oracle's consumption shape (one gold token per row; the full vector
 /// would be n−1 wasted subtractions). Bit-identical to the slot the
 /// full form writes (same pinned fold, same `−l` argmax branch).
-#[cfg(feature = "fixed_log_softmax")]
+#[cfg(feature = "diagnostics")]
 #[must_use]
 pub fn fixed_log_softmax_target(z: &[f32], target: usize) -> f32 {
     assert!(
@@ -324,7 +324,7 @@ pub fn fixed_log_softmax_target(z: &[f32], target: usize) -> f32 {
 }
 
 /// [`fixed_log_softmax_target`] in f64.
-#[cfg(feature = "fixed_log_softmax")]
+#[cfg(feature = "diagnostics")]
 #[must_use]
 pub fn fixed_log_softmax_target_f64(z: &[f64], target: usize) -> f64 {
     assert!(
@@ -348,7 +348,7 @@ pub fn fixed_log_softmax_target_f64(z: &[f64], target: usize) -> f64 {
 /// ascending index order with plain `+=` — the pinned fold order of the
 /// determinism-law seam (see [`fixed_log_softmax`]). Every exp argument
 /// is ≤ +0.0, so the fold cannot overflow.
-#[cfg(feature = "fixed_log_softmax")]
+#[cfg(feature = "diagnostics")]
 fn argmax_first_and_remaining_mass(z: &[f32]) -> (usize, f32) {
     let mut a = 0;
     let mut best = z[0];
@@ -368,7 +368,7 @@ fn argmax_first_and_remaining_mass(z: &[f32]) -> (usize, f32) {
 }
 
 /// [`argmax_first_and_remaining_mass`] in f64.
-#[cfg(feature = "fixed_log_softmax")]
+#[cfg(feature = "diagnostics")]
 fn argmax_first_and_remaining_mass_f64(z: &[f64]) -> (usize, f64) {
     let mut a = 0;
     let mut best = z[0];
@@ -651,7 +651,7 @@ mod tests {
     }
 
     // ── T5 (fixed_log_softmax) — gated with the feature ──────────────
-    #[cfg(feature = "fixed_log_softmax")]
+    #[cfg(feature = "diagnostics")]
     mod lsm {
         use super::*;
 

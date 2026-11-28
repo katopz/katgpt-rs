@@ -15,7 +15,7 @@
 //! cargo test -p katgpt-core --features limit_fixture --test limit_recall -- --nocapture
 //! ```
 
-#![cfg(feature = "limit_fixture")]
+#![cfg(feature = "diagnostics")]
 
 use katgpt_core::limit_fixture::{
     LimitConfig, LimitFixture, cosine, modelless_embed_8, recall_at_k,

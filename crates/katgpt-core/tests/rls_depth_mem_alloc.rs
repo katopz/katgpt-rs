@@ -7,7 +7,7 @@
 //! is crate-binary-unique and would collide with other test modules in the
 //! lib test binary (the karc_alloc_check convention).
 
-#![cfg(feature = "rls_depth_mem")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::delta_mem::rls::{RlsCtx, RlsMemoryState, WindowedReader};
 

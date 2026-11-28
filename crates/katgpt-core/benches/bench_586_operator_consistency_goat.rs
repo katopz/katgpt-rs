@@ -21,7 +21,7 @@
 //!
 //! Documented in `.benchmarks/633_operator_consistency_goat.md`.
 
-#![cfg(feature = "bisimulation_operator_inference")]
+#![cfg(feature = "planning")]
 
 use katgpt_core::bisimulation::consistency::{
     ApplicationOutcome, ConsistencyGateConfig, ConsistencyRegime, PromotionVerdict,

@@ -32,7 +32,7 @@
 //! Quote `../riir-reflex/scripts/bench_preflight.sh`'s PROVENANCE line
 //! beside any published number (the box-state law).
 
-#![cfg(feature = "sst_project")]
+#![cfg(feature = "formats_weights")]
 
 use std::time::Instant;
 

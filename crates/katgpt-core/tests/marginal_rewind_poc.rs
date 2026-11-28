@@ -64,7 +64,7 @@
 //! `.benchmarks/712_marginal_rewind_poc.md`. If G1 fails, the row dies
 //! (Issue 746 T2 — the schedule-only form is not worth a primitive).
 
-#![cfg(feature = "marginal_rewind")]
+#![cfg(feature = "decoding")]
 
 use katgpt_core::marginal_rewind::{rewind_into, rewind_plan};
 

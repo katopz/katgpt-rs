@@ -74,7 +74,7 @@
 //! primitive. Opt-in until the PoC reports interpolation geometry across the
 //! substrates (Phase 4 decision branch in `.issues/158_*`).
 
-// (Module gating is handled by `#[cfg(feature = "interpolation_geometry")]`
+// (Module gating is handled by `#[cfg(feature = "diagnostics")]`
 // on the `mod` declaration in `lib.rs`; this file must NOT duplicate it.)
 
 // ─── Trait ─────────────────────────────────────────────────────────────────

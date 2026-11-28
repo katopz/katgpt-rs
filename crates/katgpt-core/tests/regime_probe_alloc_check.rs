@@ -1,4 +1,4 @@
-#![cfg(feature = "regime_probe")]
+#![cfg(feature = "diagnostics")]
 //! Issue 740 G4 — zero-allocation steady state for the regime probes.
 //!
 //! Separate single-fn binary (the `karc_alloc_check` /

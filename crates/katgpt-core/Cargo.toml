@@ -137,24 +137,6 @@ statrs = "0.17"
 # centroids naturally. Opt-in; the batch fn is untouched.
 emeans_poc = []
 
-# path_kernel_sim (Issue 949, from Research 625 / arXiv:2012.00152 path-kernel
-# lens, 2026-10-20): the sensitivity-fingerprint response-space kernel —
-# K(x,x') = cos(∇_w f(x;w0), ∇_w f(x';w0)) over an authored scorer's p ≤ 64
-# knobs. Training-free, zero new deps; closed-form gradient arm for
-# sigmoid-gated scorers + pinned-h central-difference arm for opaque ones;
-# near-zero-norm fingerprints ABSTAIN (sentinel, never NaN). The collapse
-# caveat binds (issue header): for scorers linear in their knobs the
-# normalized kernel IS the input-feature cosine — signal claims live only in
-# the knob-nonlinear fixtures (T5c/T5d), and the GOAT verdict demotes to
-# keep-off unless the fingerprint beats BOTH the input-cosine and the
-# output-vector baselines there. All outputs LOCAL to the computing process
-# (POC scope — if ever routed into synced belief attribution, the Issue-940
-# determinism law binds).
-path_kernel_sim = []
-
-
-
-
 # lthash (Issue 807, 2026-09-16): incremental homomorphic multiset hash
 # (lattice hash) — LtHash [u16; N] (default N=1024, wrapping add mod 2^16;
 # the Bellare–Micciancio MSet-Add construction as instantiated by eprint
@@ -169,87 +151,6 @@ path_kernel_sim = []
 # wasm32-clean. OPT-IN pending the Bench 771 GOAT + first consumer wiring
 # (no-default-consumer rule).
 lthash = []
-
-# lattice_memory (Plan 619, 2026-10-03): LatticeMemory — E2LSH-addressed
-# delta-rule cell lattice (continuous per-axis LSH addressing + 3-tap bump
-# interpolation + flat-slab delta cells; research note 233). The candidate
-# fifth retrieval complexity class beside Raven/Engram/δ-Mem/PKM. Pure stdlib
-# + fastrand (already a dep), wasm32-clean. OPT-IN until the Plan 619 T1.7
-# GOAT gate; consumer = riir-refine Plan 199. NOT analytic_lattice (Plan 330
-# transport operators — unrelated).
-lattice_memory = []
-
-# kron_memory (Issue 954, 2026-10-20): the pair-addressed SCALAR-target
-# delta-rule cell (Kronecker Delta Rule, Research 630, arXiv:2610.26834) —
-# a new cell type beside the vector-target rungs (delta_mem, LatticeMemory),
-# not a replacement. Newton-step writes (β* = 1/(‖k‖²‖v‖²)) with a
-# contraction governor and exact-zero write elision, the pre-write
-# interference audit (Δᵢ = −β·r·(vᵢᵀv)(kᵀkᵢ), into caller scratch,
-# alloc-free), audited surgical unlearning with closed-form repair, a
-# tolerance-pinned undo + bit-exact touched-rows snapshot, analytic health
-# gauges (documented lower-bound heuristics with the measured
-# independence-violation gauge), and LS-snap consolidation over the streaming
-# marginal moments. All dots through `dot_f32_ordered` (Issue 940 law);
-# fixed-size Pod state (16 KB @ 64×64) + disclosed registry/undo/tracker
-# bytes. OPT-IN pending the Bench 951 GOAT — G0 (the falsifier: paired
-# collateral-per-erase LB95 > 0 vs the vector-delta-erase-with-audit and
-# one-hot-table baselines on DISTRIBUTED keys) gates any promotion; with
-# orthogonal codes the table wins by construction and the flag stays opt-in.
-kron_memory = []
-
-# bf16_simd (Issue 800 Arm A, 2026-09-16): SIMD bf16⇄f32 batch conversion
-# kernels — the widening direction (u16→u32<<16→f32) is lossless; the
-# narrowing ships RNE (bit-exact vs the `half` crate) with truncation as the
-# explicit fast opt-in arm (pufferlib's scalar >>16 is biased — we take the
-# kernel SHAPE, not the rounding). NEON (aarch64) + AVX2 (x86_64,
-# target_feature-gated) + scalar fallback; into_buf APIs write into
-# caller-owned buffers, zero alloc. Consumer: riir-engine weight_tensor
-# dequantize_row BF16 arm (wired after the GOAT gate). OPT-IN pending the
-# Bench gate (≥4× the scalar loop at 8 lanes).
-bf16_simd = []
-
-
-
-# pool_admission (Issue 873 primitive A, 2026-09-22): hysteresis admission
-# policy for a fixed-capacity resident set — the admission complement of
-# kv_eviction's keep-side usage-rate scoring (Research 581 mechanism rows
-# #6/#7/#8, distilled from volotat/mini-AGI paged.py:569-714 @ 96784b7, MIT).
-# Candidate displaces the weakest EVICTABLE resident only when beating it by
-# multiplicative margin (source-pinned 1.10); newborn un-evictable for `dwell`
-# ticks measured from the ADMISSION tick (the row carries no last-use field —
-# the clock law, by construction); terminating fair-turn sweep for cold-start
-# anti-starvation (one never-admitted item per cycle, index order, re-arms
-# only on universe growth); apply-by-identity readout so load count = true
-# set delta. Want-scores are CALLER-SUPPLIED (the suspect_indices house
-# pattern — kv_eviction::score is the natural producer); slot allocation is
-# graph_stable_pool's concern, not re-implemented here. Zero steady-state
-# allocs, deterministic, pure std. Consumers (file their own wiring):
-# riir-ai working sets / PagedKVCache, riir-neuron-db zone_cache. OPT-IN
-# pending first consumer GOAT.
-pool_admission = []
-
-# rate_control (Issue 873 primitive B, 2026-09-22): dual-EWLS effect-size
-# rate controller (Research 581 — mini-AGI `plasticity.py:63-358`, MIT).
-# Closed-form multiplicative nudge exp(gain·tanh((v−T_MID)/width)) with
-# v = min(t_slow, EFFECT·e_slow, EFFECT·e_fast) from two exponentially-
-# weighted least-squares fits kept as 7 running quantities — no window, so
-# no edge-jump artifacts (windowed controllers staircase on rollover; the
-# recovery-envelope arm pins its absence). The deciding quantity is the
-# EFFECT SIZE e = slope/σ_resid (a t-statistic measures watch-time, not
-# progress); asymmetric gains AND widths (up 0.005/0.75 = slow probe, down
-# 0.025/6.0 = magnitude-proportional deterioration response); confirmed
-# regime-jump step (jump > max(4·σ, floor), still > 2·σ next obs → ×2 +
-# fit reset; a one-off spike is discarded). Rolling-origin recenter every
-# 256 ticks — an exact algebraic shift keeping the quadratic sums f32-
-# precise over unbounded runs. Constants PINNED (Issue-033 never-adaptive
-# law); report-first (R135/Bench 047 — gates nothing until evidence volume
-# exists). CONSTRAINT: MIN_WEIGHT (5.0) must stay strictly below the fast
-# fit's steady-state ceiling 1/(1−0.85) = 6.67 — above it the fast arm is
-# gated cold forever and the controller deadlocks at factor 1.0 (found by
-# probe on landing). First consumer A/B: riir-train Plan 416 Phase 2.
-# Zero-alloc observe, deterministic, pure std. OPT-IN pending first
-# consumer GOAT.
-rate_control = []
 
 # escalation_guard (Issue 923, 2026-10-07 / riir-refine Plan 202 R1): the
 # shared serving-escalation guard primitives, extracted ONCE from
@@ -320,15 +221,6 @@ alloc_tracking = []
 # modelless backward-message math, zero deps, zero allocs,
 # zero-cost-unless-invoked — the KARC/kinematic_rollout precedent.
 
-# Stale-residual speculative layer pipelining analysis (Issue 691 /
-# Research 508, arXiv:2608.23841 §6.3): residual-dominance ratios + paper
-# viability bar, accept/rollback threshold gate, KL/top-1 speculative
-# outcome metrics + θ-sweep reduction, and the (C+IO)/max(C,IO) overlap
-# latency model parameterized by bits/weight. Pure modelless analysis over
-# captured activations. OPT-IN pending the Issue 691 POC verdict.
-stale_residual = []
-
-
 # qrr_convergence (Issue 945 / Research 623, arXiv:2610.18174 QRR): the
 # quotient-convergence extraction — P1 per-channel delta-sequence AR(2) mode
 # fitter (ring-buffer, zero-alloc, ridge-repaired; companion roots → (r, ω)),
@@ -341,21 +233,6 @@ stale_residual = []
 # (Issue 939), P6 report-only (issue file). Composes with `gain_cost_halt`
 # (P2 needs both; P1/P3 stand alone).
 qrr_convergence = []
-
-# two_fidelity_bai (Plan 615 / Research 601, arXiv:2606.01708 "Two-Fidelity
-# Best-Action Identification for Stochastic Minimax Tree", NeurIPS 2026):
-# certified two-fidelity BAI for minimax trees — interval minimax backup
-# (fast envelope ∩ time-uniform slow CI) + leader/challenger ε-stopping + a
-# budgeted local-vs-recursive race with latched side-certificates. GOAT gate
-# (plan Phase 2): strict paired win on the unified cost model vs BAI-MCTS
-# (Kaufmann–Koolen 2017) and a negamax-UCT adapter at matched accuracy, PAC
-# empirical error via one-sided Clopper–Pearson, zero-alloc steady state.
-# Pure query-allocation + interval bookkeeping — zero deps (arrayvec already
-# non-optional). OPT-IN and expected to stay opt-in (the default search slot
-# keeps mcts_search; this fills the empty certified-search slot). Phase 1
-# foundations landed T1.1–T1.4 + T1.7; the root race loop (T1.5/T1.6) is in
-# flight.
-two_fidelity_bai = []
 
 # guided_width_rollouts (Issue 895 / Research 590 GRAM re-distill,
 # arXiv:2605.19376; Bench 898 completes Plan 095's pending width-vs-depth
@@ -383,21 +260,6 @@ guided_width_rollouts = ["gain_cost_halt"]
 # (no quality claim). Opt-in.
 guided_width_hodge = ["guided_width_rollouts", "dec_operators"]
 
-# marginal_rewind (Issue 746 Row 2, arXiv:2609.11801 "Thinking with Looped
-# Flows", Eq 18 minus the denoiser): calibrated noise-backtrack for
-# interpolant flow states — transport the CURRENT state to an earlier
-# confidence level s at the EXACT marginal variance (a = s/t, fresh-noise
-# sqrt((1−s)² − (a−s)²); identity a²(1−t)² + (1−s)² − (a−s)² = (1−s)²),
-# no clean-point knowledge needed (the q_sample_step cousin needs x0_hat;
-# renoise_ce perturbs uncalibrated; saddle_escape kicks eps·u by config).
-# γ-dial form: a = clip(1−γΔt), s = a·t — 0 = identity, larger = deeper.
-# Zero-alloc, RNG-free (caller supplies the noise stream — BLAKE3-seeded
-# determinism contracts compose). Opt-in — quality claims gated on the
-# Issue-746 defend-wrong PoC (tests/marginal_rewind_poc.rs: calibrated vs
-# additive-at-equal-budget vs naive vs hard restart on a stuck-attractor
-# synthetic); promotion owner-gated (saddle_escape/525 precedent).
-marginal_rewind = []
-
 # metabolic_gate (Research 550 / riir-ai Plan 585, arXiv:2609.10817 "Tapes
 # Together Strong: The Co-evolution of Computation and Cooperation"):
 # energy-coupled compute gating — the compute-budget family's STOCK axis
@@ -415,40 +277,6 @@ marginal_rewind = []
 # re-gate at Phase 4 before any default promotion (no-default-consumer rule).
 metabolic_gate = []
 
-# regime_probe (Issue 740 / Research 541, arXiv:2604.26841 — UDDMs as
-# associative memories): the predictor-agnostic regime-probe suite — T1
-# per-position conditional entropy of a categorical (max-shift + logsumexp
-# via the shared `simd::logsumexp_parts` kernel factored from
-# breakeven/fidelity::cross_entropy, zero-alloc), T2 two-sample entropy-gap
-# detector (reference vs generated; BLAKE3 artifact), T3 corrupt→renovate→
-# recover basin probe (paper eq 12; `FrozenRenovator` seam shaped like
-# `ugc_schedule::UgcDenoiser`), T4 Gardner capacity LUT (1/γ_c = (1+κ²)Φ(κ)
-# + κφ(κ) inverted once into a OnceLock grid; `basin_radius_bound(γ)` via
-# κ > 2√ρ). Raw-scalar outputs only — latent read → scalar out, the
-# sanctioned bridge direction. Zero new deps (blake3 already non-optional;
-# RNG rides the data_probe-markov `fastrand::with_seed` convention).
-# Opt-in — G1 discriminative validity + G2 bound-holds measured on the
-# constructed memorizer/generalizer pair and a hebbian_kernel_memory
-# consumer (zero training, modelless mandate), G3 bit-determinism, G4
-# zero-alloc scratch protocol: .benchmarks/702_regime_probe_goat.md.
-# Promotion needs the GOAT gates AND a default consumer — not this change.
-regime_probe = []
-
-# entropy_bounded_commit (Issue 917 T1, 2026-10-03): EB-Sampler-class
-# entropy-bounded commitment (Ben-Hamu et al., arXiv:2505.24857, NeurIPS
-# 2025, Algorithm 1 / Eq. 8 — zero novelty claimed; the class source). Sort
-# still-masked candidates by an error proxy (entropy / confidence / margin)
-# and commit the largest prefix with Σ H − max H ≤ γ. Incremental exact
-# residual (one linear scan — the residual is monotone), strict total
-# order (NaN-last, key, index) so the unstable sort is deterministic,
-# partial selection under a per-pass cap, non-finite entropy never commits,
-# singleton floor ⇒ no-stall for any γ ≥ 0 (the incumbent τ threshold can
-# commit nothing). Per-position stats via the shared logsumexp_parts
-# kernel. Zero alloc, zero deps. OPT-IN pending T2/T3 (D2F τ_conf / DDTree
-# width-k / DFlash block commit A/B — G2 NFE at matched quality).
-entropy_bounded_commit = []
-
-
 # leakage_probe (Issue 736 / Research 540; threat model arXiv:2505.12540
 # vec2vec, NeurIPS 2025): modelless attribute-TRANSFER leak score for stored
 # vector stores — defender-side audit across TWO embedding spaces with no
@@ -462,37 +290,6 @@ entropy_bounded_commit = []
 # consumer is riir-neuron-db Issue 614 E2; no GOAT bench claim until that
 # consumer lands (the cond_audit precedent).
 leakage_probe = []
-# lif_graph (Issue 763 / riir-ai Research 379 — the fly-connectome class):
-# signed-graph LIF reservoir, event-driven sparse propagation. Current-based
-# LIF (Shiu et al. Nature 2024 canonical constants: v0=v_rst=−52mV, v_th=−45mV,
-# t_mbr=20ms, tau_syn=5ms, refrac 22 ticks, delay 18 ticks @ dt=0.1ms) on a
-# fixed signed CSR adjacency; exact exponential integration (3 muls per
-# ACTIVE neuron per tick); timing-wheel spike delays; an EXACT-parity active
-# set (quiescence = bitwise fixed point of the leak map — the dense update of
-# a skipped node IS the identity, so event-driven and dense paths produce
-# bit-identical trajectories); Maslov–Sneppen + ER-matched control builders;
-# closed-form ridge readout via `linalg::ridge_solve_direct_f64` (KARC
-# precedent — no training loop, gradient-free by construction). Data-agnostic:
-# callers supply any signed sparse graph; NO connectome datasets ship here
-# (FlyWire/MaleCNS licensing). Per-tick cost O(|active|) node updates +
-# O(Σ out-degree of spikers) — the O(active)-not-O(N²) property that let
-# Shiu et al. simulate a whole fly brain on a laptop. Opt-in — GOAT G1–G4
-# PASS (Bench 760); promotion needs a consumer (the riir-ai per-archetype
-# circuit shard path, Research 379 §7). Zero runtime cost unless invoked.
-lif_graph = []
-# mb_value (Issue 767 / riir-ai Research 380 — the fly wave's online-learning
-# half, distilled from adonis-singh/TMNF-C @ eb6be045 MIT, mechanism after
-# Bennett/Nowotny Nat. Commun. 12:2569 2021): bounded three-factor (dopamine)
-# plasticity value circuit — fixed random sparse projection → top-k KC code →
-# approach-minus-avoid readout; the ONLY weight change is the local rule
-# w ← clamp(w − η·code_active·RPE·compartment_sign, 0, w0). Online ×
-# reward-RPE × context-generalizing × bounded — the quadrant no shipped
-# mechanism covers (ridge/Hebbian = batch, Elo/Beta = context-free, cgsp =
-# prediction error). Value FORMATION feeding external selection (TMNF-C's
-# measured negative: selection from shared codes is near-random). Opt-in.
-mb_value = []
-
-
 
 # sterling_primitives (Issue 672 / Research 491, 2026-08-19): Steerling-8B
 # (arXiv:2608.07594) inference-time distillate — relu_gated_suppression_into
@@ -534,7 +331,6 @@ recirculation = []
 # salience / riir-train Plan 413 tabular arm, both pull-gated).
 successor_density_critic = []
 
-
 # anti_common_mode (Issue 696 T1 / Research 433, arXiv:2608.23664 RVM
 # §C.3): the DT2 dynamic-tracking reward shape as a scalar gate —
 # peak-quantile statistic (mean of the fastest 5%, select_nth_unstable_by
@@ -546,15 +342,6 @@ successor_density_critic = []
 # Opt-in POC — promotion ONLY via the T3 consumer PoC (CLR crowd-panic
 # re-enable); named consumer: tick_swarm_emotions_collective.
 anti_common_mode = []
-
-
-
-# limit_fixture (Issue 580, 2026-08-10): the LIMIT adversarial retrieval fixture
-# from arXiv:2508.21038 §5.2 — a combinatorially dense qrel matrix for stressing
-# single-vector retrieval capacity, plus recall@k and a reference modelless
-# 8-D embedder. Opt-in: a cold-path eval fixture, never linked into production.
-# Consumed by riir-neuron-db to measure ShardIndex / ItemEmbedIndex / Bm25Index.
-limit_fixture = []
 
 # .kpt single-file weight-archive POC (Issue 841 / Research 568 fusion 2, owner
 # call 2026-09-19): nameless positional layer-major archive over packed
@@ -572,13 +359,6 @@ kpt_archive = []
 # issue's consumer-gated mandate: NO default promotion; first candidate
 # consumer is the compiled lane class (riir-rethink .proposals/006).
 ternary_circuit = ["kpt_archive", "katgpt-types/ternary_group_scale"]
-
-# switch_cost (Issue 663, 2026-08-17): SwitchCostTable — directed pairwise
-# switch-difficulty table, the modelless skill-entropy distillation
-# (Research 484 / arXiv:2608.05139). Opt-in per the issue's GOAT-gate
-# discipline: promotion to default requires a riir-ai consumer A/B (F1:
-# SkE-gated preemptive re-estimation vs the coherence-only arm).
-switch_cost = []
 
 # Plan 625 / Research 618 (SplitJEPA, arXiv:2610.12349): matched-pair
 # difference-moment block identification — variant basis (top eigenspace of
@@ -609,23 +389,6 @@ basis_split = []
 # needs the Plan 640 Phase-1 GOAT gate AND a wired consumer (riir-infer
 # Issue 1237 census is the first candidate).
 relevance_core = ["basis_split"]
-
-# sst_certified (Issue 958 / Research 631, arXiv:2610.22293 Subspace Tuning):
-# tail-subspace substrate for weight-delta anatomy + factored-tail shipping —
-# fit_anchor (Gram eigendecomposition on the smaller side), the per-delta
-# protected/free energy split (dense + rank-r factored), the quantization-safe
-# ΔW = U_⊥ C V_⊥ᵀ shipping form with the relative-tolerance certifier, chain
-# composition, and the rotation-invariant anchor digest (re-anchor churn
-# gate). Self-contained; no new deps. OPT-IN per the no-default-consumer rule
-# — promotion needs the GOAT bench + a wired consumer (riir-neuron-db Issue
-# 629 envelope side, riir-ai Issue 1116 merge-admission side; the producer is
-# riir-train Plan 470). Implies subspace_phase_gate + karc_forecaster: the G1
-# battery's brute-force oracle delegates to the former's thin_svd_into and
-# fit_anchor calls the latter's jacobi_eigen — a consumer forwarding
-# sst_project WITHOUT katgpt-core defaults would otherwise hit E0433 on both
-# (the basis_split precedent).
-sst_project = []
-
 
 # sigmoid_calibration (Issue 810, 2026-09-16): Platt-style calibrated
 # sigmoid gate — the missing modelless half for every decision/confidence
@@ -673,67 +436,6 @@ sigmoid_calibration = []
 # no-default-consumer rule (margin_gate precedent) — the candidate consumer
 # is the Proposal 014 Phase-1 engine's abstain arm (owner-gated).
 distance_abstain = []
-
-# soft_read (Issue 985, 2026-11-06, from Research 656 / arXiv:2610.21375
-# Memorilla): sigmoid-gated query-conditioned fixed-K soft read with
-# deterministic slot banks — the modelless floor form of Memorilla's
-# memory-as-modality read. FPS or seeded-orthonormal slots (BLAKE3(store)-
-# keyed, full recompute on append — never incremental); conditioned heads
-# q_k = normalize(z_q + β_k·⟨z_q,d_k⟩·d_k); gates σ(⟨q_k,z_i⟩/τ + b_k);
-# NORMALIZED read M_k = Σg·z/(Σg+ε), ε=1e-6 (gated weighted AVERAGE —
-# bounded by the longest stored row; flat-cost-in-N). The aggregate is
-# LOCAL-ONLY (Issue 940 decision recorded at the code site — never commit/
-# sync without pinning the fold at that point).
-# ⚠ MEASURED NEGATIVE (2026-11-06, bench_985 amended GOAT cell): the
-# preregistered bar (≥ hard top-16 AND > empty floor) FAILED — soft16
-# loses to hard16 at every non-trivial level; the noise store BEATS the
-# real store on the deep-level metric; W1 soft AURC worse than score-only.
-# Mechanism: FPS anchors spread to the store's outskirts — deterministic
-# placement does not put slots at the interior rows the conditioning
-# needs. Distinct slots without LEARNED placement do not suffice (the
-# paper's slots are trained). Grade struck; feature stays opt-in for
-# replication; bench_985 is the report-only instrument. The TRAINED lane
-# (riir-train Plan 488 R1) is NOT indicted — its bar compares to hard
-# top-16, the standing champion. OPT-IN; the CorpusDistanceGate second
-# signal (soft_read::distance_soft) is replication code, NOT a consumer
-# landing.
-soft_read = []
-
-# exact_mass_admit (Issue 879 / Research 584, 2026-09-24): the MAttr
-# (arXiv:2609.25518 "Matryoshka attribution") budget-primitive family — two
-# modules, one feature. (1) `exact_mass_admit`: the calibrated-mass
-# "sigmoid top-k" — bisect τ until Σσ((s−τ)/T) = k, emit the soft mask
-# mᵢ = σ((sᵢ−τ)/T); sum-to-k, shift-invariant, nested-in-k, zero-alloc
-# (`exact_mass_admit_into` out-param form). The workspace shipped NO
-# exact-cardinality soft selection before (entropic_tilt = KL budget on
-# softmax advantages; set_admission = greedy DPP; argtopk / block_topk /
-# gate_sigmoid_topk = hard cut, uncalibrated mass — the naming split vs
-# gate_sigmoid_topk is load-bearing, one token apart and opposite mass
-# semantics). (2) `log_frontier`: the modelless extraction of upstream
-# `schedules.py::AdaptiveLogK` (not in the paper text) — a log-space budget
-# ceiling moved by ±lr sign steps against a scalar accuracy target with a
-# probe cadence; the k-supervision dial for DensityBudget ladders /
-# thermal_lod tier elbows / the riir-clippy Issue 133 rule_embed lane.
-# Offline/calibration-tier posture — NOT a hot-path top-k replacement; Bench
-# 884 records the cost honestly (T4: promotion needs a measured consumer
-# gain, none assumed). Distilled from published math only — the upstream
-# repo carries no license. Zero deps, zero allocs, wasm32-clean. OPT-IN per
-# the no-default-consumer rule.
-exact_mass_admit = []
-
-# act_channel_moments (Issue 886 P0 / Research 588 AWQ+imatrix, 2026-09-25):
-# the activation-diagonal collector. `ActChannelMoments`: streaming
-# per-input-channel {Σ|x|, Σx²} (f64) + count per linear layer (per-layer
-# widths), observe/observe_batch alloc-free (G4, Bench 896's counting
-# allocator); `freeze()` → `ActChannelDiagonal` {mean|x| (AWQ s_X), E[x²]
-# (imatrix weight)} with a BLAKE3 commitment over a canonical LE image
-# (to_bytes/from_bytes verify; the StaticCalTable commit family, spelled
-# platform-independently). Same offline tapped forward as the 883 pass,
-# different tap points (linear INPUTS, not K/V outputs). Consumer:
-# katgpt-types `act_aware_fit` (plain &[f32] — no reverse dep). Zero new
-# deps (blake3 already non-optional). OPT-IN per the no-default-consumer
-# rule.
-act_channel_moments = []
 # act_aware_fit (Issue 886 P1): forwards katgpt-types' activation-aware
 # group-scale fit so Bench 896 can run collector → fit end to end. OPT-IN.
 act_aware_fit = ["katgpt-types/act_aware_fit", "ternary_group_scale"]
@@ -754,30 +456,6 @@ act_aware_fit = ["katgpt-types/act_aware_fit", "ternary_group_scale"]
 # ssmax_temperature (the socket) + tiled_attention (the kernel). OPT-IN.
 attention_snr = ["tiled_attention"]
 
-# row_logit_floor (Issue 882 P2 / Research 586, 2026-09-25): row-relative,
-# sink-exempt logit floor l̃ = max(l, m_r − w) (m_r = non-sink row max, so a
-# FLOOR not a cap) bounding every non-sink logit to [m_r − w, m_r]; a
-# symmetric b-bit LogitCodec over that domain (step w/(2^b − 2), masked keys
-# → MASKED) with a 2^b-entry exp LUT softmax; the closed-form envelope
-# (floor TV ≤ A/(1+A), A = n_floored·e^{−w}; code |p̃/p − 1| ≤ e^{2h} − 1);
-# min_width_for_tv = ln(n/ε), the row-independent width that GUARANTEES a
-# floor budget; RangeEma (the issue's w_h, raw-row range EMA). Sinks and −∞
-# are exempt by construction (traps 3 + the unmask trap). Pure, no deps.
-# OPT-IN.
-row_logit_floor = []
-
-# canonical_context (Issue 882 P4 rider (a) / Research 586, 2026-09-25):
-# canonical context assembly for oracle-anchored evals — sort retrieved /
-# context items by a stable content key (BLAKE3 digest via content_key, or
-# a caller Ord key) with an index tie-break, or score-descending
-# (float_order::desc, NaN last) with a content-key tie-break, so an
-# order-sensitive scorer's permutation spread is 0 BY CONSTRUCTION. Total
-# order ⇒ sort_unstable_by yields a unique sequence, in place (0 allocs);
-# returns the adjacent-tie count (ties == 0 ⇒ invariance needs no content
-# assumption). Makes position bias CONSTANT, does not remove it. Zero new
-# deps (blake3 already non-optional). OPT-IN; Bench 897 G1a.
-canonical_context = []
-
 # habituation_filter (riir-ai Issue 1006 T1 / Research 586, 2026-09-25): the
 # subtract arm of the attention-noise-control family transplanted from the
 # score axis to the TIME axis — habituation, respond to CHANGES not
@@ -796,33 +474,6 @@ canonical_context = []
 # state, zero alloc by construction. OPT-IN per the no-default-consumer
 # rule.
 habituation_filter = []
-
-# ladder_gate (Issue 887 / Research 589, arXiv:2609.19717 ATC, 2026-09-25):
-# streak-gated difficulty-ladder advancement + corrective backtracking FSM —
-# advance iff held-out accuracy ≥ τ for m consecutive evals (any sub-τ resets;
-# dwell dominance: (0.9,5) > (0.98,1) > (0.9,1), pinned as an ordering test),
-# and at the completing eval re-probe every passed stage — a regression
-# retreats to the SHALLOWEST failing stage (argmin). The probe-free on_eval
-# path is the paper's collapse class (structurally cannot red — pinned as a
-# negative control); malformed probe slices fail closed to stage 1. λ
-# rehearsal_frac is consumer-facing (the trainer's preventive mix; the gate
-# detects decay, it cannot prevent it). Zero deps, zero alloc, #[repr(u8)]
-# actions. Consumers wire later (riir-clippy staging is doctrine-gated on
-# Issue 102's fade clock; riir-reflex cal cadence + riir-ai CGSP are config
-# consumers). OPT-IN — no production consumer yet; promotion waits on the
-# first consumer's GOAT (the 873/874/875 precedent).
-ladder_gate = []
-
-# chance_puct (Issue 892 T3, 2026-09-25): chance-node PUCT for single-player
-# stochastic games — the moka trick (Bench 205) transplanted: sigmoid prior
-# (never softmax) pruned to top_k, sigmoid-squashed value leaf (NO sign flip),
-# chance nodes sampled ∝ p from a caller-seeded fastrand::Rng, most-visited
-# root, arena + scratch reused (0 allocs in the search loop on a heap-free
-# game). Consumer: examples/common/tetris_puct.rs (tetris_08_puct_goat).
-# Bench 892: G1/G2/G4 PASS; G3 beats depth-2 exhaustive at garbage 19@75
-# (n=60 survival 21 → 30 at b1600), ties elsewhere, 5–150× latency. OPT-IN —
-# sole consumer is an example; promotion is Issue 892 T6's call.
-chance_puct = []
 
 # template_decode (Plan 607 T2, 2026-09-23): bounded template decode over
 # CLOSED sentence grammars — a table of literal/slot templates with closed
@@ -865,29 +516,6 @@ decision_wire = []
 # rides the GOAT gate.
 extraction_wire = []
 
-
-# calibration_staleness (Issue 841 §B-3, 2026-09-19): the freeze/thaw seam's
-# missing invalidation rule. A calibration head — a Platt (T, b) pair, a
-# per-head attention scale table, a conformal residual pool — is fitted
-# against ONE set of weights, and the modelless mandate's first permitted
-# mutation is swapping a frozen snapshot. Nothing in the stack noticed: every
-# such head returns a bare f32, so a stale one yields a CONFIDENT WRONG number
-# rather than a NaN or an error. `SnapshotBound<T>` binds a head to the
-# `SnapshotId { version, commitment }` it was fitted under and returns None +
-# one loud warning per binding once that identity moves. None, never a default
-# — a cold start has no fitted claim to be wrong about and a stale head does,
-# so the caller decides refit-vs-abstain (the CalibratedPolicy::fell_back
-# precedent). Predicate generalised from DefaultMpiRouterSnapshotHook::
-# cache_valid, keeping both of its rules: generation 0 is never fresh (the
-# unwired call site is the one this exists for, so refusal must be the
-# default), and the commitment is re-checked under a held generation to catch
-# a swap that did not bump — reported as its own verdict, because that repair
-# is a broken bump site and not a refit. Zero-alloc on both paths, no new
-# deps, wasm-clean. OPT-IN per the no-default-consumer rule; the named seams
-# awaiting wiring are FuncAttnSnapshotStore::swap, StaticCalTable::get_scale,
-# CalibratedVerifier::verify_embedding and ConformalIntervalCalibrator.
-calibration_staleness = []
-
 # legal_token_set (Issue 841, the grammar-forced vocabulary-projection skip):
 # the seam between a structural pruner that KNOWS its legal continuation set
 # and a consumer that asks it one token at a time. Every validity consumer in
@@ -911,20 +539,6 @@ calibration_staleness = []
 # worst case faster, index memory measured) — this crate's own default stays
 # `[]`, the house pattern the `lodestar` row already follows.
 legal_token_set = []
-
-
-# rls_depth_mem (Plan 630, 2026-10-21): exact-online recursive least-squares
-# associative memory — the paper's RLS write (κ = Pk̃/(λ+k̃ᵀPk̃), u = v−Mk̃,
-# M += uκᵀ, symmetric-by-construction P downdate), M-only unwind + P-triangle
-# restore via the (u,κ,tri) journal, WindowedReader over a frozen base, and
-# the G1 gate: after N observations the online state equals the batch
-# DECAYED-ridge solution (ridge_solve_direct_f64 over the same λ-weighted
-# window — the ridge term DECAYS as λ^N/α, NOT fixed 1/α). GOAT G1–G4 ALL
-# PASS (G1 dev 9.4e-7, G2 1.17× delta-rule p50 interleaved, G4 0 allocs, E4
-# ordering replicates) — STAYS OPT-IN pending a real consumer (Feature Flag
-# Discipline: gates alone do not promote); fixed schedules α=1.0 λ=0.99
-# (Research 629 E6).
-rls_depth_mem = []
 
 default = ["grafts", "roofline_cost", "octree_ctc", "sector_projection", "temporal_deriv", "sync_bank", "bom_sampling", "personality_composition", "depth_invariance", "spectral_differentiation", "arg_protocol", "closure_instrument", "committed_field_blend", "tropical_algebra", "zone_density_routing", "cognitive_architecture_root", "ptg_functor_edges", "chunked_content_store"]  # +fitted_v_reconstruct (Issue 883 P3 PROMOTED 2026-10-05, riir-infer Issue 013 T4 / Bench 017): the pre-registered window-edge rule fired — the fused deferred-restore lever landed the model-bound read-path cost at 1.050×/1.123× @4097 (≤ 1.20 bar; naive was 3.887×, eager anchor reproduced in-session) and 1.020×/1.053× @1025; λ0/all-miss bitwise, regrouping class 8.0e-5, G1 0-flips record stands, 50.0% bytes/token re-confirmed. Default-on = compile availability of the primitive (V-cache halving by reconstruction); zero runtime cost unless a consumer selects VReadPath::Reconstruct — the default read path stays the bitwise FullCache kill switch. Full verdict at the feature-def comment; revert = one line + the README count.  # Phase 33 (2026-09-15, Issue 782 / Bench 765): +slt_sweep — the noise-sweep λ̂ estimator (the slt module's measurement half): deterministic Gaussian direction stream + scale ladder + per-scale shell-cancelling log-log CDF-slope fit; median across scales. GOAT G1–G4 ALL PASS: RRR tube anchor −1.1%, star-body bias documented (−18% at d≥4, +1..3% at d≤2), ReLU-toy local cone exponent 2.77 stable vs d/2=10.5 (singularity decisively seen; tempered-global 0.526 recorded as the local≠global boundary), bit-identical under seed, 0 allocs release-verified; feasible domain λ ≲ 3 — the singular regime. Pure modelless math, zero deps — the BMR precedent.  # Phase 31 (2026-09-12, Plans 596+597): +slice_tca +bmr — PROMOTED (GOAT G1–G4 ALL PASS, Benches 714+715). sliceTCA: modelless slice-rank decomposition (three single-class truncated-SVD factorizations + sigmoid covariability classifier + deterministic ALS demixer w/ HOSVD init + invariance canonicalization; joint 18.4× vs both naive floors on mixed-class [64,128,32]; BLAKE3 determinism pinned; 0 allocs; Tucker's first in-tree consumer). bmr: Bayesian Model Reduction + EFE-over-models (closed-form Dirichlet log-evidence vs 7.1e-14 exact oracle; sparse-Δ predictive posterior 513× vs naive, 1.92µs/action; three-ball ablation 64/64 discovery vs 0/64 random; 0 allocs; shared special_fn ln_gamma substrate dedupes best_belief). Both pure modelless math, zero new deps, zero-cost-unless-invoked — the KARC/kinematic_rollout precedent. # Phase 32 (2026-09-15, Issue 781 / Bench 764): +slt — singular learning theory selection math (RLCT λ(r) = r(a+b−r)/2, WBIC, free energy, λ/n Bayes gap, pairwise sigmoid WBIC weights, the BIC gauge over-penalty). GOAT G1–G4 + UQ floor ALL PASS: planted-rank recovery (WBIC r*, raw loss r_max, naive BIC over-penalized at the marginal direction), floor gate bayes 0.598 vs floor 0.604 CRPS at equal coverage, sub-µs O(k) selection, 0 allocs. Pure f64 closed-form, zero deps — the BMR precedent. λ is a freeze/consolidation-seam scalar, never a per-tick signal. # Phase 30 (2026-09-10, Plan 590 T4.1 / Plan 581 T3): +hmm_homeostasis — PROMOTED (owner call). Evidence chain: Bench 704 G1-G4 (primitive) + riir-ai Bench 904/905 (engine runtime + composed behavior: setpoint reach 1.000 vs 0.12-0.17, FearBlend::Max) + riir-ai Bench 907 (PRODUCTION tick path — the ForagerSwarmSystem wander tier, decide 29.7 ns, 100% reach vs 0% walk; renumbered from a 906 collision, first holder keeps). Pure modelless backward-message math, zero deps, zero allocs, zero-cost-unless-invoked. # Phase 29 (2026-09-04, riir-ai Issue 867 T1.3): -similarity_inference — DEMOTED to opt-in per promote-if-demote-loser: 24 days DEFAULT-ON (2026-08-11..2026-09-03, Bench 579 G1-G8 ALL PASS) with ZERO consumers workspace-wide (quarterly goat-audit, coordinator-verified — symbol grep hits only katgpt-core's own lib.rs re-export + module files). The documented compose partner latent_cce_moderator (riir-engine, DEFAULT-ON) enables katgpt-rs/cce_moderator but never this feature — the exogenous CCE half is wired, the endogenous inference half is not. Wire candidates (civ social emergence / moderator Gamma_0 composition / ruliology arena) are all gameplay-emergence changes on production default surfaces = owner calls per the CLR precedent, not delegated perf/sec. One-line reversible; the 23 module tests move to --features similarity_inference. # Phase 28 (2026-08-26, Plan 578 / Bench 680): +kinematic_rollout — the modelless core of LDR (arXiv:2608.09926): FD kinematic state (order ladder 0-3), O(1) Newton-backward closed-form rollout EXACT on degree <= 3 motion (ID-OOD gap == 0 bit-exact on the analytic family, both paper range sets), looming TTC, regime predicates, residual-surprise events with restitution, two-body intercept, UQ horizon (RANK-ONLY verdict vs the conformal floor — k* ordering claim; parabola BeatsFloor CRPS 0.10, uniform/white lose 1.08x at h=1, the documented sqrt(2)sigma shared floor). GOAT G1 exactness fixtures + multi-seed determinism, G2 4.6ns single-target extrapolate (d=4,k=100, <10ns gate), G3 default build bit-identical (1917 lib tests unchanged), G4 0 allocs. Pure f32 math, zero deps. The KARC precedent. # Phase 27 (2026-08-25): +rating (Issue 686, Bench 675): Elo + PL rating primitives promoted from FOUR in-stack copies (katgpt-pruners arena EloCalculator, katgpt-pruners proof lambda_to_elo, riir-ai riir-games ruliology ParadigmRanking, riir-clippy src/elo.rs) -- all four delegate here, every delegation bit-identical (GOAT G1: core 9 fixtures + consumer suites count-identical unchanged; G4 alloc-free pure arithmetic; promotion axis DRY 4->1). # Phase 26 (2026-08-11): +similarity_inference (Plan 526 promotion, Bench 579): G1-G8 GOAT ALL PASS -- G1 closed-form reproduction (rel_err<1e-5), G2 emergent cooperation (100% vs 0%), G3 no-regression, G4 alloc-free (16 ns/call), G5 indirect inference (100% vs 0%, zero-shot cooperation from third-party observation -- the Super-GOAT-capability subset), G6 crowd-scale (24 ns/update), G7 UQ floor (Brier 0.0012 vs 0.1458), G8 PD threshold 0.500+/-0.001. Pure modelless closed-form. Full record at the feature-def comment (Plan 526 / Research 471 / arXiv:2608.03958).  # Phase 24b (2026-08-06): +clr_weighted_set_attention (Plan 570 Phase 3 promotion, Issue 575 PoC): G1 uniform==plain bit-identical, G2 latency ratio 1.00x, G4 0 allocs/100 calls, G8a CLR reliability identification 17.6% vs plain SA 8.9% (+8.7pp >=5pp target), G8b aggregate amplification 3.88x (>=2x target) -- closes set_attention G8 collective-inference failure (Bench 354 update). Full record at the feature-def comment (Plan 570 / Research 469).  # Phase 25 (2026-08-07): +phase_separation (Plan 571 promotion). G1+G2+G3+G4 GOAT gate ALL PASS (bench_571_phase_separation_goat): G1 8 lib unit tests; G2 phase_separation_sorted 7947ns/call @ N=1000 (<10us target) + O(N log N) scaling 12.49x; G3 1845->1853 (+8 new, 0 regressions); G4 0 allocs/1000 calls @ N=1000. Pure modelless (closed-form modular arithmetic + sigmoid + dot-product). Zero runtime cost unless invoked. LRC coverage guarantee (proven N<=7).  # Phase 24 (2026-07-25): +hebbian_kernel_memory (Plan 559 Phase 3 promotion). G1+G2+G3+G4 GOAT gate ALL PASS (bench_559_hebbian_kernel_memory_goat, commit 355dce44f): G1 γ_min=25.11>0 + 18 unit tests + interpolation err 8.33e-5<1e-3; G2 two-regime (HLA 97ns/query; shard 44.8µs/fact construction + 5.1µs/query forward); G3 1814 lib tests + --all-features clean; G4 0 allocs/100 calls on forward_into + retrieval_scores_into. G5 Super-GOAT quality axis PASS (Bench 462 riir-neuron-db, 2026-07-25): Constructed=GD=1.000 edit_score at 2/5/10% edits vs Frozen 0.000 efficacy — three-competitor defend-wrong PoC. Honest caveat: easy-capacity regime (m·d=32768 vs F·log(F)≈896, ~36× headroom); harder regime (smaller m, structured values) remains unproven but is non-blocking (production shards operate in easy regime by design). Pure modelless (closed-form Gaussian features + ridge-whitened least squares + optional ALS). Zero runtime cost unless constructed. Layer split (feature-gate-audit Defense 3): this primitive is the generic IP-free open half; the IP-bearing private bridge `hebbian_fact_store` in riir-neuron-db STAYS opt-in (shard-specific value table source + BLAKE3-committed audit sidecar).  # Phase 23 (2026-07-24): +hope_capacity (Plan 469 Phase 4 T4.6 promotion). G1+G2+G3+G4 GOAT gate ALL PASS (bench_469_hope_kernel_goat, commit bdd403d2): G1 correctness sanity (4 invariants: K(1,0)=0.5, scale invariance, Cauchy-Schwarz, s*>0); G2 latency 9 kernels at D=8 HLA scale, mean over 10000x256 calls (relu_self_kernel 0.32ns, optimal_rank1_parent_into_scratch 253.77ns, hope_greedy_select(32) 5.86ns - all under target by 10-160x); G3 no-regression (1766 default + 30 HOPE tests, zero regression); G4 alloc-free (CountingAllocator, 9 kernels x 100 calls = 0 allocs after T4.1 refactor fixed compute_alignment_objective returning owned Vec<f32>). Pure modelless (erf approximation + rank-2 closed-form eigendecomp + arithmetic). Zero runtime cost unless invoked. Open primitive layer of the HOPE Super-GOAT (riir-neuron-db Plan 321 integrates into ShardCompactor to fix AM single-query rank-1 collapse, Issue 001). Pattern: manifold_bandit P370 / ac_prefix P313 / poincare_navigator P449 / karc_forecaster Phase 22.  # Phase 22 (2026-07-21): +karc_forecaster (Plan 308 promotion, Issue 186 Path D3 split-config gate). Promoted under the split-config G1 gate contract (.benchmarks/308_karc_goat.md §Phase 5.3): NRMSE PASS at K=8/M=8/R=2 λ=5e-2 (9.43e-4 ≤ 1e-3) + 2 more R=2 configs (K=10/M=8/R/2 λ=5e-2 8.83e-4, λ=1e-1 7.86e-4); threshold PASS at K=8/M=24/R=1 λ=5e-3 (8.16 LT ≥ 8 LT). Both passing configs sit at the same K=8 delay length. The compound gate (both legs in ONE config) is structurally infeasible — NRMSE requires R=2 (cross-coordinate coupling for double-scroll v1-v2-i nonlinearity), threshold requires M≥24 (basis capacity for long rollout), R=2 × M=24 → d_h ≥ 166_752 (Gram ≈ 222 GB). Phase 5.3 closed the last escape hatch by showing R=1 has a hard NRMSE floor at ~5e-3 regardless of λ. Analogous to Plan 306 G4 re-spec (structurally-impossible relative gate → absolute-latency gate) and ac_prefix modelless-unblock promotion (Plan 313). NOT a bar-lowering — both legs still pass at original targets (≤1e-3 NRMSE, ≥8 LT threshold); only the "same config" constraint is relaxed because it is structurally infeasible. G2/G3/G4 unchanged: 381 ns/call forecast, 0 alloc, bit-reproducible Wout. Pure modelless (delay-embedding × Chebyshev basis × closed-form ridge readout). Zero runtime cost unless a caller constructs a KarcForecaster.  # Phase 21 (2026-07-20): +conformal_predictive_intervals (Plan 468 promotion). Plan 340 T1.14 deferred promotion pending a runtime consumer that demonstrably beats its simpler heuristic counterpart. Two consumers PASSed: Bench 564 (MCTS collapse) + Bench 565 (Salience Tri-Gate, dF1=+0.3145 at 6.3x gate margin, dFP=-0.8155). Plan 513 width-definition fix vindicated the G3 PASS bit-identically. Two consumers FAILED (Bench 562 curiosity, Bench 563 sleep-time) -- the Cargo.toml language required only one PASS, two landed. Primitive-level G1-G4 already PASSed (Bench 340): coverage [0.9445, 0.9493], interval_into H=1 642ns, 0 allocs, bit-reproducible. Pure modelless. Zero runtime cost unless invoked. Pattern matches tilr_invariant_subspace / manifold_erasure / ane_fused_chain / poincare_navigator.  # Phase 20 (2026-07-18): +causal_identification (Plan 457 Phase 5 promotion). Cakiqi-Little syntactic causal ID on ADMGs — pure modelless graph rewriting (recursive Shpitser-Pearl ID with bidirected confounder support). Plan 457 Phase 2 GOAT G1+G2+G3+G4 ALL PASS (G4 closed 2026-07-18 by Issue 183 / Benchmark 465: Scratch refactor cut per-call allocs 284→198 (-30%) + latency 8.26→6.07 µs (-27%) on 32-node scenario; remaining graph-construction allocs out of G4 scope). Plan 457 Phase 4 T4.5 synthetic Consumer A bench (.benchmarks/464_causal_id_consumer_a_synthetic.md): 71.7% non-trivial Ok rate (43/60) on a 100-node game-world KG with 3 faction confounder cliques, 43 actionable interventional signatures S1 (Canvas FlowGraph reachability) cannot derive. Plan 457 §T4.7 promotion gate PASS on Consumer A (OR criterion — Consumer B T4.6 sleep-cycle remains BLOCKED on real-trace capture but does not block promotion). Offline-only (8.40µs/32-node identify is well outside 20Hz tick). Pure modelless — no training, no learned params. blake3 + arrayvec already non-optional. Zero runtime cost unless invoked.  # Phase 19b (2026-07-18): +chunked_content_store promotion fix-up. The bench file (.benchmarks/262_chunked_content_store_goat.md) claimed promotion was done but Cargo.toml was never updated — this lands it. G1-G7 ALL PASS (dedup 8.47×, CDC 1.35%, inclusion proof <2µs, tamper 10000/10000). Pure modelless + zero-cost-unless-invoked.  # Phase 19 (2026-07-18): +poincare_navigator (Plan 449 Phase 3 promotion). Poincaré Adapter — closed-form latent navigation primitive distilled from arXiv:2607.14228 (SeeSE3, Chen et al. DeepMind). G1-G7 GOAT gate ALL PASS. G2 passes spec threshold (adapter R²=0.71 > 0.5) but does NOT strictly dominate linear-only ridge (R²=0.93) — primitive load-bearing value is the closed-form inverse navigation (G3=perfect Hit@0.3=1.000) + frozen Pod commitment pattern, neither depends on G2 strict-domination. Pure modelless (closed-form PCA + ridge + SVD). Zero runtime cost unless invoked. Promotion follows codebase pattern (manifold_bandit P370 G2 FAIL but default-on; set_attention P354 G8 FAIL but default-on; ac_prefix P313 modelless unblock). See .benchmarks/449_poincare_goat.md.  # Phase 18 (2026-07-14): +ane_fused_chain (Plan 439 Phase 2 GOAT G1-G5 ALL PASS). ANE Fused-Chain Cost Model -- dependency-aware overlap prediction distilled from GTSim (arXiv:2607.11262 §7.1). Extends Plan 379 single-op ane_estimate with ane_fused_estimate: models eliminated intermediate DRAM traffic (when intermediates fit the 2 MiB ANE working set) + single dispatch floor (fused chain pays 0.23 ms once, not N times). G1 PASS (Conv->ReLU fits + GEMM->Bias exceeds, combined memory+dispatch bound -- see plan deviation note), G2 PASS (3 chain classes route correctly), G3 PASS (single-op parity 1e-9 + Plan 379 23/23 no regression), G4 PASS (83 ns / 8-op chain, 12x under 1 us target), G4-alloc PASS (0/1000), G5 PASS (default + opt-in + --all-features clean). Pure modelless arithmetic. Struct sizes: AneFusedCost=80B, AneDataDep=24B (both Copy). Implies ane_roofline (already default). Zero runtime cost unless ane_fused_estimate is invoked. See bench_439_ane_fused_goat.  # Phase 17 (2026-07-12): +smooth_min_similarity (Issue 041 T6 consumer GOAT PASS). Smooth-Min Soft Similarity — modelless latent-space utility for fuzzy multi-token retrieval. PoC GOAT: +12pp recall@5, ~0ns overhead. Consumer GOAT (T6 SmoothMinAligned): recall@5 = 1.000 vs Cosine 0.495 (+50.5pp) on position-aligned retrieval. Pure modelless (arithmetic on pre-computed cosines, zero deps). Zero runtime cost unless called.  # Phase 16 (2026-07-09): +mag_mining (Plan 418 Phase 2 GOAT G1-G6 ALL PASS). MAG — Mining via Activation Geometry. Unsupervised direction mining from prefix-induced activation shifts using the model's own verdict y_M as the label. The missing acquisition step for the direction-vector ecosystem: today every direction is designer-authored (P309) or supervised-extracted (P162). MAG mines them unsupervised. G2 (the headline kill-it gate) passes: contrast direction from self-labeled classes achieves LOO accuracy 0.925@sigma=1.5 + 0.810@sigma=3.0. G4: MAG class-conditional transfer Top-1 0.720 vs raw cosine 0.220 (3.3x). Phase 2 added mine_direction_into + transfer_score_into zero-alloc hot-path variants. G6 latency all 10-30x headroom. Pure modelless (mean-difference + cosine + BLAKE3). See .benchmarks/418_mag_goat.md.  # Phase 15 (2026-07-09): +region_subspace_steering (Plan 416 Phase 4 GOAT G1+G2+G3+G4+G5 ALL PASS). The region-conditioned generalization of Plan 412: K regions, each with a centroid + local R-dim factor-analyzer subspace. Two-mode steering (centroid interpolation + local offset) + per-region sigmoid membership gates (reformulated from softmax per AGENTS.md). At degenerate K=1,mu=0,W=I bit-identical to Plan 412 (0 mismatches / 800 comparisons). Pure modelless (closed-form: sigmoid + SAXPY + RxR Gauss-Jordan inverse). Coexists with Plan 412. See tests/bench_416_region_subspace_goat.rs.  # Phase 14 (2026-07-08): +subspace_steering (Plan 412 Phase 5 GOAT G1+G3+G4+G5 ALL PASS). The k-dim generalization of Plan 309 LatentSteeringVector. At K=1 bit-identical (0 mismatches / 800 comparisons); at K>=2 manifold walking. Pure modelless (SAXPY + Gram-Schmidt). Phase 3 finding: Newton-Schulz DIVERGES on non-square K<D -> Gram-Schmidt. Zero runtime cost unless constructed. Coexists with Plan 309.  # Phase 13 (2026-07-07): +ssmax_temperature (Plan 411 Phase 5 GOAT G1+G2+G3+G4+G5 ALL PASS). Pure modelless (closed-form s_L.log(N).s rescale). Zero runtime cost unless invoked (ParallaxConfig.ssmax defaults None; ssmax_none_is_bit_identical_to_base test verifies zero default-behavior change). See .benchmarks/411_ssmax_goldshare_goat.md.  # Phase 11 (2026-07-07): +product_key_memory.  # Phase 12 (2026-07-07): +linking_fold_fold (Plan 410 T4.4 Option C: hot-path fold ships default-on; cold-path detector stays opt-in as linking_fold_detector).  # product_key_memory DEFAULT-ON (Plan 408 Phase 3 GOAT, 2026-07-07): G1 latency 1670× speedup (PKM p50 17.5µs vs O(N) brute-force p50 29.2ms at SQRT_N=1000/N=10⁶ slots, D_K=64, K=8; target ≥100×), G2 top-k Jaccard 1.0000 vs brute-force (50 queries; Phase 2 unit test 1000-query mean Jaccard ≥0.95), G3 IDW centroid-ness PASS (Dot intra-cluster rate 0.000 vs IDW 1.000 — IDW attracts to near low-magnitude cluster, Dot distracted by high-magnitude clusters), G4 0 allocs/1000 steady-state query_into calls (CountingAllocator). Pure modelless (FwPKM's GD half forbidden per constraint #1, replaced by shipped δ-rule Plan 053). Retrieval stack: Raven O(1) / Engram O(1)-hash / δ-Mem O(r) / PKM O(√N) — four distinct complexity classes. See .benchmarks/408_pkm_goat.md. Zero runtime cost unless a caller constructs ProductKeyMemory.  # Phase 10 (2026-07-04): +cce_moderator/llmexec_guard/ssd_block/salience_tri_gate.  # ane_roofline DEFAULT-ON (Plan 379 Phase 2 GOAT, 2026-07-04): G1-G5 all PASS -- G1 5/5 routing verdicts match Bryngelson ch.11 + cross-chip + family roundtrip, G2 <1us, G2-alloc 0, G4 struct sizes 48/40/32B. Pure modelless. Zero runtime cost unless invoked.  # local_branch_routing DEFAULT-ON (Plan 377 Phase 3, 2026-07-04): G1 22/22 unit tests, G2 route_argmax 51.1ns + route_sampled 69.1ns at K=3 D=64 (<1µs target, 14-20× headroom), G3 K=1 bit-identical, G4 0 allocs/100 calls (construction = 1 one-time Box<[f32]>), G5 modelless ([] deps), G6 sigmoid-not-softmax (Logistic(0, β) noise has CDF sigmoid(x/β); no exp in sampling path). PoC +9pp to +26pp quality gain across 5 noise cells. Set-attention variant adds zero modelless value (±1pp) → riir-train follow-up.  # ptg_functor_edges DEFAULT-ON (Issue 040, 2026-07-04): G1 correctness 6/6 sub-checks (high-coherence ≈ state+dir, low-coherence ≈ identity, determinism, threshold gate=0.5, FunctorPtg preserves inner commitment, wire-format byte-identical), G2 apply_functor_edge_into 28.5ns at D=64 (target <200ns, 7× headroom), G2-alloc 0 allocs/1000 calls, G3 default + --all-features + --no-default clean, G4 size_of::<FunctorEdgeParams>==44 bytes (no heap indirection), G5/G6 pure modelless (closed-form cosine + sigmoid + SAXPY). Wire-format safe: FunctorPtg composite leaves PtgEdge unchanged — T1 audit found postcard #[serde(default)] does NOT work for missing trailing fields ("Hit end of buffer"), so the composite approach is mandatory. 17 unit tests.  # cognitive_architecture_root DEFAULT-ON (Issue 039, 2026-07-04): G1 spec-match 13/13 + bit-flip every input; G1-avalanche min 120/256 avg 126/256 (BLAKE3 ~128, floor 96); G2 from_parts 208ns + verify 208ns (<500ns); G2-alloc 0/1000; G3 --all-features + --no-default clean; G4 size_of==32. Pure modelless. velocity_field_ensemble DEFAULT-ON (Plan 376 Phase 3, 2026-07-04): G1 mechanics 9/9 (η recovery <1e-4), G2 cross-domain 3/3 metrics (3.5× MSE reduction over single-best in related-sources regime; honest PoC with unrelated-sources null), G3 0 allocs + all-features/no-default clean, G4 fit_into 6.27µs<50µs + eval_into 21ns<200ns + eval_batch(1000) 20µs<5ms. Pure modelless (closed-form ridge_solve_direct_f32, same P×P Cholesky as KARC; no training, no softmax). Includes optimal-diffusion SDE integrator (paper Algorithm 1) as decoupled utility.  # qmc_sampling DEFAULT-ON (Plan 367 Phase 5, 2026-07-03): G1 chi-square marginal exactness PASS all 3 sources (Lattice 1.17%, Stratified 0.78%, Sobol 0.39% fail rate vs i.i.d. 0.39%, alpha=0.01), G2 pass@k Lattice 50% sample reduction (K_qmc=8 vs K_iid=16 at pass@k>=0.5, target <=0.75; Stratified/Sobol optimized for RL-variance/multi-dim respectively), G3 K=1 bit-identical to i.i.d. (0/10000 mismatches), G4 0 allocs/100 calls, G5 per-rollout 25-34ns (target <1000ns), G6 all-features/no-default clean. Phase 5 GOAT bench caught and fixed critical Sobol scramble bug (OR-of-two-halves -> single upper-32-bits). Pure modelless.  # mean_field_regime DEFAULT-ON (Plan 371 Phase 6, 2026-07-03): G1 25/25 (100%) + 4/4 distinct regimes, G2 9.79us<15us + 0ns hopf/classify, G3 710/710 feature+682/682 default clean, G4 0 allocs, G5 bit-identical. Pure modelless. Fine-grid (17pt beta=1.4 col): 14/17, 3 pre-existing NSO<->IS at neg G_eff (Issue 034 T4).  # manifold_bandit DEFAULT-ON (Plan 370 Phase 2, 2026-07-03): G1 ratio 0.723<=0.8, G3 ratio 0.350<=0.5, G4 sample 408ns/observe 26ns/0 allocs, G5 bit-reproducible. G2 FAIL is plan-level expectation error (diversity is curriculum-learning-specific). Modelless unblock: EVIDENCE replaces SUM.  # set_attention DEFAULT-ON (Plan 354 Phase 2 + Plan 355 G6/G7/G9, 2026-07-01): G1 permutation equivariance bit-exact (1e-6 tol), G2 identity-floor meaningfulness on 2-cluster, G3 latency 21.96us at N=64 (2200x headroom under 50ms tick), G4 0 allocs/100 calls, G5 sigmoid-not-softmax lonely-query correctness. riir-ai runtime G6 fusion cosine sim <0.95 (fusion adds value over identity), G7 crowd stability <5% drift over 100x2000 ticks, G9 production latency 75.7us mean/tick at 100 NPCs (6.6x headroom under 500us gate). G8 collective inference FAILED (Super-GOAT->GOAT) -- averaging cannot amplify detection; use-case limitation, NOT a primitive defect. Validated selling point: crowd coherence (belief sync, noise reduction, contextual awareness). Pure modelless (closed-form sigmoid gates, no training).  # zone_density_routing DEFAULT-ON (Plan 351 Phase 3, 2026-06-29): G5a +19.4% entropy, G5b 99.1% compute saved, G5c 0 stale reads. Modelless.  # temp_loss_fingerprint DEFAULT-ON (Plan 341 Phase 2, 2026-06-29): G1 bound preservation 15.44x>=2x (Gaussian mixture fixture, MIN pairwise bound metric = greedy max-min objective), G2 prefix sweep Kendall tau 0.9839>=0.85 at N=32 vs N=256 (paper Fig. 6 modelless analog), G3 perturbed_loss_vector 2.46us<5us + select_diverse_subset 130us<1ms + 0 allocs hot path, G4 bit-identical determinism, G5 134/134 each-feature clean. riir-neuron-db Plan 005 G2' integration gain +0.1672 (modelless). 673/673 tests pass.  # tropical_algebra DEFAULT-ON (Plan 337 Phase 3, 2026-06-28): G1 non-redundancy 3/3 PASS (S1 DEC cochain top-3 sym-diff=2, S2 HLA pairs rho=+0.3468, S3 path rho=+0.6991) -> Super-GOAT quality tier. G2 perf PASS at gate dims after NEON specialization (T3.4): D=64 0.96x, D=128 1.03x vs simd_matvec (D=8 0.82x, noted caveat — HLA use case is sparse DEC wrappers not dense 8x8 matvec). G3 clean, G4 0 allocs, G5 pure modelless (max +). Result noisy at D=64 boundary (0.80-0.96x across runs); D=128 solidly ~1.0x. riir-ai/.research/164 guide.  # committed_field_blend DEFAULT-ON (2026-06-28, Issue 005 executed): Plan 321 G1–G5 + riir-ai Plan 336 G6a–G6e + G7a ALL PASS. FAME sampling-invariant per-entity MoE. Modelless (closed-form sigmoid projection + BLAKE3 commit). Implies personality_composition (already default). G2 sampling-invariance worst-case Δpi=1.19e-6/100 entities; G4 zero-alloc apply+commit; G6d median 0.177ms ≤ 10ms (56× headroom); G7a frozen-restoration bit-identical. Zero runtime cost unless a caller invokes commit/apply_blended.  # non_interference_branches DEFAULT-ON (Plan 329 Phase 3, 2026-06-26): G1 8 orthogonal directions in D=8 (pairwise interference 0.00e0<1e-6; write to b_i does not contaminate b_j stores; 9th direction interferes 0.3536>=1/sqrt(8)=0.3536), G2 route 301.5ns<1us (64-branch bank, 3.3x margin), G3 all clean, G4 0 allocs/100 calls, G5 [] deps. 101/101 tests.  # closure_instrument DEFAULT-ON (Plan 290 T4.7 + G4 fix, 2026-06-26): G1 67us<100us (bit matrix, Issue 035), G2 638us<5ms, G3 synthetic-proxy monotone, G4 0.296MB<1MB (Option<[u8;32]> fix). 55/55 tests green. API break: PtgNode.blake3_in [u8;32] -> Option<[u8;32]>.  # phase_rotation_coupling DEFAULT-ON (Plan 322 Phase 2, 2026-06-25): G1 per-channel Pythagorean drift 5.96e-8<1e-4 + norm bound violation 0<1e-4 + scalar libm drift 1.19e-7, G2 0 reversals across 100-step sweep (monotone interpolation), G3 D=8 scalar+mix 18.9ns<50ns + D=8 mix-only 5.0ns<20ns + D=64 per-channel+mix 355.7ns<1500ns, G4 0 allocs/100 calls, G6 sigmoid(0)=0.5->cos=sin=1/sqrt2 confirmed (softmax would give 1.0). Pure modelless: closed-form cos/sin/sigmoid/dot, no training. Design pivot: independent Pade cos/sin drifts in cos^2+sin^2=1 by ~5e-3 (50x G1 budget) -> replaced with phase_safe_cos_sin (libm sin + Pythagorean sqrt(1-sin^2) recovery).  # spherical_steering DEFAULT-ON (Plan 405 Phase 2, 2026-07-06): G1 norm-preservation max rel drift D=8 8.22e-7/D=64 5.04e-7 (budget 1e-4, 122-199x under) + Slerp unit-modulus identity drift 8.35e-7 (budget 1e-5), G2 0 NaN/0 OOB across 16000 vmf-gate combos + aligned lerp drift 0.0 + antipodal returns AntipodalDegenerate cleanly, G3 D=8 full 37.6ns<100ns + D=8 mix-only 31.7ns<80ns + D=64 full 58.9ns<1500ns (25x headroom -- Slerp atan2+sin+FMA is ~2x Plan 322's 18.9ns, not 3-5x as feared), G4 0 allocs/100 calls, G5 double-Slerp drift correction monotone (-0.32->0.58->0.89 cosine to target), G6 sigmoid fingerprint exact (delta=0 at s_t=0, not softmax's 0.5). Pure modelless (closed-form trig + sigmoid, no training). Zero runtime cost unless invoked.  # indicator_probe_bank + indicator_similarity DEFAULT-ON (Plan 320 Phase 5, 2026-06-25): G1 per-indicator AU-ROC 1.000 (all 8 ≥ 0.85), G2 OR-fusion transcript-TPR 1.000 at turn-FPR 0.041 (≤0.05), G3 cascade 100× FPR reduction at 0pp TPR cost, G4 53.9ns/call (<200ns) + 0 allocs/100 calls, G5 cluster ARI 1.000 (≥0.9), G6 feature-off clean, G7 wire tamper-evident. Pure modelless read-side primitives (sigmoid-gated dot-projection onto BLAKE3-committed frozen directions + pairwise cosine structure). indicator_cascade stays OPT-IN (consumer-crate verifier territory).  # arg_protocol DEFAULT-ON (Plan 327 Phase 4, 2026-06-25): G1 61 tests, G2a PolicyEnvelope ~0.4ns<50ns, G2b TaxonomyValidator ~170ns<200ns (264-node taxonomy), G3 all-features/default/no-default clean, G4 0 allocs/100 calls (fixed via scratch.accepted + clone-instead-of-mem::take), G5 silence-bias strict inequalities. Pure modelless protocol primitives (PolicyEnvelope, TaxonomyValidator, LifecycleState+RedirectTable, TypedOfflineCandidate+OfflineCandidateScorer, InfoRegistry) distilled from the ARG Standard.  # tucker_factorization DEFAULT-ON (Plan 326 Phase 3): G1 4.1e-8<1e-4, G2 71us<500us, G3 1.0e-6<1e-4, G4 0 allocs. Pure modelless HOSVD.  # spectral_differentiation DEFAULT-ON (Plan 325 Phase 3, 2026-06-25): G1 order1 err 5.4e-7<1e-4 + order2 err 1.3e-6<1e-3 + spectral-vs-FD 290x>=100x, G2 N=1024 3.82us<50us (13x under), G3 order=0 identity err 2.4e-7<1e-5, G4 0 allocs/100 calls (fixed via cached Arc<Fft> plans + process_with_scratch instead of rustfft's per-call-Vec process()). Pure modelless closed-form FFT.  # fourier_continuation DEFAULT-ON (Plan 323 Phase 3, 2026-06-25): G1 wrap discontinuity <50% of naive + interior join C1-smooth, G2 8.9us<50us, G3 passthrough bit-identical, G4 0 allocs. The one modelless FNO primitive the codebase genuinely lacked.  # geometric_product DEFAULT-ON (Plan 319 Phase 3 + Issue 003 RESOLVED, 2026-06-25): polynomial Padé [4/4] SiLU eliminates the exp() floor (2.06× D=64 speedup); G1 non-redundancy +17.6/+7.9pp, G2 r=0.90/0.96, G3 0 allocs, G4 D=8 118ns<150ns / D=64 525ns<600ns (recalibrated from structurally-impossible 50/200ns). Wedge-only variant for cold-path callers.  # viable_manifold_graph DEFAULT-ON (Plan 312 Phase 5, 2026-06-24): G1-G7 correctness all PASS + perf bench PASS post-CSR (manifold_random_walk 485.58→7.10 ns/step, 14× under 100ns target). CSR adjacency makes for_each_neighbor O(degree); random-walk output byte-identical (neighbor order preserved).  # ac_prefix DEFAULT-ON (Plan 313 Phase 4 + Issue 003 Phase 0 RESOLVED, 2026-06-24): original G1 (matches iterative-MLM logprob to 1e-4) was failing at 7.5e-4 due to doubled-signal bias. §3.5 modelless unblock (Path 2: deterministic mask correction `attends_dedup`) eliminates the bias — dedup mask is bit-identical to iterative-MLM (0.0 diff) on single-layer micro-GPT. G2 27.258x speedup, G3 0 mismatches, G4 0 allocs. Multi-layer equivalence remains a non-blocking riir-train follow-up. See .benchmarks/313_ac_prefix_modelless.md.  # latent_field_steering DEFAULT-ON (Plan 309 Phase 4, 2026-06-23): G1-G5 all PASS - G1 fear-axis 1.50x>=1.30, G2 mean cos 0.9958>=0.95 min cos 0.9667>=0.90, G3 leakage 4.5e-5<0.01, G4 19.2us<1ms, G5 0 allocs. Caveat: 8% argmax flip at alpha=0.3 - keep alpha<=0.3 for hot-path. | cross_resolution_transport DEFAULT-ON (Plan 310 Phase 4, 2026-06-23): G1 mean cos 0.8944>=0.85, G2-A rank preservation mean cos 0.9300>=0.85 (Super-GOAT headline holds), G3 elbow k=8, G4 0 allocs. Implies funcattn as transitive default.  # depth_invariance DEFAULT-ON (Plan 306 T7.4): G1/G2/G3 PASS, G4 re-spec to absolute-latency at HLA scale (all PASS). Zero runtime cost unless invoked. | triggered_injection DEFAULT-ON (Plan 278 GOAT G3) — sigmoid-thresholded inject/skip gate; temporal_deriv DEFAULT-ON (Plan 277 GOAT 4/4 fusions passed) — dual fast/slow EMA surprise signal; bom_sampling DEFAULT-ON (Plan 281 T2.4 full, 2026-06-17) — G2 PASS +31.49pp on 100 episodes proven in riir-ai Plan 314 (MultiThreatArena + MultiHypothesisBoMMinimaxPlanner vs deterministic). Auto-enables micro_belief + simd_sigmoid.
 # heal_validation DEFAULT-ON (Issue 133, 2026-07-12): GOAT G1-G6 ALL PASS, G4 benchmark measured (ShardConflictDetector 30ns, HlaConflictDetector 2ns, both < 50ns target). Trait is passive — zero behavior change unless consumers implement it. Both consumer impls (riir-neuron-db ShardConflictDetector, riir-games HlaConflictDetector) pass GOAT. Modelless (pure threshold checks).
@@ -955,7 +569,6 @@ ternary_inference = ["katgpt-types/ternary_inference"]  # Ternary-weight transfo
 gdn_tree_verify = []  # GDN Rollback-Free Tree Verification — masked triangular solve for delta-rule speculative trees (Plan 424, Research 407, arXiv:2607.06763 §3.4). Pure-math substrate: operates on flat &[f32] slices, no dep on Gdn2State/Config. Opt-in — G1–G4 GOAT gate PASS (Bench 424, 2026-07-10; G2 wins on deep draft trees); not promoted to default because it only activates on opt-in GDN/QwenDeltaNet configs and provides significant speedup only on deep trees.
 gdn_hola_tree_verify = ["gdn_tree_verify", "hippocampal_cache"]  # Dual-Path Rollback-Free Tree Verification — GDN recurrent state × HOLA hippocampal cache fusion (Plan 430, Research 407 §2.2). Scores speculative draft tree nodes against BOTH the GDN masked triangular solve AND the HOLA cache ancestor-masked softmax read, with zero rollback on either path. Residual-add complement (HOLA §3.5). Implies both parents. Opt-in — Plan 430 Phase 4 GOAT gate RAN: G1 correctness PASS, G2 perf PASS per gate definition (dual ≤ GDN-only + HOLA-only, ratio 0.91-1.07 for T≥32), G3 byte-identical to Plan 424 with hippocampal_cache off PASS, G4 alloc-free PASS; G5 retrieval gate deferred. Aspirational 1.2× sub-bar FAILED (dual/gdn = 1.24-1.40× — HOLA's W=64 softmax read adds 24-40%, inherent cost of exact recall not an implementation deficiency). Pre-normalization optimization landed (chain T=128 −8.8%).
 quant_error_lora = []  # Issue 565 / Research 463: Quantization-Error Compensating Reader-LoRA — deterministically-constructed low-rank (weight-space SVD, output-space data-aware SVD) or sparse (top-K COO bypass) correction for quantized weight matrices. At inference: y = W_q·x + α·correction(x). Pure modelless (closed-form SVD / partial-sort; no gradient descent). Gated on subspace_phase_gate for Plan 301's thin_svd_into. Opt-in — the Issue 565 defend-wrong PoC tests whether it helps on the 105K-param Moka CNN (predicted FAIL: the Small-Kernel Parameter Paradox means rank-8 LoRA is 27.8% overhead on a 32×288 conv vs 0.39% on an LLM linear layer; the error matrix is likely near-full-rank). Ships regardless as reusable substrate for larger models (LLM weights, future game networks) where the error manifold is genuinely low-rank.
-regret_guard = []  # Issue 979 / Research 647 (arXiv:2603.28499 "NTP and Regret Minimization", Mohri/Sanford/Schneider/Vodrahalli/Wu ICML 2026): adversary-aware serving gate — RegretGapGate (Alg 1 as a runtime sticky-OR latch: frozen-leg QBR vs Polya-urn reference leg (≡ Hedge, Lem 2.3), gap = avg-regret(frozen) − avg-regret(urn), band = η·ln|A| + √(8(1+α)·ln T/s) with the Azuma root over the switch-prefix length s and the quantal price over T, η = 1/√T issue-pinned) + VDriftDetector (§8 Algorithm 3: V-shaped proper scores ℓ_v(p) = −|p−v| over the ε-grid, piecewise-constant closed form, per-prefix max V-regret vs the √(ln(N_ε·t²/δ)/t) concentration threshold; BINARY ONLY — the |Θ| ≥ 4 decomposition fails (Kleinberg et al.), no wider-alphabet surface by construction) + suffix_average_pullback (Alg 2 indicator-form). THE EXP FAMILY IS LOAD-BEARING on both legs (the reference leg IS Hedge; the frozen leg's QBR is exp-family) — the documented softmax exception class; sigmoid on every gate/threshold/projection. Loud refusals: no U (the U-free escape is the V-detector only), malformed U/frozen dist, degenerate alphabets. f64 accumulators, sequential folds (Issue-940), zero-alloc steady state, O(|A|·|Θ|)/round (the paper's own regret-condition cost). Opt-in — promotion consumer-gated (real when a lane shows the firing case with incumbent-silent ground truth; the de Bruijn certificate is pre-flight, the gate is runtime — never conflate). Stochastic-regret bandit lanes (Plan 030 scope) unchanged.
 rim_slots = ["katgpt-types/rim_slots"]  # RiM Reasoning Buffer Slots — fixed latent workspace for DDTree (Plan 172, Research 192)
 loop_stability_fix = ["katgpt-types/loop_stability_fix"]  # Loop stability mode for weight-shared looped inference (Plan 428)
 wall_attention = ["katgpt-types/wall_attention"]  # Wall Attention — diagonal forget gates replacing RoPE (Plan 173, Research Wall Attention)
@@ -968,32 +581,6 @@ modal_spec = []  # ModalSpec drafter — LinOSS cell + Fourier basis speculative
 collapse_aware_thinking = ["katgpt-types/collapse_aware_thinking"]  # Collapse-Aware Adaptive Thinking — CollapseDetector trait (Plan 212)
 belief_drafter = ["katgpt-types/belief_drafter"]  # NextLat Belief-State Speculative Drafter — entropy threshold config (Plan 217)
 entropic_tilt = []  # KL-budgeted entropic (max-seeking) advantage tilt — TTT-Discover arXiv:2601.16175, prior art RS-GRPO arXiv:2509.24261 / RSPO arXiv:2508.01174. Max-seeking sibling of best_belief (mean-seeking): scores from the SHAPE of the current group, not per-candidate history. Hoisted 2026-08-18 from riir-clippy selection_entropic (Issue 026) when riir-train Plan 341 became the second consumer — one implementation, two imports. Batch form (zero-sum) for ranking consumers, leave-one-out form (debiased, paper A.1) for gradient-scaling consumers. Opt-in pending Plan 341 Phase 2/3 GOAT.
-# Issue 974 (closed `d5c7c3da8`) (the ndb 640 T7 ledger): the walk-proximity context
-# ranker — embedding-free relational ranking by random-walk visit count
-# (arXiv:2610.17867). Opt-in (no default): pure modelless math over the
-# 2-method WalkGraphView trait; zero new deps (blake3 in tree); proven
-# ndb-side (bench 516 mechanism, bench 517 latency — defaults 50-147x under
-# the 10 ms offline budget) before this upstream copy landed.
-walk_rank = []
-# Plan 631: the two-tier pairwise comparator (verdict class → fired fraction
-# → draw; NO third tier in the shipped form) + first-index champion scan,
-# extracted VERBATIM from the riir-scenelab scenario arena (Proposal 029 P4 —
-# the arena's inline rule is the extraction SPEC; its adoption must keep Elo
-# tables + champion choice byte-identical, pinned by the in-module spec-match
-# grid). `two_tier_score_with_ticks` is the opt-in THIRD tier for the runtime
-# consumer (riir-ai Plan 642) only — the arena never consumes it. Opt-in,
-# adoption-gated promotion (T2.2): promotes to the consumers' default surface
-# only after their benches land.
-harness_evolution = []
-# risk_control_exit (Plan 575 / Research 494 "Conformal Thinking"
-# arXiv:2602.03814, 2026-08-20): modelless dual-threshold compute-exit —
-# upper stop-when-confident + parametric lower stop-when-not-progressing
-# (squeezed-sigmoid schedule), offline UCB/Hoeffding calibration
-# (Risk̂ + sqrt(ln(1/δ)/2n) ≤ ε), two-step decoupled selection with
-# efficiency-loss argmin, App. C p_i ≥ p_c disarm tripwire. UQ-bearing
-# (exit-risk guarantee) → the Report-the-Floor rule applies at its GOAT.
-# Opt-in pending the Bench 681 verdict.
-risk_control_exit = []
 # distributional_steering (Plan 577 / Research 505 "Mean-Field
 # Distributional Steering" arXiv:2608.08770, 2026-08-24): population
 # steering toward a measure-defined target — MeasureReward first-variation
@@ -1013,18 +600,6 @@ distributional_steering = []
 # gate, two arms). numeric_stability is implied only for the
 # proxy_spearman diagnostic (spearman_rho hoist rule).
 twist_smc = ["distributional_steering", "entropic_tilt", "dep:papaya"]
-# tether (Issue 675 / Research 426, 2026-08-21): closed-form outcome-fit
-# estimator blend — ρ* per window by OLS against realized outcomes
-# (b(ρ)=(1−ρ)p1+ρp2; exact in-sample never-worse), lag law as API shape,
-# EMA smoothing, EvAccumulator + control-variate gate, horizon_decay LUT.
-# arXiv:2608.16739 "Le Critique" TETHER baseline, validated end-to-end by a
-# real consumer BEFORE landing (riir-clippy Bench 042 — guarantee exact,
-# drift reproducible, alloc 0, bit-exact; that consumer's METRIC measured
-# negative, kept as the in-source prediction-vs-ranking hazard). Consumers:
-# riir-train loss_grpo TETHER baseline (Plan 345). Opt-in; GOAT G1–G4 PASS
-# (Bench 670). Promotion = a consumer GOAT (Plan 345 Phase 2/3), never a
-# ranking consumer.
-tether = []
 # spectral_pencil (Issue 676 / Research 495, 2026-08-21): the affine
 # matrix pencil scalar gate f(x) = λk(A₀ + Σ xᵢAᵢ) — arXiv:2608.08003
 # "The Spectral Neuron" (Shtoff, TII 2026). Shape-guaranteed
@@ -1044,8 +619,6 @@ tether = []
 # T12 UQ readouts scope-limited per the Report-the-Floor rule). Stays
 # opt-in — promotion is the consumer's GOAT (riir-ai Issue 736).
 spectral_pencil = []  # no implication needed: `linalg` + `hebbian_kernel_memory` are ungated since Plan 635 Tranche 1 baked `karc_forecaster`/`hebbian_kernel_memory` (the old "+karc" chain closed a --no-default-features gap that no longer exists).
-
-usage_rate_eviction = []  # Usage-Rate (Mass/Age) KV Eviction Scoring + Generation-Runaway Canary (Plan 585, Research 523, arXiv:2608.19920 "Learning how to Forget" Seeger et al., AWS 2026 §3.2/A.4.3). The paper's normalized H2O score `cum_mass / max(1, age)` as an O(1)/row/step incremental estimator over caller-supplied attention-mass increments (the `suspect_indices` house pattern — katgpt-core stays leaf-clean; mass producers are consumer-side, riir-ai Issue 836 pull-gated on this plan's GOAT). Fixes raw-H2O's age bias (an old-but-cold row ties a young-but-hot row at equal cumulative mass); per-(b,h) selection by construction; lowest-k eviction selection with pinned-sink exclusion + float_order NaN-safe comparators + ascending-index tie-break. Ships `RunawayStats`/`runaway_gate` — the R/p128 generation-runaway canary, the promotion gate the Issue 750 lossy-surface rule lacks on the generation axis (any lossy KV policy promoted to default MUST pass it on a sealed long-context eval; output-length runaway is invisible to perplexity-style and tolerant substring metrics — the paper measured 35–128× blowups while SubEM read fine). std-only, zero deps. Opt-in (Plan 585; GOAT .benchmarks/697).
 certified_frontier = []  # Certified Frontier — modelless safe-set expansion operator (Plan 580, Research 510, arXiv:2606.08802 De Santi et al.; SAFEOPT lineage Sui et al. 2015/2018). Monotone certified cell set from binary verifier outcomes + Beta-Bernoulli/kernel uncertainty + an a-priori Lipschitz budget: `expand_certified` (Eq 32), `reachability_dilation` (Eq 15), `acquire_frontier_target` (Eq 33 — where to look next), `should_advance` (the halting law — when to stop), exact Eq-10 `posterior_variance_linear` via incremental Cholesky, plus the Prop-1 design bounds and the sphere-exclusion/Vendi scoreboards. std-only, zero deps, zero-alloc fixed capacity. UQ-bearing: claims a coverage guarantee, so promotion gates on the Report-the-Floor rule against adjacency-only expansion (Plan 580 T3.4). Opt-in (Plan 580 T5.2 decision, 2026-08-28) — G1/G2/G3/G4 all PASS (Bench 688: 22/22 correctness, 0.264 µs/query vs a 1 µs budget after a 13.2× SoA/branch-free-argmax fix, 0 allocs over 1000 cycles with a revert-probed instrument). NOT promoted: the T3.4 floor gate splits — the primitive is the only arm holding δ (0.000 vs the adjacency floor's 0.306, 6.1× over) but loses the plan's stated `growth·(1−violation_rate)` composite, which Bench 688 measures to be degenerate (it expands to the true-positive count, so it has no false-positive penalty and is maximised by certifying everything). Re-gate on the corrected two-stage metric once a consumer exists. Also ships `beta_union_bound` — +33% certified growth at zero violations over the paper's kernel-derived schedule. Ships BOTH factorisations of the linear-kernel posterior behind one `LinearPosterior` trait (Plan 580 T5.3): the `n x n` primal `PosteriorBuffer` for `n < D`, and `DualPosteriorBuffer` — an incremental Cholesky of `X^T X + lambda I` — for `n > D`, which is 69-84x faster at n=256/D=32, O(1) in n, and 4368 B of state at any n instead of 64 MiB at n=4096; pick with `prefer_dual(expected_obs, d)`.
 set_admission = ["certified_frontier", "spectral_pencil", "distributional_steering"]  # Counter-anchored set admission (Plan 599, Research 564, arXiv:2603.06397 "R4T"): greedy set-admission operator scoring g(x) + α·cos(x,q₀) + κ·log(1 + x̂ᵀM⁻¹x̂) under the ColinearityBatchGate-0.95-precedent cap — Sherman–Morrison M⁻¹ (O(d²)/admission), incremental participation-ratio tripwire, exact cosine-kernel Vendi certificate via d×d eigenduality (pinned spectral_pencil Jacobi + certified_frontier vendi_diversity — both consumed, neither forked). Phase 2 fan-out construction (frozen direction bank + grounding θ-ladder cap/PCA fans + bounded collapse→re-fan-out recovery + deterministic exp-tilt resample over distributional_steering's systematic_resample_into). T0.1/T0.2 spec + Phase-1 core + L1/L2 property tests LANDED 2026-09-17; Phase 3 (GOAT G1–G4 perf/alloc pins) + Phase 4 consumers (riir-neuron-db diverse retrieval, riir-clippy issue 121 set-rerank) pending. Opt-in, default-off.
 tpr = []  # TPR binding algebra — modelless role-filler composition over latent states (Issue 707, Research 527, arXiv:2608.29530 McCoy/Soulos/Linzen/Smolensky 2026). `e = W·c + b` with a role-major core `c = Σ r_p ⊗ f_v`: bind (skinny D×d GEMV), unbind (m×d contraction against a pivoted-QR orthonormal basis + the `μ(m−1)max‖f‖` crosstalk envelope as a sigmoid-gate input), closed-form constituent surgery (`e + W_r(f_new − f_old)`, exactly additive), and structural denoise (`W·C⁻¹Wᵀ(e−b)+b` with the Cholesky of `C = WᵀW + λI` cached in the artifact). The fit is 4-block closed-form ridge-ALS reusing `linalg::ridge_solve` — NO gradient descent; output is a frozen BLAKE3-committed artifact. Ships the GOAT instruments too: atomic-dictionary null + withheld-pair OOD (the systematicity certificate), BoW structure router (skip the structured machinery when roles carry nothing), role-shuffle control on a resolved within-/cross-state arm, BIC scheme selection. Every control reports whether it COULD have failed (`vacuous` + `moved` + `AtomicNull::coverage` + `candidate_pool_coverage`) — a permutation that is a provable identity returns the same numbers as a real negative result, which is how Issue 710 shipped a control that condemned every single-binding corpus. Kill-switch `RIIR_TPR=0`. Opt-in — the Issue 707 gates ALL PASS (Bench 698, issue closed + removed 2026-09-03); promotion needs a DEFAULT-path consumer (three landed, all opt-in or refuted: riir-clippy 062/063/065, riir-ai 847/852).
@@ -1059,30 +632,21 @@ sense_lod = ["sense_composition", "katgpt-sense/sense_lod"]  # Spectral NPC Perc
 modality_additive = ["sense_composition", "katgpt-sense/modality_additive"]  # Modality-additive belief kernel (Issue 777 T2, Research 556 / FLYNN arXiv:2607.00025): `ReconstructionState::evolve_belief_additive` — per-dim first-order filter with NO cross-modality normalization, so belief transitions superpose exactly per SenseKind (FLYNN's linear sensory integration, distilled; the divisive default measures ratio 5.17 in root bench modality_superposition_bench). DEFAULT-ON via katgpt-sense's default since Issue 777 T4 (GOAT gate ALL PASS: exact superposition, 37.7 ns/tick, alloc-free); this forward exists for explicit feature-set paths. Default `evolve_belief` byte-identical either way.
 novelty_retention = ["modality_additive", "katgpt-sense/novelty_retention"]  # Novelty-gated retention (Plan 639, Bench 987; G3 PASS under the pre-registered re-price, Issue 1231): the 6-kind armed belief kernel + the scalar-tier `NoveltyChannel` for Plan 639 Phase 3 consumers (goal_salience, desperation_dual, katgpt-hla cache, riir-refine ema_step). DEFAULT-OFF, per-instance armed.
 signed_coupling_dynamics = []  # Signed-Coupling Opinion Dynamics — Glauber (heat-bath) update on a SIGNED social graph + the three crowd order parameters, distilled from "Physics of Agents" (El et al., arXiv:2608.16578, Aug 2026; Research 497, Issue 680). h_i = beta_plus*sum(J+ s) + beta_minus*sum(J- s) + beta_zero*sum(|J| s) + g_i, P(s_i=+1) = sigmoid(h_i) — three couplings (ally pull / rival push / mere-connection pull) collapsed into ONE branch-free O(edges) pass over a CSR row via a 2-entry sign-indexed weight LUT. Ships: SignedGraph (row-compressed signed adjacency, u32 indices, no heap after construction; symmetric = the paper form + directed = asymmetric social influence), Couplings (paper-fitted range midpoints as defaults) with at_social_temperature (the one-scalar designer dial: high T = apathy, low T = mob), InformedCouplings + signed_coupling_update_informed_into (the paper 5-coupling truth asymmetry: correct neighbors pull harder on the concordant channel, wrong ones push harder on the discordant — a SIBLING fn, not a flag, so no branch enters the inner loop), sample_states_into (caller-supplied uniforms → RNG-free + replayable), and the three order-parameter reducers: net_opinion (mean s), crowd_conviction (mean s^2 — NEW, nothing in the stack shipped a mean-square crowd reducer), SusceptibilityAccumulator (Welford Var_t(|n|) in f64 → chi = N*Var; T_c = argmax over a temperature sweep, offline bench only, not a tick path). Pure modelless: the paper GD-fits ~19 scalars to real LLM transitions, but a game crowd AUTHORS its couplings, so the fitted ranges become designer-facing constants (PAPER_BETA_*_RANGE). Zero runtime cost unless invoked. VOCABULARY COLLISION (load-bearing for greps): crowd_conviction here = crowd ORDER PARAMETER mean(s^2); Sheaf-ADMM conviction (katgpt-dec::sheaf_admm, riir-agents::multi_agent) = per-agent RESISTANCE in the consensus quadratic. Different quantities, and they compose (a sheaf conviction vector is a natural g_i source). OPT-IN — promotion waits on a production consumer (the clr_weighted_set_attention precedent: default-on only after the swarm consumer adopted it). GOAT G1-G4 record at .benchmarks/672_signed_coupling_goat.md.
-qsg_gossip = []  # Quantized Simplex Gossip (Plan 589, Research 542, arXiv:2603.24676 Tanaka Mar 2026) — the minimal statistical mechanics of multi-agent BELIEF interaction: N agents hold K-option simplex beliefs; each interaction a random speaker SAMPLES a length-m message (Hard / TopM / Soft) from its belief and the listener EMA-blends toward it at adaptation rate α. Quantized communication injects sampling variance even under perfect neutrality ("memetic drift" — consensus is a lottery), with closed-form paper laws the kernel is TEST-GATED on: extra collapse drift α²/(mN²)·E[1−‖x_S‖²] (speaker uncertainty 1−‖x_S‖² is the fuel, bandwidth m divides it — the 1/m law), t_cons ≈ (mN²/α²)·log((1−1/K)/(1−U⋆)), Soft = exact martingale that never breaks symmetry, α=1 → voter model with uniform winner, and the drift-vs-selection crossover Γh = mNh/α (logistic fixation, Nc ~ α/(m|h|)) + tempered ΓT = (mN/α)|1/T−1| — validated in tests/bench_703_qsg_scaling_laws.rs. SIBLING to signed_coupling_dynamics (temperature axis T): here the axes are bandwidth m + adaptation α on persistent simplex state (memoryless heat-bath resample vs EMA blend; binary stance vs K-option belief — do not blur, compose). K=2 at α=1 reduces to the classical voter/Moran process. The m axis is the NpcCommsBus wire budget (DensityBudget::k_for) read as a DYNAMICAL dial: halving per-message budget doubles monoculture drift. Reducers U=‖x̄‖² / V / S compose with mean_field's population pass; DEC belief_mass_divergence validates belief-mass conservation for K≤3. Pure modelless, zero-alloc, RNG-free (caller-supplied uniforms — replayable), ExternalFields composed from exported pieces (tilt + draw_categorical + blend). Opt-in — promotion waits on a production consumer (riir-ai Issue 907; the signed_coupling precedent). Physics GOAT record at .benchmarks/703_qsg_gossip_goat.md.
-rrq_quant = []  # Recurrent Residual Quantization (Plan 568, Research 467, arXiv:2608.04048 Luo et al. Intel Aug 2026) — single-checkpoint multi-precision weight representation via iterated 2-bit RTN residual corrections. W̃(t) = Ŵ0 + Σ_{k=1..t} R̂k — base stage + N residual stages, each 2-bit RTN with per-group scale + zero-point (f16 metadata, group_size=128 default). Default 1 base + 3 residuals → 2/4/6/8-bit prefixes from one checkpoint. prefix_dot_into exploits matmul linearity: x·W̃(t) = Σ per-stage GEMVs. Pure modelless PTQ (RTN, no Hessian, no calibration data, no training). Phase 2 adds the load-time quant-strategy router: peak_to_mean_ratio (paper §3 PMR) + select_quant_strategy (QuantStrategy::Rrq/DirectRtn/FlagForReview) composing PMR with the Research 200 KS D-statistic (passed in as a scalar; computed by katgpt_spectral::ks_d_statistic, Plan 224 OAQG substrate — katgpt-core is the leaf and must not depend on katgpt-spectral). Phase 3 adds the fused multi-stage LUT dequant+dot kernel (dequant_dot_via_lut_multi_stage in simd_lut_dequant; RrqWeights::prefix_dot_lut_into, gated by BOTH rrq_quant + simd_lut_dequant) — **G2 HONEST NEGATIVE**: 4-stage 2-bit LUT path is ~6× SLOWER than single-8-bit at parity (4× gather overhead dominates the L1-residency benefit at realistic LLM-tile scale). The kernel is correct substrate (G1 PASS); prefix_dot_into (arithmetic path) remains the recommended hot path. Closest cousin: quant_error_lora (single SVD correction vs N iterated RTN corrections). Verdict: Gain (not Super-GOAT — no concrete consumer today); opt-in until a multi-precision LLM serving / per-NPC expert base sharing / incremental precision upgrade consumer lands.
-selection_propagation = []  # Selection-Set Fixpoint Propagation — query-seeded importance propagation iterated until the top-r selected set stabilizes (Issue 655 / Research 483, KEEP arXiv:2602.23592 M3; HippoRAG PPR class). The one genuinely-unshipped composition from the Research 483 substrate audit: every arrow already shipped (query seeding, top-r selection, one-step edge propagation, CLR sigmoid reliability), but no loop iterated a SELECTION SET to a membership fixpoint. propagate_selection_to_fixpoint_into: scores = (1-α)·seed + α·Σ w_ji·sigmoid(β·score_j) over the selected set's out-edges, early-stop when the membership bitset repeats (mirrors recall_to_fixed_point(tol, max_sweeps); oscillation falls to max_iters). Two blend modes: Mass (PPR-style, default — preserves edge weight) + Mean (the literal KEEP edge_avg — documented degeneracy: w cancels for single-supporter nodes, kept + measured so the degeneracy is falsified not assumed). Zero-alloc caller-owned scratch, deterministic CSR summation order, sigmoid membership gate (never softmax). POC harness: tests/bench_655_selection_propagation_poc.rs (G1 head-to-head vs single-hop + BFS-decay at equal budget) + bench_655_propagation_latency (G2) + bench_655_propagation_alloc_check (G4). Opt-in — promotion depends on the Issue 655 G1 verdict + downstream consumers (riir-rag fuse_graph_candidates F1, engram chain recall F2).
 flow_field_nav = ["dep:rustfft"]  # Fourier-smoothed flow fields for LEO crowd navigation (Plan 242, GOAT-gated)
 spectral_pruner = ["dep:rustfft"]  # Spectral Irrep Pruner — spectral flatness-based speculative decoding pruning (Plan 246, GOAT PASS +3.6% overhead, default-ON)
                                    # Inspired by arXiv:2606.02993: prunes tokens when logit spectrum shows competing modes.
 octree_ctc = ["sense_composition"]  # OctreeCTC Reconstructive Memory Navigation (Plan 248, GOAT PASS, arXiv:2606.06036)
 hippocampal_cache = []  # HOLA Hippocampal Exact KV Cache — surprise-evicted (β·‖e‖) bounded KV cache with decoupled RMSNorm-γ read (Plan 395, Research 378, arxiv 2607.02303). G1–G4 GOAT PASS + consumer wiring PASS (modelless gain). Production wiring in forward_gdn2 via HippocampalCacheDyn (Issue 038). Opt-in until G5 riir-train gate (perplexity on real text). Pure stdlib + katgpt-types (no extra deps).
 canvas_schema = []  # Canvas Schema Compiler — declared causal topology for attention masks (Plan 419, Research 398, Valdez *Canvas Engineering* July 2026). Typed CanvasSchema → AttentionMaskSpec (consumable by AC-Prefix/VortexFlow) + LossWeightMask + can_reach/reachability_horizon (exact marginal independence for binary masks: absent edge ⟹ no influence, by construction) + transfer_distance semantic-type scalar. Pure structure compilation, zero gradient descent. Opt-in — G1–G6 GOAT gates ALL PASS (Bench 419, 2026-07-09; reachability soundness G1 is load-bearing and holds by construction, compile 1.5µs << 10ms, reaches p50 sub-ns); not promoted to default because the fusion PoC resolved inconclusively (Issue 043, removed) and the primitive's constituents are already default-on with runtime consumers.
-hla_committed_belief_probe = []  # HLA Committed-Belief π-Sensitivity Probe (Plan 414, Issue 048 F4) — perturbs the committed π weights, re-evaluates the blend, measures output drift against an on-the-fly π-Lipschitz bound. Diagnostic self-verifier (catches numerics bugs: wrong sigmoid, wrong field output norm, FMA drift). Opt-in — Plan 414 GOAT G1+G1b+G2+G2b+G3+G4+G5 ALL PASS (2026-07-09, .plans/414_hla_committed_belief_lipschitz_probe.md status block — 'CLOSED ... Stays OPT-IN (diagnostic primitive, no runtime consumer)'); stays opt-in per Plan 414 verdict because it's a diagnostic with no runtime consumer. Both deps (renoise_ce, committed_field_blend) are already default-on; this feature gates only the new probe section. Pure stdlib + fastrand.
 newton_schulz = []  # Newton-Schulz orthogonalization + Muon momentum (Plan 152, Research 114, GOAT 25/25 Bench 050). Pure substrate: zero `crate::` deps, zero external deps — self-contained f32 linear algebra (transpose, matmul, 5-iteration cubic Newton-Schulz). Extracted from katgpt-rs/src/ per Issue 355 Phase 1a. Root re-exports via `pub use katgpt_core::newton_schulz;` so historical `katgpt_rs::newton_schulz::*` paths keep resolving. NOT in katgpt-core `default` — root's default-on forwarder activates it; other katgpt-core consumers (e.g. riir-gpu `lora_muon_optimizer`) enable it explicitly.
 evidence_tripwire = []  # Consumption-weight evidence tripwire (Issue 837 / riir-ai Research 359 / Plan 561 — the D-SCAN transliteration, arXiv:2608.06947). Same detector family as cgsp's entropy_nats collapse detector, CONSUMPTION-WEIGHT input vector: per-source σ-gate weights (the engram fusion gates) paired with the retrieval scores that admitted them. Ships the METRICS (h_norm / top1_share / Kendall τ / the D-SCAN N=1 top1-consumer retrieval rank) + a split-conformal benign-quantile threshold helper (⌈(n+1)(1−α)⌉ order statistic — the one-sided decision-rule sibling of the R322/Plan 340 floor). Measured verdict (riir-ai Bench 832, 3 gate temperatures incl. the shipped τ=√D): the rank-inversion channel detects adversarial injection at 100% / 1.7% conformal benign FPR while benign single-source collapse never fires; the entropy axis is composition-coupled telemetry (σ(0)=0.5 floor keeps H in a 0.977–1.000 band on every world shape) — recorded, not promoted. Zero-alloc, O(K²), no new deps. Opt-in. WIRING LANDED 2026-09-01 (owner call executed): `engram_tripwire` composes this primitive into a stateful detector at the engram fusion seam. Regression gate: tests/bench_837_evidence_tripwire.rs.
 engram_tripwire = ["engram", "evidence_tripwire"]  # WIRED engram evidence tripwire — the DETECTOR half of the Issue-837 detector+repair split (riir-ai Bench 832 §Wiring; owner call executed 2026-09-01). Stateful wrapper composing shipped substrate ONLY: gate extraction rides `sigmoid_fuse_scaled_into` (returns the unscaled σ gate, Issue 656 — gate math bit-identical to `sigmoid_fuse_into`), metrics via `evidence_tripwire::tripwire_metrics_into`, calibration via `conformal_threshold` over a fixed-capacity benign ring (default α=5% / 900 worlds — the Bench-832 operating point). `EngramTripwire::observe_benign` maintains the sliding-window threshold; `check` is a READ-ONLY observer returning the verdict + `suspect_source` (first argmax gate — the drop target; drop-and-recheck clears the inversion, measured in the wiring GOAT). Entropy/τ axes stay telemetry; the diffuse equal-cosine utility-poison axis stays with `engram_privilege` (the PrivilegeLedger repair half, outside the rank channel's visibility by measurement). Zero steady-state allocs (pool + sort scratch pre-reserved; capacity-bounded ring). Opt-in — no production engram-fusion consumer exists yet, so no default promotion (no-default-consumer rule). GOAT: tests/engram_tripwire_wiring_goat.rs (G8 PoC arms through the REAL kernel: A_inject + A_656 fire, B_single legit-collapse silent, benign FPR ≤ α; G1 observer purity + gate-extraction bit-identity; G2 cost; G4 alloc; repair).
 cognitive_architecture_root = ["engram"]  # Issue 039 — CognitiveArchitectureRoot([u8;32]) — single BLAKE3 pass over the existing per-component roots (PTG + EngramTable + ShardSet + FunctorSig) plus (tick, npc_id) binding pair. Composition layer, NOT a re-walk — ~200 bytes hashed, ~200 ns. Enables anti-cheat on cognitive state + quorum-attested personality freeze/thaw + on-chain NPC avatar portability. Zero-alloc, stack-only newtype mirroring EngramTableId. DEFAULT-ON (2026-07-04): G1 spec-match 13/13 unit tests + bit-flip sensitivity on every input field; G1-avalanche min 120/256 avg 126/256 bits (BLAKE3 expected ~128, floor 96); G2 from_parts 208ns + verify 208ns (<500ns gate, 2.4× headroom); G2-alloc 0 allocs/1000 calls on both hot paths; G3 --all-features + --no-default-features clean; G4 size_of == 32 bytes. Pure modelless (BLAKE3 composition, no training, no softmax).
-velocity_field_ensemble_heterogeneous = []  # Heterogeneous-D velocity fields via Cross-Resolution transport (Plan 376 Phase 4). Each field has its own native dim d_i; all are projected to a common D via CrossResolutionBases (Plan 310), then ensemble-combined using the same regression-optimal ridge solve. Adds HeterogeneousVelocityField trait, HeterogeneousClosureField wrapper, HeterogeneousEntry (field + transport bases), HeterogeneousEnsemble<P, D>, HeterogeneousFitScratch<P, D>. Opt-in until a concrete consumer emerges; G1 mechanics test (η recovery <1e-4 with 3 fields of different native dims 2/3/4) + G4 zero-alloc check pass.
-group_invariance_probe = []  # Group Invariance Probe — modelless symmetry discovery on a hypothesis Lie group (Plan 356, Research 355 — distilled from LieFlow arXiv:2512.20043). Generalizes subspace_phase_gate from "subspace of R^d" to "subgroup of G": score each sampled g by direct invariance testing sigmoid(−β·d(q,g·q)), classify H as Discrete/Continuous/Partial/None. Pure numeric, no extra deps. Opt-in — Plan 356 Phase 1 GOAT gate 8/8 PASS (.plans/356_group_invariance_probe.md status '✅ COMPLETE, OPT-IN — Phase 1 (GOAT gate) COMPLETE — 8/8 gates PASS'); stays opt-in per Plan 356 verdict — opt-in feature, do NOT promote to default until a downstream consumer (Issue 011 fusion investigation, or a riir-neuron-db can_freeze extension) demonstrates the selling point.
 latent_trajectory_geometry = []  # Latent Trajectory Geometry — probe-free geometric diagnostic (length + mean turning-angle curvature + min adjacent cosine + bifurcation ratio). Distilled from Pandey et al., arXiv:2606.09287 (Plan 342, Research 324). Pure numeric over &[&[f32]], no extra deps. Opt-in — Plan 342 Phase 3 (visible game-related gate) G3.1 PASS (2026-06-29, .benchmarks/342_latent_trajectory_geometry_gate.md — mean_curvature(osc) - mean_curvature(com) = +2.986 rad ≥0.5 rad target); stays opt-in as diagnostic only — router integration is a separate follow-up plan (no router wiring in Plan 342 per user direction 'just plan and gate with visible game related is enough').
 swe_trajectory_freeze = ["latent_trajectory_geometry", "committed_field_blend"]  # SWE Trajectory Freezer — modelless committed freeze of an inference attempt's trajectory (Proposal 011 Phase 5). Composes latent_trajectory_geometry + committed_field_blend (FAME) + a local BLAKE3 envelope. Two encoders: (1) GeometrySummaryEncoder for STRUCTURAL discrimination (failure-mode classification — bench_014 G5 PASS 100%); (2) StateMagnitudeEncoder for VALUE discrimination (cross-snapshot identification — bench_018 G5 PASS 100% at σ≥0.1, d_M=14.526). Two-stage pipeline: (1) fit — derive_directions from cluster centroids of labeled training summaries; (2) freeze — encode trajectory into summary, project onto pre-fit directions via FAME sigmoid, commit via BLAKE3 envelope. Bench 019 GOAT G1-G5 ALL PASS (substrate-level StateMagnitudeEncoder port). Opt-in — research-validation primitive; promotion deferred (synthetic G5 + no consumer). See .benchmarks/019_state_magnitude_encoder_substrate_goat.md.
-latent_confounder_audit = []  # Latent Confounder Audit — three modelless forward-pass diagnostics (R₀ zero-transition response + R_shift shift-invariance response + L shortcut leakage) auditing a conditioning latent for action-irrelevant confounders. Distilled from CD-LAM §III-B + Appendix A (Wei et al., arXiv:2607.09185; Research 460). The diagnostic half of CD-LAM (the L_emb/L_ctr/L_cal training recipe → riir-train). Pure numeric over a caller-supplied encoder `Fn(&[f32], &[f32], &mut [f32])` — zero deps. Audit targets: runtime-mined direction vectors (MAG Plan 418, TILR Plan 425, Latent Field Steering Plan 309), committed archetype blends (Plan 321), and any encoder where confounders could leak in without detection. Opt-in (Issue 194): diagnostic primitive, not a runtime capability — stays opt-in until a consumer (MAG/TILR/Steering) benchmarks a quality gain from running the audit before deployment.
-interpolation_geometry = []  # Interpolation Geometry — iMAUVE + intervention probe for committed latent substrates (Issue 158, Research 445 — Prabhudesai & Geng, *Latent Thought Flows with Text Compression*, Jun 2026). Generic `LatentSpace` trait abstracting over HLA [f32;8] / style_weights[64] / archetype-blend π / KarcShard / ZoneGeometryPod / MerkleFrozenEnvelope (the six substrates cataloged in Research 445 §2.6). Two protocols: `imauve_score` (nearest-neighbor midpoint coherence — the paper's headline metric, Pearson r=0.99 with downstream quality) + `intervention_battery` (matched/shuffled/zero/mean/noise probe extending Plan 278's FaithfulnessProbe to per-entity committed state; Issue 776 added the sixth `norm_matched` arm — CVRR §2.1 row-norm-matched noise, magnitude-preserved structure-destroyed, separating norm-readers from structure-readers). Pure modelless evaluation methodology — NOT a training primitive. Opt-in — Bench 456 GOAT G1/G2/G3/G4 ALL PASS (2026-07-XX, .benchmarks/456_interpolation_geometry_goat.md — G1 good=0.9646 > bad=0.8087, G2 imauve_score at n=256×d=64 642 µs <50 ms (78× headroom), G3 clippy clean, G4 0 allocs/100 calls × 2 primitives); NOT promoted to default — evaluation methodology (not runtime primitive), promotion requires a real-substrate audit (riir-engine NpcEmotionScalars, riir-neuron-db NeuronShard) that either confirms all substrates have good geometry or surfaces a fix-worthy failure.
 dual_wave = ["dec_operators", "katgpt-dec/dual_wave"]  # PC-ALM dual accumulator + closed-form rate laws (Issue 775, Research 554 — arXiv:2605.31022 "Deep Learning without Backpropagation via Augmented Lagrangian Predictive Coding"). The dual half of the 1:1-interleaved primal-dual pair: `dual_accumulate_into` (λ ← λ + α·r), `target_shift_into` (ŷ − λ/ρ, completing the square), `composite_credit_into` (e = λ + ρr), `dual_energy`, the Jury setters (`jury_eta_max` = 4/(σ̂²(2ρ+α)), `jury_alpha_max`), the regime classifier `{Monotone, DampedOscillatory, Unstable}` over the per-mode 2×2 (annulus radius √(1−ηρσ²), α-independent det — the annulus law), the arrival laws (`t_infl` = L/√(αη), `alpha_reach` = L²/(ηT²), `budget_ticks` = 2L), and `adjoint_readout_into` — the exact-adjoint-at-KKT sensitivity readout (λ → −δ, "backprop without backprop") on frozen linear chains with Jury-set per-layer rates (σ̂² via deterministic power iteration). Turns diffusive O(√T) credit propagation ballistic (group velocity √(αη), reach O(T)) — the dynamics theory `sheaf_admm`/`heat_kernel` (R438/R359, all parabolic) lack. α=0 bit-identical to the incumbent penalty path (the dual stays zero; unit-pinned). Zero deps, slice-based, zero-alloc. Opt-in — promotion requires the Bench-763 GOAT (reach margin at game-relevant depths + adjoint cosine ≥ 0.9 at T=2L). The DEC twin (wave-mode interleave on CochainField pairs) ships as katgpt-dec's same-named flag; this flag forwards to it (the `heat_kernel_trajectory`/`sheaf_admm` pattern) so consumers reach `katgpt_core::dec::wave_step_into` through ONE feature.
 zone_affective_manifold = []  # Zone Affective Manifold — crowd-scale PCA via power iteration + deflation (Issue 001). Top-k principal directions of the (N, D) crowd-activation matrix; rayon-parallel covariance for N>1024; cold-start identity fallback for N<32; sign-fixed for temporal continuity. Pure modelless (closed-form SVD on DxD covariance, no training). Opt-in — G1-G6 GOAT gate ALL PASS (riir-ai Research 311, 2026-07-05: G1 99µs@N=10k, G2 423.8µs@N=50k, G5 +146.4% Shannon entropy gain on 60s synthetic sim, all 6 gates green). Stays opt-in at katgpt-core as layer split — production runtime consumer is `zone_manifold_bridge` (DEFAULT-ON in riir-games/Cargo.toml since 2026-07-10, commit 41107fb7); this leaf forwards for direct consumers + the bench_001_zone_manifold_goat regression gate.
 zone_density_routing = ["dep:papaya"]  # Zone Density Routing — modelless per-zone physical compute scheduler (Plan 351, Research 350 — Treuille Continuum Crowds + Fokker-Planck-on-cochains). zone_density_classify (mobility = fast_sigmoid(-β·(ρ−ρ₀)) → tier + cache_key) + schedule_outer_first (ascending-density sort) + ZoneDensityCache<V> (papaya LRU with tier/drift/TTL invalidation). Sibling to Plan 305 cognitive gating, NOT replacement. DEFAULT-ON (Plan 351 Phase 3, 2026-06-29): G5a +19.4% entropy gain, G5b 99.1% compute saved, G5c 0 stale reads. Modelless. No UQ claim (mobility is deterministic weight, not probability).
-remax_aggregation = []  # ReMax Expected-Max-Over-m Aggregation — closed-form expected best-of-m value + Expected Improvement acquisition (Nishimori et al. ICML 2026, arXiv:2606.00151, Plan 374, Research 373). O(K log K) sort + cumulative-sum, continuous m>0 controls exploration via objective curvature. Pure numeric, no extra deps. Opt-in — Plan 374 Phase 5 COMPLETE 2026-07-03 (.plans/374_*.md status — All gates PASS, **NO modelless GOAT** keep opt-in); G2 finding: ReMax EI selection = Greedy (by monotonicity theorem). Exploration is training-time (RePPO) → riir-train. Stays opt-in as primitive building block for RePPO advantage computation.
 merkle_octree = ["sense_composition", "katgpt-sense/merkle_octree"]  # Merkle octree hierarchical commitment for SenseModule (Plan 221-M)
 rtdc = ["merkle_octree", "sense_composition"]  # Resolution-Tiered Deterministic Commitment — multi-resolution Merkle roots per SLoD σ-boundary (Plan 302, Research 280). Phase 1: open primitive only; LatCal-backed encoding + chain quorum live in riir-chain (Plan 003).
 kernel_fourier_features = []  # Kernel-derived Fourier latent embeddings (Issue 1234, Research 682, arXiv:2602.15029): frequencies + amplitudes from the exponential kernel's own spectrum (periodic: Lorentzian or discrete-exact circulant; open: Sturm-Liouville roots by pinned-bracket bisection, raw vs double-centered even quantization measured), width selector + Prop-4 decode sizing, atan2 phase readout, conjugate-pairing symmetry score. Pure closed-form, f64 spectrum → f32 rows, zero-alloc. OPT-IN until a wired consumer (riir-ai Issue 1245 ring-latent lane is the candidate).
@@ -1134,7 +698,6 @@ functional_substitution_gate = ["faithfulness_probe"]  # Plan 353 — Head Subst
 chunked_content_store = ["dep:papaya"]  # ChunkedContentStore — Lore-distilled chunked content-addressed Merkle store (Plan 272, Research 262, Plan 448 execution). Open primitive; consumed by riir-ai Plan 319. DEFAULT-ON (2026-07-18 promotion fix-up, .benchmarks/262_chunked_content_store_goat.md): G1-G7 ALL PASS — G1 dedup 8.47× ≥ 5.0, G2 incremental push 1.35% ≤ 5% (CDC), G3 inclusion proof <2µs (release) via cached Merkle levels (2088× faster than O(n) rebuild), G4 light-client verify by type system, G5 hot-path read p99 <200ns (release, zero-alloc papaya), G6 default-off regression clean, G7 tamper detection 10000/10000. Pure modelless (content-addressing + BLAKE3 + Merkle proofs + CDC chunking; no training). Zero runtime cost unless ChunkedContentStore is constructed. The bench file had claimed promotion was done; this fix-up actually lands it in default.
 sink_aware_attn = []  # Sink-Aware Attention — NOP/Broadcast classifier + dual-policy sigmoid gate (Plan 287, Research 258, arxiv 2606.08105, Fesser et al.). Per-head classifier (value-norm-ratio + stable-rank-of-update) decides whether a sink is Adaptive NOP (gate it) or Broadcast (preserve it). Opt-in — Plan 287 GOAT gate RAN (.plans/287_sink_aware_attention.md status 'Complete (Phases 1–5)', .benchmarks/059_sink_aware_goat.md): G1 ✅ PASS (8 unit tests), synthetic G2 ✅ PASS, **G3 ❌ FAIL (latency)** — 1671% overhead at n=128 d_h=64 (target ≤5%). NOT promoted to default — demoted to opt-in diagnostic only per Plan 287 verdict.
 sink_margin_forecast = []  # Sink stability forecast (Issue 819 T1, Research 566 — arXiv:2601.15380 GOAT margin law + the sigmoid analog derived in the note §2). Extends `SinkDiagnostic` with `margin: Option<f32>` (mean per-query sink-minus-context-centroid logit margin; estimator documented in `sink_classify.rs`) computed by the full-map scan paths, and ships `forecast_stable_positions(δ) = e^δ` — the context length a measured margin protects at the ε = ½ noise budget (Ψ ≤ (L−1)/(e^δ+L−1); δ ~ ln L). Pure modelless closed forms; zero deps; the margin pass is O(n²) — the same asymptotic class as the classifier's col_sums pass — and the forecast itself is O(1) scalar exp. REQUIRES `sink_aware_attn` (the host module). Opt-in per the no-default-consumer rule until a runtime consumer reads the forecast; Bench 813 G1–G4 ALL PASS.
-prior_logit_lane = []  # Per-key additive prior-logit lane (Issue 819 T2, Research 566 — the sigmoid/softmax counterpart of GOAT's rank-1 key-only prior lane u(j), arXiv:2601.15380). `ParallaxConfig::prior_logits: Option<Arc<[f32]>>` adds `ℓ_j = logit π_j` to each key's pre-normalization score — after SSMax's length rescale (the prior enters unscaled) and before normalization: softmax realizes `softmax(s/τ + log π)`, normalized sigmoid the analogous KL-prior injection `σ(s+ℓ_j)/Σσ(s+ℓ_k)`. `None` = bit-identical constant path (lane-off branch is the literal pre-lane loop; an all-zero table is output-identical — the ±0.0 score perturbation dies at exp(±0)=1). Cost: one f32 add per key per query row; zero hot-path alloc (the owned Arc table is built once per head/window). REQUIRES `parallax_attn`. The constant `SigmoidFusionConfig::logit_bias` (Plan 364) is the constant-prior special case; the served-GGUF models deliberately do NOT consume lanes (architecture change — Issue 819 non-goal), so this stays opt-in per the no-default-consumer rule; Bench 813 G1–G4 ALL PASS.
 
 closure_instrument = ["dep:papaya", "dep:ahash"]  # Closure-Expansion Instrument (CEI) — PTG recorder + motif miner + PRI/CDG/TaR metrics (Plan 290, Research 264, arxiv 2606.15386). DEFAULT-ON (Plan 290 T4.7 + G4 fix, 2026-06-26): G1 67us<100us (bit matrix, Issue 035), G2 638us<5ms, G3 synthetic-proxy monotone, G4 0.296MB<1MB (Option<[u8;32]> fix). 55/55 tests green. ahash powers the G1 hot-path bit-matrix PRI (Issue 035).
 ptg_functor_edges = ["closure_instrument"]  # Issue 040 — PTG × latent_functor edge composition. Adds `FunctorPtg` composite (wraps an unchanged `PrimitiveTransitionGraph` with a parallel `Vec<Option<FunctorEdgeParams>>`), `apply_functor_edge_into` (zero-alloc sigmoid-gated cosine·direction apply path), and `functor_edge_gate` (diagnostic gate query). Wire-format safe: the inner PTG is byte-identical to a bare PTG (T1 audit found postcard `#[serde(default)]` does NOT work for missing trailing fields — adding a field to `PtgEdge` would break deserialization of existing PTGs, so the composite approach is mandatory). DEFAULT-ON (Issue 040 T7, 2026-07-04): all GOAT gates pass (G1 6/6 + 17 unit tests, G2 34ns/call <200ns, G2-alloc 0, G3 default/no-default/all-features clean + 1046 lib tests, G4 44 bytes, G5/G6 modelless).
@@ -1151,14 +714,11 @@ karc_householder_eig_par = ["karc_householder_eig"]  # Issue 187 (2026-07-20): r
 karc_conditioned_readout = []  # Issue 1239: KARC Conditioned Readout — a bank of rank-1 readout corrections over the incumbent base ridge fit, keyed by an EXOGENOUS condition label (c from a channel independent of the σ-gate); closed-form fits (chunked_gram_into + ridge_solve verbatim, u frozen, v a scalar ridge over residual targets), EWMA relative-gain σ-gate per correction (β 30 / margin 0.15 / EWMA 0.05 / abstain until 16 keyed obs), ascending sequential fold order per the Issue-940 law. Member of the `estimators` umbrella (the cap-297/300 law — no top-level feature); no `implies karc_forecaster` (always-on since Plan 635 T1 — the dep means nothing). Opt-in pending the Issue-1239 GOAT cell.
 cp_hopfield = []  # CP^(d-1) Symmetric-Space Hopfield — Top-Eigenvector Recall (Plan 567, Research 466, Galitski *High-Capacity Generalized Hopfield Networks* alphaXiv 2607.hopfield-networks JQI/UMD 2026-07-31, building on Galitski PRA 84 012118 (2011) for the Lie-algebraic linearization). Associative-memory recall on the symmetric space CP^(d-1) = SU(d)/U(d-1) instead of the sphere S^(n-1): the memory kernel K_i = Sum_mu O_mu^(i) |xi_i^mu><xi_i^mu| is a dxd Hermitian SPIKED random matrix, and recall = align |s_i> with its TOP EIGENVECTOR. The top eigenvector is BBP-protected (Baik-Ben Arous-Peche) against GUE crosstalk, which is the structural reason CP^(d-1) capacity GROWS with d (asymptotic alpha_c: 0.05 at d=2, 0.62 at d=3, 2.41 at d=4, ~40 at d=8) while gapless vector alignment on S^(n-1) DECAYS as 4/(27n). Ships the generalized Gell-Mann basis + f_abc/d_abc structure constants (computed in closed form, not tabulated — a d=8 dense f_abc table would be 63^3 entries), Mattis overlaps in real Bloch arithmetic, shifted-power-iteration top eigenvector, EXACT closed-form CP^(d-1) constraint projection (the Bloch map is a Euclidean similarity, so the closest pure state is the top eigenvector of rho — no iterative projected gradient needed), the generalized Landau-Lifshitz-Gilbert dissipative flow (precession conserves energy, Gilbert damping lowers it monotonically), and finite-N capacity measurement. Pure modelless — closed-form construction + Rayleigh-quotient ascent, NO gradient descent, so memories load from a frozen snapshot (freeze/thaw Path 1). OPT-IN pending the Plan 567 GOAT gate; the load-bearing gates are G5 (does modelless CP^(d-1) recall unblock the documented Plan 276 AttractorKernel "needs training" blocker) and G7 (does the BBP gap survive at N=8/N=64 rather than only asymptotically). Honest caveats carried from Research 466 §3: the paper alpha_c values are asymptotic in N and assume Haar-random (uncorrelated) memories — both fail for our N=8 belief / N=64 shard regime with correlated snapshots, which is exactly what the capacity module measures. Zero runtime cost unless a caller constructs a CpHopfieldRecaller.
 sphere_sampling = []  # Sphere Sampling — modelless primitives for sampling from unnormalized densities on S^{d-1} (Issue 544, Flow Sampling arxiv 2605.03984 Havens/Karrer/Shaul FAIR+Weizmann May 2026). Three primitives: parallel_transport_householder_into (Eq 42 Householder reflection about the midpoint hyperplane X_1+X_t), jacobian_logdet_cot_correction (Eq 44 curvature score correction `(d−1)·(t·cot(t·ω_1) − cot(ω_1))·Ẋ_1/ω_1`), sphere_exp_map_into (Riemannian exp `cos(‖v‖)·X + sin(‖v‖)·v/‖v‖`, the Euler–Maruyama step from Eq 29). For vMF-family targets the entire conditional drift is closed-form — no learned u_θ. Sibling of spherical_steering (Plan 405): Plan 405 deterministically pulls a drifted vector toward μ_T via Slerp + Eq-17 gate; this module samples a distribution over directions on S^d via Euler–Maruyama on the manifold. The deterministic gate produces one direction; sampling produces a distribution — a capability class the gate cannot serve. Opt-in pending Issue 544 defend-wrong PoC verdict: the most likely failure mode (per Research 049 PTRM cautionary flag) is that the Riemannian sampler produces the same KL as Wood (1994)'s exact vMF sampler at the same N — in which case the Riemannian complexity is unjustified for the vMF-only case. Promotion requires a non-vMF consumer where the Riemannian machinery strictly dominates Wood.
-bisimulation_operator_inference = []  # Bisimulation Operator Inference — generic modelless primitive that quotients an observed transition graph into bisimulation-equivalent state classes and infers an abstract PDDL-like operator schema (Plan 324, Research 308, arXiv:2602.19260 "The Price Is Not Right" Duggan et al. Feb 2026; underlying NSM method arXiv:2508.21501 Lorang et al.). Closes Research 264 §2.2 gap #1 (PTG data structure) + #2 (motif-mining loop). Lighter-weight PDDL-side counterpart to Induced CWM (Plan 296). Opt-in by design — downstream pipelines opt in; the primitive is not a default-on capability. Paige-Tarjan O((S+E) log S) partition refinement, canonical BLAKE3 commitment, BFS planner.
 occupancy_ratio = []  # FORE — Fitted Occupancy-Ratio Estimator (Plan 438, Research 423, arXiv:2607.05375 van der Laan & Kallus 2026). Generic modelless fitted-iteration estimator for the discounted occupancy ratio ω_π,γ = d^π,γ / d_ν in offline policy evaluation. The substrate-independent contribution is the adjoint Bellman KL contraction (Lemma 3.1): B^γ_π ω = (1−γ)ω_0 + γ·d((ων)P_π)/dν contracts relative entropy by factor γ per iteration, so FORE converges under realizability alone — no Bellman completeness needed. Phase 1 ships the type/trait surface only (OccupancyRatioEstimator, LogRatioClass, TransitionBatch, KlProjectionScratch); Phase 2 adds the linear log-ratio class + fitted-iteration loop once Algorithm 1 is verified against the source. Softmax carve-out: FORE's normalized exponential class is density-ratio normalization, not direction-vector projection — the sigmoid rule does not apply (same carve-out as product_key_memory). Opt-in — promotion requires a downstream consumer (Fusion A CLR stabilization in riir-poc) to validate the gain empirically.
 arg_protocol = ["dep:papaya"]  # ARG Protocol Primitives — PolicyEnvelope + TaxonomyValidator + LifecycleState+RedirectTable + TypedOfflineCandidate+OfflineCandidateScorer + InfoRegistry (Plan 327 Phases 1-4, Research 309 — open half of the ARG × Latent Substrate Super-GOAT fusion). Five generic protocol primitives distilled from the ARG Standard (protocol.airistech.ai/arg-core.html). No game/chain/shard semantics. DEFAULT-ON (Plan 327 Phase 4, 2026-06-25): G1-G5 all PASS, pure modelless gain. Private runtime composition lives in riir-ai Plan 337 / Guide 160.
-babel_codec = []  # BabelCodec — Readability-relaxed semantic codec (Plan 331, Research 312, arXiv:2606.19857 BabelTele). Open primitive: generic `BabelCodec` trait + `FixedRuleTextCodec` (deterministic BT-P8 fixed symbolic mapping rules for KG-triple / entity-attribute / config / quest-grammar surfaces) + `SigmoidLatentCodec<D>` (generic-trait facade over existing `DensityBudget` infrastructure, latent-level analog) + BLAKE3 commitment. The modelless subset of BabelTele (the paper's headline 3.6× is LLM-prompted, NOT deterministic; we ship the fixed-rule subset). STAYS OPT-IN — G2 GOAT gate FAILED (Bench 331, 2026-06-26): FixedRuleTextCodec achieves 1.14× on structured data, missing the ≥ 2× bar that killed CompressionDrafter twice (Plan 285/287). G1/G3/G4/G5 all PASS; honest negative result. Sigmoid, not softmax (per AGENTS.md).
 analytic_lattice = []  # Analytic Lattice — k×k transport operator chain composer + ASOC trait shapes + direction-vector SIMD decoder + spectral audit (Plan 330, Research 311, fusion of Functional Attention × PJ-RoPE × Gyrocalculus). katgpt-core half: pure math primitives (compose_chain, batch_compose_chain, direction_vector_decode, spectral_audit) + generic trait shapes (PlasmaDraft, RederiveOp, ComposerCtx) — NO GpuFuture import (leaf-clean). The ComposerTick: GpuFuture impl + Join3 combinator ship in riir-engine under the `analytic_lattice_runtime` feature (Phase 1b — separate task). Opt-in — Bench 330 katgpt-core half GOAT gate G1+G2+G3+G5+G6 ALL PASS (10 GOAT tests + 36 unit tests = 46 tests, 2026-06-26, .benchmarks/330_analytic_lattice_goat.md); G4 latency + G1b/G1c/G1d non-blocking contract DEFERRED to riir-engine Phase 1b (need GpuFuture). Stays opt-in pending user review per Plan 330 status block — runtime gates need real GPU executor. Flag name renamed from `analytic_lattice_encoder` per the revision note — the original `AnalyticLatticeEncoder` trait is DROPPED (redundant with riir-engine/src/fourier/encoder.rs).
 transfer_matrix_band_structure = []  # Transfer-Matrix Band-Structure Analyzer (Plan 458, Research 451) — Kronig-Penney delta-lattice distillation: given a sequence of k×k TransportOperators or a periodic stack, compute the composite's eigenvalues, per-mode Bloch factor μ = λ^(1/N), and classify each mode as Propagating (|μ|≈1, allowed band), Decaying (|μ|<1−ε, evanescent), or Growing (|μ|>1+ε, unstable). The ML anchor is Bai/Koltun/Kolter DEQ Jacobian Regularization (arXiv:2106.14342 ICML 2021): their ρ(J_*)<1 stability condition is the scalar spectral-radius version of this primitive's per-mode band classifier. Sits on top of analytic_lattice::compose_chain (uses the existing matmul chain) + a self-contained f32 symmetric Jacobi eigensolver. Zero-alloc hot paths (band_classify_into, analyze_chain_into, analyze_periodic_into). STAYS OPT-IN per Plan 458 Phase 4 T4.2 promotion decision (Bench 458, 2026-07-18): G1–G4 ALL PASS, G5 (cross-arch bit-identity) deferred to CI. Symmetric-matrix-only Jacobi eigensolver is a documented v1 limitation — non-symmetric TransportOperator chains (the general case) need a QR-based eigensolver (deferred to a follow-up plan if a concrete consumer needs it).
 sleep_time_anticipation = ["dep:katgpt-sleep"]  # Sleep-Time Query Anticipator — open primitive for offline query anticipation (Plan 334, Research 318, arXiv:2504.13171 Lin et al. Letta/Berkeley). Substrate lives in the katgpt-sleep crate (Issue 007 Phase E Tier 2 #6); this feature turns on the re-export. SleepTimeAnticipator orchestrates per-direction sleep-time compute → emits reusable AnticipatedQuerySet (c' artifact, BLAKE3-committed) → wake-time consume() does cheap dot-product + sigmoid-gated lookup, falling through to fresh compute on low-predictability queries. PredictabilityScorer trait + DotPredictabilityScorer default (p = sigmoid(α·dot(c,dir)+β)); AmortizationCostModel operationalizes the paper's §5.3 cost model (sleep_cost + N·t·b_max·(1−E[gate])). Phase 1 ships traits + types + IdentityFunctorOp (synthetic-test default, z_i = c + dir_i). Game-specific direction-vector catalogs, NPC tiering, HLA wiring, chain commitment live in riir-ai Plan 341 (private). Opt-in — Plan 334 Phase 1+2 synthetic gates G1/G2/G5/G6/G7 ALL PASS (.benchmarks/334_sleep_time_goat.md, 2026-06-27); riir-ai Plan 341 Phase 7 GOAT G1-G4 PASS on real corpus — promoted to DEFAULT-ON in riir-engine npc_sleep_time (T7.3 + Issue 005). This katgpt-core leaf stays opt-in as layer split (production runtime is riir-engine-side). Sigmoid, not softmax (per AGENTS.md).
-paired_loss_diagnostic = []  # Paired Token-Level Loss Gap Diagnostic — generic modelless A/B measurement primitive (Plan 335, Research 319, arXiv:2606.20936 Li & Merrill AI2). PairedLossGap computes per-token Δ_i = ℓ_A − ℓ_B from two log-prob traces; tag-stratified means (Content/Function/Other/BracketOpen/BracketClose/CopyN); filtered aggregates (ALL_TOKENS / TOP-K∩NO-COPY / COPY-N-ONLY) that amplify small architecture gaps aggregate loss hides (paper §6 shows ~2× separation on Olmo 1B). ClassSizeBound exposes Proposition 1 (DKL(p⋆_τ ‖ p_ϕ,τ) ≤ log|V_τ|) — the volume-of-support bound justifying raw-vs-latent sync (physical small V_τ → raw sufficient; semantic large V_τ → latent earns its keep). Pure measurement tool, NOT an inference mechanism (Research 319 §3: not Super-GOAT). Generic math, no game/chain/shard semantics — legitimately public. Opt-in — G1 (35 unit tests + bench sanity) + G2 (from_log_probs 0.875µs + filtered_mean 1.500µs at L=8192; original 1µs combined target re-spec'd as structurally impossible for 2 memory-bound passes) + G2-alloc (0 allocs on scratch-reused SIMD path) + G3 (feature matrix clean) + G4 (TopKNoCopy amplifies |gap| 13.9× vs AllTokens on characterized-bias fixture, far past the 1.5× target) ALL PASS (Bench 335, 2026-06-27); not promoted to default — measurement tool by nature, opt-in is the right shape.
 # diffusion_diversity (Plan 634 / riir-refine Issue 222, arXiv:2606.01861 Chen & Li self-play
 # curriculum diversity): closed-form graph primitives over general weighted similarity
 # graphs — diffusion similarity φ_τ (two exact postures: local (τ+1)-neighborhood and
@@ -1192,14 +752,9 @@ closed_unit_compaction = []  # Closed-Unit Compaction Gate (CUCG) — generic ru
 breakeven_routing = []  # Breakeven complexity cost-aware inference routing — per-tier amortization tracking (Plan 250). DEFAULT-ON in root.
 linking_fold = ["linking_fold_detector"]  # Umbrella: both fold + detector (Plan 410). Opt-in (the detector is cold-path audit-cadence; Issue 050 resolved 2026-07-07 Option A; Issue 757 Option B LANDED 2026-09-12 — 3.69 ms @ n=2×200, 28.3 ms linked @ n=2×1000, the original 50 ms budget restored + enforced as bench G2b; detector stays opt-in pending a consumer — Bench 717). See the two sub-features below.
 linking_fold_detector = []  # Linking-Number Detector cold-path ONLY (Plan 410, Research 391, arXiv:2606.31856 Ren & Lim ICML 2026). Algorithm 1 (PCA-3D + ε-kNN + fundamental cycle basis via BFS spanning forest + Gauss linking integral) detects whether two point clouds are topologically linked (link≠0). OPT-IN, audit-cadence (per sleep-cycle, not per-tick); may allocate. Issue 050 resolved Option A (500 ms audit budget @ n=2×200); Issue 757 Option B LANDED 2026-09-12 (single-pass k-NN, longest-first witness ordering, certified chunk-level Gauss pruning w/ rigorous rounding bands + full-recompute fallback, Y-cycle grid; max_cycles_per_cloud cap semantics fixed to the documented median-closest): 407 → 115.7 → 3.69 ms @ n=2×200 and 28.3 ms linked @ n=2×1000 — the ORIGINAL Plan-410 50 ms budget RESTORED and enforced as bench G2b (Bench 717). Stays opt-in pending a runtime consumer (the fold bridge in riir-engine consumes the fold, not the detector). `linking_fold_fold` (the correction) is default-on.
-scale_invariant_attn = []  # Scale-Invariant Attention — the position-dependent affine logit schedule (Plan 622, Research 610 — arXiv:2505.17083 Anson/Wang/Aitchison NeurIPS 2025). Distance-indexed `L_t → a_t·L_t + m_t` over a preallocated interleaved (a_t, m_t) LUT (~512 KB @64k, read-only hot path, zero-alloc apply): the position-DEPENDENT generalization of `ssmax_temperature`'s position-INDEPENDENT scalar — per-decade unnormalized attention mass Θ(1) as context grows (the length-generalization dilution fix SSMax cannot express). α = β = e^0.5 derived from the (a₀², m₀) = (1, 0) boundary pin (a₀ exact identity, ~τ-token ramp); single knob τ (paper default 10). Phase 3 (2026-10-11): per-head logit calibration for raw-logit checkpoints — `SpreadAccumulator` (the load-pass Welford σ probe, sink excluded), `HeadCalibration` (BLAKE3-checked sidecar, loud-fail on digest/head-count/scale mismatch), `SiArm` (the LUT + head-σ handle) and the fused `apply_inplace_calibrated` divide+affine (head_scale = 1.0 bit-identical, G3); the calibrated SDPA wrapper is `tiled_attention_forward_si_calibrated`. Runtime DATA under this ONE feature — no second flag (the absent-table path is the pinned byte-identical posture; decision recorded in the plan). Serves BOTH arms: SDPA hook `tiled_attention_forward_si` (requires `tiled_attention`; FlexAttention score_mod shape — per-key affine after QKᵀ, before online-max tracking) and parallax `ParallaxConfig::scale_invariant` (requires `parallax_attn`; a_t rides a per-key MULTIPLICATIVE lane, m_t the additive shape; softmax AND normalized-sigmoid — the sigmoid tilt transfer E[σ(L_t)] = (α/2+o(1))/(t/τ+1) is the novel fusion half, G1-asserted via Gauss–Hermite vs the closed form Φ(−1/a_t) within C·a_t⁻³; the parallax arm's calibrated consumption is DEFERRED — its si apply stays at 1.0 until a consumer needs it). ORDERING LAW: arming alongside `ssmax_temperature` is a LOUD config error — both are length temperatures, stacking double-sharpens (pinned by test). SINK CARVE-OUT: key 0 (BOS) excluded from the transform (App. J Gaussianity premise) AND from the σ measurement. Future keys (t = 0) bit-exact pass-through. Opt-in until G1–G4 (Plan 622 Phase 7: G2 perf + G3 Bonsai zero-shot split rows + G4 alloc canary all pending — box/GPU-gated).
 closure_audit = []  # Issue 1244 (Research 692, arXiv:2605.09294 "Representational Effective Theory"): the matched-capacity self-prediction gap as a MACROSTATE GATE — is a recorded latent summary a closed macrostate of its dynamics, or is the microstate remainder load-bearing? Arms are an identical capacity menu per side (summary z_t → z_{t+1} vs augmented (z_t, x_t) → z_{t+1}): a ridge λ-sweep over closed-form normal equations (Cholesky, f64) + kNN {1,8,64}; gap = R²(augmented) − R²(summary) over a blocked-FORWARD split (trajectory-major prefix trains, suffix tests — never an iid shuffle: autocorrelated trajectories leak). Typed two-condition verdict (Closed / Lossy / Undecidable{NoMicrostate, WeakSupport, WeakSummaryFit}): a gap ≈ 0 with a weak absolute R² reads Undecidable, NEVER a green Closed — the pre-registered defense of the modelless floor. Sequential f64 folds in pinned order (Issue-940), (distance², index) kNN tie rule, deterministic bit-identical reports (fixture-asserted). WindowRing = the alloc-free online collection half (G4: zero per-tick push alloc once sized); run() is an OFFLINE instrument with a disclosed per-phase budget (walls are disclosed, never pinned; the G2 ridge-sweep ≤ 50 ms at T=1e4 D=64 release bar is a FLOOR bar, not a perf claim). ε 0.05 / R² floor 0.5 / support 128 pinned at filing; the paper's R² numbers are PROVENANCE, never our bar. Member of the `diagnostics` family umbrella, granted individually per the one-feature growth. NO GOAT claim (ungoat discipline): consumers are report-only censuses first (riir-ai .issues/1259 sync surface, riir-refine .issues/256 fix trajectories); promote only when a wired consumer passes its pre-registered gate. Opt-in until then. T3 (closure_phase module): the FSM-agreement phase arm — Lloyd's k-means + average-linkage agglomerative over strided subsamples, NMI across >= 5 pinned seeds typed Stable / StochasticBelow (min rule, never promoted on one seed), phase_agreement with a typed DegenerateReference refusal.
-logit_regime = []  # Kamath range-law regime detector + normalized-entropy dispersion diagnostic (Issue 762 T4.2, Research 549 ASEntmax — beside ssmax). `logit_regime::{kamath_rho, normalized_entropy_nats, kamath_regime}`: ρ = Δ̂/(2σ̂√(2 ln n)) compares the row's range against the Gaussian extreme-value law via an INDEPENDENT Welford moment σ̂ (the range-law estimator alone is self-consistent by construction — only the ratio detects) → Gaussian band [0.5, 1.1] vs spiked ≫1 (needle present — over-sparsification desired, the ASEntmax damping regime is NOT); spike_score = sigmoid(ln ρ) (bounded, 0.5 at the boundary); H(p)/ln n over the shared ungated simd::logsumexp_parts kernel (Prop-1 dispersion: uniform→1, one-hot→0). Pure modelless one/two-pass statistics, zero allocs (G4), degenerates are NaN-honest. Consumers: the Bench-713/T0 regime question (σ̂ alone cannot separate wider-Gaussian from needle-present); T4.1 HoldConcentration diagnostics. Opt-in until a consumer GOAT-gate promotes.
-gold_share_probe = []  # GoldShare — content-specific output-fraction diagnostic `‖a^G_L‖ / ‖a_L‖` (Plan 411, Research 392, arxiv 2607.01538 Gollapudi et al.). Decomposes a layer's attention output into gold-derived vs distractor-derived fractions; detects when output has been rewritten from gold-content to aggregate-noise at comparable magnitude (paper Table 1: `‖a_L‖` shrinks ~36% while gold-share collapses 130× across N ∈ {500→10k}). Complements `effective_rank` (content-agnostic aggregate) and `stable_rank_update` (per-sink degeneracy). Standalone norm computation — leaf, no deps (data_probe/mod.rs is always-on; gold_share does not use geometry.rs which is the sink_aware_attn-gated part). Opt-in diagnostic.
 gaussianity_probe = []  # Sketched Gaussianity Probe — multi-direction projection-normality for embedding populations (Issue 681, Research 498 — LeVLJEPA arXiv:2607.00784 SIGReg distilled from training loss to inference-time diagnostic). Cramér-Wold sketch: project n×d population onto 16 fixed directions (4 coordinate-axis anchors + 12 BLAKE3-derived Rademacher), KS-vs-fitted-Gaussian per direction (bit-identical port of katgpt-spectral ks_d_statistic — the leaf constraint forbids the dep, the cross-crate agreement test in katgpt-spectral pins them together), sigmoid aggregate over the n-aware Kolmogorov min-p. Catches the bimodal / heavy-tail / discrete marginals that pass every second-moment metric (erank, within_class_erank, spectral_flatness) — the non-redundancy pin lives in bench_681. Consumers: band_conditioner Fisher-z guard, riir-ai #743 edge_lora monitor, riir-neuron-db freeze-gate advisory. Pure modelless (KS + sigmoid + BLAKE3 table); zero-alloc after GaussianityScratch::new (G4). Opt-in until a consumer promotes — diagnostic with GOAT gate (.benchmarks/673).
 svd_cca = ["newton_schulz"]  # SVCCA — SVD-denoised CCA subspace similarity (Issue 684, Research 501 — arXiv:1706.05806 Raghu et al. NIPS 2017). data_probe::cca::{svcca_into, CcaReport, CcaScratch}: column-center both sides → covariance + linalg::symmetric_eig (f64) → numerical_rank(√λ, η=0.99) denoise truncation (the paper's load-bearing step) → project to the retained subspaces → ridged covariances → ns_inv_sqrt_psd_into whitening (fixed 7 NS iters) → B-form eigenproblem B = Wx·Cxy·Wy, M = B·Bᵀ → symmetric_eig → ρᵢ = √clamp(λᵢ,0,1), ρ̄ = mean over min(kx,ky). Affiine-invariant (sample permutation / feature scaling / invertible feature mix), degenerate inputs are the collapse SIGNAL not an error (guard form !is_finite() || < floor — Batch-54), fixed iteration counts → bit-deterministic, zero-alloc steady state (G4). Consumers waiting: riir-neuron-db can_freeze v2 (ρ̄ convergence gate), riir-ai LoRAHotSwap semantic-equivalence gate + cross-NPC belief alignmennt, riir-train Plan 349 (already filed). HONEST DEVIATIONS (measured, bench 674): "thin SVD each" realized as the algebraically-identical covariance+eig composition (thin_svd_into measures 741 µs/side on the 128×32 fixture vs ~50 µs for cov+eig — ~15× faster, rank-selection parity pinned by a G1 test); G2 recalibrated 25 µs → 250 µs (one 32×32 symmetric_eig alone costs ~48 µs — the mandated substrate floor makes 25 µs structurally unreachable; consumers are Warm/Glacial-cadence). Opt-in per the no-default-consumer rule (T6).
-minmax_partition = []  # Min-max DP partition of an ordered sequence under a pairwise-distance ε oracle (Plan 616 — promoted verbatim from riir-infer twt::partition, Issue 022 T2.1 / Research 594 row 2; src/partition.rs). src/partition::{minmax_partition, minmax_partition_typed, partition_worst, brute_force_optimal(_typed), forced_min_blocks, Block, SMatrix, PairCosineAccum, PartitionError}: two-pass lexicographic DP (pass 1 min block count under ε feasibility, pass 2 tie-break on worst intra-block discrepancy), contiguous half-open blocks, index-ordered argmin → bit-identical cross-platform. NEIGHBOR of ugc_schedule::dp_partition (min-SUM fixed-k, paper Eq 39) per the T0.1 generalize-vs-neighbor decision — a generalized form would change every dp_partition call site, so the two cross-link in docs and never drift silently. Also ships the pair-distance substrate the DP consumes: SMatrix (n×n f32 upper-triangle, eager finiteness validation — a NaN ε-compare would read NaN feasible) + PairCosineAccum (streaming f64 dot+norm, conservative 1.0 on zero-norm/non-finite). Zero new deps. Known-answer fixture: tests/minmax_partition_fixture.rs pins the gemma2-2b S-matrix (26×26, 325 upper entries, measured 2026-09-29, corpus BLAKE3 44aabe8e…) m-table + a BLAKE3 pin on the committed bytes. G1 brute-force agreement at n ≤ 12 + typed twins, G2 O(n²)-class runtime bench, G4 alloc-count ceiling gate. Consumers: riir-infer twt (re-exporting since the promotion commit — its own copy died same commit); future consumers per Plan 616 T4 file their own issues. Opt-in per the no-default-consumer rule.
-knn_entropy = []  # kNN differential-entropy estimator — Kozachenko–Leonenko Ĥ = ψ(n) − ψ(k) + ln c_d + (d/n)·Σ ln εₖ(i) over point-latent populations (Issue 708 P1, distilled from Research 437 / arXiv:2608.29335 GenFirst's two-channel collapse law). data_probe::entropy::{knn_differential_entropy, KnnEntropyScratch, digamma, ln_euclidean_unit_ball_volume}: the uncertainty/entropy axis beside the shipped dispersion proxies (effective_rank, gaussianity, spectral_flatness) — none produce nats. Brute-force O(n²·d) by design (offline audit cadence, n ≤ a few thousand), bounded max-heap O(k) scratch (sift-up fill + replace-root), f64 accumulators, deterministic ×3, zero steady-state allocs (G4 by construction), duplicates ⇒ −∞ (the collapse signal, consumed by P2's monitor not clamped here). Gates: G1 closed-form calibration (isotropic Gaussian d4 ±0.35 / d8 ±0.9 nats) + monotone-under-shrink + planted rank-1 collapse trip (−27.6-nat drop) + digamma/ball-volume known-answer pins; G2 offline-scale smoke (n=2048,d=16). Classic prior art (KL 1987; Beirlant et al. 1997) — an IMPORT; zero corpus hits at filing. Opt-in `knn_entropy` until P2 (the two-channel imbalance monitor, channel A) or a dist-guard axis lands (no-default-consumer rule).
 channel_simd_align = []  # Channel SIMD Alignment — cache-line-padded weight storage (Plan 227 Phase 5).
 # Phase 10 absorption (2026-07-04): `trigger_gate` is always-on as a module,
 # but its `RvThresholds` struct + `TriggerGate::rv_tier_boost` method are gated
@@ -1252,20 +807,6 @@ direction_bank_audit = []
 # until a consumer GOAT.
 logspace_diff = []
 
-
-# Fixed-form log-softmax (Issue 959 T5, same family): softmax_fix::
-# fixed_log_softmax(_f64) + fixed_log_softmax_target(_f64) — the
-# argmax-excluded-LSE + softplus form (arXiv:2610.31642 Eq. 5). The
-# target slot's log-prob resolves from the precision cliff c_d out to
-# exponent underflow (~103 nats f32) instead of saturating at exactly
-# 0.0 once the best competitor passes c_d. Determinism-law seam: the
-# first-index argmax + sequential ascending-j fold order is pinned at
-# the site; LOCAL instrument — any sync crossing goes through the
-# closure/bridge_certified precedent, opt-in until GOAT'd. Consumer:
-# the riir-infer f64 golden-NLL quant oracle (T6). Instrument-grade —
-# never a serving-forward replacement. Opt-in (T5).
-fixed_log_softmax = []
-
 # step_noise (Issue 975 / riir-train Research 485, arXiv:2603.06009): the
 # modelless thrash monitor + DDR floor schedule PoC — EwmaCom (center-of-mass
 # EWMA, exact lag law (1−α)/α = N), half_split_dispersion (the labeled noise
@@ -1282,8 +823,6 @@ fixed_log_softmax = []
 # T4 perf+G4-alloc gates / T5 consumer routing are the parent lanes. Opt-in
 # — promotion rides the Issue-975 GOAT gate.
 step_noise = []
-
-
 
 # grafts (issue 988, Research 658, 2026-11-12): the fitted rule-circuit
 # overlay primitive — reads (closed-form linear probes via the SHARED
@@ -1327,15 +866,15 @@ grafts = []
 # nothing spells any more. NEW opt-in primitives land under one of these (or an existing
 # parent row) — a new top-level row needs a reasoned `grant` (scripts/feature_count_pins.txt).
 # Root-default [D] and out-of-list-implied [I] members are held out (re-judge after round 1).
-decoding = ["echo_env_predictor", "entropy_bounded_commit", "marginal_rewind", "stale_residual", "sterling_primitives", "template_decode"]
-planning = ["bisimulation_operator_inference", "chance_puct", "distance_abstain", "factorized_action", "harness_evolution", "ict_branching", "induced_cwm", "minmax_partition", "successor_density_critic", "switch_cost", "two_fidelity_bai"]
-attention_memory = ["bf16_simd", "canonical_context", "canvas_schema", "cp_hopfield", "exact_mass_admit", "habituation_filter", "kron_memory", "lattice_memory", "prior_logit_lane", "rls_depth_mem", "row_logit_floor", "scale_invariant_attn", "selection_propagation", "sink_aware_attn", "soft_read", "usage_rate_eviction", "walk_rank"]
-compute_control = ["escalation_guard", "ladder_gate", "metabolic_gate", "pool_admission", "recirculation", "regret_guard", "risk_control_exit", "step_noise"]
-diagnostics = ["act_channel_moments", "basis_split", "calibration_staleness", "causal_head_importance", "closure_audit", "direction_bank_audit", "fixed_log_softmax", "gaussianity_probe", "gold_share_probe", "group_invariance_probe", "hla_committed_belief_probe", "interpolation_geometry", "latent_confounder_audit", "leakage_probe", "limit_fixture", "logit_regime", "logspace_diff", "paired_loss_diagnostic", "path_kernel_sim", "regime_probe", "relevance_core"]
-latent_geometry = ["analytic_lattice", "elasticity_gated_update", "lif_graph", "meld", "qsg_gossip", "signed_coupling_dynamics", "sphere_sampling", "tpr", "transfer_matrix_band_structure", "velocity_field_ensemble_heterogeneous", "zone_affective_manifold"]
+decoding = ["echo_env_predictor", "sterling_primitives", "template_decode"]
+planning = ["distance_abstain", "factorized_action", "ict_branching", "induced_cwm", "successor_density_critic"]
+attention_memory = ["canvas_schema", "cp_hopfield", "habituation_filter", "sink_aware_attn"]
+compute_control = ["escalation_guard", "metabolic_gate", "recirculation", "step_noise"]
+diagnostics = ["basis_split", "causal_head_importance", "closure_audit", "direction_bank_audit", "gaussianity_probe", "leakage_probe", "logspace_diff", "relevance_core"]
+latent_geometry = ["analytic_lattice", "elasticity_gated_update", "meld", "signed_coupling_dynamics", "sphere_sampling", "tpr", "transfer_matrix_band_structure", "zone_affective_manifold"]
 # lepski_cascade module (Issue 1229) rides this umbrella with NO key of its own — the compounding/Issue-1222 precedent; katgpt-core sits at 296/300 of the crates.io feature cap. Lepski agreement cascade — the adaptive_k family's third arm (Issue 1229, Research 681, arXiv:2611.22198; constants read from the paper's TeX source). lepski_cascade::{lepski_cascade, prefix_means_into, tau_hat(_into), sigma_hat_from_abs_diffs, sigma_hat_consecutive, sigma_hat_disagreement, sigma_hat_bulk_mad_f32 (null-level MAD for covariate-free ranked scores — the dash_attn arm), lambert_w0, critical_radius_sq, tau_full, implementable_k0/j, geometric_grid_into}: per-query largest k whose nested-prefix estimate agrees with every smaller one within A·τ̂_ℓ (eq. 5.1, stop at first rejection; serving A_DEFAULT=1 — G1 cell 2 PASS; theory A_THEORY=4.5 falsified as a serving constant by cell 1), σ̂ = NN-MAD/(0.6745√2), discrete analog √(D/2) (derived), Halley Lambert-W (no dep). Zero-alloc hot path; Issue-940 order/tie rule pinned (≤ passes, NaN rejects, k̂ local-only). G1 (cell 2) + G4 PASS in tests/issue_1229_lepski_*; G2 FAIL at n=1024 (dash_attn arm, e2e 1.027 vs fixed-K_max); G3 routed to riir-reflex Issue 130 — opt-in.
-estimators = ["anti_common_mode", "jsd_topk", "karc_conditioned_readout", "knn_entropy", "mb_value", "occupancy_ratio", "rate_control", "remax_aggregation", "sigmoid_calibration", "tether"]
-formats_weights = ["babel_codec", "decision_wire", "extraction_wire", "kpt_archive", "lthash", "quant_error_lora", "rrq_quant", "sst_project"]
+estimators = ["anti_common_mode", "jsd_topk", "karc_conditioned_readout", "occupancy_ratio", "sigmoid_calibration"]
+formats_weights = ["decision_wire", "extraction_wire", "kpt_archive", "lthash", "quant_error_lora"]
 
 [[bench]]
 name = "bench_371_mean_field_regime_goat"
@@ -1373,7 +912,7 @@ required-features = ["canvas_schema"]
 [[bench]]
 name = "path_kernel_sim_goat"
 harness = false
-required-features = ["path_kernel_sim"]
+required-features = ["diagnostics"]
 
 [[bench]]
 name = "flow_field_bench"
@@ -1460,7 +999,7 @@ required-features = ["relevance_core"]
 # incoming-switch readout (the F1 trigger preview).
 [[example]]
 name = "switch_cost_demo"
-required-features = ["switch_cost"]
+required-features = ["planning"]
 
 [[example]]
 name = "personality_composition_01_basic"
@@ -1582,7 +1121,7 @@ harness = false
 [[bench]]
 name = "bench_rls_depth_mem"
 harness = false
-required-features = ["rls_depth_mem"]
+required-features = ["attention_memory"]
 
 # Plan 630 Phase 3 T3.3 — rls_depth_mem G4 zero-alloc canary. Own binary
 # (#[global_allocator] is crate-binary-unique, the karc_alloc_check
@@ -1590,7 +1129,7 @@ required-features = ["rls_depth_mem"]
 # green-zero defenses.
 [[test]]
 name = "rls_depth_mem_alloc"
-required-features = ["rls_depth_mem"]
+required-features = ["attention_memory"]
 
 # Plan 585 Phase 3 — Usage-rate (mass/age) KV eviction GOAT gate: T3.1 planted
 # age-bias fixture (raw-H2O evicts the hot row, mass/age retains it), T3.2
@@ -1601,7 +1140,7 @@ required-features = ["rls_depth_mem"]
 [[bench]]
 name = "bench_697_usage_rate_eviction_goat"
 harness = false
-required-features = ["usage_rate_eviction"]
+required-features = ["attention_memory"]
 
 # Issue 707 Phase 3 — TPR binding-algebra GOAT gate: G1 planted recovery +
 # double-fit bit-identity + monotone certificate, G2 surgery p99 / projection
@@ -1643,7 +1182,7 @@ required-features = ["basis_split"]
 [[bench]]
 name = "walk_rank_goat"
 harness = false
-required-features = ["walk_rank"]
+required-features = ["attention_memory"]
 
 # Issue 958 — the sst_certified GOAT gate: G1 asserts (oracle agreement,
 # planted-leak refusal, the isotropic negative, compose identity — a
@@ -1655,7 +1194,7 @@ required-features = ["walk_rank"]
 [[bench]]
 name = "sst_project_goat"
 harness = false
-required-features = ["sst_project"]
+required-features = ["formats_weights"]
 
 # Plan 357 Phase 2 — Motor-Gated DEC Field GOAT gate (G1–G5):
 # G1 no-teleporting (centroid displacement ≤ stencil), G2 motor-gate locality
@@ -1761,13 +1300,13 @@ required-features = ["basis_split"]
 # tolerance/shape hygiene.
 [[test]]
 name = "sst_certified_g1"
-required-features = ["sst_project"]
+required-features = ["formats_weights"]
 
 # Issue 958 — the G4 zero-alloc canary over the armed sst paths (separate
 # binary: #[global_allocator] is crate-binary-unique).
 [[test]]
 name = "sst_certified_g4_alloc"
-required-features = ["sst_project"]
+required-features = ["formats_weights"]
 
 # Plan 625 T0.3 — the TILR-first arm (the substrate comparison row for the
 # basis_split GOAT bench): planted-block recovery by principal angles + the
@@ -1782,29 +1321,29 @@ name = "basis_split_phase0_tilr_arm"
 # cfg_gated_floor_gate SILENT-NOW class, caught by the docs gate on landing).
 [[test]]
 name = "lif_graph_g1"
-required-features = ["lif_graph"]
+required-features = ["latent_geometry"]
 
 [[test]]
 name = "lif_graph_g4_alloc"
-required-features = ["lif_graph"]
+required-features = ["latent_geometry"]
 
 # Issue 767 — mb_value G1 (bounds-by-construction, toy-MDP value vs the
 # ridge-batch floor on the same code, distribution-shift arm, canonical
 # top-k parity, determinism). The ridge floor consumes linalg.
 [[test]]
 name = "mb_value_g1"
-required-features = ["mb_value"]
+required-features = ["estimators"]
 
 [[test]]
 name = "mb_value_g4_alloc"
-required-features = ["mb_value"]
+required-features = ["estimators"]
 
 # Plan 356 — Group Invariance Probe G4 (zero-allocation) GOAT gate. Uses a
 # CountingAllocator to verify discover_subgroup_into allocates 0 bytes after
 # warmup. Gated on group_invariance_probe so default features compile cleanly.
 [[test]]
 name = "group_invariance_probe_g4"
-required-features = ["group_invariance_probe"]
+required-features = ["diagnostics"]
 
 # Plan 308 — KARC zero-alloc (G3) and reproducibility (G4) GOAT gates. These
 # integration tests import KarcForecaster / FourierBasis / ChebyshevBasis /
@@ -1858,7 +1397,7 @@ name = "karc_g1_dh18720"
 # a committed fixture — documented honestly in the bench header).
 [[test]]
 name = "bench_331_babel_codec_goat"
-required-features = ["babel_codec"]
+required-features = ["formats_weights"]
 harness = false
 
 # Plan 360 Phase 2 — StagingEngramTable GOAT gate. G1 mutation isolation
@@ -2080,7 +1619,7 @@ harness = false
 [[bench]]
 name = "harness_evolution_goat"
 harness = false
-required-features = ["harness_evolution"]
+required-features = ["planning"]
 
 # Plan 621 Phase 4 T4.4 — the healer-lane Super-GOAT bench: the T4.2 table
 # + matched-spend verdict + T4.3 cost line asserted at the RELEASE posture
@@ -2097,14 +1636,14 @@ harness = false
 # 575 was already allocated (sigmoid_argmaxability_audit; monotonic rule).
 [[test]]
 name = "bench_681_risk_control_exit_goat"
-required-features = ["risk_control_exit"]
+required-features = ["compute_control"]
 
 # Plan 575 Phase 2 T2.4 — zero-alloc per-call exit + calibration steady
 # state. Separate single-fn binary (the bench_655 / bench_576 convention:
 # parallel tests share the global counting allocator).
 [[test]]
 name = "bench_681_risk_control_exit_alloc_check"
-required-features = ["risk_control_exit"]
+required-features = ["compute_control"]
 
 # Plan 577 Phase 3 — distributional_steering GOAT gate: G1 targeting
 # (optimality gap minimized at λ*, FK vs gradient-only vs no-steer, the
@@ -2245,7 +1784,7 @@ required-features = ["arg_protocol", "chunked_content_store"]
 [[bench]]
 name = "bench_324_bisimulation_goat"
 harness = false
-required-features = ["bisimulation_operator_inference"]
+required-features = ["planning"]
 
 # Issue 586 — Rule-Application Consistency Metric GOAT gate: G1 regime
 # separation (consistent vs noisy-flaky vs complexity-clustered on synthetic
@@ -2256,13 +1795,13 @@ required-features = ["bisimulation_operator_inference"]
 [[bench]]
 name = "bench_586_operator_consistency_goat"
 harness = false
-required-features = ["bisimulation_operator_inference"]
+required-features = ["planning"]
 
 # Plan 324 Phase 6 T6.5 — Bisimulation demo: build a small Towers-of-Hanoi
 # transition graph, refine, infer operators, plan, print quotient + schema.
 [[example]]
 name = "bisimulation_demo"
-required-features = ["bisimulation_operator_inference"]
+required-features = ["planning"]
 
 # Plan 320 Phase 4 — Indicator Probe Bank GOAT gate: G1 per-indicator AU-ROC
 # (≥0.85), G2 OR-fusion transcript-TPR/FPR, G3 cascade FPR reduction (≥5× at
@@ -2304,7 +1843,7 @@ harness = false
 [[bench]]
 name = "bench_335_paired_loss_goat"
 harness = false
-required-features = ["paired_loss_diagnostic"]
+required-features = ["diagnostics"]
 
 # Plan 335 Phase 3 T3.2 — runnable micro-GPT A/B diagnostic. Reproduces the
 # Phase 2 G4 characterized-bias fixture end-to-end: two log-prob traces →
@@ -2312,7 +1851,7 @@ required-features = ["paired_loss_diagnostic"]
 # Proposition 1 annotation table.
 [[example]]
 name = "paired_loss_01_micro_gpt_ab"
-required-features = ["paired_loss_diagnostic"]
+required-features = ["diagnostics"]
 
 # Plan 335 Phase 3 T3.3 — Proposition 1 class-size bound demonstration. The
 # theoretical-validation-of-raw-vs-latent artifact (Research 319 §2.2):
@@ -2320,7 +1859,7 @@ required-features = ["paired_loss_diagnostic"]
 # boundary decision + a worked annotation example.
 [[example]]
 name = "paired_loss_02_class_size_bound"
-required-features = ["paired_loss_diagnostic"]
+required-features = ["diagnostics"]
 
 # Plan 268 Phase 6 T13 — minimal QGF drafter walkthrough: builds a
 # KnownLandscapeOracle + UnitGen drafter, runs tilt_logits (the pure QGF
@@ -2408,7 +1947,7 @@ harness = false
 [[bench]]
 name = "tether_bench"
 harness = false
-required-features = ["tether"]
+required-features = ["estimators"]
 
 # Issue 676 — spectral_pencil G2 perf gate: ns/eval for dense (pinned
 # Jacobi) vs tridiagonal (Sturm bisection) pencils at d ∈ {8,16,32} + the
@@ -2460,7 +1999,7 @@ required-features = ["latent_trajectory_geometry"]
 [[bench]]
 name = "bench_194_latent_confounder_audit_goat"
 harness = false
-required-features = ["latent_confounder_audit"]
+required-features = ["diagnostics"]
 
 # Issue 158 Phase 1 — Interpolation Geometry GOAT gate bench.
 # G1 (good > bad geometry), G2 (n=256 × d=64 < 50ms), G4 (zero-alloc hot path).
@@ -2468,7 +2007,7 @@ required-features = ["latent_confounder_audit"]
 [[bench]]
 name = "bench_456_interpolation_geometry_goat"
 harness = false
-required-features = ["interpolation_geometry"]
+required-features = ["diagnostics"]
 
 # Plan 354 Phase 2 — Cross-Datapoint Set Attention perf gates.
 # G3 (latency < 5µs at N=64, d=8, k=4) + G4 (zero-alloc dense path).
@@ -2579,7 +2118,7 @@ harness = false
 [[bench]]
 name = "bench_374_remax_goat"
 harness = false
-required-features = ["remax_aggregation"]
+required-features = ["estimators"]
 
 # Plan 367 Phase 4 T4.4 — QMC-BoM fill overhead benchmark. Measures
 # fill_noise_queries_gaussian_qmc (Lattice) vs i.i.d. Box-Muller fill, and the
@@ -2679,7 +2218,7 @@ harness = false
 [[bench]]
 name = "bench_411_gold_share_goat"
 harness = false
-required-features = ["gold_share_probe", "sink_aware_attn"]
+required-features = ["diagnostics", "sink_aware_attn"]
 
 # Issue 819 (Research 566) — prior-lane + sink-margin-forecast GOAT gate:
 # G3 lane-on forward ratio vs lane-off (≤1.10× gate) + forecast ns/call,
@@ -2697,7 +2236,7 @@ harness = false
 [[test]]
 name = "bench_896_act_diagonal_quant_fit_goat"
 harness = false
-required-features = ["act_channel_moments", "act_aware_fit"]
+required-features = ["diagnostics", "act_aware_fit"]
 
 # Issue 887 (Research 589) — ladder_gate GOAT gate: G2 (probe-free ns-scale
 # O(1); retention path µs-scale, k64/k8 paired ratio bar 40× — linear scan)
@@ -2705,7 +2244,7 @@ required-features = ["act_channel_moments", "act_aware_fit"]
 [[test]]
 name = "bench_887_ladder_gate_goat"
 harness = false
-required-features = ["ladder_gate"]
+required-features = ["compute_control"]
 
 # Issue 892 T3 — chance_puct GOAT gate: G2 (µs/decision at budgets
 # 100/400/1600 on a heap-free synthetic game, best_of_us + black_box on
@@ -2713,7 +2252,7 @@ required-features = ["ladder_gate"]
 [[test]]
 name = "bench_892_chance_puct_goat"
 harness = false
-required-features = ["chance_puct"]
+required-features = ["planning"]
 
 # Issue 882 P1 — streaming attention-SNR accumulators GOAT gate (G1a
 # exactness vs f64 incl. the rising-max rescale path, G1b retrieval proxy +
@@ -2731,7 +2270,7 @@ required-features = ["attention_snr"]
 [[test]]
 name = "bench_888_row_logit_floor_goat"
 harness = false
-required-features = ["row_logit_floor"]
+required-features = ["attention_memory"]
 
 # Issue 903 — row_logit_floor promotion lane: the WHOLE decode step G2
 # (per-call width policy + floor+code+LUT exp + normalize + P·V + envelope
@@ -2740,7 +2279,7 @@ required-features = ["row_logit_floor"]
 [[test]]
 name = "bench_903_row_logit_floor_promotion_goat"
 harness = false
-required-features = ["row_logit_floor"]
+required-features = ["attention_memory"]
 
 # Issue 882 P3 — differential KV eviction GOAT: G1 planted-needle retention
 # at 25%/50% budget vs the λ=0 max-recent baseline (+ trap-4 shift negative,
@@ -2749,7 +2288,7 @@ required-features = ["row_logit_floor"]
 [[test]]
 name = "bench_894_differential_kv_eviction_goat"
 harness = false
-required-features = ["usage_rate_eviction"]
+required-features = ["attention_memory"]
 
 # Issue 895 T7 — guided width rollouts GOAT (Bench 898; completes Plan 095's
 # pending width-vs-depth G1/G3). Release profile:
@@ -2775,7 +2314,7 @@ name = "bench_813_prior_lane_margin_goat"
 harness = false
 required-features = [
     "parallax_attn",
-    "prior_logit_lane",
+    "attention_memory",
     "sink_aware_attn",
     "sink_margin_forecast",
 ]
@@ -3090,7 +2629,7 @@ harness = false
 # lib tests would corrupt the deltas).
 [[test]]
 name = "rrq_quant_alloc_check"
-required-features = ["rrq_quant"]
+required-features = ["formats_weights"]
 
 # Issue 655 / Research 483 — selection-set fixpoint propagation POC.
 # G1 quality head-to-head: single-hop vs BFS-decay (the shipped
@@ -3099,20 +2638,20 @@ required-features = ["rrq_quant"]
 # calibrated distractors. G2 latency + G4 alloc live in separate binaries.
 [[test]]
 name = "bench_655_selection_propagation_poc"
-required-features = ["selection_propagation"]
+required-features = ["attention_memory"]
 
 # Issue 655 G2 — latency ladder at N=1024 / budget 32 (single-hop vs
 # BFS-decay k_hop sweep vs propagation with early stop).
 [[bench]]
 name = "bench_655_propagation_latency"
 harness = false
-required-features = ["selection_propagation"]
+required-features = ["attention_memory"]
 
 # Issue 655 G4 — zero-alloc steady state (separate binary so the
 # CountingAllocator global picks up only the operator's allocations).
 [[test]]
 name = "bench_655_propagation_alloc_check"
-required-features = ["selection_propagation"]
+required-features = ["attention_memory"]
 
 # Issue 656 T1 — planted-drift PoC for counterfactual privilege gating.
 # Four regimes: A sign-opposed drift (the LOPD F2 shape the gate exists for),
@@ -3171,7 +2710,7 @@ required-features = ["gaussianity_probe", "sink_aware_attn"]
 [[bench]]
 name = "bench_708_imbalance_goat"
 harness = false
-required-features = ["knn_entropy"]
+required-features = ["estimators"]
 
 # Plan 638 — conditional geometry gates (Research 675; the riir-refine
 # Issue 239 axis-(i) primitives): G1 synthetic-manifold accuracy (known-d
@@ -3330,7 +2869,7 @@ required-features = ["certified_frontier"]
 
 [[test]]
 name = "plan414_hla_committed_belief_probe_goat"
-required-features = ["hla_committed_belief_probe"]
+required-features = ["diagnostics"]
 
 [[test]]
 name = "qgf_goat"
@@ -3346,7 +2885,7 @@ name = "effective_degree_alloc_check"
 
 [[test]]
 name = "heterogeneous_velocity_field_ensemble_alloc_check"
-required-features = ["velocity_field_ensemble_heterogeneous"]
+required-features = ["latent_geometry"]
 
 [[test]]
 name = "velocity_field_ensemble_alloc_check"
@@ -3368,13 +2907,13 @@ required-features = ["signed_coupling_dynamics"]
 # crossover, ΓT tempered crossover, + the G2 perf gate (release profile).
 [[test]]
 name = "bench_703_qsg_scaling_laws"
-required-features = ["qsg_gossip"]
+required-features = ["latent_geometry"]
 
 # Plan 589 — QSG zero-allocation (G4) gate: step/run/reducers allocate 0 bytes
 # with all scratch caller-owned (counting_allocator pattern).
 [[test]]
 name = "qsg_gossip_alloc_check"
-required-features = ["qsg_gossip"]
+required-features = ["latent_geometry"]
 
 [[test]]
 name = "sterling_alloc_check"
@@ -3382,7 +2921,7 @@ required-features = ["sterling_primitives"]
 
 [[test]]
 name = "switch_cost_alloc_check"
-required-features = ["switch_cost"]
+required-features = ["planning"]
 
 [[test]]
 name = "ternary_group_parallel_alloc_check"
@@ -3396,7 +2935,7 @@ name = "velocity_field_disagreement_uq_floor"
 # Gated on cond_audit so default features compile cleanly.
 [[test]]
 name = "cond_audit_poc"
-required-features = ["stale_residual"]
+required-features = ["decoding"]
 
 # Issue 728 T2 (2026-09-06) — see the root manifest's note. `pencil_spec_match`
 # is the Lean-proof conformance counterpart for the spectral pencil and was
@@ -3412,7 +2951,7 @@ required-features = ["spectral_pencil"]
 # default features compile cleanly.
 [[test]]
 name = "regime_probe_golden"
-required-features = ["regime_probe"]
+required-features = ["diagnostics"]
 
 # Issue 740 GOAT gate (T5–T7) — G1 discriminative validity (constructed
 # exact-LUT memorizer vs kernel-smoothed generalizer across a load sweep;
@@ -3426,7 +2965,7 @@ required-features = ["regime_probe"]
 # required-features row names exactly what the file imports).
 [[test]]
 name = "bench_702_regime_probe_goat"
-required-features = ["regime_probe"]
+required-features = ["diagnostics"]
 
 # Issue 740 G4 — zero-alloc steady state (entropy batch + gap + basin probe
 # on warmed scratch/report). Separate single-fn binary (the karc_alloc_check /
@@ -3434,14 +2973,14 @@ required-features = ["regime_probe"]
 # allocator).
 [[test]]
 name = "regime_probe_alloc_check"
-required-features = ["regime_probe"]
+required-features = ["diagnostics"]
 
 # Issue 917 G4 — zero-alloc steady state for the EB commit policy (stats
 # batch + full-sort and capped commit paths on caller scratch). Separate
 # single-fn binary (shared counting allocator convention).
 [[test]]
 name = "entropy_bounded_commit_alloc_check"
-required-features = ["entropy_bounded_commit"]
+required-features = ["decoding"]
 
 # Issue 917 modelless oracle A/B — EB(γ) vs fixed-k vs the incumbent τ
 # threshold against an exact oracle denoiser (uniform over a finite valid
@@ -3449,7 +2988,7 @@ required-features = ["entropy_bounded_commit"]
 # seeded, no timing. Record: .benchmarks/917_entropy_bounded_commit_goat.md.
 [[test]]
 name = "bench_917_entropy_bounded_commit_goat"
-required-features = ["entropy_bounded_commit"]
+required-features = ["decoding"]
 
 # ── katgpt-rs Issue 742: arm the auto-discovered gated targets ───────────────
 # Each target below opens a whole-file `#![cfg(feature = ...)]` and had NO
@@ -3476,7 +3015,7 @@ required-features = ["sink_aware_attn"]
 # and the lane+SSMax composition smoke.
 [[test]]
 name = "issue819_prior_logit_lane"
-required-features = ["parallax_attn", "prior_logit_lane"]
+required-features = ["parallax_attn", "attention_memory"]
 
 # Issue 819 T1 (Research 566) — sink stability forecast: forecast closed-form
 # basics, planted-margin recovery (constant + query-varying sink logits),
@@ -3489,7 +3028,7 @@ required-features = ["sink_aware_attn", "sink_margin_forecast"]
 
 [[test]]
 name = "limit_recall"
-required-features = ["limit_fixture"]
+required-features = ["diagnostics"]
 
 [[test]]
 name = "occupancy_baird_mrp"
@@ -3497,7 +3036,7 @@ required-features = ["occupancy_ratio"]
 
 [[test]]
 name = "plan411_joint_classifier_gold_share"
-required-features = ["gold_share_probe", "sink_aware_attn"]
+required-features = ["diagnostics", "sink_aware_attn"]
 
 [[test]]
 name = "smear_classifier_integration_check"
@@ -3505,7 +3044,7 @@ required-features = ["smear_classifier"]
 
 [[test]]
 name = "switch_cost_663_poc"
-required-features = ["switch_cost"]
+required-features = ["planning"]
 
 # Plan 593 Phase 3 — defend-wrong PoC: SaddleEscapeGate vs halt-only vs
 # always-on-noise on two toy domains (double-well saddle band + decode-keyed
@@ -3532,14 +3071,14 @@ required-features = ["gain_cost_halt"]
 # --nocapture.
 [[test]]
 name = "marginal_rewind_poc"
-required-features = ["marginal_rewind"]
+required-features = ["decoding"]
 
 # Issue 746 G4 — zero-alloc gate: rewind_plan/gamma_dial_plan (Copy struct
 # returns) + rewind_into (caller-supplied slices) must allocate 0 bytes
 # after warmup.
 [[test]]
 name = "marginal_rewind_alloc_check"
-required-features = ["marginal_rewind"]
+required-features = ["decoding"]
 
 # Plan 641 G4 — zero-alloc gate: the epiplexity decision path
 # (update_counts/marginal_gain/derivative_gain/sigmoid_weights/predicted_gap)
@@ -3641,7 +3180,7 @@ required-features = ["direction_bank_audit"]
 [[bench]]
 name = "bench_759_logit_regime_goat"
 harness = false
-required-features = ["logit_regime"]
+required-features = ["diagnostics"]
 
 # Issue 763 — signed-graph LIF reservoir GOAT G2: event-driven vs CSR
 # full-scan vs the classic dense-W·spike-matvec baseline, at the sparse and
@@ -3653,12 +3192,12 @@ required-features = ["logit_regime"]
 [[bench]]
 name = "bench_767_mb_value_goat"
 harness = false
-required-features = ["mb_value"]
+required-features = ["estimators"]
 
 [[bench]]
 name = "bench_760_lif_graph_goat"
 harness = false
-required-features = ["lif_graph"]
+required-features = ["latent_geometry"]
 
 # Issue 775 — exact-adjoint GOAT G1 (the T8 half): duals vs explicit
 # reverse-mode on frozen random linear chains at T=2L; cosine(λ, −δ) ≥ 0.9
@@ -3720,20 +3259,20 @@ required-features = ["distance_abstain"]
 # arms, and the T6 CorpusDistanceGate second-signal cell over the shared
 # Bench 845 W1/W2 worlds. Bar: soft ≥ hard top-16 at every level AND >
 # empty; demote-on-fail (grade struck in the same commit). Run:
-# cargo bench -p katgpt-core --features soft_read,distance_abstain
+# cargo bench -p katgpt-core --features attention_memory,distance_abstain
 # --no-default-features --bench bench_985_soft_read_goat -- --nocapture
 [[bench]]
 name = "bench_985_soft_read_goat"
 harness = false
-required-features = ["soft_read", "distance_abstain"]
+required-features = ["attention_memory", "distance_abstain"]
 
 # Issue 985 — soft-read gate tests (determinism replay, zero-alloc read
 # path, zero-gate ε semantics, boundedness at N ∈ {1,16,512}). Run:
-# cargo test -p katgpt-core --features soft_read --no-default-features
+# cargo test -p katgpt-core --features attention_memory --no-default-features
 # --test soft_read_gates
 [[test]]
 name = "soft_read_gates"
-required-features = ["soft_read"]
+required-features = ["attention_memory"]
 
 # Issue 984 — memory-store falsification gate (the T3 named row): the four
 # store arms (real / BLAKE3-seeded noise / basis-shuffled / score-only empty)
@@ -3771,7 +3310,7 @@ harness = false
 [[bench]]
 name = "bench_800_bf16_simd"
 harness = false
-required-features = ["bf16_simd"]
+required-features = ["attention_memory"]
 
 # Issue 801 T3 — meld composition-law GOAT gate (G1 bracketing-recovery by
 # depth vs mean/law8/no-W arms + commutativity/non-associativity/boundedness
@@ -3860,7 +3399,7 @@ required-features = ["lthash"]
 [[bench]]
 name = "bench_873_pool_admission_goat"
 harness = false
-required-features = ["pool_admission"]
+required-features = ["compute_control"]
 
 # Issue 873 primitive C — dying GOAT G2: the O(1) death metric + verdict
 # batch scan at 4096 rows, ns/row fences. required-features so a default
@@ -3868,7 +3407,7 @@ required-features = ["pool_admission"]
 [[bench]]
 name = "bench_874_dying_goat"
 harness = false
-required-features = ["usage_rate_eviction"]
+required-features = ["attention_memory"]
 
 # Bench 847 (Issue 847) — are `simd_lut_dequant`'s and `bf16_convert`'s AVX2
 # arms REACHED on an ordinary x86_64 build? Each dispatcher is compared against
@@ -3885,12 +3424,12 @@ required-features = ["usage_rate_eviction"]
 [[test]]
 name = "bench_847_avx2_arm_reachability"
 path = "tests/bench_847_avx2_arm_reachability.rs"
-required-features = ["bf16_simd"]
+required-features = ["attention_memory"]
 
 [[bench]]
 name = "bench_841_calibration_staleness_goat"
 harness = false
-required-features = ["calibration_staleness"]
+required-features = ["diagnostics"]
 
 # Issue 841 §B-3 seam 4 — the conformal calibrator's own gate. Separate from
 # the row above because this seam guards a WRITE as well as a read, and G5
@@ -3898,12 +3437,12 @@ required-features = ["calibration_staleness"]
 [[bench]]
 name = "bench_841_conformal_staleness_seam_goat"
 harness = false
-required-features = ["calibration_staleness"]
+required-features = ["diagnostics"]
 
 [[bench]]
 name = "bench_841_kv_sink_window_goat"
 harness = false
-required-features = ["usage_rate_eviction"]
+required-features = ["attention_memory"]
 
 # Plan 604 (Proposal 005 Phase 1+2) — the BridgeCertified determinism audit:
 # hash content-addressing, replay round-trip, FreezeSkew/BadInputs taxonomy,
@@ -3941,7 +3480,7 @@ required-features = ["compression_drafter"]
 [[bench]]
 name = "bench_875_rate_control_goat"
 harness = false
-required-features = ["rate_control"]
+required-features = ["estimators"]
 
 # Issue 923 — the escalation_guard GOAT gate (G2 ns/observe; G1 is the
 # in-module #[cfg(test)] suite, run via the katgpt-core:<n>:escalation_guard
@@ -4011,7 +3550,7 @@ required-features = ["distance_abstain"]
 [[bench]]
 name = "bench_616_minmax_partition_goat"
 harness = false
-required-features = ["minmax_partition"]
+required-features = ["planning"]
 
 # Plan 615 Phase 3+4 — user-facing example for the opt-in module. The
 # required-features row is load-bearing: without it `--all-targets` at
@@ -4019,7 +3558,7 @@ required-features = ["minmax_partition"]
 # nothing (E0432, the repo's documented green-zero class).
 [[example]]
 name = "two_fidelity_bai_basic"
-required-features = ["two_fidelity_bai"]
+required-features = ["planning"]
 
 # Plan 615 Phase 2 — Two-Fidelity Certified BAI GOAT gate (T2.1–T2.5).
 # CANARY-first (impossible floors fire), SANITY T2.2b (negamax-UCT adapter
@@ -4030,7 +3569,7 @@ required-features = ["two_fidelity_bai"]
 [[bench]]
 name = "bench_615_two_fidelity_bai_goat"
 harness = false
-required-features = ["two_fidelity_bai"]
+required-features = ["planning"]
 
 # Plan 607 T3 G4 — zero-alloc steady state for the head's DECISION path
 # (pick + score). HeadFitter's one-time scratch construction is the cold
@@ -4049,7 +3588,7 @@ required-features = ["distance_abstain"]
 # gate_sigmoid_topk_into as a baseline arm, a DOWNSTREAM crate).
 [[test]]
 name = "exact_mass_admit_g1"
-required-features = ["exact_mass_admit"]
+required-features = ["attention_memory"]
 
 # Issue 879 G4 — zero-alloc steady state for exact_mass_admit_into +
 # LogFrontier::sample/observe. Separate single-fn binary (the
@@ -4057,7 +3596,7 @@ required-features = ["exact_mass_admit"]
 # sibling tests in a shared target).
 [[test]]
 name = "exact_mass_admit_g4_alloc"
-required-features = ["exact_mass_admit"]
+required-features = ["attention_memory"]
 
 # Issue 882 P4 rider (a) — canonical context assembly GOAT (Bench 897):
 # G1a permutation spread of an order-sensitive scorer 0 under canonical
@@ -4066,19 +3605,19 @@ required-features = ["exact_mass_admit"]
 [[test]]
 name = "bench_897_canonical_context_goat"
 harness = false
-required-features = ["canonical_context"]
+required-features = ["attention_memory"]
 
 # Plan 616 T3 — the gemma2 S-matrix fixture: cross-repo determinism pin
 # (committed artifact bytes + BLAKE3 + the derived m table).
 [[test]]
 name = "minmax_partition_fixture"
-required-features = ["minmax_partition"]
+required-features = ["planning"]
 
 # Plan 616 T5 G4 — the DP's allocation-shape ceiling (single-fn binary,
 # the *_alloc_check convention).
 [[test]]
 name = "minmax_partition_alloc_check"
-required-features = ["minmax_partition"]
+required-features = ["planning"]
 
 # Plan 619 T1.4/T1.6 — the delta-rule + scoring gate surface: G4 zero-alloc
 # hot path (counting allocator, Issue-741 profile rule — the allocator arms
@@ -4086,7 +3625,7 @@ required-features = ["minmax_partition"]
 # test always runs), the sized constructor, the no-softmax grep gate.
 [[test]]
 name = "lattice_memory_gates"
-required-features = ["lattice_memory"]
+required-features = ["attention_memory"]
 
 # Issue 938 — the 3-axis gate surface: G6 memory pricing (the before-the-build
 # arithmetic), 3^A support mechanics, sized3 capacity contrast (2D refuses the
@@ -4094,7 +3633,7 @@ required-features = ["lattice_memory"]
 # Issue-741 profile rule). The recall/latency GOAT lives in the bench below.
 [[test]]
 name = "lattice_memory_3d_gates"
-required-features = ["lattice_memory"]
+required-features = ["attention_memory"]
 
 # Issue 927 — the SplitMix64 twin-pin: katgpt-types (the designated home) vs
 # katgpt-assign (the justified zero-dep copy) stream cores stay bit-identical
@@ -4113,7 +3652,7 @@ required-features = ["assignment"]
 [[bench]]
 name = "bench_919_lattice_goat"
 harness = false
-required-features = ["lattice_memory", "engram"]
+required-features = ["attention_memory", "engram"]
 
 # Issue 938 T2.3/T2.4 — the G5 cell re-run at 3D (R=0.05σ, N=10⁶, ε sweep,
 # graded recovery vs Engram's cliff) + the G2 gate (27-tap read vs PKM at
@@ -4122,7 +3661,7 @@ required-features = ["lattice_memory", "engram"]
 [[bench]]
 name = "bench_938_lattice_3d_goat"
 harness = false
-required-features = ["lattice_memory", "engram"]
+required-features = ["attention_memory", "engram"]
 
 # Issue 954 — the kron_memory GOAT: G0 the falsifier (paired collateral-per-
 # erase LB95 > 0 vs the vector-delta-erase-with-audit and one-hot-table
@@ -4135,7 +3674,7 @@ required-features = ["lattice_memory", "engram"]
 [[bench]]
 name = "bench_951_kron_memory_goat"
 harness = false
-required-features = ["kron_memory"]
+required-features = ["attention_memory"]
 
 # Rider (Plan 619 posture sweep, 2026-10-07): the example imports
 # karc_forecaster-gated names (FourierBasis/KarcBasis/KarcForecaster) and
@@ -4152,7 +3691,7 @@ name = "karc_deployed_shape_quality"
 # prints `ok. 0 passed` over the cfg'd-empty binary).
 [[test]]
 name = "scale_invariant_spec_match"
-required-features = ["scale_invariant_attn"]
+required-features = ["attention_memory"]
 
 # Plan 622 Phase 7 — the CPU legs of the GOAT gate: G1 decade-mass
 # flatness at T = 10⁶ summed from the f32 LUT pairs, G2 the LUT-build
@@ -4161,7 +3700,7 @@ required-features = ["scale_invariant_attn"]
 # scale_invariant_attn (the green-zero rule, same as above).
 [[test]]
 name = "scale_invariant_goat"
-required-features = ["scale_invariant_attn"]
+required-features = ["attention_memory"]
 
 # Issue 945 — the QRR gates: P1 mode-fit recovery (spiral/flip/ridge/SNR
 # sweep/stillness), P2 verdict discrimination (settling flip/spiral never
@@ -4180,7 +3719,7 @@ required-features = ["gain_cost_halt", "qrr_convergence"]
 # cfg'd-empty binary (the SILENT-NOW wall, Issue 742).
 [[test]]
 name = "path_kernel_sim_g4_alloc"
-required-features = ["path_kernel_sim"]
+required-features = ["diagnostics"]
 
 # Issue 945 P6 — the Sylvester attribution gates: the Kronecker solve
 # (P S − AP = B_c, refused exactly on the σ(A)∩σ(S) overlap — the uniqueness
@@ -4209,14 +3748,14 @@ required-features = ["qrr_convergence"]
 # up allocations from parallel GOAT tests.
 [[test]]
 name = "softmax_fix_g4_alloc"
-required-features = ["fixed_log_softmax"]
+required-features = ["diagnostics"]
 
 # Issue 1221 — the SoftmaxFix Lean sign-certificate spec-match test (the
 # Plan-441 pairing discipline): the Rust computes the Lean logTarget form,
 # the exact-form trinity over unbounded sweeps, the computed posture.
 [[test]]
 name = "softmax_fix_spec_match"
-required-features = ["fixed_log_softmax"]
+required-features = ["diagnostics"]
 
 # Issue 959 T5 — the fixed_log_softmax G2 release parity bench:
 # ns/call vs the incumbent max-subtract form (log1p vs log same cost
@@ -4226,7 +3765,7 @@ required-features = ["fixed_log_softmax"]
 [[bench]]
 name = "softmax_fix_log_softmax_goat"
 harness = false
-required-features = ["fixed_log_softmax"]
+required-features = ["diagnostics"]
 
 # Issue 975 T4 — the step_noise perf arm: criterion over the warm
 # observe() at N=8 with the pre-registered ≤100 ns bar ASSERTED (a
@@ -4321,7 +3860,7 @@ required-features = ["gain_cost_halt"]
 # zero-alloc canary. Green-zero rule: required-features + whole-file #![cfg].
 [[test]]
 name = "issue979_regret_guard_gates"
-required-features = ["regret_guard"]
+required-features = ["compute_control"]
 
 # Issue 979 T4 — G2 ns/round at --release (O(|A|·|Θ|) incremental, both
 # gates) + G4 zero-alloc steady state. harness = false (DEC GOAT
@@ -4329,7 +3868,7 @@ required-features = ["regret_guard"]
 [[bench]]
 name = "issue979_regret_guard_goat"
 harness = false
-required-features = ["regret_guard"]
+required-features = ["compute_control"]
 
 # Issue 986 — slot placement × effective conditioning (the 985 negative's
 # two preregistered hypotheses, ONE cell, no tuning passes). Arms:
@@ -4338,12 +3877,12 @@ required-features = ["regret_guard"]
 # interpretation precondition; the 985 bar verbatim per arm + the 984
 # store arms at the deepest level. Report posture (gates print, exit 0,
 # ONE live assert on fixture validity). Run:
-# cargo bench -p katgpt-core --features soft_read,distance_abstain --no-default-features
+# cargo bench -p katgpt-core --features attention_memory,distance_abstain --no-default-features
 # --bench bench_986_slot_placement_goat
 [[bench]]
 name = "bench_986_slot_placement_goat"
 harness = false
-required-features = ["soft_read", "distance_abstain"]
+required-features = ["attention_memory", "distance_abstain"]
 
 # Issue 990 — closed-form fact-write gates on a purpose-built ≥2-layer toy
 # decoder: G1 held-out free-gen floor (≥5/8 full-span exact), G1b protected

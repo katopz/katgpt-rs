@@ -142,7 +142,7 @@ pub struct SinkDiagnostic {
     /// `gold_share.gold_share` is the **broadcast that failed** signature
     /// (signal in head, lost in residual — the recall-generation gap).
     /// See the module-level cross-reference doc above.
-    #[cfg(feature = "gold_share_probe")]
+    #[cfg(feature = "diagnostics")]
     pub gold_share: Option<crate::data_probe::GoldShareReport>,
     /// Estimated total-logit margin δ̂ between this sink and the context
     /// (Issue 819 T1, Research 566 — gated `sink_margin_forecast`;
@@ -574,7 +574,7 @@ fn classify_sink_at_with_stats(
         value_norm_ratio,
         update_stable_rank,
         kind,
-        #[cfg(feature = "gold_share_probe")]
+        #[cfg(feature = "diagnostics")]
         gold_share: None,
         #[cfg(feature = "sink_margin_forecast")]
         margin: None,
@@ -1345,7 +1345,7 @@ fn classify_sink_at_flat_with_sum_sq(
         value_norm_ratio,
         update_stable_rank,
         kind,
-        #[cfg(feature = "gold_share_probe")]
+        #[cfg(feature = "diagnostics")]
         gold_share: None,
         #[cfg(feature = "sink_margin_forecast")]
         margin: None,

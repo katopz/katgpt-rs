@@ -22,7 +22,7 @@
 //! Run: `cargo bench -p katgpt-core --features rls_depth_mem --bench
 //! bench_rls_depth_mem` (cargo bench is release by construction).
 
-#![cfg(feature = "rls_depth_mem")]
+#![cfg(feature = "attention_memory")]
 
 use katgpt_core::delta_mem::rls::{RlsCtx, RlsMemoryState, WindowedReader};
 use katgpt_core::delta_mem::{DeltaMemoryConfig, DeltaMemoryState};

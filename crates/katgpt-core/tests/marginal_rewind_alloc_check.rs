@@ -7,7 +7,7 @@
 //! `saddle_escape_alloc_check` convention (separate binary:
 //! `#[global_allocator]` is crate-binary-unique).
 
-#![cfg(feature = "marginal_rewind")]
+#![cfg(feature = "decoding")]
 
 use katgpt_core::marginal_rewind::{gamma_dial_plan, rewind_into, rewind_plan};
 use std::sync::atomic::Ordering;

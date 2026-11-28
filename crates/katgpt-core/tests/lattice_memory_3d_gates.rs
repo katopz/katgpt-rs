@@ -16,7 +16,7 @@
 //! cargo test -p katgpt-core --features lattice_memory,alloc_tracking \
 //!     --release --test lattice_memory_3d_gates
 //! ```
-#![cfg(feature = "lattice_memory")]
+#![cfg(feature = "attention_memory")]
 
 #[cfg(any(debug_assertions, feature = "alloc_tracking"))]
 #[global_allocator]
