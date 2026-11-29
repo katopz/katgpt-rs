@@ -760,7 +760,9 @@ Opt-in under the `estimators` umbrella (keyless — the Plan 635 Tranche 2 Q4 sh
 
 `precision_cliff`/`PRECISION_CLIFF_NATS` (c_d = p·ln2 per accumulator format,
 ungated), `margin_equilibrium(eps, format)` (ungated), opt-in `logspace_diff`
-(`logspace_diff(_f64)`), opt-in `fixed_log_softmax` (`fixed_log_softmax(_f64)(_target)`,
+(`logspace_diff(_f64)`; a `diagnostics` umbrella member),
+`fixed_log_softmax(_f64)(_target)` gated under `diagnostics` (the
+`fixed_log_softmax` member flag folded per plan 635 tier 2, `1a4e6e3f1`),
 argmax-excluded-LSE + softplus; first-index argmax + sequential ascending-j
 fold pinned per Issue 940; LOCAL instrument — sync crossings go through
 `closure/bridge_certified`). Instrument-grade only, never a serving forward.
