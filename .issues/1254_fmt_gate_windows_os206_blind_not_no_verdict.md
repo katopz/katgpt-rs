@@ -1,6 +1,7 @@
 # Issue 1254 — fmt_gate misreads a cargo-fmt os-error as BLIND on Windows (rc=1 + empty stdout = failure, not cleanliness)
 
 **Status:** OPEN — filed 2026-11-29 from the plan 635 tier-2 landing (zed-i635t2@4090, push `1a4e6e3f1`); the NO-VERDICT half FIXED same session (the branch reorder), the Windows enablement half (chunking) stays open for the gate owner.
+**Claimed:** zed-i1254w@4090, 1795910505, expires 2026-12-01T00:01:45Z
 
 ## The measured failure (this box, reproducible)
 
