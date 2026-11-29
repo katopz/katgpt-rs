@@ -134,7 +134,7 @@ pub mod softmax_fix;
 #[cfg(feature = "decoding")]
 pub mod relaxed_accept;
 
-#[cfg(any(feature = "decoding", feature = "decoding"))]
+#[cfg(feature = "decoding")]
 pub mod contrast_combine;
 
 #[cfg(feature = "diagnostics")]

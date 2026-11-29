@@ -3,6 +3,13 @@
 > Features that were researched, implemented, benchmarked, and found to provide no measurable gain.
 > Infrastructure kept where reusable for future paths.
 
+> ⚠ Plan 635 tiers 1+2 (2026-11-28/29) folded the member feature rows into
+> their umbrellas — `kron_memory`/`hga` → `attention_memory`,
+> `babel_codec` → `formats_weights`, the `dflare_*` family → `decoding`,
+> `remax_aggregation` → `estimators` (the full map:
+> [opt_in_features.md](opt_in_features.md) §"Folded member flags"). The
+> negative-result records below keep their original flag names.
+
 ## 1. Stepwise Reward Shaping (Plan 054) — NO GAIN
 
 Distilled from [StepCodeReasoner](https://arxiv.org/pdf/2605.11922) (ICML 2026). **Benchmarked, no measurable improvement over flat rewards.** Feature-gated off by default, not in `full`.

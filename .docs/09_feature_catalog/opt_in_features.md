@@ -3,6 +3,59 @@
 > These features are proven and tested but opt-in (not in default feature set).
 > See main README for the default GOAT stack. Each feature is behind a feature flag.
 
+## Folded member flags — plan 635 tiers 1+2 (2026-11-28/29)
+
+Plan 635's cap work folded 95 member feature rows into their family
+umbrellas: the member row is GONE from `crates/katgpt-core/Cargo.toml`, and
+every `cfg(feature = "<member>")` predicate was rewritten to the umbrella
+(behaviour-identical — the umbrella already implied each member; katgpt-core
+is 198/300 features after tier 2). The sections below keep their records;
+when a "🔧 Feature flag" line names one of these members, read it as "enabled
+by the umbrella". The member → umbrella map (60 of 95 verified against the
+live `lib.rs` mod gates, zero mismatches):
+
+- **attention_memory** (17): `bf16_simd`, `canonical_context`,
+  `coverage_manifest`, `exact_mass_admit`, `grape_ap_vector`,
+  `graph_stable_pool`, `hga`, `kron_memory`, `lattice_memory`,
+  `prior_logit_lane`, `rls_depth_mem`, `row_logit_floor`,
+  `scale_invariant_attn`, `selection_propagation`, `soft_read`,
+  `usage_rate_eviction`, `walk_rank`
+- **compute_control** (10): `adoption_gate`, `cadence_gate`,
+  `frozen_evidence`, `kl_depth_probe`, `ladder_gate`, `pick_latch`,
+  `pool_admission`, `recursion_logits`, `regret_guard`, `risk_control_exit`
+- **decoding** (15): `d2f_3sr_warm_start`, `decode_order_metrics`,
+  `dflare_fusion`, `dflare_kv_routing`, `dflare_progressive_budget`,
+  `entropy_bounded_commit`, `marginal_rewind`, `mbr_tree_select`,
+  `mux_bandit_width`, `mux_demux`, `mux_pruner`, `refinement_marginal`,
+  `relaxed_accept`, `self_cond_draft`, `stale_residual`
+- **diagnostics** (19): `act_channel_moments`, `calibration_staleness`,
+  `dirichlet_energy`, `fixed_log_softmax`, `gold_share_probe`,
+  `group_invariance_probe`, `hla_committed_belief_probe`,
+  `interpolation_geometry`, `latent_confounder_audit`, `limit_fixture`,
+  `logit_regime`, `nuisance_fraction`, `paired_loss_diagnostic`,
+  `path_kernel_sim`, `questbench`, `regime_probe`, `reward_census`,
+  `sparse_kl_bound`, `verify_cache`
+- **estimators** (14): `anchored_reach`, `bounded_target`, `dirichlet_dist`,
+  `grouped_evidence_weighting`, `horizon_weights`, `ignition_schedule`,
+  `karc_regime_gate`, `knn_entropy`, `laprop`, `mb_value`,
+  `perturbation_ensemble`, `rate_control`, `remax_aggregation`, `tether`
+- **formats_weights** (6): `babel_codec`, `chunked_net_fetch`,
+  `memory_soup_lora`, `rrq_quant`, `runetrace`, `sst_project`
+- **latent_geometry** (6): `cubical_nerve`, `gw_alignment`,
+  `incidence_algebra`, `lif_graph`, `qsg_gossip`,
+  `velocity_field_ensemble_heterogeneous`
+- **planning** (8): `bisimulation_operator_inference`, `chance_puct`,
+  `harness_evolution`, `minmax_partition`, `similarity_inference`,
+  `skill_opt`, `switch_cost`, `two_fidelity_bai`
+
+5 further folded members had their predicates deleted outright (absorbed
+flagless, no umbrella gate): `prover_selection` (ungated `pub mod`) and
+`loop_guidance` / `probe_guidance` / `rat_plus_bridge` / `substrate_gate`
+(surfaces absorbed into other modules — e.g. the probe/loop guidance pair
+lives in `contrast_combine`, now gated `decoding`). Tier 1 = `e1979f68a`
+(50 unspelled members, 298 → 248), tier 2 = `1a4e6e3f1` (50
+required-features-only members, 248 → 198).
+
 ## 1. D2F: Discrete Diffusion Forcing (Plan 066)
 
 Block-parallel decoding via iterative denoising — a third decode strategy alongside autoregressive and speculative. Feature-gated behind `dllm`.

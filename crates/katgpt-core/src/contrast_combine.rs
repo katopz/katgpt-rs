@@ -13,10 +13,10 @@
 //!   weight on the weak side is exactly the `(1−λ)` coefficient.
 //!
 //! The kernel is pure arithmetic over caller slices — no context type, no
-//! allocation, no platform code. Gated
-//! `any(feature = "decoding", feature = "decoding")` so a build
-//! carrying neither consumer compiles it to nothing (the feature-gate
-//! discipline); each root feature forwards its core twin.
+//! allocation, no platform code. Gated `feature = "decoding"` (both
+//! consumers' flags folded into the `decoding` umbrella by plan 635 tiers
+//! 1+2, `e1979f68a` + `1a4e6e3f1`): a build without `decoding` compiles it
+//! to nothing (the feature-gate discipline).
 //!
 //! # Bit-identity contract
 //!
@@ -29,9 +29,9 @@
 //! `strong + ω·(strong − weak)` arithmetic (Plan 617 T1.2): the 865
 //! probe-guidance convex blend (`λ·x + (1−λ)·p`) and the LoopCD
 //! recurrent-depth extrapolation (`z_R + ω(z_R − z_k)`, the same family at
-//! `λ = 1 + ω`) share this formula-preserving kernel. Gated
-//! `any(probe_guidance, loop_guidance)` — a build carrying neither consumer
-//! compiles it to nothing; each root feature forwards its core twin.
+//! `λ = 1 + ω`) share this formula-preserving kernel. Formerly gated
+//! `any(probe_guidance, loop_guidance)` — both members folded into
+//! `decoding`; a build without the umbrella compiles it to nothing.
 
 /// `out[i] ← lam·out[i] + (1−lam)·ref[i]` over the full extent of `out`.
 ///
