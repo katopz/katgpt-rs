@@ -87,31 +87,31 @@ pub const BATCH: usize = 12; // seeded starts (the prompt-batch analog)
 
 const L1_ALIGN: f32 = 0.85; // layer-1 mode on the alignment axis e₁
 const L1_OFF: f32 = 0.008; // layer-1 off-mode — KILLS the state's off-content
-                           // each pass, so at the fault the layer-2 input collapses onto e₁ (0.03 was
-                           // not enough: y's 80%-off share × 0.03 still left ~25% off in the fault mix)
+// each pass, so at the fault the layer-2 input collapses onto e₁ (0.03 was
+// not enough: y's 80%-off share × 0.03 still left ~25% off in the fault mix)
 const L2_M1: f32 = 0.3; // layer-2 mode on e₁ — small, so the fault output
-                        // stays e₁-pure while the healthy output rides the write
+// stays e₁-pure while the healthy output rides the write
 const L2_M2: f32 = 0.9; // layer-2 mode on e₂
 const L2_M3: f32 = 0.9; // layer-2 mode on e₃
 const L2_OFF: f32 = 0.1; // layer-2 off-mode
-                         // The gate write direction ŵ = normalize(w1·e₁ + w2·e₂ + w3·e₃) — positive
-                         // on all three axes (the +e₁ weight is what puts ⟨e₁, A2ŵ⟩ > 0, the flip's
-                         // sign), dominated by e₂/e₃ so its collapse swings the layer-2 output mix.
+// The gate write direction ŵ = normalize(w1·e₁ + w2·e₂ + w3·e₃) — positive
+// on all three axes (the +e₁ weight is what puts ⟨e₁, A2ŵ⟩ > 0, the flip's
+// sign), dominated by e₂/e₃ so its collapse swings the layer-2 output mix.
 const WRITE_W1: f64 = 0.30;
 const WRITE_W2: f64 = 0.55;
 const WRITE_W3: f64 = 0.77;
 const W_AMP: f32 = 40.0; // write amplitude — the write dominates the healthy
-                         // h1g mix (~25 vs ~7); only the gate's collapse RATIO (κ) separates the fault
+// h1g mix (~25 vs ~7); only the gate's collapse RATIO (κ) separates the fault
 const GATE_PHI_GAIN: f32 = 0.3; // in-band drift term (the 0.566→0.638 shape)
 const GATE_KAPPA: f32 = 26.0; // hinge steepness — κ/3 = 8.67 at φ = 4/3:
-                              // g drops 0.70 → ≈ 0.0002 (a 3500× collapse — with W_AMP = 40 even the fault's
-                              // residual write must LOSE to the state content, or the fault mix stays
-                              // write-flavored; the ratio, not the amplitude, is the discriminator)
+// g drops 0.70 → ≈ 0.0002 (a 3500× collapse — with W_AMP = 40 even the fault's
+// residual write must LOSE to the state content, or the fault mix stays
+// write-flavored; the ratio, not the amplitude, is the discriminator)
 const WARM_PASSES: usize = 8; // deep-warm passes to the fixed point
 const ALIGN_DEFICIT: f32 = 0.15; // shared e₁ deficit left in the warm state —
-                                 // the healthy ladder's pull-back shifts (decaying, shared sign across rows)
+// the healthy ladder's pull-back shifts (decaying, shared sign across rows)
 const ROW_NOISE: f32 = 0.005; // per-row warm noise — keeps rows distinct
-                              // without fattening the keep span
+// without fattening the keep span
 
 /// The pass-indicator encoding (verdict round-2 pin 1: CONTINUOUS, never
 /// one-hot). Ramp = primary; Sinusoid = the compiled fallback spelling.

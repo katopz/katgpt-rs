@@ -13,8 +13,8 @@
 mod loop_depth_ood;
 
 use loop_depth_ood::{
-    fault_signature, g0_span_census, FaultSignature, LoopDepthOod, BATCH, D, D_GATE, D_TRAIN,
-    K_LADDER,
+    BATCH, D, D_GATE, D_TRAIN, FaultSignature, K_LADDER, LoopDepthOod, fault_signature,
+    g0_span_census,
 };
 
 /// Build the capture matrices the G0 census reads (the T5 solve reuses the

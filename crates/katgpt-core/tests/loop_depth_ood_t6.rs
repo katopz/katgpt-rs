@@ -17,8 +17,8 @@
 mod loop_depth_ood;
 
 use loop_depth_ood::{
-    capture_edit, cosine, damping_run, fp_solve_edit, governor_run, r2_fault_localizer,
-    r2_shift_census, run_with_gate_alarm, EditConfig, LoopDepthOod, BATCH, D, D_TRAIN, K_LADDER,
+    BATCH, D, D_TRAIN, EditConfig, K_LADDER, LoopDepthOod, capture_edit, cosine, damping_run,
+    fp_solve_edit, governor_run, r2_fault_localizer, r2_shift_census, run_with_gate_alarm,
 };
 
 /// The ladder's score for one arm: the batch-mean cosine of every pass's

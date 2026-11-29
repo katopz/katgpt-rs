@@ -28,8 +28,7 @@ where
 
     // Lookup table indexed by hash. Same length requirement as `swizzle_dyn` indices.
     // Values = the constant C such that `sextet = byte - C` for that range.
-    let offsets = Simd::<i8, 8>::from([0, 16, 19, 4, -65, -65, -71, -71])
-        .cast::<u8>();
+    let offsets = Simd::<i8, 8>::from([0, 16, 19, 4, -65, -65, -71, -71]).cast::<u8>();
 
     let sextets = ascii - hashes.swizzle_dyn_dyn(offsets);
 
@@ -79,10 +78,7 @@ impl<const N: usize> Swizzle<N> for DeleteEveryFourth {
 /// — the speculative writes are invisible to safe code.
 ///
 /// Invariant: `out`'s spare capacity ≥ `decoded_len(input) + N/4`.
-pub fn decode_into<const N: usize>(
-    input: &[u8],
-    out: &mut Vec<u8>,
-) -> Result<(), &'static str>
+pub fn decode_into<const N: usize>(input: &[u8], out: &mut Vec<u8>) -> Result<(), &'static str>
 where
     LaneCount<N>: SupportedLaneCount,
 {

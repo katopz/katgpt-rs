@@ -12,8 +12,8 @@
 mod loop_depth_ood;
 
 use loop_depth_ood::{
-    capture_edit, fp_solve_edit, layer2_overlay, EditConfig, LoopDepthOod, BATCH, D, D_TRAIN,
-    K_LADDER,
+    BATCH, D, D_TRAIN, EditConfig, K_LADDER, LoopDepthOod, capture_edit, fp_solve_edit,
+    layer2_overlay,
 };
 
 #[test]

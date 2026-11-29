@@ -11,8 +11,8 @@
 mod loop_depth_ood;
 
 use loop_depth_ood::{
-    cosine, governor_gamma, governor_run, r2_fault_localizer, run_with_gate_alarm, LoopDepthOod,
-    BATCH, D, D_TRAIN, K_LADDER,
+    BATCH, D, D_TRAIN, K_LADDER, LoopDepthOod, cosine, governor_gamma, governor_run,
+    r2_fault_localizer, run_with_gate_alarm,
 };
 
 #[test]

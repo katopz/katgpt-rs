@@ -12,7 +12,7 @@
 mod loop_depth_ood;
 
 use loop_depth_ood::{
-    r2_fault_localizer, run_with_gate_alarm, LoopDepthOod, BATCH, D_TRAIN, K_LADDER,
+    BATCH, D_TRAIN, K_LADDER, LoopDepthOod, r2_fault_localizer, run_with_gate_alarm,
 };
 
 /// R2 — the fault SITE is the constructed layer (its consumer faults first);

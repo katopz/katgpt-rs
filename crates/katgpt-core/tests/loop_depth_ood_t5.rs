@@ -11,8 +11,8 @@
 mod loop_depth_ood;
 
 use loop_depth_ood::{
-    capture_edit, cosine, fp_solve_edit, layer2_overlay, EditConfig, EditCapture, LoopDepthOod,
-    BATCH, D_TRAIN, K_LADDER,
+    BATCH, D_TRAIN, EditCapture, EditConfig, K_LADDER, LoopDepthOod, capture_edit, cosine,
+    fp_solve_edit, layer2_overlay,
 };
 
 /// Run the ladder for one row with the overlay mounted (passes 1..d bare —
