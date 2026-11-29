@@ -1,47 +1,105 @@
 #!/usr/bin/env python3
-"""rustfmt-clean, with a pinned drain list — Issue 946 (owner verdict: option 1).
+r"""rustfmt-clean, with a pinned drain list — Issue 946 (owner verdict: option 1).
 
-The repo is rustfmt-DEFAULT-styled (no `rustfmt.toml` tuning: the Issue 946
-residual curve measured every wider setting unpacking 2,000+ default-styled
-files). 158 of 2,770 tracked `.rs` had drifted — files edited without ever
-running fmt. 131 were formatted in one commit (listed in
-`.git-blame-ignore-revs`); the 26 touched by a commit in the 48 h before that
-landing were HELD BACK, because reformatting a file a concurrent session is
-mid-edit on turns its next rebase into a conflict. Those 26 are the DRAIN LIST
-in `scripts/fmt_pending_expected.txt`.
+The repo is rustfmt-DEFAULT-styled (`rustfmt.toml` sets only `edition`; the
+Issue 946 residual curve measured every wider setting unpacking 2,000+
+default-styled files). Verdict, by MEMBERSHIP, both directions (a count is
+green on a swap):
 
-Verdict, by MEMBERSHIP, both directions (a count is green on a swap):
-
-- **UNPINNED** — a file `cargo fmt --check` reports that no row names: a NEW
-  drift. Run `cargo fmt --all` (or `rustfmt --edition 2024 <file>` — never
-  `cargo fmt -p X -- file`, which formats the whole package) and commit.
-- **STALE** — a row whose file is now clean (or gone): delete the row in the
-  commit that drained it, so the list can only shrink.
+- **UNPINNED** — a diverging file no row names: a NEW drift. Run
+  `rustfmt <file>` (or `cargo fmt --all` where that does not hit the
+  Windows 32K command-line limit) and commit.
+- **STALE** — a row whose file is now clean (or gone): delete the row in
+  the commit that drained it, so the list can only shrink.
 
 Two floors, because a silent formatter reads exactly like a clean tree: the
 run must REPORT formatting at least `MIN_FILES` distinct files (`-v`), and a
 non-0/1 exit is NO VERDICT (exit 2), never a pass.
 
+## Population — two passes, both measured (Issue 1254 rewrite)
+
+`cargo fmt --all` is UNUSABLE as the instrument on Windows: it passes the
+whole workspace file list through ONE command line, and 2,978 tracked `.rs`
+blow the 32K CreateProcess limit (os error 206 — rc=1, empty stdout, a
+crashed instrument). Per-crate `cargo fmt -p` is no rescue (katgpt-core
+alone is 1,105 files ≈ 77 KB of args inside cargo-fmt's internal rustfmt
+invocation), and files after `--` are OPTIONS, so there is no sub-crate
+chunking on the cargo surface. The gate therefore drives `rustfmt` DIRECTLY,
+chunked under a 16K-char / 128-file per-invocation budget, in two passes:
+
+1. **ROOTS** — the workspace's target `src_path`s from
+   `cargo metadata --no-deps`: the exact population `cargo fmt --all`
+   walks, so prior cargo-walk verdicts (the macOS tier-1 PASS) stay
+   comparable on the same set.
+2. **ORPHANS** — tracked `.rs` − vendor/ − `@generated` − everything the
+   roots' mod-tree walks already reached. These are the files `cargo fmt`
+   NEVER visits (include!-ed neighbors, unreached modules) — under the old
+   instrument they could drift forever undetected. The bucket count is
+   PRINTED on every verdict: the delta from the cargo-walk population is a
+   measured number, not an argument.
+
+Exclusions, both counted and printed (an exclusion nobody can see is a
+population change nobody can audit): `vendor/` (tracked_walk), and files
+whose header carries the `@generated` marker — generator output the next
+gen run would revert (measured: `crates/katgpt-device-verify/src/
+vectors_data.rs`; its generator example is NOT excluded — the marker sits
+in its emit template, not its header).
+
+Per-chunk crash classes, all NO VERDICT (a partially-crashed instrument
+cannot certify a clean tree):
+
+- a stderr line starting `Error` — the measured silent-skip shape is
+  `Error writing files: failed to resolve mod '...'`: rc=1, OTHER files
+  still listed, the broken input never formatted and never listed;
+- rc not in (0, 1);
+- rc=1 with an empty listing (the os-206 crash signature);
+- a chunk input missing from the walk's `Formatting` output — the coverage
+  check, strictly stronger than the rc rules alone.
+
+Guards recorded with the verdict: `rustfmt --version` (invoked via the
+rustup proxy at `cwd=ROOT`, so the `rust-toolchain.toml` pin holds), and
+the workspace editions — anything other than exactly `{2024}` is NO
+VERDICT (rustfmt.toml's edition is the single source; a 2021 crate would
+need a per-file `--edition` cargo fmt would have passed).
+
 Runs from `scripts/full_gate.sh` Layer 7, not the docs gate: docs_gate.yml is
-deliberately toolchain-free. ~13 s on the M3.
+deliberately toolchain-free. Timing (measured 2026-11-29, 4090 box, Windows,
+16-core i7-13700K, AC, load <8/16, GPU busy with another lane's exclusive
+job — the gate is CPU-only): ~11.5 s total for 1,307 roots + the orphan
+pass, 2,975 files reported — rustfmt walks mod-trees itself, so the chunked
+direct invocation costs about the same as the old single cargo walk.
 """
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import console_safe  # noqa: E402
+import tracked_walk  # noqa: E402
 
 console_safe.apply()
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = ROOT / "scripts" / "fmt_pending_expected.txt"
-# Measured 2026-10-17: 2,770 tracked .rs, ~2,9xx distinct files formatted.
+# Measured 2026-10-17 (cargo walk): 2,770 tracked .rs. The tracked population
+# is the floor's referent since the Issue 1254 rewrite (2,978 tracked, minus
+# vendor/ and the @generated exclusion, at the rewrite).
 MIN_FILES = 2500
+# Windows CreateProcess caps one command line at 32K chars (os error 206 —
+# the crash this gate was rewritten for, Issue 1254); the rustup proxy
+# re-launches the real rustfmt under the same limit. 16K + a per-chunk file
+# cap keeps every invocation at a 2x+ margin.
+MAX_ARG_CHARS = 16_000
+MAX_FILES_PER_CHUNK = 128
+GENERATED_HEADER_LINES = 10
+EDITIONS_ALLOWED = {"2024"}
+_DRIVE_RE = re.compile(r"^[A-Za-z]:[/\\]")
 
 
 def load_pins(path: Path) -> tuple[set[str], list[str]]:
@@ -61,38 +119,220 @@ def load_pins(path: Path) -> tuple[set[str], list[str]]:
 
 
 def normalise(root: Path, abs_path: str) -> str:
-    # rustfmt reports a `#[path]`/`mod` reached through `..` verbatim
-    # (`benches/../tests/common/x.rs`); one file, one key.
-    return Path(os.path.relpath(os.path.normpath(abs_path), root)).as_posix()
+    # rustfmt prints verbatim spellings: the Windows extended-length prefix
+    # (`\\?\E:\...`) and a `#[path]`/`mod` reached through `..`
+    # (`benches/../tests/common/x.rs`). One file, one key.
+    p = abs_path
+    if p.startswith("\\\\?\\"):
+        p = p[4:]
+    return Path(os.path.relpath(os.path.normpath(p), root)).as_posix()
 
 
 def parse_fmt_output(root: Path, out: str) -> tuple[set[str], set[str]]:
-    """(diverging files, files formatted at all) from `--check -l -v` stdout."""
+    r"""(diverging files, files formatted at all) from `--check -l -v` stdout.
+
+    rustfmt -v prints `Formatting <path>` per processed file AND a
+    `Using rustfmt config file ... for <file>.rs` line PER INPUT ROOT — that
+    line names a `.rs` path for a file it did NOT format, so the diverging
+    predicate is path-ANCHORED (a stripped `\\?\`, `/`, or drive-letter
+    start), never "ends with .rs".
+    """
     diverging: set[str] = set()
     seen: set[str] = set()
-    for line in out.splitlines():
+    for raw in out.splitlines():
+        line = raw.strip()
         if line.startswith("Formatting "):
             seen.add(normalise(root, line[len("Formatting ") :].strip()))
-        elif line.startswith("/") and line.endswith(".rs"):
-            diverging.add(normalise(root, line.strip()))
+            continue
+        if not line.endswith(".rs"):
+            continue
+        p = line[4:] if line.startswith("\\\\?\\") else line
+        if p.startswith("/") or _DRIVE_RE.match(p):
+            diverging.add(normalise(root, p))
     return diverging, seen
 
 
-def verdict(diverging: set[str], pins: set[str]) -> tuple[list[str], list[str]]:
-    """(unpinned, stale) — the whole decision, extracted so the arms reach it."""
-    return sorted(diverging - pins), sorted(pins - diverging)
+def chunked(
+    files: list[str],
+    budget: int = MAX_ARG_CHARS,
+    cap: int = MAX_FILES_PER_CHUNK,
+) -> list[list[str]]:
+    """Chunks within the command-line budget; every file exactly once; a
+    single path over budget gets its own chunk (the caller refuses those —
+    a 16K-char repo path is not a real file layout)."""
+    chunks: list[list[str]] = []
+    cur: list[str] = []
+    cur_len = 0
+    for f in files:
+        n = len(f) + 1
+        if cur and (cur_len + n > budget or len(cur) >= cap):
+            chunks.append(cur)
+            cur, cur_len = [], 0
+        if n > budget:
+            chunks.append([f])
+            cur, cur_len = [], 0
+            continue
+        cur.append(f)
+        cur_len += n
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def missing_inputs(root: Path, chunk: list[str], seen: set[str]) -> list[str]:
+    """Chunk inputs the walk never reported — the silent-skip class."""
+    return sorted({normalise(root, c) for c in chunk} - seen)
+
+
+def run_chunk(root: Path, chunk: list[str]) -> tuple[int, set[str], set[str], str | None]:
+    """(rc, diverging, seen, first-`Error` stderr line) for one invocation."""
+    proc = subprocess.run(
+        ["rustfmt", "--check", "-l", "-v", *chunk],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    err_line = next(
+        (l for l in proc.stderr.splitlines() if l.startswith("Error")), None
+    )
+    div, seen = parse_fmt_output(root, proc.stdout)
+    return proc.returncode, div, seen, err_line
+
+
+def rustfmt_version(root: Path) -> str | None:
+    try:
+        proc = subprocess.run(
+            ["rustfmt", "--version"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except OSError:
+        return None
+    return proc.stdout.strip().splitlines()[0] if proc.returncode == 0 else None
+
+
+def cargo_targets(root: Path) -> tuple[set[str], list[str], list[str]]:
+    """(editions, sorted in-root target src_paths, out-of-root src_paths)
+    over the workspace members of `cargo metadata --no-deps`."""
+    proc = subprocess.run(
+        ["cargo", "metadata", "--no-deps", "--format-version", "1"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"cargo metadata exited {proc.returncode}: {proc.stderr.strip()[-500:]}"
+        )
+    meta = json.loads(proc.stdout)
+    members = set(meta["workspace_members"])
+    editions: set[str] = set()
+    paths: set[str] = set()
+    outside: list[str] = []
+    root_s = str(root)
+    for pkg in meta["packages"]:
+        if pkg["id"] not in members:
+            continue
+        editions.add(pkg["edition"])
+        for tgt in pkg["targets"]:
+            sp = tgt["src_path"]
+            if os.path.commonpath([root_s, sp]) == root_s:
+                paths.add(sp)
+            else:
+                outside.append(sp)
+    return editions, sorted(paths), sorted(outside)
+
+
+def generated_files(files: list[Path]) -> list[Path]:
+    """Tracked `.rs` whose HEADER carries the `@generated` marker — generator
+    output the next gen run would revert. The generator's own source is not
+    excluded: its marker sits in the emit template, not the header
+    (measured: vectors_data.rs yes, its gen_vectors.rs example no)."""
+    out: list[Path] = []
+    for f in files:
+        try:
+            with open(f, "rb") as fh:
+                head = fh.read(2048).decode("utf-8", "replace")
+        except OSError:
+            continue
+        if "@generated" in "\n".join(head.splitlines()[:GENERATED_HEADER_LINES]):
+            out.append(f)
+    return out
+
+
+def check_chunks(
+    root: Path, label: str, paths: list[str], seen: set[str], diverging: set[str]
+) -> str | None:
+    """Run one pass's chunks, aggregating into `seen`/`diverging`. Returns a
+    NO-VERDICT reason or None; fails fast on the first problem."""
+    for i, chunk in enumerate(chunked(paths)):
+        rc, div, sn, err = run_chunk(root, chunk)
+        seen |= sn
+        diverging |= div
+        if err is not None:
+            return f"{label} chunk {i + 1}: {err.strip()[:300]}"
+        if rc not in (0, 1):
+            return f"{label} chunk {i + 1}: rustfmt exited {rc}"
+        if rc == 1 and not div and not sn:
+            return f"{label} chunk {i + 1}: rc=1 with an empty listing (crashed instrument)"
+        missing = missing_inputs(root, chunk, seen)
+        if missing:
+            return (
+                f"{label} chunk {i + 1}: input(s) never reported by the walk "
+                f"(silent-skip class): {', '.join(missing[:3])}"
+            )
+    return None
 
 
 def selftest() -> list[str]:
     fails: list[str] = []
-    root = Path("/r")
+    if os.name == "nt":
+        rstr = r"C:\r"
+        q = "\\\\?\\C:\\r"
+    else:
+        rstr = "/r"
+        q = "/r"
+    root = Path(rstr)
+    # The `Using rustfmt config file ... for <file>.rs` line names a .rs path
+    # for a file it did NOT format — never diverging; `Formatting` lines are
+    # `seen` in both spellings; diverging lines parse from the `\\?\`,
+    # drive-letter, and posix spellings.
     out = (
-        "Formatting /r/a.rs\nFormatting /r/b/../c.rs\n/r/a.rs\n"
-        "/r/b/../c.rs\nSpent 0.001 secs in the parsing phase\n"
+        f"Using rustfmt config file {q}\\rustfmt.toml for {q}\\a.rs\n"
+        f"Formatting {q}\\a.rs\nFormatting {rstr}/b/../c.rs\n"
+        f"{q}\\a.rs\n{q}\\b.rs\n{rstr}/b/../c.rs\n"
+        "Spent 0.001 secs in the parsing phase\n"
     )
     div, seen = parse_fmt_output(root, out)
-    if div != {"a.rs", "c.rs"} or seen != {"a.rs", "c.rs"}:
-        fails.append(f"parse: {div=} {seen=}")
+    if div != {"a.rs", "b.rs", "c.rs"}:
+        fails.append(f"parse diverging: {sorted(div)}")
+    if seen != {"a.rs", "c.rs"}:
+        fails.append(f"parse seen: {sorted(seen)}")
+    # chunker: budget + cap respected, every file exactly once, an oversized
+    # single path isolated in its own chunk.
+    files = [os.path.join(rstr, f"f{i:03d}.rs") for i in range(300)]
+    for c in chunked(files, budget=1_000, cap=10):
+        if len(c) > 10 or sum(len(f) + 1 for f in c) > 1_000:
+            fails.append(f"chunk over budget: {len(c)} files")
+    flat = [f for c in chunked(files, budget=1_000, cap=10) for f in c]
+    if flat != files:
+        fails.append("chunker dropped or reordered files")
+    long_path = os.path.join(rstr, "x" * 2_000 + ".rs")
+    c2 = chunked([long_path, files[0]], budget=1_000, cap=10)
+    if c2[0] != [long_path]:
+        fails.append("oversized path not isolated")
+    # coverage arithmetic: a missing input is detected, a present one is not.
+    if missing_inputs(root, [os.path.join(rstr, "a.rs")], {"a.rs"}) != []:
+        fails.append("coverage: present input flagged missing")
+    if missing_inputs(root, [os.path.join(rstr, "a.rs")], set()) != ["a.rs"]:
+        fails.append("coverage: missing input not detected")
     if verdict({"a.rs"}, {"a.rs"}) != ([], []):
         fails.append("exact match must be clean")
     if verdict({"a.rs", "n.rs"}, {"a.rs"}) != (["n.rs"], []):
@@ -102,6 +342,11 @@ def selftest() -> list[str]:
     if verdict({"x.rs"}, {"y.rs"}) != (["x.rs"], ["y.rs"]):
         fails.append("a swap must red both ways (membership, not count)")
     return fails
+
+
+def verdict(diverging: set[str], pins: set[str]) -> tuple[list[str], list[str]]:
+    """(unpinned, stale) — the whole decision, extracted so the arms reach it."""
+    return sorted(diverging - pins), sorted(pins - diverging)
 
 
 def main() -> int:
@@ -117,32 +362,57 @@ def main() -> int:
             print(f"✗ {e}")
         return 1
 
-    proc = subprocess.run(
-        ["cargo", "fmt", "--all", "--", "--check", "-l", "-v"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    if proc.returncode not in (0, 1):
-        print(f"✗ fmt gate NO VERDICT — cargo fmt exited {proc.returncode}")
-        print(proc.stderr.strip()[-2000:])
+    version = rustfmt_version(ROOT)
+    if version is None:
+        print("✗ fmt gate NO VERDICT — rustfmt --version failed (rustup proxy/toolchain)")
         return 2
-    diverging, seen = parse_fmt_output(ROOT, proc.stdout)
-    if proc.returncode == 1 and not diverging and not seen:
-        # rc=1 legitimately means "diffs found" — those print on stdout. rc=1 with
-        # NOTHING listed is a crashed instrument (Windows: cargo fmt --all dies
-        # os error 206, the 32K command-line limit — Issue 1254), not a clean
-        # repo and not a blindness fact. Loud, before the blind floor can read it.
-        print("✗ fmt gate NO VERDICT — cargo fmt exited 1 but listed no file (crashed instrument?)")
-        print(proc.stderr.strip()[-2000:])
+
+    try:
+        editions, roots, outside = cargo_targets(ROOT)
+    except RuntimeError as e:
+        print(f"✗ fmt gate NO VERDICT — {e}")
         return 2
+    if editions != EDITIONS_ALLOWED:
+        print(
+            f"✗ fmt gate NO VERDICT — workspace editions {sorted(editions)} != "
+            f"{sorted(EDITIONS_ALLOWED)} (rustfmt.toml edition is the single source; "
+            "a non-2024 crate needs a per-file --edition)"
+        )
+        return 2
+    if outside:
+        print(f"  fmt gate: {len(outside)} target src_path(s) outside ROOT, skipped: "
+              + ", ".join(outside[:3]))
+
+    tracked, vendor_n = tracked_walk.tracked_files(ROOT, "*.rs")
+    tracked_rel = {normalise(ROOT, str(p)) for p in tracked}
+    gen = generated_files(tracked)
+    gen_rel = {normalise(ROOT, str(p)) for p in gen}
+    if gen:
+        print("  fmt gate: @generated header exclusion (never hand-format): "
+              + ", ".join(normalise(ROOT, str(p)) for p in gen))
+    if any(len(str(ROOT / rel)) + 1 > MAX_ARG_CHARS for rel in tracked_rel):
+        print("✗ fmt gate NO VERDICT — a tracked path alone exceeds the chunk budget")
+        return 2
+
+    seen: set[str] = set()
+    diverging: set[str] = set()
+
+    # PASS 1 — the cargo-parity population (target roots; prior cargo-walk
+    # verdicts stay comparable on this set).
+    reason = check_chunks(ROOT, "roots", roots, seen, diverging)
+    if reason is None:
+        # PASS 2 — the ORPHAN bucket: tracked files the cargo walk never
+        # reaches. Divergence here is UNPINNED like any other; the COUNT is
+        # the measured delta from the cargo-walk population.
+        orphans = sorted(tracked_rel - gen_rel - seen)
+        print(f"  fmt gate: {len(roots)} target roots walked; {len(orphans)} orphan file(s)")
+        reason = check_chunks(ROOT, "orphan", [str(ROOT / rel) for rel in orphans], seen, diverging)
+    if reason is not None:
+        print(f"✗ fmt gate NO VERDICT — {reason}")
+        return 2
+
     if len(seen) < MIN_FILES:
         print(f"✗ fmt gate BLIND — rustfmt reported {len(seen)} file(s) < floor {MIN_FILES}")
-        return 2
-    if proc.returncode == 1 and not diverging:
-        print("✗ fmt gate NO VERDICT — cargo fmt exited 1 but listed no diverging file")
         return 2
 
     unpinned, stale = verdict(diverging, pins)
@@ -150,10 +420,20 @@ def main() -> int:
         print(f"  ✗ UNPINNED {f} — run `rustfmt --edition 2024 {f}` and commit it")
     for f in stale:
         print(f"  ✗ STALE {f} — now rustfmt-clean (or gone); delete its row in {PINS.name}")
+    buckets = (
+        f"{len(roots)} roots + {len(tracked_rel - gen_rel - seen)} orphans, "
+        f"vendor −{vendor_n}, @generated −{len(gen)}"
+    )
     if unpinned or stale:
-        print(f"✗ fmt gate FAILED — {len(unpinned)} unpinned, {len(stale)} stale over {len(seen)} files")
+        print(
+            f"✗ fmt gate FAILED — {len(unpinned)} unpinned, {len(stale)} stale "
+            f"over {len(seen)} files ({buckets}) [{version}]"
+        )
         return 1
-    print(f"✓ fmt gate PASSED — {len(seen)} files checked, {len(pins)} pinned on the drain list")
+    print(
+        f"✓ fmt gate PASSED — {len(seen)} files checked ({buckets}), "
+        f"{len(pins)} pinned on the drain list [{version}]"
+    )
     return 0
 
 
