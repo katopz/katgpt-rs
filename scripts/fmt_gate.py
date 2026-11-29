@@ -180,8 +180,23 @@ def chunked(
 
 
 def missing_inputs(root: Path, chunk: list[str], seen: set[str]) -> list[str]:
-    """Chunk inputs the walk never reported — the silent-skip class."""
+    """Chunk inputs the walk never reported — the silent-skip class.
+
+    Checked against the RUNNING `seen`, not the chunk's own output: a file
+    already reported by an earlier chunk loses nothing if this chunk skips
+    it, and any in-chunk skip still fires the stderr `Error` net."""
     return sorted({normalise(root, c) for c in chunk} - seen)
+
+
+def format_buckets(roots_n: int, orphans_n: int, vendor_n: int, gen_n: int) -> str:
+    """The population buckets for the verdict line. Counts are PASSED IN,
+    never recomputed: the orphan figure must echo the pass-2 input count —
+    recomputing `tracked − gen − seen` AFTER pass 2 always reads 0 (verdict
+    round-2 finding; the line sweeps read is the one that was wrong)."""
+    return (
+        f"{roots_n} roots + {orphans_n} orphans, "
+        f"vendor −{vendor_n}, @generated −{gen_n}"
+    )
 
 
 def run_chunk(root: Path, chunk: list[str]) -> tuple[int, set[str], set[str], str | None]:
@@ -341,6 +356,8 @@ def selftest() -> list[str]:
         fails.append("a drained row must be STALE")
     if verdict({"x.rs"}, {"y.rs"}) != (["x.rs"], ["y.rs"]):
         fails.append("a swap must red both ways (membership, not count)")
+    if format_buckets(3, 7, 2, 1) != "3 roots + 7 orphans, vendor −2, @generated −1":
+        fails.append("buckets: the verdict line must echo the pass-2 orphan input count verbatim")
     return fails
 
 
@@ -403,27 +420,29 @@ def main() -> int:
     if reason is None:
         # PASS 2 — the ORPHAN bucket: tracked files the cargo walk never
         # reaches. Divergence here is UNPINNED like any other; the COUNT is
-        # the measured delta from the cargo-walk population.
+        # the measured delta from the cargo-walk population, captured HERE
+        # (the pass-2 input count — never recomputed after the pass).
         orphans = sorted(tracked_rel - gen_rel - seen)
-        print(f"  fmt gate: {len(roots)} target roots walked; {len(orphans)} orphan file(s)")
+        orphans_n = len(orphans)
+        print(f"  fmt gate: {len(roots)} target roots walked; {orphans_n} orphan file(s)")
         reason = check_chunks(ROOT, "orphan", [str(ROOT / rel) for rel in orphans], seen, diverging)
     if reason is not None:
         print(f"✗ fmt gate NO VERDICT — {reason}")
         return 2
-
     if len(seen) < MIN_FILES:
         print(f"✗ fmt gate BLIND — rustfmt reported {len(seen)} file(s) < floor {MIN_FILES}")
         return 2
+    # The exclusion is by CLASS, not by reachability: a generated file some
+    # future mod tree reaches must not read UNPINNED (none exists today —
+    # vectors_data.rs is include!-only).
+    diverging -= gen_rel
 
     unpinned, stale = verdict(diverging, pins)
     for f in unpinned:
         print(f"  ✗ UNPINNED {f} — run `rustfmt --edition 2024 {f}` and commit it")
     for f in stale:
         print(f"  ✗ STALE {f} — now rustfmt-clean (or gone); delete its row in {PINS.name}")
-    buckets = (
-        f"{len(roots)} roots + {len(tracked_rel - gen_rel - seen)} orphans, "
-        f"vendor −{vendor_n}, @generated −{len(gen)}"
-    )
+    buckets = format_buckets(len(roots), orphans_n, vendor_n, len(gen))
     if unpinned or stale:
         print(
             f"✗ fmt gate FAILED — {len(unpinned)} unpinned, {len(stale)} stale "
