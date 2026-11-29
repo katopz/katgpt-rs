@@ -3,3 +3,5 @@
 6760d76f57203ee9b213aaad653bdf03f2791011
 # Issue 946 T4: drain 19 of the 26 held-back files
 c59b20d10a50701b5884308c2d3d3cbf7632198f
+# Issue 1254: the 8 drift files the Windows fmt gate's first verdict caught
+6b5204ee48eeab580630ef3acc496b79213aa719

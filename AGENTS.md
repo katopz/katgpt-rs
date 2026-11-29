@@ -712,7 +712,10 @@ warn — detect concurrent cargo by working directory (cargo releases
 rustfmt-DEFAULT style (`rustfmt.toml` sets only `edition`). **Run `cargo fmt
 --all` (or `rustfmt <file>`) before committing `.rs`.** ⛔ Never `cargo fmt -p
 X -- a.rs` (everything after `--` is a rustfmt OPTION — formats the whole
-package). Format commit is in `.git-blame-ignore-revs`. Verdict:
+package). ⛔ On Windows `cargo fmt --all` dies os error 206 (the 32K
+command-line limit — Issue 1254): format via `rustfmt <file>` per file, and
+the gate itself drives rustfmt directly (chunked), so the fmt verdict works
+on every platform. Format commit is in `.git-blame-ignore-revs`. Verdict:
 `scripts/fmt_gate.py`, `full_gate.sh` Layer 7 — drift pinned by MEMBERSHIP in
 `scripts/fmt_pending_expected.txt`, a drain list that only shrinks (format a
 pinned file, delete its row; never add a row).
