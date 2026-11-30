@@ -186,7 +186,7 @@ def derive_repos(workspace: Path) -> list[Path]:
     """
     return [workspace / n for n in repo_alias.apply(
         d.name for d in workspace.iterdir()
-        if d.is_dir() and (d / "BOUNDARY.md").is_file() and (d / ".git").is_dir()
+        if repo_alias.is_contract_repo_dir(d)
     )]
 
 

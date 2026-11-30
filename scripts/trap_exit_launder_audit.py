@@ -986,8 +986,7 @@ def repos(root):
     # every cross-repo instrument audits the same CONTRACT-name set.
     return repo_alias.apply(
         d for d in os.listdir(root)
-        if os.path.isfile(os.path.join(root, d, "BOUNDARY.md"))
-        and os.path.isdir(os.path.join(root, d, ".git"))
+        if repo_alias.is_contract_repo_dir(os.path.join(root, d))
     )
 
 

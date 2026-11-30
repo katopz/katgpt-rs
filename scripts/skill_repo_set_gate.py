@@ -193,11 +193,23 @@ def derive_repos(root: Path) -> list[str]:
     Names pass through the machine-local alias codec (`repo_alias.py`) so a
     box whose on-disk sibling names differ from the contract names still
     yields the tracked vocabulary every pin and snapshot is keyed on.
+
+    Two aliases are skipped, never counted (riir-refine Issue 266, the i265
+    repo-id law — riir-deployer `560ae4f`): a SYMLINK (the i131-* mirror
+    links — `is_dir()` follows them, so each counted its target twice), and a
+    second full CLONE of a canonical repo under another dirname (a lane's
+    scratch clone, e.g. `s121-rate-wt` whose origin is seal-render — the
+    identity is the `origin` basename, the dirname only a fallback).
+    Canonical clones are a fixed point (origin basename == dirname), so the
+    skip never touches them. ONE test, `repo_alias.is_contract_repo_dir`,
+    shared by every registered walk (the riir-ai boundary gate carries the
+    same rule in shell, `dup_clone_of_canonical`).
     """
     return repo_alias.apply(
         d.name for d in root.iterdir()
-        if d.is_dir() and (d / "BOUNDARY.md").is_file() and (d / ".git").is_dir()
+        if repo_alias.is_contract_repo_dir(d)
     )
+
 
 
 def fence_run(line: str) -> tuple[str, int]:
@@ -396,6 +408,31 @@ def selftest() -> list[str]:
     def eq(label: str, got, want):
         if got != want:
             fails.append(f"    {label}: got {got!r}, want {want!r}")
+
+    # riir-refine Issue 266: derive_repos skips a symlink and a duplicate
+    # clone (origin names another canonical repo), keeps a canonical clone
+    # (fixed point) and a sole clone whose origin differs (no canonical twin).
+    with tempfile.TemporaryDirectory() as td:
+        r = Path(td)
+        def mk(name: str, origin: str | None) -> Path:
+            d = r / name
+            (d / ".git").mkdir(parents=True)
+            (d / "BOUNDARY.md").write_text("x\n", encoding="utf-8")
+            if origin:
+                (d / ".git" / "config").write_text(
+                    f'[core]\n\tbare = false\n[remote "origin"]\n\turl = {origin}\n'
+                    '\tfetch = +refs/heads/*:refs/remotes/origin/*\n', encoding="utf-8")
+            return d
+        mk("riir-alpha", "git@github.com:org/riir-alpha.git")
+        mk("alpha-scratch", "git@github.com:org/riir-alpha.git")
+        mk("riir-beta", "https://github.com/org/riir-beta")
+        mk("lonely", "git@github.com:org/riir-gamma.git")
+        mk("no-origin", None)
+        (r / "alpha-link").symlink_to(r / "riir-alpha")
+        eq("derive_repos skips symlink + duplicate clone (Issue 266)",
+           sorted(derive_repos(r)), ["lonely", "no-origin", "riir-alpha", "riir-beta"])
+        eq("origin_basename https form", repo_alias.origin_basename(r / "riir-beta"), "riir-beta")
+        eq("origin_basename absent", repo_alias.origin_basename(r / "no-origin"), None)
 
 
     # ── the parser: both fence families, per CommonMark ──────────────────

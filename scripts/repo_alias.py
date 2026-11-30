@@ -22,10 +22,14 @@ change nobody can audit.
 
 Not a contract-repo predicate (population_sync_gate's registry is unchanged):
 this is a name codec consumed BY the predicates, not an eleventh population.
+It also carries the ONE per-directory membership test every registered walk
+calls (`is_contract_repo_dir`, riir-refine Issue 266) — a test, not a walk.
 """
 
 from __future__ import annotations
 
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -106,3 +110,48 @@ def real(repo: Path) -> Path:
 def display(name: str) -> str:
     """The contract spelling of one name, for gate OUTPUT lines."""
     return _load().get(name, name)
+
+
+# riir-refine Issue 266 (the i265 repo-id law, riir-deployer `560ae4f`): a
+# repo's identity is its `origin` basename; the dirname is only a fallback.
+_ORIGIN_URL = re.compile(r'^\[remote "origin"\][^\[]*?^\s*url\s*=\s*(\S+)', re.M | re.S)
+
+
+def origin_basename(repo) -> str | None:
+    """`origin`'s repo basename read from `<repo>/.git/config` (one file read,
+    no git subprocess), `.git` stripped; None when there is no origin."""
+    try:
+        cfg = (Path(repo) / ".git" / "config").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    m = _ORIGIN_URL.search(cfg)
+    if not m:
+        return None
+    base = m.group(1).rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+    base = base[:-4] if base.endswith(".git") else base
+    return base or None
+
+
+def is_contract_repo_dir(d) -> bool:
+    """The ONE contract-repo membership test (every `derive_repos` /
+    `derive_population` walk calls it): a root BOUNDARY.md and a `.git`
+    DIRECTORY (a worktree's `.git` is a FILE — it would double-count), and NOT
+    an alias of a repo the walk already holds:
+
+    - a SYMLINK (the i131-* mirror links — `is_dir()` follows them);
+    - a second full CLONE under another dirname whose `origin` names a
+      canonical clone present beside it (a lane's scratch clone, e.g.
+      `s121-rate-wt` = seal-render, measured on amo 2026-11-30).
+
+    Canonical clones are a fixed point (origin basename == dirname), so the
+    alias skip never touches them; a sole clone with a foreign origin and no
+    canonical twin keeps today's dirname behaviour. The riir-ai boundary gate
+    carries the same rule in shell (`dup_clone_of_canonical`).
+    """
+    d = Path(d)
+    if d.is_symlink() or not d.is_dir():
+        return False
+    if not (d / "BOUNDARY.md").is_file() or not (d / ".git").is_dir():
+        return False
+    ident = origin_basename(d)
+    return not (ident and ident != d.name and (d.parent / ident / ".git").is_dir())

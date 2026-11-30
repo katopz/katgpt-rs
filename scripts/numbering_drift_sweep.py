@@ -179,7 +179,7 @@ def contract_repos(workspace: Path) -> list[Path]:
     """
     return [workspace / n for n in repo_alias.apply(
         p.name for p in workspace.iterdir()
-        if (p / "BOUNDARY.md").is_file() and (p / ".git").is_dir()
+        if repo_alias.is_contract_repo_dir(p)
     )]
 
 

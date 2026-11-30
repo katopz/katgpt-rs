@@ -128,6 +128,7 @@ import sys
 # all, findings unread. docs_gate.sh's PYTHONIOENCODING only covers runs
 # that go through the wrapper.
 import console_safe  # noqa: E402
+import repo_alias  # noqa: E402 — the shared contract-repo membership test (Issue 266)
 
 console_safe.apply()
 
@@ -795,8 +796,7 @@ def selftest_scoping():
 def repos(root):
     return sorted(
         d for d in os.listdir(root)
-        if os.path.isfile(os.path.join(root, d, "BOUNDARY.md"))
-        and os.path.isdir(os.path.join(root, d, ".git"))
+        if repo_alias.is_contract_repo_dir(os.path.join(root, d))
         and os.path.isdir(os.path.join(root, d, ".proofs"))
     )
 

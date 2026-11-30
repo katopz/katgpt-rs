@@ -61,6 +61,8 @@ a temp dir, containing every case the real one distinguishes:
     no-boundary       .git dir, no BOUNDARY.md         -> excluded
     no-git            BOUNDARY.md, no .git             -> excluded
     worktree-shaped   BOUNDARY.md + a .git FILE        -> excluded
+    alias-link        a SYMLINK to a walked repo       -> excluded (Issue 266)
+    good-scratch      a clone whose origin is `good`   -> excluded (Issue 266)
 
 The last one is not hypothetical and is why the `.git` test must be a
 DIRECTORY test: a throwaway worktree's `.git` is a FILE, and a worktree of a
@@ -247,7 +249,10 @@ def unregistered_predicates(repo: Path) -> list[tuple[str, str]]:  # population-
                 continue
             walks = any(t in chunk for t in ("iterdir()", "os.listdir(",
                                              "listdir(", "scandir("))
-            if walks and "BOUNDARY.md" in chunk and ".git" in chunk:
+            # Issue 266: the walks call ONE shared membership test now
+            # (`repo_alias.is_contract_repo_dir`) — calling it IS the walk.
+            if walks and (("BOUNDARY.md" in chunk and ".git" in chunk)
+                          or "is_contract_repo_dir(" in chunk):
                 fn = re.match(r"^def\s+(\w+)", lines[i]).group(1)
                 if (mod, fn) not in known:
                     out.append((mod, fn))
@@ -271,6 +276,18 @@ def build_synthetic(ws: Path) -> list[str]:
     (ws / "worktree-shaped" / ".git").write_text("gitdir: /elsewhere/.git/worktrees/x", encoding="utf-8")
     # A plain file must not be mistaken for a repo directory.
     (ws / "BOUNDARY.md").write_text("x", encoding="utf-8")
+    # riir-refine Issue 266 — two ALIASES of a repo already in the walk:
+    # a symlink (`is_dir()` follows it) and a second full clone under another
+    # dirname whose origin names `good` (the i265 repo-id law). Both counted
+    # their repo twice on a workstation (amo 2026-11-30: 44 walked vs 34).
+    try:
+        (ws / "alias-link").symlink_to(ws / "good", target_is_directory=True)
+    except OSError:
+        pass  # no symlink privilege (Windows): the clone case still arms
+    (ws / "good-scratch" / ".git").mkdir(parents=True)
+    (ws / "good-scratch" / "BOUNDARY.md").write_text("x", encoding="utf-8")
+    (ws / "good-scratch" / ".git" / "config").write_text(
+        '[remote "origin"]\n\turl = git@github.com:org/good.git\n', encoding="utf-8")
     return ["also-good", "good"]
 
 
@@ -324,6 +341,9 @@ def main() -> int:
                     "no-git": "admitted a dir with no .git at all",
                     "worktree-shaped": "admitted a WORKTREE (.git is a FILE) — "
                                        "this double-counts a repo already in the walk",
+                    "alias-link": "admitted a SYMLINK alias of a walked repo (Issue 266)",
+                    "good-scratch": "admitted a duplicate CLONE (origin = good) — "
+                                    "key repos by origin identity (Issue 266)",
                 }.get(extra, "admitted an unexpected entry")
                 print(f"        + {extra}: {why}")
             for miss in sorted(set(expected) - set(got)):

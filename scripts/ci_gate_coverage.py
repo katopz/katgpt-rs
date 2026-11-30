@@ -77,8 +77,7 @@ SIGNALS = ("clippy", "--workspace", "--all-targets", "--all-features",
 def derive_repos(root: Path) -> list[str]:
     """`-d .git`, not `-e`: a git worktree has a .git FILE and would double-count."""
     return repo_alias.apply(d.name for d in root.iterdir()
-                            if d.is_dir() and (d / "BOUNDARY.md").is_file()
-                            and (d / ".git").is_dir())
+                            if repo_alias.is_contract_repo_dir(d))
 
 
 def _git(root: Path, repo: str, *args: str) -> str:
