@@ -81,10 +81,17 @@ fn t7_merged_vs_unmerged_cost_census() {
     }
     let m_per_pass = t_merged.elapsed().as_secs_f64() / reps as f64;
     let _ = (fold_time, sink_un, sink_m);
+    // The per-pass figures are f64 SECONDS; printed in ns (a `{:.2?}` of the
+    // raw f64 read `0.00` — the loud-zero class timed_region_guard_gate
+    // exists for). A deleted loop must fail loud, never print a ratio.
+    assert!(
+        un_per_pass > 0.0 && m_per_pass > 0.0,
+        "a timed arm measured zero time (unmerged {un_per_pass:e} s, merged {m_per_pass:e} s) — the loop was optimized away"
+    );
     println!(
-        "T7 per-pass: unmerged (base+overlay chain) = {:.2?} vs merged (base only) = {:.2?} — the overlay chain is the O(r·2D) delta ({:.1}% of the base)",
-        un_per_pass,
-        m_per_pass,
+        "T7 per-pass: unmerged (base+overlay chain) = {:.1} ns vs merged (base only) = {:.1} ns — the overlay chain is the O(r·2D) delta ({:.1}% of the base)",
+        un_per_pass * 1e9,
+        m_per_pass * 1e9,
         (un_per_pass / m_per_pass - 1.0) * 100.0
     );
     // The unmerged pass pays measurably more (the r·2D chain), but bounded:

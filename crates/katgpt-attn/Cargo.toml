@@ -439,6 +439,16 @@ required-features = ["pyramid_topk", "hga"]
 name = "issue_1250_tied_indexer_cell"
 required-features = ["pyramid_topk", "tied_indexer"]
 
+# Issue 1250 Arm A — the tied-indexer bench over the same pyramid_612
+# capture. Whole-file `#![cfg(feature = "tied_indexer")]` (it reads the
+# fixtures by path and calls `dash_attn::block_topk` directly, so
+# `tied_indexer` alone compiles it — verified `cargo check --test
+# bench_1250_tied_indexer --features tied_indexer`); without this row a
+# plain run compiles it to an empty green binary (the Issue-713 rule).
+[[test]]
+name = "bench_1250_tied_indexer"
+required-features = ["tied_indexer"]
+
 # Issue 961 T1 — margin-to-max selection semantics through the public GQA
 # selector (offset invariance, threshold-path parity, edges).
 [[test]]
