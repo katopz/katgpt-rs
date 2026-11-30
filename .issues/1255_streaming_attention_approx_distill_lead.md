@@ -1,6 +1,7 @@
 # Issue 1255 — distillation lead: Streaming Attention Approximation via Discrepancy Theory (arXiv:2502.07861)
 
 **Status:** OPEN — unowned LEAD (any research lane may claim per the claim-lease law; no lease taken at filing). Surfaced 2026-11-30 during the Serret arXiv:2604.00965 PASS close-out — delegated verdict AGREE round 1 (session aaa10151), rider 2: a lead parked inside a PASS-Redirect line on a different paper won't turn up in a later search.
+**Claimed:** zed-m3-research, 1796055550, expires 2026-12-02T16:19:10Z
 
 ## Source
 
