@@ -377,6 +377,8 @@ New rows append ONE compact line each (hashes + one phrase — never narratives;
 
 | Date | Scope | Verdict | Record (primary fix commits) |
 
+| 2026-12-01 | delta unit + the boundary-792nd pairing row (m3, zed-m3-housekeeping@m3 — the sheriff-lane's post-close 6-step pass): zero book surface owed — the pass's landed records are SELF-RECORDING (sprint!274 carries its own finding+repair+closure in seal-sprints 22184a3; the sge row rides BOUNDARY.md itself in sge 1df0076f4, the 207/228/249 class's established record-not-book shape; grep-verified no .docs surface names this class); the acts are one boundary repair + the ×14 lease sweep + the Batch-437 source verification + one routing mail; zero numbered files moved beyond the in-commit-gated 274 allocation (numbering gate PASSED in-commit); numbering gate not owed for krs (skill rows only); 60KB trip CHECKED post-append both files (prune-to-15 in-commit if tripped) | numbering gate RUN + PASSED seal-sprints in-commit (274) | seal-game-editor 1df0076f4 + seal-sprints 22184a3 + katgpt-rs (this row, this commit) |
+
 
 
 
