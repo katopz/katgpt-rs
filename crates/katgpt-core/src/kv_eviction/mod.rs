@@ -89,6 +89,16 @@ pub mod dying;
 #[cfg(feature = "attention_memory")]
 pub mod differential;
 
+// balance (Issue 1256, Research 699, arXiv:2502.07861 BalanceKV): the
+// geometry-only arm — a Self-Balancing Walk over the exponential-kernel
+// feature space (kernel trick, φ never built) halves each MergeAndReduce
+// batch so the kept half's weighted attention matches the dropped half's
+// for EVERY query; reads no query and no attention score. OPT-IN under the
+// attention_memory umbrella (no own key — the feature-cap law); GOAT cell
+// Bench 998.
+#[cfg(feature = "attention_memory")]
+pub mod balance;
+
 /// Per-row usage bookkeeping. One row per live KV slot, per (batch, head);
 /// the caller owns the slot indexing.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

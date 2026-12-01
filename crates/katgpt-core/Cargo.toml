@@ -2290,6 +2290,17 @@ name = "bench_894_differential_kv_eviction_goat"
 harness = false
 required-features = ["attention_memory"]
 
+# Issue 1256 T5 — BalanceKV GOAT cell (Bench 998): geometric fixture
+# (shared key offset + Zipf clusters), arms balance / uniform / rand_keystone
+# at matched budget; G-Q rel-err bar balance ≤ uniform (the falsifier),
+# G-R needle recall vs beats_random_prompt_pin (report), G2 ns/token, G4 0
+# allocs. required-features + the file-level #![cfg] are the two green-zero
+# defenses.
+[[test]]
+name = "bench_998_balance_kv_goat"
+harness = false
+required-features = ["attention_memory"]
+
 # Issue 895 T7 — guided width rollouts GOAT (Bench 898; completes Plan 095's
 # pending width-vs-depth G1/G3). Release profile:
 #   cargo test -p katgpt-core --release --features guided_width_hodge,sense_composition \

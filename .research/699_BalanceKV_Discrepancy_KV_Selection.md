@@ -5,6 +5,7 @@
 > **Status:** RECORD — **Gain verdict, issue-only filing** ([katgpt-rs `.issues/1256_balancekv_balance_arm_port.md`](../.issues/1256_balancekv_balance_arm_port.md)); pull-gated like Plan 585 / riir-ai 882. Resolves distillation lead katgpt-rs `.issues/1255` (removed at this commit; the Serret-rider lead — record in katgpt-rs `HISTORY.md` this commit).
 > **Related Research:** 531 (Random Attention — the null-policy bar, the deciding comparator), 523 (usage-rate eviction), 586 (differential), 436 (FlashMemory), 367 (QuasiMoTTo — the low-discrepancy GENUS cousin), 247 (cs_kv_probe), 100 (EGA salience), 487 (sink-aware quant), 608/327 (the Serret PASS-Redirects that filed the 1255 lead)
 > **Related Plans:** katgpt-rs 585 (usage-rate eviction — the standing gate chain this port would ride)
+> **Port outcome (2026-12-01, Issue 1256 closed):** T1-T5 landed opt-in (`kv_eviction::balance`); GOAT Bench 998 MIXED — the pre-registered walk constant lost to uniform; a held-out-calibrated constant (1e-3) wins on the mean by tail robustness only, the median favours uniform, and needle recall fails the null bar (0.016 vs 0.086). Keep opt-in; T6 pull-gated (record: katgpt-rs `HISTORY.md`).
 > **Classification:** Public
 
 ---
