@@ -234,3 +234,5 @@ the lane is consumable without flag archaeology; promotion is one line when a co
 (re-arm trigger).
 
 > **PASS-Redirects (synthesis):** Pynadath [arXiv:2611.29066 "RES: Accelerating Diffusion Language Models with Rolling Entropy Sampling"] — the vLLM `res` branch ships a rolling-commit + fused-sampler serving posture for exactly this lane's model (DiffusionGemma); this lane is single-shot read-only seeded-canvas decision reads and gains reference-class intel only — controlling record: riir-refine Research 464.
+
+> **PASS-Redirect (2026-12-01, riir-refine Research 464 / Batch 442 landed `71fd37a0` on riir-refine):** the RES dLLM-serving lane (arXiv:2611.29066) adds a REFERENCE-CLASS line to `structured_reads`: RES is a DECODE-THROUGHPUT serving lane (a denoise loop), while `structured_reads` is single-shot READ-ONLY seeded-canvas decision reads — no lane action; the reference-class trigger (the first dLLM decode-serving consumer of a rolling-commit primitive) remains OPEN, now with its corpus-side commit-timing rule landed (`rolling-prefix-commit-min-shift-revisable-tail`, riir-refine).
