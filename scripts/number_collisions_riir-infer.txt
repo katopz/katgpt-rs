@@ -16,8 +16,8 @@
 # weight_audit_zoo_baseline, two disjoint plans' cells sharing one serial;
 # the landing session grew the population without this re-pin — repaired
 # after the fact in the commit that carries it, one record two media with
-# the sweep row's max_hand 7→8).
-max_hand_read = 8
+# the sweep row's max_hand 7→8; 8→9 2026-12-01 zed-abf1ad74@4090, the .benchmarks/1281 twin re-pin — caps equality-synced with the floors row).
+max_hand_read = 9
 
 # Legacy-collision ratchet (Issue 1208's per-repo channel): riir-infer
 # measures ZERO legacy collisions — its one historical event (.issues 1151)
