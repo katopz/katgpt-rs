@@ -3,7 +3,7 @@
 > **Source:** arXiv:2611.17309 "Classical Energies Learn to Reason 1,000× Faster than Looped Models" (Hoover, Blayney, Whittington — Prefrontal, 2026-11-12; blog: prefrontal.ai/news/cram; code: github.com/Prefrontal-AI/CRAM)
 > **Date:** 2026-11-14
 > **Status:** Active
-> **Related Research:** 663 (EBR — the concurrent cousin), 346 (IRED), 536 (EBT), 541 (UDDM — PL named prior art here first), 035 (attractor models), 049 (PTRM), 079 (EqR), 058/590 (looped-model GRAM — naming collision with the `riir-grams` repo; unrelated), 048/529/547 (HRM), 325 (latent-reasoning taxonomy)
+> **Related Research:** 663 (EBR — the concurrent cousin), 346 (IRED), 536 (EBT), 541 (UDDM — PL named prior art here first), 035 (attractor models), 049 (PTRM), 079 (EqR), 058/590 (looped-model GRAM — naming collision with the `riir-grams` repo; unrelated), 048/529/547 (HRM), 325 (latent-reasoning taxonomy), 700 (TRMP — this note's "never distilled" baseline, now closed)
 > **Related Plans/Issues:** riir-train Issue 682 + Plan 373 (looped-solver lane); katgpt-rs Issue 1211 (open primitive); riir-grams Issue 001 (Repair act seam); riir-refine Issue 237 (selection→composition cell)
 > **Classification:** Public
 
@@ -99,7 +99,7 @@ The owner's challenge on the first filing stands: the fusion was framed on its L
 3. **Research 346 / IRED** — annealed-energy descent with adaptive T, 99.4% Sudoku: energy-descent reasoning was already distilled; CRAM deltas = PL (no training-time sampling), level-stop, hand-set demonstration, discrete driver.
 4. **cp_hopfield (466/567)** — recall/retrieval (top-eigenvector), G6 FAIL; a different family — never cite as coverage.
 5. **`katgpt-assign` (607/620) — the substrate the first sweep MISSED** ("local search"/"assignment" vs the "descent" grep — the canonical substrate-first failure, caught at review): a spec-driven constrained-assignment solver with strict-improvement local search, budgets, seeded ties, `AvoidMoving` pins, integer-exact deltas, SA recorded negative in-source. CRAM's surviving search deltas (chains, abstain, level-stop) are extensions of it — Issue 1211 is scoped as an assign extension, never a parallel driver.
-6. **Naming collision:** looped-model **GRAM** (arXiv:2605.19376, a CRAM baseline) ≠ the `riir-grams` topogram repo — greps must not cross the streams. TRMP (arXiv:2610.18649) is the one CRAM baseline never distilled here.
+6. **Naming collision:** looped-model **GRAM** (arXiv:2605.19376, a CRAM baseline) ≠ the `riir-grams` topogram repo — greps must not cross the streams. TRMP (arXiv:2610.18649) is the one CRAM baseline never distilled here — distilled 2026-12-01 as Research 700 (modelless PASS; the training half filed as riir-train Plan 725).
 
 ## 3. Verdict
 
