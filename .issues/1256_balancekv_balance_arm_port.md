@@ -1,6 +1,7 @@
 # Issue 1256 — BalanceKV port: discrepancy-balanced KV-selection arm (arXiv:2502.07861), pull-gated
 
-**Status:** OPEN — unclaimed; POC/proof task per AGENTS.md; **pull-gated like Plan 585 / riir-ai 882** (no serving consumer demands a new KV policy arm today: the riir-infer deltanet eviction surface is measurement-only; riir-ai 882 record closed+removed 2026-11-05, triggers not fired).
+**Status:** OPEN — claimed (T1-T5; T6 stays pull-gated); POC/proof task per AGENTS.md; **pull-gated like Plan 585 / riir-ai 882** (no serving consumer demands a new KV policy arm today: the riir-infer deltanet eviction surface is measurement-only; riir-ai 882 record closed+removed 2026-11-05, triggers not fired).
+**Claimed:** katgpt-rs-db@amo, 1796085878, expires 2026-12-03T00:44:38Z
 **Research:** [katgpt-rs/.research/699_BalanceKV_Discrepancy_KV_Selection.md](../.research/699_BalanceKV_Discrepancy_KV_Selection.md) — verdict GAIN, Path-0 inventory, the KV-selection cousin map, signal-diffs.
 **Source:** Kochetkova, Sheth, Han, Zandieh, Kapralov — "Streaming Attention Approximation via Discrepancy Theory", arXiv:2502.07861 (**NeurIPS 2025**, v3 Mar 2026). CC BY 4.0. No public code release; port from Algorithms 1/2/4.
 Resolves distillation lead `.issues/1255_streaming_attention_approx_distill_lead.md` (removed at this commit; record katgpt-rs `HISTORY.md`).
