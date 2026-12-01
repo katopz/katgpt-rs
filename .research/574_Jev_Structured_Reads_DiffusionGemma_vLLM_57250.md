@@ -232,3 +232,5 @@ feature opt-in, blessed defaults inside the seam). A root feature forward
 (`structured_reads = ["dllm", "katgpt-forward/structured_reads"]`) landed with Bench 817 so
 the lane is consumable without flag archaeology; promotion is one line when a consumer appears
 (re-arm trigger).
+
+> **PASS-Redirects (synthesis):** Pynadath [arXiv:2611.29066 "RES: Accelerating Diffusion Language Models with Rolling Entropy Sampling"] — the vLLM `res` branch ships a rolling-commit + fused-sampler serving posture for exactly this lane's model (DiffusionGemma); this lane is single-shot read-only seeded-canvas decision reads and gains reference-class intel only — controlling record: riir-refine Research 464.
