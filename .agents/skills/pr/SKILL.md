@@ -154,6 +154,41 @@ carries over only in one shape is scoped to that shape IN THE BODY.
   at the Codecov upload — "Token required - not valid tokenless upload" —
   while the mozilla-side upload worked fine, proving coverage was measured
   where it matters.)
+- **Do read your own diff as the maintainer will — four lenses, before the
+  verdict and again before every review-response push.** A 14-round verdict
+  arc on #3025 cleared the body, the bench and the root cause, and the lead
+  maintainer's first review was still seven comments, all about the DIFF
+  itself: (a) *parallel-path parity* — when the same accounting walks two
+  paths (`get` and `get_raw`), put them side by side and reconcile every
+  counter; ours drifted (`get` pushed a level onto `probed` before its
+  timeout check, `get_raw` after — a timed-out level counted as a timeout
+  AND a miss on one path and once on the other); prefer one shared helper
+  so the paths cannot drift; (b) *self-duplication* — grep your own added
+  lines for near-identical functions (`gated_get` ×3), duplicated
+  budget/timeout blocks, and copy-pasted test fixtures; dedup BEFORE the
+  send (each review round that patches only the flagged lines APPENDS
+  another near-copy — consolidate whenever a round touches a file the
+  third time); (c) *test-name vs seam* — every new test's name must match
+  the seam its body exercises: a test that calls `storage.inner.get`
+  directly proves nothing about the wrapper, passes green, and a reviewer
+  reads it as padding; delete it or route it through the public path, and
+  prove a stats/behavior test is not vacuous by mutating the code back and
+  watching it go red; (d) *comment voice* — the body's voice rules apply
+  to every comment the diff adds: one statement per contract, no doc
+  copied from its neighbour (link it), no "leftover notes" narration
+  ("… — instead, …"), no internal jargon ("in that posture", "the
+  proposal"), and em dashes are a tell here too — "nobody will read such a
+  long comment :)" is a review round you pay for twice.
+- **Do run pristine-vs-diff adjudication from EQUIVALENT locations.** A
+  clone sitting inside one of OUR cargo workspaces (`.raw/<campaign>/<repo>`)
+  makes the target's integration suites fail for a path reason: their
+  inner cargo builds walk up into OUR workspace ("current package believes
+  it's in a workspace when it's not") while a pristine worktree in /tmp
+  passes — 11 phantom reds on #3025's response round, and the older
+  "sccache_cargo fails on pristine main" baseline was the same artifact.
+  Run BOTH trees from workspace-free detached worktrees, diff the named
+  failure sets, then delete the worktrees. A baseline measured from a
+  different location than the candidate is not a baseline.
 
 ## DON'T
 
@@ -171,6 +206,20 @@ carries over only in one shape is scoped to that shape IN THE BODY.
   posture is the OWNER's call (what counts as evidence, what we send into).
   Surface the options and wait if the scan came back empty.
 - **Don't fix only the flagged lines.** (See the re-grep DO.)
+- **Don't ship a test its own name can't cash.** A green test that
+  bypasses the seam it names (calling `storage.inner.get` to "test" the
+  wrapper) is the test-level green-zero: it passes forever and a reviewer
+  reads it as padding — #3025's lead-maintainer round asked for its
+  removal by name. Before the send, say for every new test WHICH seam its
+  body goes through; for a stats or behaviour test, mutate the code back
+  once and watch it go red (the vacuous-test catch on #3025 was found by
+  re-running the old push order against the new stats test).
+- **Don't ship near-copies in the diff.** Three `gated_get` bodies, a
+  budget block pasted into `get` and `get_raw`, and a duplicated test
+  fixture all survived fourteen verdict rounds and became three of the
+  seven comments in #3025's first lead-maintainer review. Our own
+  house rule is DRY — apply it to the outbound diff before a maintainer
+  has to ask.
 - **Don't trust your first root-cause read of a CI failure.**
   Reproduce
   locally, read the actual log lines (the failing stderr usually names the
@@ -245,3 +294,15 @@ carries over only in one shape is scoped to that shape IN THE BODY.
    verdict ran BEFORE the fix and the reply (diagnosis + planned fix +
    reply drafts go to the verdict first; the implemented diff goes back
    for a second round before push).
+10. Own-diff read with the four lenses (the DO above): parallel paths
+    reconciled counter by counter (or sharing one helper); no near-copy
+    functions, blocks or fixtures in the added lines; every new test
+    goes through the seam its name claims; every added comment is one
+    statement, links instead of copying its neighbour, carries no
+    leftover-notes narration or internal jargon, and no templating
+    residue (`{EMD}`-class placeholders survive fmt, clippy and tests —
+    grep the added lines for them; a verdict round caught one).
+11. Pristine-vs-diff adjudication ran from EQUIVALENT, workspace-free
+    locations (a clone under one of our cargo workspaces makes the
+    target's integration suites red for a path reason) — the named
+    failure sets are diffed, not the job names.
