@@ -17,6 +17,7 @@
 //! - `gold_share`       — Content-specific output-fraction diagnostic (Plan 411) — gated `gold_share_probe`
 //! - `gaussianity`      — Sketched projection-normality probe (Issue 681) — gated `gaussianity_probe`
 //! - [`cca`]              — SVCCA SVD-denoised CCA subspace similarity (Issue 684) — gated `svd_cca`
+//! - [`linear_cka`]       — centred-Gram linear CKA, feature-space form + shape-degeneracy flag (Issue 1258) — keyless `diagnostics` umbrella
 //!
 //! # Always-on vs feature-gated split
 //!
@@ -122,6 +123,15 @@ pub mod gaussianity;
 #[cfg(feature = "svd_cca")]
 pub mod cca;
 
+/// Linear CKA (Kornblith) between centred relation Grams — the feature-space
+/// cross-covariance form, O(n·d²), never materializing n×n (Issue 1258 poc
+/// substrate; consumers riir-train Issue 729, riir-infer Issue 1270). Carries
+/// the paper's shape-degeneracy flag (n ≤ rank ⇒ a high read certifies
+/// nothing); the SVCCA gate above stays the degenerate-control instrument.
+/// KEYLESS member of the `diagnostics` umbrella (no new feature key).
+#[cfg(feature = "diagnostics")]
+pub mod linear_cka;
+
 /// kNN differential-entropy estimator (Kozachenko–Leonenko) — the
 /// uncertainty/entropy axis beside the dispersion proxies above; the P2
 /// imbalance-collapse monitor's channel A (Issue 708, Research 437).
@@ -211,3 +221,8 @@ pub use gaussianity::{
 
 #[cfg(feature = "svd_cca")]
 pub use cca::{CcaReport, CcaScratch, MAX_K, svcca_into};
+
+// ── Re-exports (linear_cka items, keyless diagnostics umbrella) ──
+
+#[cfg(feature = "diagnostics")]
+pub use linear_cka::{LinearCka, LinearCkaScratch, linear_cka_into};

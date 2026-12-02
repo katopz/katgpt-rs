@@ -137,6 +137,14 @@ pub mod softmax_fix;
 #[cfg(feature = "diagnostics")]
 pub mod ane_m2_numerics;
 
+/// Designed closed-form concept-geometry target constructors (Issue 1258 poc
+/// substrate — helix/circle/line/lattice/digit one-hot; consumers riir-train
+/// Issue 729, riir-infer Issue 1270) — a KEYLESS member of the `diagnostics`
+/// umbrella (the `ane_m2_numerics` posture): no new feature key, the whole
+/// module gates on the umbrella. Measurement-grade: never a serving forward.
+#[cfg(feature = "diagnostics")]
+pub mod geometry_targets;
+
 #[cfg(feature = "decoding")]
 pub mod relaxed_accept;
 

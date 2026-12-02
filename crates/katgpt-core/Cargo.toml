@@ -922,6 +922,14 @@ required-features = ["diagnostics"]
 name = "ane_m2_numerics_gates"
 required-features = ["diagnostics"]
 
+# Issue 1258 — the linear-CKA scorer's G4 (zero-alloc steady state, live
+# counter) + G2 (#[ignore]d release timing cell vs the naive n×n-Gram
+# baseline). KEYLESS member of the `diagnostics` umbrella: required-features
+# protects the reader; the file carries no #![cfg] (the green-zero rule).
+[[test]]
+name = "i1258_linear_cka_g4_g2"
+required-features = ["diagnostics"]
+
 [[bench]]
 name = "flow_field_bench"
 harness = false
