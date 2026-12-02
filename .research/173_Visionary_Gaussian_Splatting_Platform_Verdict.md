@@ -129,6 +129,8 @@ Visionary is impressive engineering for a domain that's orthogonal to ours. The 
 
 The Gemini "Holo-Attractor" proposal would have us build an entire 3D rendering platform from scratch. That's months of work for zero benefit to our core product (text inference + game AI). The honest gain is a DRY trait refactor that makes our existing speculative decoding infrastructure more reusable across domains.
 
+> **Lane update (2026-12-02):** the 3D-rendering home now exists — `../riir-reframe` (the media repo, born 2026-11-21). Feed-forward GS *reconstruction* (predict splats from photos — a different capability from this viewer) is filed there as `../riir-reframe/.issues/003` + `.research/002` (4K4World, arXiv:2612.01299). This verdict's "wrong domain" finding was a katgpt-rs finding, not a workspace law.
+
 ---
 
 ## TL;DR
