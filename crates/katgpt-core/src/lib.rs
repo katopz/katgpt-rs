@@ -131,6 +131,12 @@ pub mod stats;
 
 pub mod softmax_fix;
 
+/// ANE M2 fixed-point numerics oracle (Plan 642) — a KEYLESS member of the
+/// `diagnostics` umbrella (the `fixed_log_softmax` fold precedent): no new
+/// feature key, the whole module gates on the umbrella.
+#[cfg(feature = "diagnostics")]
+pub mod ane_m2_numerics;
+
 #[cfg(feature = "decoding")]
 pub mod relaxed_accept;
 

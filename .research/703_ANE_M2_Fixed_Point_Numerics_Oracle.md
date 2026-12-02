@@ -2,7 +2,7 @@
 
 > **Source:** 123-code/Apple-Neural-Engine @ `57c9eb1e9e865d3dc19ab8ca9a1124d202a1845e` (2026-12-01) + the author's technical blog https://joseignacio.vercel.app/m2-neural-engine-fpga ("How Does the Apple Neural Engine Work?")
 > **Date:** 2026-12-02
-> **Status:** Active
+> **Status:** Done — LANDED as Plan 642 (the `ane_m2_numerics` oracle primitive, `crates/katgpt-core/src/ane_m2_numerics.rs`, Bench 999 GOAT PASS: G1 discriminating-fixture 18/18 + the twin reproducing the paper's 5116 probe, G2 2.52–2.69 ns/MAC ≤ 5.0, G3 unchanged, G4 alloc-free; opt-in `diagnostics` umbrella, KEYLESS member; 2026-12-02)
 > **Related Research:** katgpt-rs **377** (Bryngelson arXiv:2606.22283 — the M1 paper distill; THIS note is its M2 numerics follow-up and carries a correction to 377's item 5), 223 (maderix/ANE distill), 224 (coremltools); **riir-refine 469** (the corpus-mining verdict for the same source — ranked candidate table, dedup evidence, batch plan 436)
 > **Related Plans:** katgpt-rs 379 (`ane_roofline`, DEFAULT-ON, Bench 379), 439 (`ane_fused_chain`, DEFAULT-ON), **642** (the `ane_m2_numerics` oracle primitive — filed with this note)
 > **Classification:** Public

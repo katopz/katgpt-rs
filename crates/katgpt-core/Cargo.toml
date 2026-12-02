@@ -914,6 +914,14 @@ name = "path_kernel_sim_goat"
 harness = false
 required-features = ["diagnostics"]
 
+# Plan 642 — the ane_m2_numerics oracle gate (G4 alloc canary + G2 ns/MAC
+# latency arm + golden spot checks through the public API). KEYLESS member of
+# the `diagnostics` umbrella: required-features protects the reader, the test
+# asserts its own count (never an exit-0 green).
+[[test]]
+name = "ane_m2_numerics_gates"
+required-features = ["diagnostics"]
+
 [[bench]]
 name = "flow_field_bench"
 harness = false

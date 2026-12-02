@@ -6952,3 +6952,87 @@ flat at `d_h + D` floats each).
   (−3.44 pp); the bench record adjudicates the proposal.
 - Never joins `default`/`full`; no `implies karc_forecaster` (always-on
   since Plan 635 T1 — the dep means nothing).
+
+## 174. ane_m2_numerics — the ANE M2 fixed-point numerics oracle (Plan 642 / Research 703, 2026-12-02)
+
+**Source:** 123-code/Apple-Neural-Engine @ `57c9eb1e` + the author's blog —
+**NO LICENSE at the pin**: authored from the PUBLISHED rule prose only (short
+quotes; the goldens are published probe VALUES). No repo bytes ship; the full
+56-probe data file is NOT copied (extending to it = an owner licensing read or
+an on-device re-derivation, never a bulk transcription).
+
+**What it is:** the bit-exact software model of the M2 (H14G) Apple Neural
+Engine MAC + epilogue arithmetic, as pure functions over raw fp16 bit
+patterns — `m2_dot`, `m2_dot_epilogue`, `m2_mul`, `m2_relu`, `m2_matmul(_into)`,
+`m2_conv(_into)`. The measured contract (Research 703 §1):
+
+- **Product:** exact fp16×fp16 on a 2^-16 grid, **ties away from zero**; NaN
+  acts as inf **with its own sign**; `0×inf → +0`; denormal inputs kept;
+  product dropped to 0 when `Ea + Eb < −16` (the MAX_SHIFT 20 alignment
+  ceiling).
+- **Accumulator:** exact 32-bit signed fixed-point, LSB 2^-16; `|sum| ≥ 2^15`
+  **sticks at ±Inf** (no wrap — finite negatives do not unsaturate); `Inf−Inf
+  → +0`; sequential index order.
+- **Output:** fp16, **ties away from zero**; denormal outputs kept; never
+  overflows to inf (the accumulator caps at 2^15 < fp16 max 65504).
+- **Epilogue:** fp32 bias pre-rounded to fp16 RNE, accumulated **FIRST**
+  (lane −1: bias × 1.0 before any product — overflow timing is observable:
+  bias 2e4 then +2e4 sticks at +Inf where bias-last reads 2e4); convert;
+  **scale = separate ties-away fp16 multiply AFTER conversion**, zero loses
+  its sign; ReLU on the fp16 output.
+
+**Generation pin:** every function takes `AneGeneration` — one modeled
+generation (`M2H14g`); the exhaustive `match` sites force a loud compile error
+when a future variant joins without its own modeled contract. Arithmetic
+models are per-generation facts, never carried across (Research 703 §4).
+
+**Why (the fusion):** every ANE parity rule in the riir-refine corpora names a
+host reference — and for MAC-class claims the host is structurally the wrong
+oracle (IEEE half-even + fp32 accumulation vs the chip's ties-away + exact
+fixed-point; the chips disagree on predictable inputs). This supplies the WHAT
+beside the corpus's WHEN (`ane-stage-parity-gate`) — consumed at the rules
+level by riir-refine Batch 449 / Research 469. With `ane_roofline` (the cost
+model) it completes the ANE pair: where to run + what the chip will return.
+
+**T1.3 — the supersession is a checked test:** the falsification twin (the
+paper's M1 model: radix-4 tiles of four on a 12-bit-significand register with
+half-even rounding, wide accumulator, half-even output, NaN coerced to +Inf,
+bias-last, the paper's gelu(0) = −0.000543) FAILS all 9 differing goldens —
+including reproducing the paper's own `[4096]+[1]×1024 → 5116` probe exactly
+(tile-0 loses 3 ones → 5117 → fp16 output → 5116) — and PASSES the 3 agreeing
+goldens (B ∈ {1024, 3000, 4090}: 12-bit-register grids ≤ 1 keep every one).
+Per-axis attribution: rounding direction owns the output-tie goldens
+(2049→2048 vs M2's 2050), accumulation shape owns the wide+ones and tile
+probes, bias order owns the sticky golden, the activation axis owns gelu(0);
+NaN-sign has no value-golden in the published surface, so its attribution is a
+direct probe (disclosed in the plan's landing record).
+
+**GOAT gates:**
+- **G1** — the 13 published value-goldens + 3 regime-fact constants all pass;
+  the twin fails all 9 differing / passes all 3 agreeing (the
+  discriminating-fixture bar, not a green count).
+- **G2** — **2.52–2.69 ns/MAC ≤ the pre-registered 5.0 ceiling**, stable
+  across 3 warm release runs at K ∈ {64, 1024, 16384} (Bench 999; the first,
+  cold-compile run failed the bar under compile-tail load — disclosed; every
+  warm run passes with ~2× headroom). PROVENANCE: `power=AC Power load=4.75
+  swap=199.25M canary=skipped powermode=2(high) ane=ok` (m3, bench_preflight
+  PASSED). The scalar reference IS the contract; vectorized twins out of
+  scope.
+- **G3** — default posture unchanged (2523 passed, module compiled out); the
+  module is additive-only behind the umbrella.
+- **G4** — the dot path (`m2_dot` / `m2_matmul_into` / `m2_conv_into`)
+  allocates ZERO (counting-allocator canary, `ane_m2_numerics_gates`).
+
+**Verdict: GOAT PASS, instrument-grade — opt-in `diagnostics` umbrella,
+KEYLESS member (no new feature key; the `fixed_log_softmax` fold precedent,
+plan 635 tier 2).** Never a serving forward; promotion to default is not
+applicable to a verification instrument. The activation tables are MEASURED
+DATA (65,536-entry tables in the source's npz files) and are deliberately NOT
+carried — only the published regime constants (`SIGMOID_FLAT_BELOW` −9.93,
+`EXP_INF_ABOVE` 11.09, `SIGMOID_ERROR_CLASS` 0.003, `GELU_ZERO_M2`
+−0.000754). A table-backed arm would need its own licensing review.
+
+Consumer: any ANE lane's parity work — the stage-parity gate's "before
+trusting a new compiled artifact" trigger (clef-ane, the laya e8 table stack,
+npc_brain). No live consumer yet; the Issue-959 posture covers shipping the
+instrument while the surface is small.
