@@ -898,11 +898,9 @@ pub struct MlaCacheGradsExport {
 type CacheGradSlotSlices<'a> = (&'a mut [f32], &'a mut [f32], &'a mut [f32], &'a mut [f32]);
 
 /// [`kimi_k3_backward_sequence_with_input_grad`] with the per-MLA-layer
-/// KV-cache-entry gradient export (Issue 1253). Identical body and
-/// bit-identical results when `d_mla_cache_out` is `None`; when armed, each
-/// MLA layer's backward calls additionally fold their cache-entry gradients
-/// into the caller's [`MlaCacheGradsExport`] slots (full = all readers,
-/// diagonal = self-reads only — see the struct docs).
+/// KV-cache-entry gradient export (Issue 1253). A thin delegate for
+/// [`kimi_k3_backward_sequence_with_hidden_adjoints`] with the final-hidden
+/// adjoint slot disarmed — bit-identical results by construction.
 #[allow(clippy::too_many_arguments)]
 pub fn kimi_k3_backward_sequence_with_cache_grads(
     config: &KimiK3ModelConfig,
@@ -911,13 +909,61 @@ pub fn kimi_k3_backward_sequence_with_cache_grads(
     saved_tokens: &[TokenSavedActivations],
     d_logits: &[Vec<f32>],
     grads: &mut KimiK3ModelGradients,
+    d_input_hidden: Option<&mut [Vec<f32>]>,
+    d_mla_cache_out: Option<&mut [MlaCacheGradsExport]>,
+) {
+    kimi_k3_backward_sequence_with_hidden_adjoints(
+        config,
+        weights,
+        runtime,
+        saved_tokens,
+        d_logits,
+        grads,
+        d_input_hidden,
+        d_mla_cache_out,
+        None,
+    );
+}
+
+/// [`kimi_k3_backward_sequence_with_cache_grads`] with a per-position
+/// EXTERNAL final-hidden adjoint slot (the CPLM copy-head consumer —
+/// riir-train plan 463 T4.0).
+///
+/// `d_final_hidden_extra`, when supplied, must hold one `[d]`-wide slot per
+/// saved token; slot `t` is ADDED to `dL/d(final_hidden[t])` right after the
+/// LM-head backward has produced its own contribution from `d_logits[t]`, so
+/// the final-norm / output-attn-res / decoder-stack backward sees the SUM of
+/// both adjoint sources. This is the seam a side head that READS the final
+/// hidden states needs: its input adjoints (current position + every past
+/// position it attends) have no other route into the stack's backward.
+///
+/// The caller owns the buffer (pre-zeroed where a fresh accumulation is
+/// wanted — the fold is `+=`, never overwrite) and keeps it untouched: the
+/// backward only reads it. Bit-identical results when `None` (the fold is
+/// skipped, not added as zeros).
+#[allow(clippy::too_many_arguments)]
+pub fn kimi_k3_backward_sequence_with_hidden_adjoints(
+    config: &KimiK3ModelConfig,
+    weights: &KimiK3ModelWeights,
+    runtime: &KimiK3Runtime,
+    saved_tokens: &[TokenSavedActivations],
+    d_logits: &[Vec<f32>],
+    grads: &mut KimiK3ModelGradients,
     mut d_input_hidden: Option<&mut [Vec<f32>]>,
     mut d_mla_cache_out: Option<&mut [MlaCacheGradsExport]>,
+    d_final_hidden_extra: Option<&[Vec<f32>]>,
 ) {
     let d = config.hidden_size;
     let v = config.vocab_size;
     let l = saved_tokens.len();
     debug_assert_eq!(d_logits.len(), l);
+    if let Some(extra) = d_final_hidden_extra {
+        debug_assert_eq!(
+            extra.len(),
+            l,
+            "d_final_hidden_extra: one slot per saved token"
+        );
+    }
     if l == 0 {
         return;
     }
@@ -943,6 +989,17 @@ pub fn kimi_k3_backward_sequence_with_cache_grads(
             v,
             d,
         );
+        // External final-hidden adjoint (the side-head seam): added AFTER the
+        // LM-head contribution so the rest of the backward sees the sum. The
+        // `None` branch never executes on the disarmed path — the plain
+        // postures stay bit-identical by construction.
+        if let Some(extra) = d_final_hidden_extra {
+            let e = &extra[t];
+            debug_assert_eq!(e.len(), d, "d_final_hidden_extra[{t}]: hidden-width slot");
+            for (a, &x) in d_fh.iter_mut().zip(e.iter()) {
+                *a += x;
+            }
+        }
 
         // Final RMSNorm backward → dL/d(pre_final_norm = post-output-attn-res hidden)
         let d_pre_fn = mla_rmsnorm_backward(
@@ -2210,5 +2267,251 @@ mod loom_saved_forward_tests {
                 final_hidden: s.final_hidden.clone(),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod hidden_adjoints_tests {
+    use super::*;
+    use crate::kimi_k3::loader::KimiK3ModelWeights;
+
+    /// Toy config (the delay.rs test builder's shape): layer 0 KDA + Dense,
+    /// layer 1 MLA + MoE. Field mutation over the 0.40B preset keeps the
+    /// sub-config types out of this module's imports.
+    fn toy_config() -> KimiK3ModelConfig {
+        let d = 16;
+        let mut config = KimiK3ModelConfig::kimi_k3_0_40b();
+        config.hidden_size = d;
+        config.vocab_size = 32;
+        config.num_layers = 2;
+        config.mla_layer_indices = vec![1];
+        config.kda_config.hidden_size = d;
+        config.kda_config.head_dim = 8;
+        config.kda_config.n_heads = 2;
+        config.mla_config.hidden_size = d;
+        config.mla_config.n_heads = 2;
+        config.mla_config.kv_lora_rank = 8;
+        config.mla_config.q_lora_rank = 8;
+        config.mla_config.qk_nope_head_dim = 4;
+        config.mla_config.qk_rope_head_dim = 4;
+        config.mla_config.v_head_dim = 4;
+        config.attn_res_config.hidden_size = d;
+        config.dense_ffn_config = KimiFfnConfig::Dense {
+            intermediate_size: 16,
+            hidden_size: d,
+            situ_beta: 4.0,
+            situ_linear_beta: Some(25.0),
+        };
+        config.moe_config.hidden_size = d;
+        config.moe_config.moe_intermediate_size = 16;
+        config.moe_config.num_experts = 4;
+        config.moe_config.num_experts_per_token = 2;
+        config.moe_config.num_shared_experts = 1;
+        config.moe_config.routed_expert_hidden_size = Some(8);
+        config
+    }
+
+    fn push_bits(out: &mut Vec<u32>, v: &[f32]) {
+        for &x in v {
+            out.push(x.to_bits());
+        }
+    }
+
+    /// Total bit-serialization of a gradient tree — the identity claim is
+    /// over EVERY tensor, never a hand-picked subset.
+    fn grads_bits(g: &KimiK3ModelGradients) -> Vec<u32> {
+        let mut b = Vec::new();
+        push_bits(&mut b, &g.embed_weight);
+        push_bits(&mut b, &g.final_norm_weight);
+        push_bits(&mut b, &g.lm_head_weight);
+        push_bits(&mut b, &g.output_attn_res_norm);
+        push_bits(&mut b, &g.output_attn_res_proj);
+        for layer in &g.layers {
+            push_bits(&mut b, &layer.input_layernorm_weight);
+            push_bits(&mut b, &layer.post_attention_layernorm_weight);
+            push_bits(&mut b, &layer.self_attn_res_norm);
+            push_bits(&mut b, &layer.self_attn_res_proj);
+            push_bits(&mut b, &layer.mlp_attn_res_norm);
+            push_bits(&mut b, &layer.mlp_attn_res_proj);
+            if let Some(m) = &layer.mla_grads {
+                for t in [
+                    &m.w_dkv,
+                    &m.w_dq,
+                    &m.w_uq,
+                    &m.w_qr,
+                    &m.w_uk,
+                    &m.w_uv,
+                    &m.w_kr,
+                    &m.w_o,
+                    &m.q_a_norm_weight,
+                    &m.kv_a_norm_weight,
+                ] {
+                    push_bits(&mut b, t);
+                }
+                if let Some(wg) = &m.w_g {
+                    push_bits(&mut b, wg);
+                }
+            }
+            if let Some(k) = &layer.kda_grads {
+                for t in [
+                    &k.q_proj,
+                    &k.k_proj,
+                    &k.v_proj,
+                    &k.q_conv_weight,
+                    &k.k_conv_weight,
+                    &k.v_conv_weight,
+                    &k.a_log,
+                    &k.f_a_proj,
+                    &k.f_b_proj,
+                    &k.dt_bias,
+                    &k.beta_proj,
+                    &k.g_proj,
+                    &k.o_norm_weight,
+                    &k.o_proj,
+                ] {
+                    push_bits(&mut b, t);
+                }
+            }
+            if let Some(moe) = &layer.moe_grads {
+                push_bits(&mut b, &moe.router_weight);
+                push_bits(&mut b, &moe.e_score_correction_bias);
+                for e in moe.experts.iter().chain(&moe.shared_experts) {
+                    push_bits(&mut b, &e.gate_proj);
+                    push_bits(&mut b, &e.up_proj);
+                    push_bits(&mut b, &e.down_proj);
+                }
+                if let Some(p) = &moe.routed_expert_down_proj {
+                    push_bits(&mut b, p);
+                }
+                if let Some(p) = &moe.routed_expert_up_proj {
+                    push_bits(&mut b, p);
+                }
+            }
+            if let Some(dn) = &layer.dense_grads {
+                push_bits(&mut b, &dn.gate_proj);
+                push_bits(&mut b, &dn.up_proj);
+                push_bits(&mut b, &dn.down_proj);
+            }
+        }
+        b
+    }
+
+    /// One deterministic forward over the toy model + the matching d_logits
+    /// + the POPULATED runtime (the backward reads the attention caches the
+    /// forward wrote — always pass the same runtime, the trainer's shape).
+    fn build_forward(
+        config: &KimiK3ModelConfig,
+        weights: &KimiK3ModelWeights,
+    ) -> (Vec<TokenSavedActivations>, Vec<Vec<f32>>, KimiK3Runtime) {
+        let l = 6usize;
+        let tokens: [u32; 6] = [1, 5, 10, 15, 7, 3];
+        let mut runtime = KimiK3Runtime::new(config, l);
+        let mut saved: Vec<TokenSavedActivations> =
+            (0..l).map(|_| TokenSavedActivations::new()).collect();
+        runtime.reset();
+        for (pos, &tok) in tokens.iter().enumerate() {
+            kimi_k3_forward_token_saved(config, weights, &mut runtime, tok, pos, &mut saved[pos]);
+        }
+        // Deterministic non-degenerate d_logits (tiny magnitudes so the
+        // backward stays finite at toy scale).
+        let v = config.vocab_size;
+        let d_logits: Vec<Vec<f32>> = (0..l)
+            .map(|t| {
+                (0..v)
+                    .map(|j| (((t * 7 + j) % 11) as i64 - 5) as f32 * 0.01)
+                    .collect()
+            })
+            .collect();
+        (saved, d_logits, runtime)
+    }
+
+    fn run_backward(
+        config: &KimiK3ModelConfig,
+        weights: &KimiK3ModelWeights,
+        extra: Option<&[Vec<f32>]>,
+    ) -> KimiK3ModelGradients {
+        let (saved, d_logits, runtime) = build_forward(config, weights);
+        let mut grads = KimiK3ModelGradients::zeros_like(config, weights);
+        kimi_k3_backward_sequence_with_hidden_adjoints(
+            config, weights, &runtime, &saved, &d_logits, &mut grads, None, None, extra,
+        );
+        grads
+    }
+
+    /// The seam disarmed is the plain chain: every extra slot `None` must
+    /// reproduce `kimi_k3_backward_sequence` BIT-IDENTICALLY over the whole
+    /// gradient tree (the fold is skipped, never added-as-zeros).
+    #[test]
+    fn hidden_adjoints_none_matches_plain_backward_bitwise() {
+        let config = toy_config();
+        let weights = KimiK3ModelWeights::random_train_init(&config, 0x463_A1);
+        let plain = run_backward(&config, &weights, None);
+        let (saved, d_logits, runtime) = build_forward(&config, &weights);
+        let mut via_chain = KimiK3ModelGradients::zeros_like(&config, &weights);
+        kimi_k3_backward_sequence(
+            &config,
+            &weights,
+            &runtime,
+            &saved,
+            &d_logits,
+            &mut via_chain,
+        );
+        assert_eq!(
+            grads_bits(&plain),
+            grads_bits(&via_chain),
+            "with_hidden_adjoints(None) must be bit-identical to the plain backward"
+        );
+    }
+
+    /// The fold lands exactly where claimed: a nonzero extra must move the
+    /// downstream tensors (final norm → attn-res → layers → embed) while the
+    /// LM-head gradient — computed from d_logits·final_hidden, UPSTREAM of
+    /// the fold — stays bit-identical.
+    #[test]
+    fn hidden_adjoints_fold_moves_downstream_and_spares_lm_head() {
+        let config = toy_config();
+        let weights = KimiK3ModelWeights::random_train_init(&config, 0x463_B2);
+        let plain = run_backward(&config, &weights, None);
+        let d = config.hidden_size;
+        let extra: Vec<Vec<f32>> = (0..6)
+            .map(|t| {
+                (0..d)
+                    .map(|j| (((t + j) % 5) as i64 - 2) as f32 * 0.05)
+                    .collect()
+            })
+            .collect();
+        let armed = run_backward(&config, &weights, Some(&extra));
+        assert_eq!(
+            plain.lm_head_weight.len(),
+            armed.lm_head_weight.len(),
+            "shape sanity"
+        );
+        assert_eq!(
+            grads_bits(&plain).len(),
+            grads_bits(&armed).len(),
+            "same tree size"
+        );
+        for (a, b) in plain.lm_head_weight.iter().zip(&armed.lm_head_weight) {
+            assert_eq!(
+                a.to_bits(),
+                b.to_bits(),
+                "lm_head grads must be untouched by the fold"
+            );
+        }
+        assert_ne!(
+            grads_bits(&plain),
+            grads_bits(&armed),
+            "a nonzero final-hidden adjoint must change the downstream gradient tree"
+        );
+        // The DIRECT consumer: the final norm reads d_fh first.
+        assert_ne!(
+            plain.final_norm_weight, armed.final_norm_weight,
+            "final-norm grads must absorb the extra adjoint"
+        );
+        // And the transitive reach: the embedding row grads (the stack exit).
+        assert_ne!(
+            plain.embed_weight, armed.embed_weight,
+            "the fold must reach the decoder stack and the embedding scatter"
+        );
     }
 }
