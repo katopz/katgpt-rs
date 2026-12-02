@@ -1,6 +1,7 @@
 # Issue 1258: geometry target constructors + linear-CKA relation scorer (poc substrate — consumers riir-train 729 + riir-infer 1270)
 
-**Status:** open — unowned; poc per the ungoat discipline (tier Gain; NOT a GOAT plan — promotion talk deferred to the first consumer cell). From riir-train Research 509 (arXiv:2611.38504 "Manifold Pretraining Engineering"). Two consumers, both already depending on this crate: riir-train Issue 729 (the differentiable prior loss — target side + forward scorer for eval) and riir-infer Issue 1270 (target-geometry census — target side + scorer). Consume, never fork: this issue exists because the DRY law forbids both consumers re-implementing the same closed-form trig and the same centred-Gram scorer.
+**Status:** open — poc per the ungoat discipline (tier Gain; NOT a GOAT plan — promotion talk deferred to the first consumer cell). From riir-train Research 509 (arXiv:2611.38504 "Manifold Pretraining Engineering"). Two consumers, both already depending on this crate: riir-train Issue 729 (the differentiable prior loss — target side + forward scorer for eval) and riir-infer Issue 1270 (target-geometry census — target side + scorer). Consume, never fork: this issue exists because the DRY law forbids both consumers re-implementing the same closed-form trig and the same centred-Gram scorer.
+**Claimed:** zed-i1258@m3, 1796230213, expires 2026-12-04T16:50:13+00:00
 
 ## What
 
