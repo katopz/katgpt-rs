@@ -343,7 +343,7 @@ fn print_reel_weights(reels: &SlotReels) {
 
     for (symbol, s) in (0..NUM_SYMBOLS).map(|i| (i, Symbol::from_usize(i))) {
         print!("{s:<10}");
-        for (reel, weight_row) in reels.weights.iter().enumerate() {
+        for (_reel, weight_row) in reels.weights.iter().enumerate() {
             print!("  {:>6.1}%     ", weight_row[symbol] * 100.0);
         }
         println!();
