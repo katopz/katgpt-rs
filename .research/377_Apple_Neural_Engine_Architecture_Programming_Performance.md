@@ -18,6 +18,8 @@
 > `katgpt-rs/scripts/generate_npc_brain_model.py` (model generator)
 > **Classification:** Public
 
+> **Supersession (2026-12-02, Research 703):** this note's item 5 numerics model ("fp32-class wide accumulator, radix-4 tiles" — the paper's M1 framing) is UNVERIFIED on M1 and measured WRONG on M2 (26/56 probe agreement): the measured M2 accumulator is an exact 32-bit signed fixed-point integer (LSB 2^-16, ties-away-from-zero, sticky ±Inf at 2^15, NaN keeps its own sign, denormals kept). Arithmetic models are per-generation facts, never carried across generations — the M1-era Q16.16 reverse-engineering line (ideaverse.ai/techstacks) suggests the fp32-class framing may be wrong on M1 too; treat this note's numerics item as the paper's CLAIM, not a validated model, on ANY generation. Source: 123-code/Apple-Neural-Engine @ `57c9eb1e` + Research 703 / riir-refine Research 469. The COST-model halves of this note (items 1–4, 6–7) and the `ane_roofline` primitive are unaffected.
+
 ---
 
 ## TL;DR
