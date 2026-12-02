@@ -7,6 +7,7 @@
 > **Related Plans:** riir-train Plan 373 `late_state_looped_solver` (the recipe-arms target; Phase 0 open, no live lease at check time)
 > **Cross-ref:** riir-train Issue 682 (the filed recipe arms)
 > **Classification:** Public
+> **PASS-Redirects (synthesis):** Mathur, Pearlmutter, Plis [arXiv:2611.40535 "Closing the Loop with Fixed-Point Self-Attention"] (NeurIPS 2026 — the expanded form of this census's own halting-class entry Change of Thought 2507.13569) — modelless PASS: weight-tied whole-block FP iteration (LoopMode 108/136), damped FP halting (266 + Issue 717 tangential-first), residual/stability calibration (Bench 731), values-fixed retrieval (cp_hopfield) occupy the runtime surface (Plan 276 a RELATED untrained-attractor null — a per-tick belief kernel, not an attention FP loop); deltas are training-recipe rows → riir-train Issue 728.
 
 ---
 
