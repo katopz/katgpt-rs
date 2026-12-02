@@ -60,6 +60,7 @@ The transferable primitive is the **circuit→ternary compilation idiom kit** �
 | Research 562/573 (TypeSafe/Jev) | record the EXTERNAL TypeSafe System One family + the shared noul/choice/score wire shape; codehygiene aligns to that same market vocabulary (`noul_probs` naming + README citations) |
 
 **WSP author-class map now complete:** LLM edits (648) · LP/MEMIT/Ising solves (664/659/668) · probe-guided repair (649, refuted value) · self-supervised loop (676) · writer-LLM decision heads (671) · **deterministic spec compiler (this note — new)**.
+> **Update (2026-12-02):** the map gains its 7th cell — **LLM-designed corpus-statistics compiler** (wtable-lm, preprints.org 202611.3172): the author is an LLM (it designed the 18 channels, hashing, key retention, encodings) but the weight VALUES are deterministic corpus counts — the from-scratch compiler arm externally evidenced at LM scale (7.96 GiB frozen tables, 103M trained reader, token PPL −8.1%). Its lookup-based cost profile does not re-open this note's §3 demotion (that bar was a matmul-cost claim at decision scale). Distilled: katgpt-rs Research 702.
 
 ## 5. Fusion map
 
