@@ -6,6 +6,7 @@
 **Target:** `crates/katgpt-core/src/ane_m2_numerics.rs` (new module) + KEYLESS member of the existing `diagnostics` umbrella — gated `#[cfg(feature = "diagnostics")]`, NO new feature key, `feature_count_pins.txt` untouched (the `fixed_log_softmax` fold precedent, plan 635 tier 2, `1a4e6e3f1`; katgpt-core is a leaf — zero new deps, raw `u16` bit math)
 **Status:** Active — Phase 1 staged; ungoat law armed (any gate FAIL → demoted in the same commit)
 **Claim:** the plan is filed UNCLAIMED — the implementing session MUST run `py scripts/claim_lease_check.py --item 642` first, then append its own `**Claimed:** <session>, <epoch>, expires <ISO-UTC>` line as its OWN line (nothing after the expiry token) before any code edit; an expired lease is claimable again
+**Claimed:** zed-m3-ane-p642@m3, 1796217198, expires 2026-12-04T13:13:18Z
 
 ---
 
