@@ -186,6 +186,23 @@ se2_equivariant_lift = []
 # production consumer (the motor_gated_field posture).
 loop_straightness = []
 
+# Issue 1259 T1/T2 — sheaf connection-curvature + Hodge-residual diagnostics
+# (HilbNets distill, arXiv:2605.06395 adversarial panel rows 10/11): the
+# restriction-defect cochain + its DEC coboundary over the sheaf-ADMM maps,
+# and the ADMM disagreement field fed to the (always-compiled) `hodge_triage`.
+# Opt-in — promotion waits on a GOAT gate + a consumer (the ungoat law; the
+# falsifiers live as pinned tests in the module). Implies `sheaf_admm` (the
+# substrate it reads).
+sheaf_curvature = ["sheaf_admm"]
+
+# Issue 1259 T1/T2 — defect/curvature latency + the disagreement→triage
+# composition, config-time cadence on a 64×8 twisted grid (the G2-fixture
+# shape, scaled). Opt-in feature; see `sheaf_curvature` above.
+[[bench]]
+name = "bench_1259_sheaf_curvature"
+harness = false
+required-features = ["sheaf_curvature"]
+
 [[bench]]
 name = "bench_407_sheaf_admm_goat"
 harness = false

@@ -1075,9 +1075,11 @@ fn sheaf_laplacian_identity_grid_into(
 }
 
 /// Compute `L_F · z` into `scratch.sheaf_laplacian_z`. Thin wrapper around
-/// [`sheaf_laplacian_matvec`] that splits the scratch borrow.
+/// [`sheaf_laplacian_matvec`] that splits the scratch borrow. `pub(crate)` so
+/// in-crate diagnostics (Issue 1259 G2's diffusion-rate probe) compose it
+/// without widening the public surface.
 #[inline]
-fn sheaf_laplacian_via_maps(
+pub(crate) fn sheaf_laplacian_via_maps(
     cx: &CellComplex,
     maps: &SheafMaps,
     z_data: &[f32],

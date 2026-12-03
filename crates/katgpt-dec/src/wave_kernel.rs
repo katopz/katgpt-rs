@@ -62,7 +62,6 @@
 //! [`exterior_derivative_into`]: crate::operators::exterior_derivative_into
 //! [`codifferential_into`]: crate::operators::codifferential_into
 
-use crate::hodge::{HodgeComponents, hodge_decompose};
 use crate::operators::{codifferential_into, exterior_derivative_into};
 use crate::types::{CellComplex, CochainField};
 
@@ -166,98 +165,11 @@ pub fn wave_step_into(
 // ---------------------------------------------------------------------------
 // T9 — Hodge triage of a residual flow (the paper's discussion, load-bearing)
 // ---------------------------------------------------------------------------
-
-/// Energy-dominant class of a residual flow, from its Hodge decomposition.
-///
-/// Dual ascent absorbs the **exact** component of a constraint violation
-/// (it has a local cause — some node's primal can fix it). The **harmonic**
-/// class is the part NO local dual can ever fix (no local cause — the
-/// residual is topological: a cycle obligation, a global inconsistency).
-/// The **coexact** class circulates — credit that loops without ever
-/// reducing disagreement.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u8)]
-pub enum ResidualClass {
-    /// Dominant energy in `im(d)` — a gradient/conservative residual.
-    /// Dual ascent absorbs it: keep iterating.
-    Exact = 0,
-    /// Dominant energy in `ker(Δ)` — topological. No `α` absorbs it (the
-    /// unit-pinned test `harmonic_residual_not_absorbed_by_any_alpha`):
-    /// escalate/redesign, don't iterate.
-    Harmonic = 1,
-    /// Dominant energy in `im(δ)` — circulating. Detect and break the
-    /// loop (a constraint cycle feeding itself).
-    Coexact = 2,
-}
-
-/// Verdict for a repair-path consumer: what to DO with the residual.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u8)]
-pub enum TriageVerdict {
-    /// Exact-dominant — the dual is making progress; keep iterating.
-    KeepIterating = 0,
-    /// Harmonic-dominant — no local fix exists; escalate (redesign the
-    /// constraint set, or accept the topological residual).
-    Escalate = 1,
-    /// Coexact-dominant — credit is circulating; break the loop.
-    BreakCirculation = 2,
-}
-
-/// Result of [`hodge_triage`]: the decomposition energies + the verdict.
-#[derive(Clone, Copy, Debug)]
-pub struct HodgeTriage {
-    /// `‖exact‖²` — the locally-fixable share.
-    pub exact_energy: f32,
-    /// `‖harmonic‖²` — the topological share (no local fix).
-    pub harmonic_energy: f32,
-    /// `‖coexact‖²` — the circulating share.
-    pub coexact_energy: f32,
-    /// The energy-dominant class.
-    pub class: ResidualClass,
-    /// The repair-path verdict derived from `class`.
-    pub verdict: TriageVerdict,
-}
-
-/// Classify a residual flow by its Hodge decomposition — the repair-path
-/// triage helper (Issue 775 T9). Consumes [`hodge_decompose`] verbatim;
-/// the verdict is the energy-dominant component. d≤3 caveat respected:
-/// this is for zone graphs / belief regions, not high-dim shards (the
-/// boundary is larger than the interior there — the curse-of-dimensionality
-/// note in the workspace manifold rules).
-///
-/// Ties (two components within 1e-9 relative energy) resolve to the more
-/// actionable class: Exact < Harmonic < Coexact ordering means the
-/// "cheapest to act on first" wins ties — keep-iterating is preferred over
-/// escalating, escalating over breaking.
-pub fn hodge_triage(cx: &CellComplex, residual: &CochainField) -> HodgeTriage {
-    let HodgeComponents {
-        exact,
-        harmonic,
-        coexact,
-    } = hodge_decompose(cx, residual);
-    let energy = |f: &CochainField| -> f32 { f.data.iter().map(|x| x * x).sum() };
-    let exact_energy = energy(&exact);
-    let harmonic_energy = energy(&harmonic);
-    let coexact_energy = energy(&coexact);
-
-    // Energy-dominant class; ties resolve to the more actionable (lower
-    // enum value) — Exact before Harmonic before Coexact.
-    let (class, verdict) = if exact_energy >= harmonic_energy && exact_energy >= coexact_energy {
-        (ResidualClass::Exact, TriageVerdict::KeepIterating)
-    } else if harmonic_energy >= coexact_energy {
-        (ResidualClass::Harmonic, TriageVerdict::Escalate)
-    } else {
-        (ResidualClass::Coexact, TriageVerdict::BreakCirculation)
-    };
-
-    HodgeTriage {
-        exact_energy,
-        harmonic_energy,
-        coexact_energy,
-        class,
-        verdict,
-    }
-}
+// MOVED to `crate::hodge` (Issue 1259 T2's substrate correction: the triage is
+// pure DEC over `hodge_decompose`, zero wave content, so it no longer rides
+// the `dual_wave` gate). Re-exported here so every `wave_kernel::` path stays
+// resolving for the Issue-775 consumers.
+pub use crate::hodge::{HodgeTriage, ResidualClass, TriageVerdict, hodge_triage};
 
 // ---------------------------------------------------------------------------
 // Tests

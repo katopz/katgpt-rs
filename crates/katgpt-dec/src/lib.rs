@@ -87,6 +87,8 @@ pub mod point_sampler;
 pub mod se2_lift;
 #[cfg(feature = "sheaf_admm")]
 pub mod sheaf_admm;
+#[cfg(feature = "sheaf_curvature")]
+pub mod sheaf_curvature;
 pub mod simd;
 pub mod stokes_calculus;
 pub mod types;
@@ -95,14 +97,12 @@ pub mod types;
 // family (Issue 775, Research 554 — PC-ALM arXiv:2605.31022): the 1:1-
 // interleaved primal-dual step on CochainField pairs, damped-wave
 // dispersion, group velocity √(αη), α=0 bit-identical to the diffusion
-// step. Plus the Hodge triage helper for residual flows. Opt-in.
+// step. Opt-in. (Its Hodge-triage helper moved to `hodge` — always
+// compiled — at Issue 1259 T2; the module re-exports the same names.)
 #[cfg(feature = "dual_wave")]
 pub mod wave_kernel;
 #[cfg(feature = "dual_wave")]
-pub use wave_kernel::{
-    HodgeTriage, ResidualClass, TriageVerdict, WaveParams, WaveScratch, hodge_triage,
-    wave_step_into,
-};
+pub use wave_kernel::{WaveParams, WaveScratch, wave_step_into};
 
 pub use backend::{DecBackend, select_backend};
 pub use cache::{DecCache, DirtyRegion, affected_vertices, hodge_decompose_cached};
@@ -110,9 +110,9 @@ pub use cache::{DecCache, DirtyRegion, affected_vertices, hodge_decompose_cached
 pub use coulomb::{CoulombFlowField, CrowdRouter, RouterStep};
 pub use flow::{DecFlowField, coexact_flow, exact_flow, harmonic_flow};
 pub use hodge::{
-    HodgeComponents, PoissonScratch, PoissonStats, betti_numbers, dec_relevance_score,
-    harmonic_projector, hodge_decompose, hodge_energy, hodge_residual, hodge_spectrum,
-    poisson_solve, poisson_solve_into,
+    HodgeComponents, HodgeTriage, PoissonScratch, PoissonStats, ResidualClass, TriageVerdict,
+    betti_numbers, dec_relevance_score, harmonic_projector, hodge_decompose, hodge_energy,
+    hodge_residual, hodge_spectrum, hodge_triage, poisson_solve, poisson_solve_into,
 };
 pub use operators::{
     codifferential, codifferential_into, exterior_derivative, exterior_derivative_into,
@@ -127,6 +127,11 @@ pub use stokes_calculus::{
 pub use loop_straightness::{action_efficiency, path_action};
 #[cfg(feature = "motor_gated_field")]
 pub use motor_gated::{evolve_motor_gated_field, relu_gate_into};
+#[cfg(feature = "sheaf_curvature")]
+pub use sheaf_curvature::{
+    CycleVerdict, connection_curvature, curvature_mass, cycle_verdict, disagreement_cochain,
+    disagreement_cochain_into, restriction_defect, restriction_defect_into,
+};
 
 // Plan 454 T4 — stochastic birth/death NCA growth step (modelless, opt-in).
 // The 3D sibling of `evolve_motor_gated_field`: composes the shipped DEC
