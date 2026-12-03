@@ -2,6 +2,8 @@
 
 **Status:** OPEN — GAIN filing from the HilbNets distillation (arXiv:2605.06395 "Consistent Geometric Deep Learning via Hilbert Bundles and Cellular Sheaves", NeurIPS 2026 Spotlight, MIT code). The paper's headline verdict is PASS (published prior art covers every headline component; record: katgpt-rs `.research/438` PASS-Redirects line + riir-ai `.research/314`), but the **late adversarial panel** (owed per research skill §3.5, run 2026-12-03 after two owner challenges exposed skipped pre-flight steps) surfaced actionable items the redirect lines missed. This issue carries them so nothing is lost to paper-number invisibility. Verdict session 7dfd2fd0 (PASS) then this filing re-grades the OVERALL verdict PASS → GAIN per §1.55 ("Ships + actionable improvements → Gain").
 
+**Claimed:** zed-79331213@amo, 1796305975, expires 2026-12-05T13:52Z
+
 ## Provenance (the missed-then-run sweep)
 
 Owner challenge 1 ("not hit any of this?" — riir-train `weight_type_landscape.md`) exposed skipped pre-flight; owner challenge 2 ("proof gain either consumer or not, trajectory + moka PUCT") exposed unchecked consumer surfaces; challenge 3 ("you miss a lot — bug or what?") forced the full audit. Root cause: process violations (pre-flight 1–3 skipped, paper-vocab-only sweep, adversarial panel skipped, glossary/vocab.md unread) — NOT a skill bug. The completed sweep surfaced:
