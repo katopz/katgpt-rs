@@ -87,6 +87,12 @@ mod looping;
 mod lora;
 pub mod math;
 pub mod merkle;
+/// PlasticOverlay — bounded self-referential weight overlay over a SyncBank
+/// bank (Issue 1257, Research 701). Unconditional leaf math (the sync_bank
+/// precedent: the module is always compiled; the FEATURES gate the wiring —
+/// consumer-side gating uses the CONSUMER's own flag, no empty katgpt-types
+/// key, the feature-cap ratchet).
+pub mod plastic_overlay;
 pub mod rng;
 mod sense;
 /// SIMD-accelerated linear algebra kernels (NEON / AVX2 / WASM-SIMD128 /

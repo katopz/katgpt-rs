@@ -331,6 +331,60 @@ impl<const D: usize, const K: usize> SyncBank<D, K> {
         self.relation_level_into(&mut level, &mut argmax);
         level.iter().copied().fold(0.0f32, f32::max)
     }
+
+    /// Sanctioned second-moment readout (Issue 1257 T1 — Law (i): the raw
+    /// [`SyncBank::sums`] slab stays debug-only; every overlay-class consumer
+    /// reads through THIS method). Writes the mass-normalized bank-`k`
+    /// second moment into `out` as the full symmetric `D×D` row-major matrix
+    /// (the plastic sink's widened repr — the packed triangle unpacked, both
+    /// triangles filled):
+    ///
+    /// - `centered == true`  → the exact weighted covariance `S/mass −
+    ///   (m/mass)⊗(m/mass)` (law ii) — the relation form;
+    /// - `centered == false` → the raw second moment `S/mass` — the
+    ///   mean-dominated form (rank-1 bias for non-zero-mean beliefs; the
+    ///   centered-vs-raw measurement arm decides per consumer, T2c).
+    ///
+    /// Zeros every entry before the first observation (`mass == 0`), never a
+    /// division by zero. Zero-alloc, zero-scratch: streams the packed slab
+    /// once in ascending `(i, j)` order and mirrors each entry into both
+    /// triangles; the diagonal is written once. Deterministic fold order
+    /// (Issue 940 — local instrument, order pinned anyway).
+    pub fn second_moment_into(&self, k: usize, out: &mut [f32], centered: bool) {
+        debug_assert!(k < K, "bank {k} out of range");
+        debug_assert!(out.len() == D * D, "out must be D×D row-major");
+        let mass = self.mass[k];
+        if mass == 0.0 {
+            out.fill(0.0);
+            return;
+        }
+        let inv = 1.0 / mass;
+        let tri = Self::tri_len();
+        let s = &self.sums[k * tri..(k + 1) * tri];
+        let m = &self.means[k * D..(k + 1) * D];
+        let mut idx = 0usize;
+        for i in 0..D {
+            let mi_inv = m[i] * inv;
+            let row_len = D - i;
+            for (off, (sv, mj)) in s[idx..idx + row_len].iter().zip(m[i..D].iter()).enumerate() {
+                let j = i + off;
+                // One arithmetic form per entry in ascending order — the
+                // centered shape is the same `sv·inv − mi·mj·inv²` form
+                // `cov` uses, so the readout and the per-entry accessor
+                // agree bit-for-bit on the same state.
+                let c = if centered {
+                    sv * inv - mi_inv * (mj * inv)
+                } else {
+                    sv * inv
+                };
+                out[i * D + j] = c;
+                if j != i {
+                    out[j * D + i] = c;
+                }
+            }
+            idx += row_len;
+        }
+    }
 }
 
 #[cfg(test)]
