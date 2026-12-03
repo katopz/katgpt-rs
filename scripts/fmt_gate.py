@@ -308,21 +308,27 @@ def check_chunks(
 
 def selftest() -> list[str]:
     fails: list[str] = []
-    if os.name == "nt":
-        rstr = r"C:\r"
-        q = "\\\\?\\C:\\r"
-    else:
-        rstr = "/r"
-        q = "/r"
+    # Each platform plants its OWN real spellings. The 1254 Windows lane runs
+    # this gate on Windows; every other box is posix. Backslash-gluing a
+    # posix root is wrong — `\` is a filename character there, so `q +
+    # "\\a.rs"` is one weird component (`r\a.rs`), relpath climbs `../`, and
+    # the planted keys can never equal {a.rs, b.rs, c.rs}. os.sep carries
+    # the difference; the Windows arm stays byte-identical to its original.
+    win = os.name == "nt"
+    rstr = r"C:\r" if win else "/r"
+    sep = "\\" if win else "/"
+    q = ("\\\\?\\" + rstr) if win else rstr
     root = Path(rstr)
+    a = f"{q}{sep}a.rs"
+    c = f"{rstr}/b/../c.rs"  # a verbatim rustfmt spelling on BOTH platforms
     # The `Using rustfmt config file ... for <file>.rs` line names a .rs path
     # for a file it did NOT format — never diverging; `Formatting` lines are
     # `seen` in both spellings; diverging lines parse from the `\\?\`,
     # drive-letter, and posix spellings.
     out = (
-        f"Using rustfmt config file {q}\\rustfmt.toml for {q}\\a.rs\n"
-        f"Formatting {q}\\a.rs\nFormatting {rstr}/b/../c.rs\n"
-        f"{q}\\a.rs\n{q}\\b.rs\n{rstr}/b/../c.rs\n"
+        f"Using rustfmt config file {q}{sep}rustfmt.toml for {a}\n"
+        f"Formatting {a}\nFormatting {c}\n"
+        f"{a}\n{q}{sep}b.rs\n{c}\n"
         "Spent 0.001 secs in the parsing phase\n"
     )
     div, seen = parse_fmt_output(root, out)
@@ -330,6 +336,19 @@ def selftest() -> list[str]:
         fails.append(f"parse diverging: {sorted(div)}")
     if seen != {"a.rs", "c.rs"}:
         fails.append(f"parse seen: {sorted(seen)}")
+    if not win:
+        # The two Windows-specific branches (the `\\?\` strip and the
+        # drive-letter regex) must route to `div` from ANY box — asserted as
+        # classification (div membership, never leaking into seen), not by
+        # key: a posix relpath of `C:\r\z.rs` is a meaningless climb, but
+        # the routing is platform-independent.
+        w1 = normalise(root, r"\\?\C:\r\z1.rs")
+        w2 = normalise(root, r"C:\r\z2.rs")
+        d2, s2 = parse_fmt_output(root, "\\\\?\\C:\\r\\z1.rs\nC:\\r\\z2.rs\n")
+        if w1 not in d2 or w2 not in d2:
+            fails.append(f"windows-spelling classification: div={sorted(d2)}")
+        if s2:
+            fails.append(f"windows-spelling classification leaked into seen: {sorted(s2)}")
     # chunker: budget + cap respected, every file exactly once, an oversized
     # single path isolated in its own chunk.
     files = [os.path.join(rstr, f"f{i:03d}.rs") for i in range(300)]
