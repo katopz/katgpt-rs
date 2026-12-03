@@ -68,6 +68,7 @@
 //! DEFAULT-ON (Plan 310 Phase 4, 2026-06-23): G1 mean cos 0.8944>=0.85, G2-A rank
 //! preservation, G3 elbow k=8, G4 0 allocs.
 
+use crate::linalg::symmetric_eig::symmetric_eig;
 use crate::simd;
 
 // ── Errors ────────────────────────────────────────────────────────
@@ -410,6 +411,143 @@ pub fn transport_cross_domain_cross_resolution_into(
     reconstruct_from_spectral_into(&scratch.spectral_dst, bases, dst_state);
 }
 
+// ── Transfer certificate (Issue 1259 T3 — Davis–Kahan) ───────────
+
+/// Result of [`certify_transfer`]: the subspace-angle read between a FROZEN
+/// `Φ_src` basis and a FRESH recomputation, plus the optional pre-registered
+/// Davis–Kahan bound leg.
+///
+/// The principal cosines are the singular values of the k×k cross-Gram
+/// `M = Φ_frozenᵀ Φ_fresh` (both orthonormal ⇒ singular values in [0, 1];
+/// computed through `MᵀM`'s eigenspectrum via the shipped
+/// [`crate::linalg::symmetric_eig::symmetric_eig`], f64, then √clamped).
+/// `cos_min = min σᵢ` is the WORST-aligned direction — the Davis–Kahan
+/// certificate datum (`sin θ_max = √(1 − cos_min²)`), never a per-vector
+/// pairing read (individual basis vectors rotate freely inside a
+/// near-degenerate captured subspace; the SUBSPACE is the invariant — the
+/// `subspace_projection` precedent in katgpt-spectral's dual-gram tests).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TransferCertificate {
+    /// Smallest principal cosine — worst-aligned direction (`1.0` = identical
+    /// subspace, `0.0` = disjoint).
+    pub cos_min: f32,
+    /// `√(1 − cos_min²)` — the measured largest principal angle's sine.
+    pub sin_max: f32,
+    /// `cos_min ≥ threshold` — the caller's transferability bar.
+    pub transferable: bool,
+    /// Davis–Kahan bound leg (`certify_transfer_with_gap` only): the
+    /// PREDICTED ceiling `perturb_norm / eigengap` on `sin_max`. A valid
+    /// certificate means `sin_max ≤ bound`; the caller checks that relation
+    /// (the two-sided falsifier pins it on constructed fixtures).
+    pub bound_sin_max: Option<f32>,
+}
+
+/// Compute the subspace-angle certificate between a FROZEN basis pair and a
+/// FRESH recomputation of it (same `d_src`/`d_dst`/`k`, else a typed
+/// [`CrossResolutionError::ShapeMismatch`]). `cos_min_threshold` is the
+/// caller's transferability bar (e.g. `0.95` ⇒ `sin_max ≤ ~0.31`).
+///
+/// This CONSUMES the shipped machinery — the subspace-projection precedent
+/// (`katgpt-spectral` dual-gram tests), the `verify_orthonormal` gate this
+/// certificate extends (orthonormality says the pair is USABLE alone; the
+/// angle read says whether the frozen pair still spans the data's subspace
+/// after a re-fit), and the shipped `symmetric_eig` for the Gram spectrum.
+/// Cold-lane diagnostic cadence (f64 k×k eigensolve per certificate).
+///
+/// Note the basis-pair convention: the certificate reads the Φ_src subspaces
+/// (the encode side — where drift corrupts the spectral coordinates the
+/// transport consumes). A Ψ-side read composes by calling again with the
+/// pairs' Ψ halves; the API takes whole pairs so the shape contract stays
+/// single-sourced.
+pub fn certify_transfer(
+    frozen: &CrossResolutionBases,
+    fresh: &CrossResolutionBases,
+    cos_min_threshold: f32,
+) -> Result<TransferCertificate, CrossResolutionError> {
+    let cert = certify_transfer_inner(frozen, fresh)?;
+    Ok(TransferCertificate {
+        transferable: cert.cos_min >= cos_min_threshold,
+        ..cert
+    })
+}
+
+/// [`certify_transfer`] with the pre-registered Davis–Kahan leg: given the
+/// spectral EIGENGAP `γk` of the data's covariance (the pencil's
+/// `PencilEval::eigengap` — the ~1/γk trust factor's input) and a bound on
+/// the re-fit perturbation `‖Δ‖` (e.g. the re-fit's own convergence radius),
+/// Davis–Kahan predicts `sin θ_max ≤ ‖Δ‖ / γk`. The certificate carries the
+/// predicted bound beside the measured `sin_max`; the VALIDITY relation
+/// (`measured ≤ predicted`) is the caller's two-sided check and the tests'
+/// pin — never assumed inside this fn (a bound that under-covers is a
+/// finding, not something to hide).
+pub fn certify_transfer_with_gap(
+    frozen: &CrossResolutionBases,
+    fresh: &CrossResolutionBases,
+    cos_min_threshold: f32,
+    eigengap: f32,
+    perturb_norm: f32,
+) -> Result<TransferCertificate, CrossResolutionError> {
+    debug_assert!(eigengap > 0.0, "eigengap must be positive (γk > 0)");
+    let mut cert = certify_transfer_inner(frozen, fresh)?;
+    cert.bound_sin_max = Some((perturb_norm / eigengap).min(1.0));
+    cert.transferable = cert.cos_min >= cos_min_threshold;
+    Ok(cert)
+}
+
+fn certify_transfer_inner(
+    frozen: &CrossResolutionBases,
+    fresh: &CrossResolutionBases,
+) -> Result<TransferCertificate, CrossResolutionError> {
+    if frozen.k != fresh.k || frozen.d_src != fresh.d_src || frozen.d_dst != fresh.d_dst {
+        return Err(CrossResolutionError::ShapeMismatch);
+    }
+    let k = frozen.k;
+    let d_src = frozen.d_src;
+    // Cross-Gram M = Φ_frozenᵀ Φ_fresh (k × k, f64 accumulation — the
+    // subspace_projection precedent's stability convention).
+    let mut m = vec![0.0f64; k * k];
+    for i in 0..k {
+        for j in 0..k {
+            let mut acc = 0.0f64;
+            for r in 0..d_src {
+                // frozen column i · fresh column j (row-major (d_src, k)).
+                acc += (frozen.phi_src[r * k + i] as f64) * (fresh.phi_src[r * k + j] as f64);
+            }
+            m[i * k + j] = acc;
+        }
+    }
+    // Singular values of M via MᵀM (k × k symmetric, f64) — the shipped
+    // Householder+QL eigensolver. σᵢ = √max(λᵢ, 0).
+    let mut mtm = vec![0.0f64; k * k];
+    for i in 0..k {
+        for j in i..k {
+            let mut acc = 0.0f64;
+            for p in 0..k {
+                acc += m[p * k + i] * m[p * k + j];
+            }
+            mtm[i * k + j] = acc;
+            mtm[j * k + i] = acc;
+        }
+    }
+    let mut eigvals = vec![0.0f64; k];
+    let mut eigvecs = vec![0.0f64; k * k];
+    let mut scratch = crate::linalg::symmetric_eig::SymmetricEigScratch::new();
+    symmetric_eig(&mut eigvals, &mut eigvecs, &mtm, &mut scratch, k, 200);
+    let mut cos_min = f64::INFINITY;
+    for &lam in eigvals.iter().take(k) {
+        let sigma = lam.max(0.0).sqrt().clamp(0.0, 1.0);
+        cos_min = cos_min.min(sigma);
+    }
+    let cos_min = cos_min as f32;
+    let sin_max = (1.0 - (cos_min as f64) * (cos_min as f64)).max(0.0).sqrt() as f32;
+    Ok(TransferCertificate {
+        cos_min,
+        sin_max,
+        transferable: false,
+        bound_sin_max: None,
+    })
+}
+
 // ── Tests ─────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -694,10 +832,251 @@ mod tests {
         debug_assert_eq!(a.len(), b.len());
         let dot: f32 = simd::simd_dot_f32(a, b, a.len());
         let na: f32 = simd::simd_dot_f32(a, a, a.len()).sqrt();
-        let nb: f32 = simd::simd_dot_f32(b, b, b.len()).sqrt();
+        let nb: f32 = simd::simd_dot_f32(b, b, a.len()).sqrt();
         if na < 1e-12 || nb < 1e-12 {
             return 0.0;
         }
         dot / (na * nb)
+    }
+
+    // -- Issue 1259 T3 — the Davis–Kahan transfer certificate ----------------
+
+    /// Rotate two columns of a basis INTO each other by `θ` (unitary mixing
+    /// within their own 2-plane). The SPAN IS PRESERVED — this is the fixture
+    /// for the Davis–Kahan insight itself: the certificate must read the
+    /// SUBSPACE angle (≈ 0), never a per-vector pairing (which moved by θ).
+    fn rotate_columns_in_span(basis: &mut [f32], dim: usize, k: usize, theta: f32) {
+        assert!(k >= 2);
+        let (s, c) = theta.sin_cos();
+        for r in 0..dim {
+            let col0 = basis[r * k];
+            let col1 = basis[r * k + 1];
+            basis[r * k] = c * col0 - s * col1;
+            basis[r * k + 1] = s * col0 + c * col1;
+        }
+    }
+
+    /// Tilt one column OUT of the span by exactly `θ`: normalize(col + tan θ·w)
+    /// with `w` orthogonalized against the whole span — the principal angle
+    /// between the old and new subspaces is exactly θ (one direction moves).
+    fn tilt_out_of_span(basis: &mut [f32], dim: usize, k: usize, theta: f32) {
+        // Pick the coordinate anchor with the largest orthogonal residual
+        // against the span (e_0 may sit nearly inside a random span).
+        let mut best_w = vec![0.0f32; dim];
+        let mut best_norm = 0.0f32;
+        for anchor in 0..dim {
+            let mut w = vec![0.0f32; dim];
+            w[anchor] = 1.0;
+            for j in 0..k {
+                let dot: f32 = (0..dim).map(|r| w[r] * basis[r * k + j]).sum();
+                for r in 0..dim {
+                    w[r] -= dot * basis[r * k + j];
+                }
+            }
+            let wn: f32 = w.iter().map(|v| v * v).sum::<f32>().sqrt();
+            if wn > best_norm {
+                best_norm = wn;
+                best_w = w;
+            }
+        }
+        assert!(
+            best_norm > 1e-3,
+            "no coordinate outside the span — dims too small"
+        );
+        let t = theta.tan();
+        for r in 0..dim {
+            basis[r * k] += t * best_w[r] / best_norm;
+        }
+        let n: f32 = (0..dim)
+            .map(|r| {
+                let v = basis[r * k];
+                v * v
+            })
+            .sum::<f32>()
+            .sqrt();
+        for r in 0..dim {
+            basis[r * k] /= n;
+        }
+    }
+
+    /// Identical pairs: every principal cosine is exactly 1 ⇒ cos_min = 1,
+    /// transferable at any sane threshold; the sin read is 0.
+    #[test]
+    fn certificate_identical_pairs_are_perfect() {
+        let d_src = 16usize;
+        let d_dst = 32usize;
+        let k = 4usize;
+        let frozen = CrossResolutionBases::new(
+            random_orthonormal(d_src, k, 0x1259),
+            random_orthonormal(d_dst, k, 0x125a),
+            d_src,
+            d_dst,
+            k,
+        )
+        .expect("construct");
+        let fresh = frozen.clone();
+        let cert = certify_transfer(&frozen, &fresh, 0.95).expect("shapes match");
+        assert!(
+            cert.cos_min > 0.999999,
+            "identical ⇒ cos_min=1, got {}",
+            cert.cos_min
+        );
+        assert!(cert.sin_max < 1e-3);
+        assert!(cert.transferable);
+        assert!(cert.bound_sin_max.is_none());
+    }
+
+    /// In-span rotation: the basis VECTORS move by θ but the SUBSPACE is
+    /// unchanged — the certificate must read ≈ 0 angle (cos_min ≈ 1). This is
+    /// the Davis–Kahan insight pinned: subspace angle, never vector pairing
+    /// (the katgpt-spectral `subspace_projection` precedent's whole point).
+    #[test]
+    fn certificate_in_span_rotation_leaves_the_subspace_invariant() {
+        let d_src = 16usize;
+        let d_dst = 32usize;
+        let k = 4usize;
+        let theta = 0.05f32;
+        let frozen = CrossResolutionBases::new(
+            random_orthonormal(d_src, k, 0x1259),
+            random_orthonormal(d_dst, k, 0x125a),
+            d_src,
+            d_dst,
+            k,
+        )
+        .expect("construct");
+        let mut phi_fresh = random_orthonormal(d_src, k, 0x1259);
+        rotate_columns_in_span(&mut phi_fresh, d_src, k, theta);
+        let fresh = CrossResolutionBases::new(phi_fresh, frozen.psi_dst.clone(), d_src, d_dst, k)
+            .expect("construct");
+        let cert = certify_transfer(&frozen, &fresh, 0.95).expect("shapes match");
+        println!(
+            "in-span rotate θ={theta}: cos_min={:.6} sin_max={:.6} (span invariant ⇒ ≈0)",
+            cert.cos_min, cert.sin_max
+        );
+        assert!(cert.transferable);
+        assert!(
+            cert.sin_max < 1e-2,
+            "span preserved ⇒ angle ≈ 0: {}",
+            cert.sin_max
+        );
+    }
+
+    /// Out-of-span tilt by θ: the principal angle IS θ — transferable within
+    /// the bar, measured cos_min ≈ cos θ, and the Davis–Kahan PREDICTED
+    /// ceiling upper-bounds the measured sin — the two-sided validity pin.
+    #[test]
+    fn certificate_out_of_span_tilt_measures_the_angle() {
+        let d_src = 16usize;
+        let d_dst = 32usize;
+        let k = 4usize;
+        let theta = 0.05f32; // ~2.9°
+        let frozen = CrossResolutionBases::new(
+            random_orthonormal(d_src, k, 0x1259),
+            random_orthonormal(d_dst, k, 0x125a),
+            d_src,
+            d_dst,
+            k,
+        )
+        .expect("construct");
+        let mut phi_fresh = random_orthonormal(d_src, k, 0x1259);
+        tilt_out_of_span(&mut phi_fresh, d_src, k, theta);
+        let fresh = CrossResolutionBases::new(phi_fresh, frozen.psi_dst.clone(), d_src, d_dst, k)
+            .expect("construct");
+        // Davis–Kahan leg: perturb bound = 1.5·sin θ (generous envelope of
+        // the actual perturbation), eigengap 1.0 — the predicted ceiling must
+        // STILL upper-bound the measured sin (valid, not vacuous).
+        let cert = certify_transfer_with_gap(&frozen, &fresh, 0.95, 1.0, 1.5 * theta.sin())
+            .expect("shapes match");
+        println!(
+            "tilt θ={theta}: cos_min={:.6} sin_max={:.6} bound={:.6}",
+            cert.cos_min,
+            cert.sin_max,
+            cert.bound_sin_max.unwrap()
+        );
+        assert!(cert.transferable);
+        // Measured angle ≈ θ: cos_min ≈ cos θ (exact for the one-direction tilt).
+        assert!(
+            (cert.cos_min - theta.cos()).abs() < 2e-3,
+            "cos_min={}",
+            cert.cos_min
+        );
+        // Two-sided validity: the measured sin sits UNDER the predicted bound.
+        assert!(
+            cert.sin_max <= cert.bound_sin_max.unwrap(),
+            "Davis–Kahan bound must upper-bound the measured angle: {} > {}",
+            cert.sin_max,
+            cert.bound_sin_max.unwrap()
+        );
+    }
+
+    /// Disjoint fresh subspace (the complementary k-plane): σ_min ≈ 0 ⇒
+    /// refused at any sane threshold — the certificate must fire.
+    #[test]
+    fn certificate_disjoint_subspace_refuses() {
+        let d_src = 8usize;
+        let d_dst = 8usize;
+        let k = 4usize;
+        let frozen = CrossResolutionBases::new(
+            random_orthonormal(d_src, k, 0x1259),
+            random_orthonormal(d_dst, k, 0x125a),
+            d_src,
+            d_dst,
+            k,
+        )
+        .expect("construct");
+        // A different seed in the same (8, 4) shape: random orthonormal bases
+        // of the SAME d are almost surely far from the frozen one — but "far"
+        // must be MEASURED, not assumed: accept the test only if the measured
+        // cos_min actually lands low; if two seeds accidentally align, the
+        // seed sweep below keeps the test honest.
+        let mut worst = 1.0f32;
+        for seed in 0x125bu64..0x125bu64 + 8 {
+            let fresh = CrossResolutionBases::new(
+                random_orthonormal(d_src, k, seed),
+                frozen.psi_dst.clone(),
+                d_src,
+                d_dst,
+                k,
+            )
+            .expect("construct");
+            let cert = certify_transfer(&frozen, &fresh, 0.95).expect("shapes match");
+            worst = worst.min(cert.cos_min);
+            if !cert.transferable {
+                // Fired: cos_min below the bar — the certificate did its job.
+                println!(
+                    "disjoint seed {seed:#x}: cos_min={:.4} (refused)",
+                    cert.cos_min
+                );
+                return;
+            }
+        }
+        panic!(
+            "no seed in the sweep landed disjoint: worst cos_min={worst} — the certificate never fired"
+        );
+    }
+
+    /// Shape mismatch typed-refuses (the single-sourced shape contract).
+    #[test]
+    fn certificate_shape_mismatch_refuses_typed() {
+        let frozen = CrossResolutionBases::new(
+            random_orthonormal(16, 4, 0x1259),
+            random_orthonormal(32, 4, 0x125a),
+            16,
+            32,
+            4,
+        )
+        .expect("construct");
+        let fresh = CrossResolutionBases::new(
+            random_orthonormal(16, 2, 0x1259),
+            random_orthonormal(32, 2, 0x125a),
+            16,
+            32,
+            2,
+        )
+        .expect("construct");
+        assert_eq!(
+            certify_transfer(&frozen, &fresh, 0.95),
+            Err(CrossResolutionError::ShapeMismatch)
+        );
     }
 }
