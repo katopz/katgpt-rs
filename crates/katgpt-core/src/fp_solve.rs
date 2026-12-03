@@ -23,7 +23,8 @@
 //! the caller runs its own forward and pushes rows through
 //! [`FpSolveCaptureBuilder`]. Rectangular matrices (`d_in ≠ d_out`) are
 //! supported. Validated on the hermetic `loop_depth_ood` fixture only
-//! (Issue 1248 T1–T7: repair 0.403 → 0.9988 at d+1, holds at d+2/d+3); the
+//! (Issue 1248 T1–T7: repair 0.403 → 1.0000 at d+1, holds at d+2/d+3 —
+//! 0.9988 before Issue 1260's σ-fold fix); the
 //! real-model cell is the consumer's (riir-train Issue 713 T3).
 
 use std::cmp::Ordering;
@@ -212,7 +213,8 @@ pub struct FpSolveArtifact {
     pub d_out: usize,
     /// The full solved Δ (f64, `d_out × d_in`, apply convention `Δ·x`).
     pub dw_full: Vec<f64>,
-    /// `Δ ≈ U·Vᵀ` in f64: U is `r × d_out`, V is `r × d_in` (row-major).
+    /// `Δ ≈ U·Vᵀ` in f64: U is `r × d_out` (σ folded in), V is `r × d_in`
+    /// (orthonormal rows), row-major.
     pub u: Vec<f64>,
     pub v: Vec<f64>,
     /// Σσ² kept and dropped by the truncation (disclosed, never hidden).
@@ -313,8 +315,9 @@ pub fn fp_solve_edit(
     }
 
     // Thin SVD via the eigendecomposition of ΔᵀΔ: eigvecs give V and σ²,
-    // U = Δ·v/σ (Δ in the apply convention on both reads — the 1248 T5
-    // U-row bug lived here).
+    // U = Δ·v = σ·u so U·Vᵀ is the rank-r Δ itself. 1248 shipped U = Δ·v/σ
+    // (unit u, every direction rescaled by 1/σ) and its cosine-only bars could
+    // not see it; Issue 1260's rectangular fit test pins the magnitude.
     let mut gram = vec![0.0f64; d_in * d_in];
     for i in 0..d_in {
         for j in 0..d_in {
@@ -346,7 +349,7 @@ pub fn fp_solve_edit(
             let u_acc: f64 = (0..d_in)
                 .map(|t| dw_full[d0 * d_in + t] * vecs[t * d_in + eig_col])
                 .sum();
-            u[rank * d_out + d0] = if sv > 1e-12 { u_acc / sv } else { 0.0 };
+            u[rank * d_out + d0] = u_acc;
         }
     }
 
@@ -552,6 +555,43 @@ fn jacobi_symmetric(m: &mut [f64], v_out: &mut [f64], n: usize) -> Vec<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A rectangular (d_in = 3, d_out = 2) capture whose labels are an exact
+    /// linear map of the edit inputs: with a tiny ridge and no keep weight
+    /// the full-rank solve recovers that map on the edit rows.
+    #[test]
+    fn rectangular_solve_fits_a_linear_label_map() {
+        let target = [[1.0f32, -2.0, 0.5], [0.25, 0.0, 3.0]];
+        let mut builder = FpSolveCaptureBuilder::new(3, 2);
+        builder.push_keep(&[0.1, 0.2, 0.3]).expect("keep row");
+        let edit_rows = [[1.0f32, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+        for x in &edit_rows {
+            let y_next = [0.0f32; 2];
+            let y_d: Vec<f32> = target
+                .iter()
+                .map(|row| row.iter().zip(x).map(|(a, b)| a * b).sum())
+                .collect();
+            builder.push_edit(x, &y_d, &y_next).expect("edit row");
+        }
+        let capture = builder.finish().expect("capture");
+        let cfg = FpSolveConfig {
+            keep_weight: 0.0,
+            ridge_frac: 1e-9,
+            rank_r: 3,
+        };
+        let art = fp_solve_edit(&capture, &cfg).expect("solve");
+        assert_eq!(art.rank(), 3);
+        assert!(art.dropped_energy.abs() < 1e-12);
+        let mut scratch = OverlayScratch::default();
+        for x in &edit_rows {
+            let mut y = [0.0f32; 2];
+            overlay_add_into(&art.u32, &art.v32, x, &mut scratch, &mut y).expect("apply");
+            for (o, row) in target.iter().enumerate() {
+                let want: f32 = row.iter().zip(x).map(|(a, b)| a * b).sum();
+                assert!((y[o] - want).abs() < 1e-4, "out {o}: {} vs {want}", y[o]);
+            }
+        }
+    }
 
     #[test]
     fn empty_overlay_is_structural_identity() {
