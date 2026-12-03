@@ -1,8 +1,8 @@
 # Issue 1259: HilbNet transport findings — sheaf-ADMM holonomy diagnostic + transport-parameterization MVEs (arXiv:2605.06395 gain filing)
 
-**Status:** OPEN — GAIN filing from the HilbNets distillation (arXiv:2605.06395 "Consistent Geometric Deep Learning via Hilbert Bundles and Cellular Sheaves", NeurIPS 2026 Spotlight, MIT code). The paper's headline verdict is PASS (published prior art covers every headline component; record: katgpt-rs `.research/438` PASS-Redirects line + riir-ai `.research/314`), but the **late adversarial panel** (owed per research skill §3.5, run 2026-12-03 after two owner challenges exposed skipped pre-flight steps) surfaced actionable items the redirect lines missed. This issue carries them so nothing is lost to paper-number invisibility. Verdict session 7dfd2fd0 (PASS) then this filing re-grades the OVERALL verdict PASS → GAIN per §1.55 ("Ships + actionable improvements → Gain").
+**Status:** OPEN — T1/T2/T3 DONE 2026-12-03 (commits `2fafb5718` T1+T2, `44f70a0df` T3); T4 routed to riir-ai `.issues/1306`; T5 DEFERRED (Plan 391 closed-negative); the training probe (`.plans/730`) owns the moka-degeneracy adjudication. Issue stays OPEN until the probe's same-commit record update (its T2.3) lands — everything else under this filing is executed or routed.
 
-**Claimed:** zed-79331213@amo, 1796305975, expires 2026-12-05T13:52Z
+**Lease closed:** zed-79331213@amo, 1796305975, expires 2026-12-05T13:52Z (closed 2026-12-03 — T1/T2/T3 executed; `2fafb5718` + `44f70a0df`)
 
 ## Provenance (the missed-then-run sweep)
 
