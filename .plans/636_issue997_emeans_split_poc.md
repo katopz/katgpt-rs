@@ -1,6 +1,6 @@
 # Plan 636 — Issue 997 e-means PoC: split-revival vs farthest-reinit head-to-head
 
-**Status:** REOPENED for T4-T5 (2026-11-12 second engagement — see the T4-T5 extension below; the T2-T7 batch closed NEGATIVE)
+**Status:** CLOSED — the T4–T5 extension (below) closed: EMA capability shipped behind `emeans_poc`, the revival dimension collapsed (split ≡ farthest in every reachable regime), grid validates the law extrapolation, T5 green; verdict in Research 665 Addendum 2. (Top line stamped 2026-12-03 — the extension section closed but this line still read REOPENED.)
 
 **Issue:** `997_emeans_codebook_fit_upgrade.md` · **Research:** [665_EMeans_EMA_MiniBatch_KMeans.md](../.research/665_EMeans_EMA_MiniBatch_KMeans.md) · **Posture:** bench_375 (K=128, D=32, patch corpus from N_TRANSITIONS=1000 x 16 patches)
 
