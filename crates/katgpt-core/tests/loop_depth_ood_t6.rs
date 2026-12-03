@@ -12,6 +12,7 @@
 //! edit (many matrices) ⇒ the governor wins and the edit stays opt-in; the
 //! edit must beat BOTH the governor and the damping incumbent to take the
 //! ladder. Demote the loser in the same landing.
+#![cfg(feature = "fp_solve")]
 
 #[path = "common/loop_depth_ood.rs"]
 mod loop_depth_ood;

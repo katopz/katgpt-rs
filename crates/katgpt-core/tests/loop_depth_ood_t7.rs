@@ -7,6 +7,7 @@
 //! artifact-size difference (r·2D·4 bytes vs D²·4). Both postures measured
 //! on the same frozen artifact; the numbers are DISCLOSED, the posture
 //! choice stays the consumer's.
+#![cfg(feature = "fp_solve")]
 
 #[path = "common/loop_depth_ood.rs"]
 mod loop_depth_ood;

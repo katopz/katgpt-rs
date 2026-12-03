@@ -1629,6 +1629,11 @@ pub mod quant_error_lora;
 #[cfg(feature = "quant_error_lora")]
 pub mod closed_form_weight_write;
 
+// Closed-form loop-depth repair (Issue 1248 FP-Solve, promoted by Issue 1260
+// for riir-train Issue 713 T3). Opt-in: validated on the hermetic fixture only.
+#[cfg(feature = "fp_solve")]
+pub mod fp_solve;
+
 // Surgical read-patch artifact class (Issue 996, Research 492) — keyless
 // under the `formats_weights` umbrella (the Issue-1222 cap-era ride).
 #[cfg(feature = "formats_weights")]

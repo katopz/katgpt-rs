@@ -6,6 +6,7 @@
 //!
 //! The loop-as-label law: the ONLY labels are the loop's own pass-d outputs
 //! (dY = y_d − y_{d+1} per row); no facts, no teacher, no gradient.
+#![cfg(feature = "fp_solve")]
 
 #[path = "common/loop_depth_ood.rs"]
 mod loop_depth_ood;
