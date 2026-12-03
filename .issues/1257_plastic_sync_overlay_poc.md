@@ -2,7 +2,8 @@
 
 **Status:** OPEN — POC filing from katgpt-rs Research 701 (TMLR "Differentiable Plastic Recurrent Neural Networks: A Systematic Evaluation", Regan/Arulkumaran/Risi/Jones, openreview `8z0trg6tku`; sibling of the LANDED SyncBank lane, R615 / closed Issue 930 — G1b PASS on the real lane). Verdict gate: round 1 = REVISE, fixes applied — crate moved katgpt-sense → **katgpt-types** beside `sync_bank.rs` (ungated module, the sync_bank precedent; consumer-side gating per the sync_bank pattern — NO empty flag key in katgpt-types, the feature-cap ratchet); `sums()` is Law-(i) debug-only → T1 adds the sanctioned readout `second_moment_into`; the A.3-improvement claim retracted (normalization cancels on the adaptive path — load-bearing only for T4's static arm); direction-only + sigmoid arming ramp stated; centered-vs-raw arm added; `Vec` not `[f32; D·D]` (generic_const_exprs). Round 2 = **AGREE** (session `e2e4310a-7e6e-42d8-b713-a076fa361576`, 2/3 rounds) with two non-blocking T1 fold-ins applied: W stored pre-normalized at construction (arm → 0 reduces continuously to it — no hard cutoff; exact bit-identity limited to feature-off + `mass == 0`), and the consumer-side flag placement (round-2 record also in R701's Status). **Utilization arm REQUIRED** (the paper's own gate, operationalized). Demote-the-loser vs the static-α incumbent on every fixture.
 
-**Claimed:** zed-i1257@amo, 1796127310, expires 2026-12-03T12:15Z
+**Lease closed:** zed-i1257@amo, 1796127310, expired 2026-12-03T12:15Z — lapsed unworked (no T1 code on disk, holder absent from the live table at 12:16Z)
+**Claimed:** zed-ebea379d@amo, 1796300180, expires 2026-12-05T12:16Z
 
 ## Tasks
 
