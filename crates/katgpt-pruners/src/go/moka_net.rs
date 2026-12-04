@@ -148,8 +148,43 @@ struct ResidualBlock {
     expand: Wb, // 16 -> 32, 1x1
 }
 
+/// The plan730 trained-topology insert (T0.4 item 1's insertion site):
+/// `agg_t = 1/4 * sum_{s in N(t)} Q_{e(t->s)} h_s` added to `h` (the
+/// first_spatial output, post-ReLU) before `second_spatial`, one application
+/// per block. `None` = the plain shipped forward (arms A/B).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum GaugeAgg {
+    /// No insert (the shipped v2 forward).
+    None,
+    /// Parameter-free plain neighbour mean (arm B0's trained topology).
+    PlainMean,
+    /// Transported neighbour mean over the shared per-edge Givens table
+    /// (arm C's trained topology) -- `weights.theta` carries the [144, 91]
+    /// angles from the checkpoint.
+    Transported,
+}
+
 #[derive(Clone)]
 pub struct MokaWeights {
+    /// The net's bottleneck width (16 = the shipped v2 topology; 14 = the
+    /// plan730 gauge arm's narrowed trunk). Runtime, not a const: the Phase-2
+    /// arena plays BOTH postures through the same forward. The vendored
+    /// `load()` path pins 16, so the Bench-205 posture's arithmetic is
+    /// unchanged.
+    bottleneck_channels: usize,
+    /// The trained insert posture. `None` for the vendored/stock forward; the
+    /// checkpoint loader sets it from the file (14-wide => Transported with
+    /// the checkpoint's theta; 16-wide defaults None -- arm B0's plain-mean
+    /// insert is INDISTINGUISHABLE on disk from arm B's plain v2, so the
+    /// arena SEAT declares it explicitly via `with_agg`).
+    pub agg: GaugeAgg,
+    /// Arm C's trained gauge angles [144, 91] (row-major upper-triangle
+    /// planes, the MLX harness's exact order). Present only when the
+    /// checkpoint carried `transports.theta`.
+    theta: Option<Vec<f32>>,
+    /// The precomputed Givens rotations [144, 14, 14] built from theta at
+    /// construction (theta is fixed at inference). `None` unless Transported.
+    rotations: Option<Vec<f32>>,
     stem: Wb, // 12 -> 32, 3x3
     blocks: Vec<ResidualBlock>,
     policy_conv: Wb,   // 32 -> 4, 1x1
@@ -188,6 +223,10 @@ impl MokaWeights {
         }
 
         Self {
+            bottleneck_channels: BOTTLENECK_CHANNELS,
+            agg: GaugeAgg::None,
+            theta: None,
+            rotations: None,
             stem: get("stem"),
             blocks,
             policy_conv: get("policy.convolution"),
@@ -195,6 +234,37 @@ impl MokaWeights {
             value_conv: get("value.convolution"),
             value_hidden: get("value.hidden"),
             value_output: get("value.output"),
+        }
+    }
+
+    /// The net's bottleneck width (16 shipped / 14 gauge arm).
+    pub fn bottleneck_channels(&self) -> usize {
+        self.bottleneck_channels
+    }
+
+    /// The trained gauge angles, if the checkpoint carried them.
+    pub fn theta(&self) -> Option<&[f32]> {
+        self.theta.as_deref()
+    }
+
+    /// Declare the trained insert posture explicitly (the arena seats use
+    /// this for arm B0, whose plain-mean topology is disk-indistinguishable
+    /// from arm B). Returns self for chaining.
+    pub fn with_agg(mut self, agg: GaugeAgg) -> Self {
+        self.agg = agg;
+        self
+    }
+
+    /// Precompute the Givens rotations from the trained theta (Transported
+    /// postures only). Theta is fixed at inference, so this runs once per
+    /// player construction.
+    pub fn build_rotations(&mut self) {
+        if self.agg == GaugeAgg::Transported && self.rotations.is_none() {
+            let theta = self
+                .theta
+                .as_ref()
+                .expect("Transported weights carry the checkpoint's theta");
+            self.rotations = Some(build_givens_rotations(theta));
         }
     }
 }
@@ -375,11 +445,27 @@ pub struct MokaScratch {
     pooled: Vec<f32>,   // 32 — global mean+max concat
     gh: Vec<f32>,       // 8  — global hidden
     gbias: Vec<f32>,    // 16 — global bias output
+    agg: Vec<f32>,      // 81*bottleneck — the plan730 trained-topology insert
     value_h: Vec<f32>,  // 32 — value hidden
     policy: Vec<f32>,   // 82 — policy logits
 }
 
 impl MokaScratch {
+    /// Scratch sized for a net with the given bottleneck width (the plan730
+    /// gauge arm runs 14; the shipped topology is 16 — `new()` keeps 16).
+    /// The struct-literal rest keeps the trunk/expand/head buffers (width-
+    /// independent); only the bottleneck-proportional buffers re-size.
+    pub fn with_bottleneck(bottleneck_channels: usize) -> Self {
+        Self {
+            hidden_a: vec![0.0; BOARD_AREA * bottleneck_channels],
+            hidden_b: vec![0.0; BOARD_AREA * bottleneck_channels],
+            pooled: vec![0.0; bottleneck_channels * 2],
+            gbias: vec![0.0; bottleneck_channels],
+            agg: vec![0.0; BOARD_AREA * bottleneck_channels],
+            ..Self::new()
+        }
+    }
+
     pub fn new() -> Self {
         Self {
             trunk: vec![0.0; BOARD_AREA * TRUNK_CHANNELS],
@@ -392,6 +478,7 @@ impl MokaScratch {
             pooled: vec![0.0; BOTTLENECK_CHANNELS * 2],
             gh: vec![0.0; 8],
             gbias: vec![0.0; BOTTLENECK_CHANNELS],
+            agg: vec![0.0; BOARD_AREA * BOTTLENECK_CHANNELS],
             value_h: vec![0.0; SCORE_HIDDEN_CHANNELS],
             policy: vec![0.0; POLICY_MOVES],
         }
@@ -428,6 +515,148 @@ fn stem_forward_into(
     relu_inplace(&mut trunk[..BOARD_AREA * TRUNK_CHANNELS]);
 }
 
+/// The plan730 gauge table: per-edge O(14) rotations from the trained angles,
+/// Givens product over the SAME fixed row-major upper-triangle plane order the
+/// MLX harness used. Computed ONCE at player construction (theta is fixed at
+/// inference). Layout: [edge][out][in] -- `rot[e][i * 14 + j]`.
+fn build_givens_rotations(theta: &[f32]) -> Vec<f32> {
+    const EDGES: usize = 144;
+    const DIM: usize = 14;
+    const PAIRS: usize = DIM * (DIM - 1) / 2;
+    assert_eq!(theta.len(), EDGES * PAIRS, "theta must be [144, 91]");
+    // fixed plane order (row-major upper triangle) -- matches gauge_net.py
+    let mut planes = [(0usize, 0usize); PAIRS];
+    let mut k = 0usize;
+    for i in 0..DIM {
+        for j in (i + 1)..DIM {
+            planes[k] = (i, j);
+            k += 1;
+        }
+    }
+    let mut out = vec![0.0f32; EDGES * DIM * DIM];
+    let mut q = vec![0.0f32; DIM * DIM];
+    let mut g = [0.0f32; DIM * DIM];
+    for e in 0..EDGES {
+        // Q = I, then Q <- Q @ G_k for each plane in order
+        for (i, v) in q.iter_mut().enumerate() {
+            *v = if i % (DIM + 1) == 0 { 1.0 } else { 0.0 };
+        }
+        for (pk, &(r, c)) in planes.iter().enumerate() {
+            let angle = theta[e * PAIRS + pk];
+            let (cos, sin) = (angle.cos(), angle.sin());
+            for v in g.iter_mut() {
+                *v = 0.0;
+            }
+            for d in 0..DIM {
+                g[d * DIM + d] = 1.0;
+            }
+            g[r * DIM + r] = cos;
+            g[c * DIM + c] = cos;
+            g[r * DIM + c] = sin;
+            g[c * DIM + r] = -sin;
+            // q = q @ g  (DIM x DIM, three-loop)
+            let mut acc = [0.0f32; DIM * DIM];
+            for i in 0..DIM {
+                for j in 0..DIM {
+                    let mut s = 0.0;
+                    for m in 0..DIM {
+                        s += q[i * DIM + m] * g[m * DIM + j];
+                    }
+                    acc[i * DIM + j] = s;
+                }
+            }
+            q.copy_from_slice(&acc);
+        }
+        out[e * DIM * DIM..(e + 1) * DIM * DIM].copy_from_slice(&q);
+    }
+    out
+}
+
+/// The transported/plain neighbour mean, written into `agg` (81 rows of
+/// `bottleneck` fibers). `rotations` is None for PlainMean.
+fn gauge_agg_into(hidden: &[f32], bottleneck: usize, rotations: Option<&[f32]>, agg: &mut [f32]) {
+    debug_assert!(agg.len() >= BOARD_AREA * bottleneck);
+    for v in agg[..BOARD_AREA * bottleneck].iter_mut() {
+        *v = 0.0;
+    }
+    // direction tables: (neighbour cell offset, edge index fn or None for border)
+    // horizontal edge (r, c)-(r, c+1): index r*(BOARD-1)+c; vertical +72.
+    #[inline]
+    fn h_edge(r: usize, c: usize) -> usize {
+        r * (BOARD_SIZE - 1) + c
+    }
+    #[inline]
+    fn v_edge(r: usize, c: usize) -> usize {
+        72 + r * (BOARD_SIZE - 1) + c
+    }
+    let mut fiber_in = [0.0f32; 16]; // bottleneck <= 16
+    let mut fiber_out = [0.0f32; 16];
+    for r in 0..BOARD_SIZE {
+        for c in 0..BOARD_SIZE {
+            let t = r * BOARD_SIZE + c;
+            let agg_row = &mut agg[t * bottleneck..(t + 1) * bottleneck];
+            // each direction: if the neighbour exists, agg += Q(t->s) h_s
+            let dirs: [(usize, usize, usize, bool); 4] = [
+                // (neighbour index, edge id, is_vertical, transposed)
+                (t + 1, h_edge(r, c), 0, false), // right: edge (r,c) forward
+                (t.wrapping_sub(1), h_edge(r, c - 1), 0, true), // left: edge (r,c-1) reversed
+                (t + BOARD_SIZE, v_edge(r, c), 1, false), // down: vertical edge (r,c) forward
+                (t.wrapping_sub(BOARD_SIZE), v_edge(r - 1, c), 1, true), // up: vertical edge (r-1,c) reversed
+            ];
+            for (neighbour, edge_id, is_vertical, transposed) in dirs {
+                // border check: horizontal needs c-1 >= 0 for left (usize wrap
+                // guard), vertical needs r-1 >= 0 for up; the wrapping_sub
+                // produces a huge index that fails the range checks below.
+                let valid = match (is_vertical, transposed) {
+                    (0, true) => c >= 1,
+                    (0, false) => c + 1 < BOARD_SIZE,
+                    (1, true) => r >= 1,
+                    (1, false) => r + 1 < BOARD_SIZE,
+                    _ => false,
+                };
+                if !valid || neighbour >= BOARD_AREA {
+                    continue;
+                }
+                let src_row = &hidden[neighbour * bottleneck..(neighbour + 1) * bottleneck];
+                match rotations {
+                    None => {
+                        // plain mean: agg += h_s
+                        for (a, s) in agg_row.iter_mut().zip(src_row) {
+                            *a += s;
+                        }
+                    }
+                    Some(rot) => {
+                        // transported: agg += Q_e h_s (Q_e = rot[edge_id], or
+                        // its transpose when the traversal is against the
+                        // canonical direction)
+                        let base = edge_id * 14 * 14;
+                        fiber_in[..bottleneck].copy_from_slice(src_row);
+                        for i in 0..bottleneck {
+                            let mut s = 0.0;
+                            for j in 0..bottleneck {
+                                let q_ij = if transposed {
+                                    rot[base + j * 14 + i]
+                                } else {
+                                    rot[base + i * 14 + j]
+                                };
+                                s += q_ij * fiber_in[j];
+                            }
+                            fiber_out[i] = s;
+                        }
+                        for (a, o) in agg_row.iter_mut().zip(&fiber_out[..bottleneck]) {
+                            *a += o;
+                        }
+                    }
+                }
+            }
+            // the pinned literal quarter (boundary cells sum fewer neighbours)
+            for a in agg_row {
+                *a *= 0.25;
+            }
+        }
+    }
+}
+
 /// Run the full network using a caller-owned scratch (zero allocation).
 /// Returns (82 policy logits — 81 board points row-major + pass at index 81,
 /// current-player-perspective value in `[-1,1]`).
@@ -449,20 +678,24 @@ pub fn forward_with_scratch(
         pooled,
         gh,
         gbias,
+        agg,
         value_h,
         policy,
     } = scratch;
 
     stem_forward_into(weights, features, patch, trunk);
+    // The net's own bottleneck width (16 shipped / 14 gauge arm) — the
+    // scratch is sized for at least this width by the player constructors.
+    let bottleneck = weights.bottleneck_channels;
 
     for block in &weights.blocks {
-        // reduce 32→16 (1×1), first 16→16 (3×3)
+        // reduce 32→bottleneck (1×1), first bottleneck→bottleneck (3×3)
         conv2d_into(
             trunk,
             BOARD_SIZE,
             BOARD_SIZE,
             TRUNK_CHANNELS,
-            BOTTLENECK_CHANNELS,
+            bottleneck,
             1,
             &block.reduce.w,
             &block.reduce.b,
@@ -474,8 +707,8 @@ pub fn forward_with_scratch(
             hidden_a,
             BOARD_SIZE,
             BOARD_SIZE,
-            BOTTLENECK_CHANNELS,
-            BOTTLENECK_CHANNELS,
+            bottleneck,
+            bottleneck,
             3,
             &block.first.w,
             &block.first.b,
@@ -485,16 +718,10 @@ pub fn forward_with_scratch(
         relu_inplace(hidden_b);
 
         if let Some(g) = &block.global {
-            global_mean_max_into(
-                hidden_b,
-                BOARD_SIZE,
-                BOARD_SIZE,
-                BOTTLENECK_CHANNELS,
-                pooled,
-            );
+            global_mean_max_into(hidden_b, BOARD_SIZE, BOARD_SIZE, bottleneck, pooled);
             linear_into(
                 pooled,
-                BOTTLENECK_CHANNELS * 2,
+                bottleneck * 2,
                 g.hidden.b.len(),
                 &g.hidden.w,
                 &g.hidden.b,
@@ -505,26 +732,50 @@ pub fn forward_with_scratch(
             linear_into(
                 gh,
                 g.hidden.b.len(),
-                BOTTLENECK_CHANNELS,
+                bottleneck,
                 &g.output.w,
                 &g.output.b,
                 gbias,
             );
             for pos in 0..BOARD_AREA {
-                let row = &mut hidden_b[pos * BOTTLENECK_CHANNELS..(pos + 1) * BOTTLENECK_CHANNELS];
-                for c in 0..BOTTLENECK_CHANNELS {
+                let row = &mut hidden_b[pos * bottleneck..(pos + 1) * bottleneck];
+                for c in 0..bottleneck {
                     row[c] += gbias[c];
                 }
             }
         }
 
-        // second 16→16 (3×3) — reuse hidden_a — then expand 16→32 (1×1)
+        // The plan730 trained insert (the T0.4 site: same as the global-bias
+        // path — agg = 1/4 * sum Q_e h_s added to h before second_spatial).
+        // Weights without the insert skip this entirely: the shipped forward
+        // (arms A/B) is byte-identical.
+        if weights.agg != GaugeAgg::None {
+            let rotations = match weights.agg {
+                GaugeAgg::Transported => Some(
+                    weights
+                        .rotations
+                        .as_deref()
+                        .expect("Transported weights carry precomputed rotations"),
+                ),
+                _ => None,
+            };
+            gauge_agg_into(hidden_b, bottleneck, rotations, agg);
+            for pos in 0..BOARD_AREA {
+                let row = &mut hidden_b[pos * bottleneck..(pos + 1) * bottleneck];
+                for c in 0..bottleneck {
+                    row[c] += agg[pos * bottleneck + c];
+                }
+            }
+        }
+
+        // second bottleneck→bottleneck (3×3) — reuse hidden_a — then expand
+        // bottleneck→32 (1×1)
         conv2d_into(
             hidden_b,
             BOARD_SIZE,
             BOARD_SIZE,
-            BOTTLENECK_CHANNELS,
-            BOTTLENECK_CHANNELS,
+            bottleneck,
+            bottleneck,
             3,
             &block.second.w,
             &block.second.b,
@@ -536,7 +787,7 @@ pub fn forward_with_scratch(
             hidden_a,
             BOARD_SIZE,
             BOARD_SIZE,
-            BOTTLENECK_CHANNELS,
+            bottleneck,
             TRUNK_CHANNELS,
             1,
             &block.expand.w,
@@ -1362,9 +1613,12 @@ pub struct GoPuctMokaPlayer {
 
 impl GoPuctMokaPlayer {
     pub fn new(budget: usize, c_puct: f32, top_k: usize) -> Self {
+        let mut weights = MokaWeights::load();
+        weights.build_rotations();
+        let scratch = MokaScratch::with_bottleneck(weights.bottleneck_channels());
         Self {
-            weights: MokaWeights::load(),
-            scratch: MokaScratch::new(),
+            weights,
+            scratch,
             history: Vec::new(),
             budget: budget.max(1),
             c_puct,
@@ -1377,10 +1631,17 @@ impl GoPuctMokaPlayer {
     /// PUCT player over SUPPLIED weights — the plan730 arena lane's seam for
     /// playing a trained checkpoint (`checkpoint::from_safetensors_file`)
     /// against the vendored arm A with the identical search posture.
-    pub fn with_weights(weights: MokaWeights, budget: usize, c_puct: f32, top_k: usize) -> Self {
+    pub fn with_weights(
+        mut weights: MokaWeights,
+        budget: usize,
+        c_puct: f32,
+        top_k: usize,
+    ) -> Self {
+        weights.build_rotations();
+        let scratch = MokaScratch::with_bottleneck(weights.bottleneck_channels());
         Self {
             weights,
-            scratch: MokaScratch::new(),
+            scratch,
             history: Vec::new(),
             budget: budget.max(1),
             c_puct,
@@ -2513,9 +2774,9 @@ mod tests {
 #[cfg(feature = "moka_checkpoint")]
 pub mod checkpoint {
     use super::{
-        BOARD_AREA, BOTTLENECK_CHANNELS, GLOBAL_BLOCK_INTERVAL, GlobalBranch, INPUT_PLANES,
-        MokaWeights, NUM_BLOCKS, POLICY_CHANNELS, POLICY_MOVES, ResidualBlock,
-        SCORE_HIDDEN_CHANNELS, TRUNK_CHANNELS, VALUE_CHANNELS, Wb,
+        BOARD_AREA, GLOBAL_BLOCK_INTERVAL, GaugeAgg, GlobalBranch, INPUT_PLANES, MokaWeights,
+        NUM_BLOCKS, POLICY_CHANNELS, POLICY_MOVES, ResidualBlock, SCORE_HIDDEN_CHANNELS,
+        TRUNK_CHANNELS, VALUE_CHANNELS, Wb,
     };
     use std::collections::HashMap;
     use std::path::Path;
@@ -2675,31 +2936,43 @@ pub mod checkpoint {
         );
         total += stem.w.len() + stem.b.len();
 
+        // The bottleneck width rides the checkpoint (16 shipped / 14 gauge
+        // arm) -- read from the first reduce tensor, verified consistent with
+        // the total-param identity at the end.
+        let bottleneck = tensors
+            .get("residual_blocks.0.reduce_convolution.weight")
+            .map(|t| t.shape[0])
+            .ok_or("checkpoint missing residual_blocks.0.reduce_convolution.weight")?;
+        if bottleneck != 14 && bottleneck != 16 {
+            return Err(format!(
+                "checkpoint bottleneck width {bottleneck} is neither the shipped 16 nor the gauge 14"
+            ));
+        }
         let mut blocks = Vec::with_capacity(NUM_BLOCKS);
         for i in 0..NUM_BLOCKS {
             let has_global = (i + 1) % GLOBAL_BLOCK_INTERVAL == 0;
             let reduce = load_wb(
                 &tensors,
                 &format!("residual_blocks.{i}.reduce_convolution.weight"),
-                &[BOTTLENECK_CHANNELS, 1, 1, TRUNK_CHANNELS],
-                BOTTLENECK_CHANNELS,
+                &[bottleneck, 1, 1, TRUNK_CHANNELS],
+                bottleneck,
             );
             let first = load_wb(
                 &tensors,
                 &format!("residual_blocks.{i}.first_spatial_convolution.weight"),
-                &[BOTTLENECK_CHANNELS, 3, 3, BOTTLENECK_CHANNELS],
-                BOTTLENECK_CHANNELS,
+                &[bottleneck, 3, 3, bottleneck],
+                bottleneck,
             );
             let second = load_wb(
                 &tensors,
                 &format!("residual_blocks.{i}.second_spatial_convolution.weight"),
-                &[BOTTLENECK_CHANNELS, 3, 3, BOTTLENECK_CHANNELS],
-                BOTTLENECK_CHANNELS,
+                &[bottleneck, 3, 3, bottleneck],
+                bottleneck,
             );
             let expand = load_wb(
                 &tensors,
                 &format!("residual_blocks.{i}.expand_convolution.weight"),
-                &[TRUNK_CHANNELS, 1, 1, BOTTLENECK_CHANNELS],
+                &[TRUNK_CHANNELS, 1, 1, bottleneck],
                 TRUNK_CHANNELS,
             );
             let mut block_sum = reduce.w.len()
@@ -2714,14 +2987,14 @@ pub mod checkpoint {
                 let hidden = load_wb(
                     &tensors,
                     &format!("residual_blocks.{i}.global_pooling_hidden.weight"),
-                    &[8, BOTTLENECK_CHANNELS * 2],
+                    &[8, bottleneck * 2],
                     8,
                 );
                 let output = load_wb(
                     &tensors,
                     &format!("residual_blocks.{i}.global_bias_output.weight"),
-                    &[BOTTLENECK_CHANNELS, 8],
-                    BOTTLENECK_CHANNELS,
+                    &[bottleneck, 8],
+                    bottleneck,
                 );
                 block_sum += hidden.w.len() + hidden.b.len() + output.w.len() + output.b.len();
                 GlobalBranch { hidden, output }
@@ -2788,13 +3061,49 @@ pub mod checkpoint {
                  consumes {CONSUMED_TENSOR_COUNT}; refusing an unread-tensor drift"
             ));
         }
-        if total != EXPECTED_TOTAL_PARAMS {
+        // The trained insert: a 14-wide checkpoint IS the gauge arm (its
+        // theta rides the file); a 16-wide one defaults to None -- arm B0's
+        // plain-mean insert is disk-indistinguishable from arm B, so the
+        // arena seat declares it via `with_agg`.
+        let (agg, theta, gauge_params) = if bottleneck == 14 {
+            let theta = tensors.get("transports.theta").map(|t| t.floats());
+            match theta {
+                Some(theta) if theta.len() == 144 * 91 => {
+                    let gauge_params = theta.len();
+                    (GaugeAgg::Transported, Some(theta), gauge_params)
+                }
+                _ => {
+                    return Err(
+                        "14-wide checkpoint missing transports.theta [144, 91] -- the gauge                          arm's trained angles are load-bearing"
+                            .into(),
+                    )
+                }
+            }
+        } else {
+            (GaugeAgg::None, None, 0usize)
+        };
+        let total = total + gauge_params;
+        // The identity check is per-posture: 16-wide = the shipped 105,353
+        // (arms A/B/B0), 14-wide = the gauge arm's pinned 103,739 (arm C).
+        let expected = match bottleneck {
+            16 => EXPECTED_TOTAL_PARAMS,
+            14 => 103_739, // the gauge arm's pinned identity (T0.4 item 1)
+            _ => unreachable!("bottleneck width checked above"),
+        };
+        if total != expected {
             return Err(format!(
-                "checkpoint parameter total {total} != the pinned v2 identity {EXPECTED_TOTAL_PARAMS}"
+                "checkpoint parameter total {total} != the pinned {bottleneck}-wide identity {expected}"
             ));
         }
 
         Ok(MokaWeights {
+            bottleneck_channels: bottleneck,
+            agg,
+            rotations: match &theta {
+                Some(_) => None, // built by the player constructors below
+                None => None,
+            },
+            theta,
             stem,
             blocks,
             policy_conv,
@@ -2808,12 +3117,17 @@ pub mod checkpoint {
     /// The plan730 T1.2 swap seam, under the name the landed
     /// `go_12_plan730_head_to_head` doc names: load a trained f32
     /// safetensors checkpoint (MLX-native parameter names) over the same
-    /// forward. Delegates to [`checkpoint::from_safetensors_file`]; the
-    /// `moka_checkpoint` feature keeps the default build's vendored-only
-    /// posture byte-identical.
-    #[cfg(feature = "moka_checkpoint")]
-    pub fn from_f32_safetensors_file(path: &Path) -> Result<MokaWeights, String> {
-        from_safetensors_file(path)
+    /// forward. Delegates to [`from_safetensors_file`]; the `moka_checkpoint`
+    /// feature keeps the default build's vendored-only posture
+    /// byte-identical. Inherent impl INSIDE the checkpoint module -- inherent
+    /// methods resolve by type everywhere, so the call sites spell
+    /// `MokaWeights::from_f32_safetensors_file` exactly as the landed
+    /// harness's doc names.
+    impl MokaWeights {
+        #[cfg(feature = "moka_checkpoint")]
+        pub fn from_f32_safetensors_file(path: &Path) -> Result<MokaWeights, String> {
+            from_safetensors_file(path)
+        }
     }
 
     /// Weight/bias tensor count the v2 layout consumes: 60 pairs
@@ -2838,6 +3152,7 @@ pub mod checkpoint {
 
     #[cfg(test)]
     mod tests {
+        use super::super::BOTTLENECK_CHANNELS;
         use super::*;
 
         /// The vendored int8 export dequantizes to the SAME float weights the

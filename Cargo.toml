@@ -1955,6 +1955,13 @@ required-features = ["go", "sdpg_bandit"]
 name = "go_11_moka_head_to_head"
 required-features = ["go"]
 
+# Plan 730 (riir-train) Phase-2 arena — the five pinned T0.4-item-7 comparisons
+# among A (vendored) / B / B0 / C (the trained checkpoints via the
+# moka_checkpoint seam); resumable per comparison (JSONL rows).
+[[example]]
+name = "go_13_plan730_arena"
+required-features = ["moka_checkpoint"]
+
 [[example]]
 name = "go_replay_gen"
 required-features = ["go"]
