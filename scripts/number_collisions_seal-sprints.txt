@@ -102,3 +102,14 @@
 # disk (the wall issue), the settings holder gone with its landing — nothing to renumber;
 # citation_weight reads 0 ambiguous Issue-250 sites (this pass). Ratchet at measured.
 legacy_ratchet = 7
+# 2026-12-04 (zed-0ba32a6b@m3 WP3-lane numbering pass, measured at origin post-fetch): 7 -> 8 —
+# the 8th legacy number is .issues/340: 340_wake_session_registry_zed_restarts (allocated
+# 54eb602 09:54Z by the boss@amo lane, spun out of 326's T13; MOVED to zed .issues/098 by
+# owner order b5db035 12:5xZ — the seal-sprints file removed, "the number 340 is retired
+# here" per the HISTORY row) × 340_human_hands_adapter_over_react_motor (allocated
+# a501443 12:42Z by the sprint#332 gram lane — the gram split's own numbering, unaware of
+# the 16:54Z move that retired the number). Sole LIVE holder on disk (the adapter issue);
+# the moved holder lives in zed's own repo now. Hand arbitration (citation_weight
+# UNDECIDABLE): the LIVE sprints holder keeps 340 — the TASKS row + the gram-split plan
+# name it; the wake holder's home is zed/.issues/098. Ratchet at measured.
+legacy_ratchet = 8
