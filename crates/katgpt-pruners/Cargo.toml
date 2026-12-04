@@ -29,6 +29,8 @@ log = "0.4"
 blake3 = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Plan 730 arena lane (moka_checkpoint): f32 safetensors checkpoint reader.
+safetensors = { version = "0.4", optional = true }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 bytemuck = { version = "1", features = ["extern_crate_alloc"] }
 
@@ -221,6 +223,12 @@ bomber = []
 # Games (bomber stays in main crate)
 monopoly = ["bevy_ecs", "bandit"]
 go = ["bandit", "reqwest"]
+# Plan 730 (riir-train) arena lane: load TRAINED moka checkpoints (f32
+# safetensors, MLX-native parameter names) beside the vendored int8 bytes, so
+# head-to-head cells can play arm A (vendored) against freshly trained arms
+# without any Python at the arena. Opt-in — the default build never links
+# safetensors; the vendored `MokaWeights::load()` path is untouched.
+moka_checkpoint = ["go", "dep:safetensors"]
 game_state = []
 arena = []
 

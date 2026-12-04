@@ -127,16 +127,19 @@ fn load_bias(tensors: &HashMap<String, TensorMeta>, bytes: &[u8], name: &str) ->
 /// Weight + bias pair, used for both conv (`w` shape `[out,kh,kw,in]`
 /// flattened, out slowest / in fastest) and linear (`w` shape `[out,in]`)
 /// layers — the compute functions differ, the storage doesn't.
+#[derive(Clone)]
 struct Wb {
     w: Vec<f32>,
     b: Vec<f32>,
 }
 
+#[derive(Clone)]
 struct GlobalBranch {
     hidden: Wb, // 32 -> 8
     output: Wb, // 8 -> 16 (no activation on output)
 }
 
+#[derive(Clone)]
 struct ResidualBlock {
     reduce: Wb, // 32 -> 16, 1x1
     first: Wb,  // 16 -> 16, 3x3
@@ -145,6 +148,7 @@ struct ResidualBlock {
     expand: Wb, // 16 -> 32, 1x1
 }
 
+#[derive(Clone)]
 pub struct MokaWeights {
     stem: Wb, // 12 -> 32, 3x3
     blocks: Vec<ResidualBlock>,
@@ -1370,6 +1374,22 @@ impl GoPuctMokaPlayer {
         }
     }
 
+    /// PUCT player over SUPPLIED weights — the plan730 arena lane's seam for
+    /// playing a trained checkpoint (`checkpoint::from_safetensors_file`)
+    /// against the vendored arm A with the identical search posture.
+    pub fn with_weights(weights: MokaWeights, budget: usize, c_puct: f32, top_k: usize) -> Self {
+        Self {
+            weights,
+            scratch: MokaScratch::new(),
+            history: Vec::new(),
+            budget: budget.max(1),
+            c_puct,
+            top_k: top_k.max(1),
+            arena: Vec::new(),
+            nodes_evaluated: 0,
+        }
+    }
+
     pub fn observe_external_move(&mut self, action: &GoAction) {
         self.history.push(match *action {
             GoAction::Place(r, c) => Some((r, c)),
@@ -2472,6 +2492,557 @@ mod tests {
             }
             let mover = state.to_play;
             state = state.advance(&action, mover.player_id());
+        }
+    }
+}
+
+// ── Plan 730 arena lane: trained-checkpoint loading (`moka_checkpoint`) ──
+//
+// riir-train plan730 trains moka-v2 arms (B/B0/C) in an MLX harness and needs
+// the arena to play them against arm A (the vendored int8 bytes). The exported
+// checkpoints are float32 safetensors with MLX-native parameter names — the
+// exact names the training harness reads/writes (`residual_blocks.<i>.reduce_convolution.weight`,
+// `policy_convolution.weight`, …; verified against `create_moka_network_for_checkpoint`'s
+// sniffer, which keys on `residual_blocks.N.global_pooling_hidden`). Layouts
+// are already this file's forward-pass layout ([out, kh, kw, in] conv /
+// [out, in] linear, f32), so loading is a rename + shape check — no math.
+//
+// The vendored `load()` path stays byte-identical: this loader is a separate
+// constructor, feature-gated off the default build.
+
+#[cfg(feature = "moka_checkpoint")]
+pub mod checkpoint {
+    use super::{
+        BOARD_AREA, BOTTLENECK_CHANNELS, GLOBAL_BLOCK_INTERVAL, GlobalBranch, INPUT_PLANES,
+        MokaWeights, NUM_BLOCKS, POLICY_CHANNELS, POLICY_MOVES, ResidualBlock,
+        SCORE_HIDDEN_CHANNELS, TRUNK_CHANNELS, VALUE_CHANNELS, Wb,
+    };
+    use std::collections::HashMap;
+    use std::path::Path;
+
+    /// Total parameter count of the v2 architecture (the plan730 T0.1 pin:
+    /// 3,488 stem + 12×5,712 blocks + 3×408 global + 32,097 heads). Every
+    /// loaded checkpoint must sum to exactly this — a shape drift refuses
+    /// loud instead of producing a silently mis-wired player.
+    pub const EXPECTED_TOTAL_PARAMS: usize = 105_353;
+
+    /// A parsed-but-unvalidated view of one safetensors tensor: f32, row-major.
+    struct Tensor<'a> {
+        shape: Vec<usize>,
+        data: &'a [u8],
+    }
+
+    impl<'a> Tensor<'a> {
+        fn floats(&self) -> Vec<f32> {
+            assert_eq!(
+                self.data.len() % 4,
+                0,
+                "f32 tensor length not a multiple of 4"
+            );
+            let count = self.data.len() / 4;
+            assert_eq!(
+                count,
+                self.shape.iter().product::<usize>(),
+                "tensor byte length disagrees with its declared shape"
+            );
+            self.data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+                .collect()
+        }
+    }
+
+    fn parse_safetensors(bytes: &[u8]) -> Result<HashMap<String, Tensor<'_>>, String> {
+        if bytes.len() < 8 {
+            return Err("safetensors shorter than its 8-byte header length".into());
+        }
+        let header_len = usize::try_from(u64::from_le_bytes(
+            bytes[..8].try_into().expect("8-byte slice"),
+        ))
+        .map_err(|_| "safetensors header length overflows usize".to_string())?;
+        if 8 + header_len > bytes.len() {
+            return Err(format!(
+                "safetensors header length {header_len} exceeds file size {}",
+                bytes.len()
+            ));
+        }
+        let header: HashMap<String, serde_json::Value> =
+            serde_json::from_slice(&bytes[8..8 + header_len])
+                .map_err(|e| format!("safetensors header is not a JSON object: {e}"))?;
+        let data_base = 8 + header_len;
+        let mut out = HashMap::with_capacity(header.len());
+        for (name, entry) in header {
+            if name == "__metadata__" {
+                continue;
+            }
+            let dtype = entry
+                .get("dtype")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| format!("tensor {name} missing dtype"))?;
+            if dtype != "F32" {
+                return Err(format!(
+                    "tensor {name} is {dtype}; this loader reads F32 only"
+                ));
+            }
+            let shape: Vec<usize> = entry
+                .get("shape")
+                .and_then(|v| v.as_array())
+                .ok_or_else(|| format!("tensor {name} missing shape"))?
+                .iter()
+                .map(|d| {
+                    d.as_u64()
+                        .map(|v| v as usize)
+                        .ok_or_else(|| format!("tensor {name} has a non-integer dimension"))
+                })
+                .collect::<Result<_, _>>()?;
+            let offsets = entry
+                .get("data_offsets")
+                .and_then(|v| v.as_array())
+                .ok_or_else(|| format!("tensor {name} missing data_offsets"))?;
+            if offsets.len() != 2 {
+                return Err(format!("tensor {name} data_offsets is not a pair"));
+            }
+            let start = offsets[0]
+                .as_u64()
+                .ok_or_else(|| format!("tensor {name} data_offsets[0] not an integer"))?
+                as usize;
+            let end = offsets[1]
+                .as_u64()
+                .ok_or_else(|| format!("tensor {name} data_offsets[1] not an integer"))?
+                as usize;
+            if start > end || data_base + end > bytes.len() {
+                return Err(format!(
+                    "tensor {name} offsets [{start},{end}) escape the data region"
+                ));
+            }
+            out.insert(
+                name,
+                Tensor {
+                    shape,
+                    data: &bytes[data_base + start..data_base + end],
+                },
+            );
+        }
+        Ok(out)
+    }
+
+    /// The MLX-native name of a layer's weight/bias pair, with the pair's
+    /// expected shapes. `load_wb` reads weight + bias under one validated call.
+    fn load_wb(
+        tensors: &HashMap<String, Tensor<'_>>,
+        weight_name: &str,
+        weight_shape: &[usize],
+        bias_len: usize,
+    ) -> Wb {
+        let tensor = tensors
+            .get(weight_name)
+            .unwrap_or_else(|| panic!("checkpoint missing tensor {weight_name}"));
+        assert_eq!(
+            tensor.shape,
+            weight_shape.to_vec(),
+            "tensor {weight_name} shape {:?} != expected {weight_shape:?}",
+            tensor.shape
+        );
+        let bias_name = weight_name.replace(".weight", ".bias");
+        let bias = tensors
+            .get(&bias_name)
+            .unwrap_or_else(|| panic!("checkpoint missing tensor {bias_name}"));
+        assert_eq!(
+            bias.shape,
+            vec![bias_len],
+            "tensor {bias_name} shape {:?} != [{bias_len}]",
+            bias.shape
+        );
+        Wb {
+            w: tensor.floats(),
+            b: bias.floats(),
+        }
+    }
+
+    /// Build v2 `MokaWeights` from in-memory safetensors bytes (f32,
+    /// MLX-native names). Refuses loud on any shape or count drift.
+    pub fn from_safetensors_bytes(bytes: &[u8]) -> Result<MokaWeights, String> {
+        let tensors = parse_safetensors(bytes)?;
+        let mut total = 0usize;
+
+        let stem = load_wb(
+            &tensors,
+            "stem.weight",
+            &[TRUNK_CHANNELS, 3, 3, INPUT_PLANES],
+            TRUNK_CHANNELS,
+        );
+        total += stem.w.len() + stem.b.len();
+
+        let mut blocks = Vec::with_capacity(NUM_BLOCKS);
+        for i in 0..NUM_BLOCKS {
+            let has_global = (i + 1) % GLOBAL_BLOCK_INTERVAL == 0;
+            let reduce = load_wb(
+                &tensors,
+                &format!("residual_blocks.{i}.reduce_convolution.weight"),
+                &[BOTTLENECK_CHANNELS, 1, 1, TRUNK_CHANNELS],
+                BOTTLENECK_CHANNELS,
+            );
+            let first = load_wb(
+                &tensors,
+                &format!("residual_blocks.{i}.first_spatial_convolution.weight"),
+                &[BOTTLENECK_CHANNELS, 3, 3, BOTTLENECK_CHANNELS],
+                BOTTLENECK_CHANNELS,
+            );
+            let second = load_wb(
+                &tensors,
+                &format!("residual_blocks.{i}.second_spatial_convolution.weight"),
+                &[BOTTLENECK_CHANNELS, 3, 3, BOTTLENECK_CHANNELS],
+                BOTTLENECK_CHANNELS,
+            );
+            let expand = load_wb(
+                &tensors,
+                &format!("residual_blocks.{i}.expand_convolution.weight"),
+                &[TRUNK_CHANNELS, 1, 1, BOTTLENECK_CHANNELS],
+                TRUNK_CHANNELS,
+            );
+            let mut block_sum = reduce.w.len()
+                + reduce.b.len()
+                + first.w.len()
+                + first.b.len()
+                + second.w.len()
+                + second.b.len()
+                + expand.w.len()
+                + expand.b.len();
+            let global = has_global.then(|| {
+                let hidden = load_wb(
+                    &tensors,
+                    &format!("residual_blocks.{i}.global_pooling_hidden.weight"),
+                    &[8, BOTTLENECK_CHANNELS * 2],
+                    8,
+                );
+                let output = load_wb(
+                    &tensors,
+                    &format!("residual_blocks.{i}.global_bias_output.weight"),
+                    &[BOTTLENECK_CHANNELS, 8],
+                    BOTTLENECK_CHANNELS,
+                );
+                block_sum += hidden.w.len() + hidden.b.len() + output.w.len() + output.b.len();
+                GlobalBranch { hidden, output }
+            });
+            total += block_sum;
+            blocks.push(ResidualBlock {
+                reduce,
+                first,
+                global,
+                second,
+                expand,
+            });
+        }
+
+        let policy_conv = load_wb(
+            &tensors,
+            "policy_convolution.weight",
+            &[POLICY_CHANNELS, 1, 1, TRUNK_CHANNELS],
+            POLICY_CHANNELS,
+        );
+        let policy_linear = load_wb(
+            &tensors,
+            "policy_linear.weight",
+            &[POLICY_MOVES, POLICY_CHANNELS * BOARD_AREA],
+            POLICY_MOVES,
+        );
+        let value_conv = load_wb(
+            &tensors,
+            "value_convolution.weight",
+            &[VALUE_CHANNELS, 1, 1, TRUNK_CHANNELS],
+            VALUE_CHANNELS,
+        );
+        let value_hidden = load_wb(
+            &tensors,
+            "value_hidden.weight",
+            &[SCORE_HIDDEN_CHANNELS, VALUE_CHANNELS * BOARD_AREA],
+            SCORE_HIDDEN_CHANNELS,
+        );
+        let value_output = load_wb(
+            &tensors,
+            "value_output.weight",
+            &[1, SCORE_HIDDEN_CHANNELS],
+            1,
+        );
+        total += policy_conv.w.len()
+            + policy_conv.b.len()
+            + policy_linear.w.len()
+            + policy_linear.b.len()
+            + value_conv.w.len()
+            + value_conv.b.len()
+            + value_hidden.w.len()
+            + value_hidden.b.len()
+            + value_output.w.len()
+            + value_output.b.len();
+
+        // Unread-tensor census: the v2 layout consumes exactly 60 weight/bias
+        // pairs (stem + 4/block × 12 + global hidden+output × 3 + 5 heads);
+        // a checkpoint carrying any other tensor count has a harness drift —
+        // an extra/renamed tensor must never load as filler.
+        let header_pair_tensors = total_weight_bias_names(&tensors);
+        if header_pair_tensors != CONSUMED_TENSOR_COUNT {
+            return Err(format!(
+                "checkpoint carries {header_pair_tensors} weight/bias tensors but the v2 layout \
+                 consumes {CONSUMED_TENSOR_COUNT}; refusing an unread-tensor drift"
+            ));
+        }
+        if total != EXPECTED_TOTAL_PARAMS {
+            return Err(format!(
+                "checkpoint parameter total {total} != the pinned v2 identity {EXPECTED_TOTAL_PARAMS}"
+            ));
+        }
+
+        Ok(MokaWeights {
+            stem,
+            blocks,
+            policy_conv,
+            policy_linear,
+            value_conv,
+            value_hidden,
+            value_output,
+        })
+    }
+
+    /// The plan730 T1.2 swap seam, under the name the landed
+    /// `go_12_plan730_head_to_head` doc names: load a trained f32
+    /// safetensors checkpoint (MLX-native parameter names) over the same
+    /// forward. Delegates to [`checkpoint::from_safetensors_file`]; the
+    /// `moka_checkpoint` feature keeps the default build's vendored-only
+    /// posture byte-identical.
+    #[cfg(feature = "moka_checkpoint")]
+    pub fn from_f32_safetensors_file(path: &Path) -> Result<MokaWeights, String> {
+        from_safetensors_file(path)
+    }
+
+    /// Weight/bias tensor count the v2 layout consumes: 60 pairs
+    /// (1 stem + 48 block convs + 6 global linears + 5 heads) × 2.
+    const CONSUMED_TENSOR_COUNT: usize =
+        (1 + NUM_BLOCKS * 4 + 5 + NUM_BLOCKS / GLOBAL_BLOCK_INTERVAL * 2) * 2;
+
+    /// Count the checkpoint's weight/bias-named tensors (the census's
+    /// header-side number; compared against CONSUMED_TENSOR_COUNT).
+    fn total_weight_bias_names(tensors: &HashMap<String, Tensor<'_>>) -> usize {
+        tensors
+            .keys()
+            .filter(|n| n.ends_with(".weight") || n.ends_with(".bias"))
+            .count()
+    }
+
+    /// `from_safetensors_bytes` over a file's contents.
+    pub fn from_safetensors_file(path: &Path) -> Result<MokaWeights, String> {
+        let bytes = std::fs::read(path).map_err(|e| format!("reading {}: {e}", path.display()))?;
+        from_safetensors_bytes(&bytes)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        /// The vendored int8 export dequantizes to the SAME float weights the
+        /// plan730 harness's arm-A float twin carries; round-tripping the
+        /// vendored bytes through the converter is a riir-train lane job, so
+        /// here we pin the loader's CONTRACT on a synthetic checkpoint instead:
+        /// correct shapes accepted, wrong shapes/counts refused loud.
+        fn synthetic_checkpoint() -> Vec<u8> {
+            let mut tensors: Vec<(String, Vec<usize>, Vec<f32>)> = Vec::new();
+            let mut push = |name: &str, shape: &[usize], fill: f32| {
+                let count: usize = shape.iter().product();
+                tensors.push((name.to_string(), shape.to_vec(), vec![fill; count]));
+            };
+            push("stem.weight", &[TRUNK_CHANNELS, 3, 3, INPUT_PLANES], 0.01);
+            push("stem.bias", &[TRUNK_CHANNELS], 0.0);
+            for i in 0..NUM_BLOCKS {
+                push(
+                    &format!("residual_blocks.{i}.reduce_convolution.weight"),
+                    &[BOTTLENECK_CHANNELS, 1, 1, TRUNK_CHANNELS],
+                    0.02,
+                );
+                push(
+                    &format!("residual_blocks.{i}.reduce_convolution.bias"),
+                    &[BOTTLENECK_CHANNELS],
+                    0.0,
+                );
+                push(
+                    &format!("residual_blocks.{i}.first_spatial_convolution.weight"),
+                    &[BOTTLENECK_CHANNELS, 3, 3, BOTTLENECK_CHANNELS],
+                    0.02,
+                );
+                push(
+                    &format!("residual_blocks.{i}.first_spatial_convolution.bias"),
+                    &[BOTTLENECK_CHANNELS],
+                    0.0,
+                );
+                push(
+                    &format!("residual_blocks.{i}.second_spatial_convolution.weight"),
+                    &[BOTTLENECK_CHANNELS, 3, 3, BOTTLENECK_CHANNELS],
+                    0.02,
+                );
+                push(
+                    &format!("residual_blocks.{i}.second_spatial_convolution.bias"),
+                    &[BOTTLENECK_CHANNELS],
+                    0.0,
+                );
+                push(
+                    &format!("residual_blocks.{i}.expand_convolution.weight"),
+                    &[TRUNK_CHANNELS, 1, 1, BOTTLENECK_CHANNELS],
+                    0.02,
+                );
+                push(
+                    &format!("residual_blocks.{i}.expand_convolution.bias"),
+                    &[TRUNK_CHANNELS],
+                    0.0,
+                );
+                if (i + 1) % GLOBAL_BLOCK_INTERVAL == 0 {
+                    push(
+                        &format!("residual_blocks.{i}.global_pooling_hidden.weight"),
+                        &[8, BOTTLENECK_CHANNELS * 2],
+                        0.03,
+                    );
+                    push(
+                        &format!("residual_blocks.{i}.global_pooling_hidden.bias"),
+                        &[8],
+                        0.0,
+                    );
+                    push(
+                        &format!("residual_blocks.{i}.global_bias_output.weight"),
+                        &[BOTTLENECK_CHANNELS, 8],
+                        0.0,
+                    );
+                    push(
+                        &format!("residual_blocks.{i}.global_bias_output.bias"),
+                        &[BOTTLENECK_CHANNELS],
+                        0.0,
+                    );
+                }
+            }
+            push(
+                "policy_convolution.weight",
+                &[POLICY_CHANNELS, 1, 1, TRUNK_CHANNELS],
+                0.04,
+            );
+            push("policy_convolution.bias", &[POLICY_CHANNELS], 0.0);
+            push(
+                "policy_linear.weight",
+                &[POLICY_MOVES, POLICY_CHANNELS * BOARD_AREA],
+                0.05,
+            );
+            push("policy_linear.bias", &[POLICY_MOVES], 0.0);
+            push(
+                "value_convolution.weight",
+                &[VALUE_CHANNELS, 1, 1, TRUNK_CHANNELS],
+                0.04,
+            );
+            push("value_convolution.bias", &[VALUE_CHANNELS], 0.0);
+            push(
+                "value_hidden.weight",
+                &[SCORE_HIDDEN_CHANNELS, VALUE_CHANNELS * BOARD_AREA],
+                0.05,
+            );
+            push("value_hidden.bias", &[SCORE_HIDDEN_CHANNELS], 0.0);
+            push("value_output.weight", &[1, SCORE_HIDDEN_CHANNELS], 0.06);
+            push("value_output.bias", &[1], 0.0);
+
+            // serialize: sorted names, F32, 8-byte-aligned header
+            tensors.sort_by(|a, b| a.0.cmp(&b.0));
+            let mut header = serde_json::Map::new();
+            let mut blob = Vec::new();
+            let mut offset = 0usize;
+            for (name, shape, data) in &tensors {
+                let mut bytes = Vec::with_capacity(data.len() * 4);
+                for v in data {
+                    bytes.extend_from_slice(&v.to_le_bytes());
+                }
+                header.insert(
+                    name.clone(),
+                    serde_json::json!({
+                        "dtype": "F32",
+                        "shape": shape,
+                        "data_offsets": [offset, offset + bytes.len()],
+                    }),
+                );
+                blob.extend_from_slice(&bytes);
+                offset += bytes.len();
+            }
+            let header_json = serde_json::to_string(&serde_json::Value::Object(header))
+                .expect("header serializes");
+            let header_len = header_json.len();
+            let pad = (8 - (header_len % 8)) % 8;
+            let mut out = Vec::with_capacity(8 + header_len + pad + blob.len());
+            out.extend_from_slice(&(header_len as u64).to_le_bytes());
+            out.extend_from_slice(header_json.as_bytes());
+            out.extend(std::iter::repeat_n(b' ', pad));
+            out.extend_from_slice(&blob);
+            out
+        }
+
+        #[test]
+        fn synthetic_v2_checkpoint_loads_and_counts_exactly() {
+            let bytes = synthetic_checkpoint();
+            let weights = from_safetensors_bytes(&bytes).expect("synthetic v2 loads");
+            assert_eq!(weights.blocks.len(), NUM_BLOCKS);
+            // global blocks exactly at interval 4 boundaries
+            for i in 0..NUM_BLOCKS {
+                assert_eq!(weights.blocks[i].global.is_some(), (i + 1) % 4 == 0);
+            }
+        }
+
+        #[test]
+        #[should_panic(expected = "stem.weight shape")]
+        fn wrong_shape_refuses_loud() {
+            let mut bytes = synthetic_checkpoint();
+            // corrupt the header: claim stem has 11 input planes, not 12.
+            // Shape drift asserts loud (panic) at the first load_wb — the
+            // float-count cross-check inside floats() would also fire if the
+            // declared shape somehow matched.
+            let header_len =
+                usize::try_from(u64::from_le_bytes(bytes[..8].try_into().unwrap())).unwrap();
+            let header_str = String::from_utf8(bytes[8..8 + header_len].to_vec()).unwrap();
+            let broken = header_str
+                .replacen(
+                    &format!("[{TRUNK_CHANNELS},3,3,{INPUT_PLANES}]"),
+                    &format!("[{TRUNK_CHANNELS},3,3,{}]", INPUT_PLANES - 1),
+                    1,
+                )
+                .into_bytes();
+            assert_ne!(
+                header_str.as_bytes(),
+                &broken[..],
+                "corruption must change the header"
+            );
+            bytes.splice(8..8 + header_len, broken);
+            let _ = from_safetensors_bytes(&bytes);
+        }
+
+        #[test]
+        fn unread_extra_tensor_refuses_loud() {
+            let bytes = synthetic_checkpoint();
+            // append a fake extra tensor by rewriting the header with one more
+            // entry reusing an existing region (offsets overlap is fine for the
+            // census test — the count check fires first only if the name is
+            // NEW and every real tensor is still present; so extend the blob).
+            let header_len =
+                usize::try_from(u64::from_le_bytes(bytes[..8].try_into().unwrap())).unwrap();
+            let mut header: serde_json::Map<String, serde_json::Value> =
+                serde_json::from_slice(&bytes[8..8 + header_len]).unwrap();
+            let stem = header.get("stem.weight").cloned().unwrap();
+            let mut extra = stem.clone();
+            extra["data_offsets"] = serde_json::json!([0, 4]);
+            header.insert("sneaky_extra.weight".into(), extra);
+            let new_header = serde_json::to_string(&serde_json::Value::Object(header)).unwrap();
+            let mut out = Vec::with_capacity(8 + new_header.len() + bytes.len() - 8 - header_len);
+            out.extend_from_slice(&(new_header.len() as u64).to_le_bytes());
+            out.extend_from_slice(new_header.as_bytes());
+            out.extend_from_slice(&bytes[8 + header_len..]);
+            let err = match from_safetensors_bytes(&out) {
+                Err(e) => e,
+                Ok(_) => panic!("extra tensor must refuse"),
+            };
+            assert!(
+                err.contains("tensors but the v2 layout consumes"),
+                "refusal names the census: {err}"
+            );
         }
     }
 }

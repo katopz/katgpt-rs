@@ -420,6 +420,9 @@ ilc_distill = ["bandit", "katgpt-speculative/ilc_distill"]  # ILC Iterative Late
 trd_refined_draft = ["elf_sde", "bandit", "bt_rank", "katgpt-speculative/trd_refined_draft"]  # Trajectory-Refined Draft — modelless TRD for speculative decoding (Plan 249 GOAT 7/7, Research 217) — default-ON. Plan 384 (2026-07-05): substrate moved to katgpt-speculative; root re-exports as `katgpt_rs::distill::trd`.
 monopoly = ["bevy_ecs", "bandit", "katgpt-pruners/monopoly"]  # Monopoly Board Game Engine (Plan 035)
 go = ["bandit", "dep:reqwest", "katgpt-pruners/go"]  # AutoGo API bridge + Go GameState (Plan 065)
+# Plan 730 arena lane: moka checkpoint (f32 safetensors) loader beside the
+# vendored int8 bytes — head-to-head cells play trained arms vs arm A.
+moka_checkpoint = ["go", "katgpt-pruners/moka_checkpoint"]
 randopt_weight = ["bandit", "katgpt-pruners/randopt_weight"]  # RandOpt weight-space perturbation ensembling (Plan 121, Research 080)
 thicket_variance_probe = ["rv_gated_routing", "katgpt-pruners/thicket_variance_probe"]  # Thicket Variance Probe — decoding-space density routing signal (Plan 267, Research 235) — composes with RV for ablation
 toast_tokenizer = ["katgpt-tokenizer/toast_tokenizer"]  # ToaST split-tree tokenization (Plan 122, Research 081). Forwards to katgpt-tokenizer (Issue 014).

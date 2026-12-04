@@ -2057,6 +2057,7 @@ dependencies = [
  "rayon",
  "reqwest",
  "rustfft",
+ "safetensors",
  "serde",
  "serde_json",
  "tempfile",
