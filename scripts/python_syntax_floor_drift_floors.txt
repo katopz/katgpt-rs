@@ -68,6 +68,7 @@ riir-kat                 0           0           0  # measured 0/0: no .py
 riir-llm                 0           0           0  # measured 0/0: no .py
 riir-mmorpg-examples     1           1           0  # measured 2/2
 riir-neuron-db           0           0           0  # measured 0/0: no .py
+riir-react                 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no .py
 riir-refab               0           0           0  # not on the landing box; unmeasured zero, re-pin at first measure
 riir-reframe               0 0 0  # registered 2026-11-22 (riir-ai Proposal 063 T7.2, after T0.0' + Phase-2 G1 PASS): the native media-reframe engine (SR/video/depth, Rust-only leaf); measured at registration measured 0/0: no .py
 riir-refine             16          16           0  # measured 31/31

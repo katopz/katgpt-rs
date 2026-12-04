@@ -69,6 +69,7 @@ katgpt-web                  0      0         0         0
 riir-ai                    14    172         1         0
 riir-auth                   1      6         0         0
 riir-chain                 19    115         4         0
+riir-react                 0 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no .sh
 riir-refine                 6     46         0         0
 riir-dao                    1      7         0         0
 riir-dapps                  3    111         1         0  # 2026-10-22: 0->1 = the proof_gate.sh grep -c tripwire, pinned DELIBERATE in pipefail_discard_expected.txt (the same row the four other proof_gate repos carry); the live kill-shapes were repaired at source (riir-dapps 7714115)

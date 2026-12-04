@@ -56,6 +56,7 @@ katgpt-web                   3                 0
 riir-ai                    850                 0
 riir-auth                    5                 0
 riir-chain                 130                 0
+riir-react                 7 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration 7 tracked .md, 0 unterminated
 riir-refine                270                 0
 riir-dao                     7                 0
 riir-dapps                  25                 0

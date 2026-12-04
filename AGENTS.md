@@ -932,7 +932,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > **Repo count:** the **product/distillation set is 7** — `katgpt-rs` (public) +
 > `riir-ai`, `riir-chain`, `riir-neuron-db`, `riir-train`, `riir-game-sdk`,
 > `riir-dapps` (private). That is NOT the repo total: the
-> workspace is **34 repos**, all of which carry a root `BOUNDARY.md`
+> workspace is **35 repos**, all of which carry a root `BOUNDARY.md`
 > (add `riir-mmorpg-examples`, `riir-refine`, `riir-viewbridge`, `riir-auth`,
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
@@ -941,7 +941,9 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > `seal-render`, `seal-game-editor`, `zed`, `riir-grams` (the gram-family
 > generic home, riir-ai Proposal 061), `seal-sprints` (the fleet's
 > sprint-tracking repo), `riir-reframe` (native media-reframe engine — SR/video/depth,
-> registered 2026-11-22, riir-ai Proposal 063 T7.2)). `jup-tool` RETIRED 2026-11-02
+> registered 2026-11-22, riir-ai Proposal 063 T7.2), `riir-react` (the re-family
+> desktop body — sense/decide/act + the react-motor human-parity leaf, registered
+> 2026-12-04, riir-react Proposal 001 T0.2)). `jup-tool` RETIRED 2026-11-02
 > (obsolete per owner call; the repo archives to `git/obsolete/`).
 > `mmorpg-remaster` RETIRED 2026-11-12 (obsolete per owner call — sprint!019;
 > its live data crates moved into seal-game-editor's `tools/`, the repo

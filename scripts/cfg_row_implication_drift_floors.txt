@@ -223,6 +223,7 @@ katgpt-web                       0             0          0               0
 riir-ai                        540           360          0               1  # 2026-10-22: max_unresolved 3->1 measured - the reducer now drops an any(...) conjunct the row already satisfies by a plain enabled feature (any(debug_assertions, feature = "alloc_tracking") on a row naming alloc_tracking); ceiling lowered in the same change
 riir-auth                        0             0          0               0
 riir-chain                     125            100          0               1
+riir-react                 0 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no required-features rows
 riir-refine                     39            20          0               0
 riir-dao                         0             0          0               0
 riir-dapps                      22            22          0               0

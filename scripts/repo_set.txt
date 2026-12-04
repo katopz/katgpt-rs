@@ -26,6 +26,7 @@ riir-ledger
 riir-llm
 riir-mmorpg-examples
 riir-neuron-db
+riir-react
 riir-refab
 riir-reframe
 riir-refine

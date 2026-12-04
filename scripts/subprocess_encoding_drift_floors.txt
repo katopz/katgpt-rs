@@ -59,6 +59,7 @@ katgpt-web                  0          0           0          0  # observed 2026
 riir-ai                     4          4           0          0
 riir-auth                   0          0           0          0
 riir-chain                  1          0           0          0
+riir-react                 0 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no .py
 riir-refine                 3          6           0          0
 riir-dao                    0          0           0          0  # observed 2026-09-18: no .py
 riir-dapps                  0          0           0          0
