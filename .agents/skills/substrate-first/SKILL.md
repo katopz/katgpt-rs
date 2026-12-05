@@ -82,6 +82,7 @@ Before grepping, write down 3+ name variants for the concept:
 | "validate" / "anti-cheat" / "check" | verify, guard, proof | `AvatarAntiCheatValidator`, `AdaptiveModConfig`, `make_validator_predicate` |
 | "tick" / "update" / "loop" | system, schedule, game core | `System`, `TickCtx`, `World`, `GameCore`, `FrameSnapshot` |
 | "knowledge" / "relationship" / "graph" | triple, semantic, KG | `KgTriple`, `KgTripleTemplate`, `DualSignalEvidence` |
+| "common sense" / "game sense" / "sense tier" / hero inner knowledge | rulegraph, mind family, strategy catalogue, tier-by-home | `RuleGraph`/`RelationStore`/`Rule` (`riir-games-mmorpg::rule_graph`, Issue 1166), `SenseKind::CommonSense` (`katgpt-types/src/sense.rs`), the mind family (`gear_mind`/`shop_seek_mind`/`book_quest_mind`), `strategyvocab` + `pick_strategy` (plan 645 / 1161-R6), `needs_kg` — the tiers live tier-BY-HOME (katgpt-types = common plane, riir-ai = game substrate, per-game corpora = seal data); sprint!348 = the map. A NEW drive/seat hand-codes its facts+rules ONLY after a rulegraph/catalogue grep returns nothing — a desk beside the mind family is a drift finding |
 | "attack" / "damage" / "combat" | hp, health, dex, fight | `Hp`, `Dex`, `CombatConfig`, `combat_tick`, `attack_interval_ticks` |
 | "npc" / "swarm" / "crowd" | agent, bot, forager | `SwarmState`, `ForagerSwarmSystem`, `ForagerAi`, `BotThought` |
 | "decay" / "fade" / "forget" | sigmoid, heal, baseline, confidence | `decay_confidence`, `tick_feeling_brain`, `sigmoid`, `EmotionBaseline` |
