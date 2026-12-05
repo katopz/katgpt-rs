@@ -89,7 +89,7 @@ cheap pass.
 
 ## Checklist (grows — fold recurring checks here, one dated line each)
 
-- [ ] Draw-call census exists and ran this sweep (sprint!343) — *filed 2026-12-05, instrument missing*
+- [ ] Draw-call census exists and ran this sweep (sprint!343) — *instrument LANDED 2026-12-05 (seal-render `492ac63`, `SEAL_DRAW_CENSUS` arms it); the first census RUN rides the sprint!343 report leg*
 - [ ] AA posture census — player camera is `Msaa::Off`; bevy 0.19 ships SMAA/TAA
   (`bevy_anti_alias`); AO/DOF currently REQUIRE MSAA off — an AA arm must compose — *filed 2026-12-05*
 - [ ] Ink-outline cost cell — selection outline exists (`OUTLINE_WGSL`); asset-wide ink
