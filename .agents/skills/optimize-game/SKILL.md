@@ -51,7 +51,10 @@ holds the CHECKS, the issues hold the STATUS — never let them fork.**
    A concrete work item gets its own sprint issue — numbering law: read `.highwater`,
    bump it in the same commit, run `py ../katgpt-rs/scripts/dual_allocation_gate.py`.
 5. **Markers + runlog.** Set each repo's marker to its HEAD; append one line to
-   `optimize-game/runlog.md` (date, HEADs, findings, classes seen).
+   `optimize-game/runlog.md` (date, HEADs, findings, classes seen). `markers.json` is
+   one shared file every lane writes — commit it through fetch → rebase → re-apply the
+   marker update, NEVER a stash (verdict round 1 caution: two idle rigs writing it blind
+   would conflict).
 
 ## Self-evolution — the skill stacks
 
