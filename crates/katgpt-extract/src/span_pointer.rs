@@ -467,7 +467,11 @@ impl SpanPointer {
                     }
                 }
                 let wnorm = l2_normalize(&mut wacc);
-                if wnorm > 0.0 { dot(&qacc, &wacc) } else { 0.0 }
+                if wnorm > 0.0 {
+                    dot(&qacc, &wacc)
+                } else {
+                    0.0
+                }
             } else {
                 0.0
             };
@@ -727,6 +731,27 @@ fn fold_str_features(text: &str, acc: &mut [f32; EMBED_DIM]) {
     }
 }
 
+/// The public hashed-feature sketch of `text`, L2-normalized into `out`:
+/// the exact features the span scorer folds (word unigrams + byte trigrams,
+/// FNV-1a 64, sign-hashed into [`EMBED_DIM`] dims). Returns the pre-norm L2
+/// norm; an empty or featureless text leaves `out` all-zero and returns 0.0.
+/// A modelless semantic-similarity substrate for consumers that need an
+/// embedder without a model (riir-train plan 502's semantic gate). Hot-path
+/// safe: no allocation.
+pub fn hashed_sketch_into(text: &str, out: &mut [f32; EMBED_DIM]) -> f32 {
+    out.fill(0.0);
+    fold_str_features(text, out);
+    l2_normalize(out)
+}
+
+/// Cosine of two sketches from [`hashed_sketch_into`] (both L2-normalized, so
+/// the cosine is the dot product). Sequential fold: deterministic across
+/// platforms (the katgpt-rs Issue 940 law).
+#[must_use]
+pub fn sketch_cosine(a: &[f32; EMBED_DIM], b: &[f32; EMBED_DIM]) -> f32 {
+    dot(a, b)
+}
+
 /// Cold twin of [`fold_str_features`]'s per-token half: the feature hashes
 /// of one ALREADY-LOWERCASED token, appended to the flat buffer. Must stay
 /// hash-identical to the hot fold (unigram + same byte trigrams).
@@ -781,7 +806,11 @@ fn sigmoid(x: f32) -> f32 {
 /// Sanitize one configurable f32: non-finite falls back to the documented
 /// default (deterministic; NaN comparisons would silently disable gates).
 fn sanitize_f32(v: f32, fallback: f32) -> f32 {
-    if v.is_finite() { v } else { fallback }
+    if v.is_finite() {
+        v
+    } else {
+        fallback
+    }
 }
 
 /// The strict total order of the top-k buffer: descending score, ties by
@@ -909,8 +938,26 @@ fn insert_sorted(out: &mut [SpanScore], filled: &mut usize, cand: SpanScore) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn public_sketch_is_normalized_and_similarity_ordered() {
+        let mut a = [0.0f32; EMBED_DIM];
+        let mut b = [0.0f32; EMBED_DIM];
+        let mut c = [0.0f32; EMBED_DIM];
+        assert!(hashed_sketch_into("open the north gate", &mut a) > 0.0);
+        hashed_sketch_into("Open the North Gate!", &mut b);
+        hashed_sketch_into("sell three potions", &mut c);
+        let self_cos = sketch_cosine(&a, &a);
+        assert!((self_cos - 1.0).abs() < 1e-5);
+        // Case and punctuation do not change the features.
+        assert!((sketch_cosine(&a, &b) - 1.0).abs() < 1e-5);
+        assert!(sketch_cosine(&a, &c) < 0.5);
+        let mut z = [1.0f32; EMBED_DIM];
+        assert_eq!(hashed_sketch_into("", &mut z), 0.0);
+        assert!(z.iter().all(|&x| x == 0.0));
+    }
+
     use super::*;
-    use crate::alloc_gate::{ALLOC_COUNT, MeasuringWindow};
+    use crate::alloc_gate::{MeasuringWindow, ALLOC_COUNT};
     use std::sync::atomic::Ordering;
 
     const ZERO_SPAN: SpanScore = SpanScore {
@@ -998,9 +1045,9 @@ mod tests {
         let mut out = [ZERO_SPAN; 16];
         let n = sp.score_into(&q, &mut out);
         assert_eq!(n, 15); // 5 tokens -> 15 windows, all above the gate
-        // The NINE windows containing "corporation" (the "corp" prefix
-        // rule) rank first, in (start asc, end asc) order; the "Acme
-        // Corporation" choice surface is among them verbatim.
+                           // The NINE windows containing "corporation" (the "corp" prefix
+                           // rule) rank first, in (start asc, end asc) order; the "Acme
+                           // Corporation" choice surface is among them verbatim.
         let expected = [
             "Contact Acme Corporation",
             "Contact Acme Corporation for",
@@ -1475,10 +1522,9 @@ mod tests {
     #[test]
     fn best_snapped_span_propagates_no_answer() {
         let sp = SpanPointer::new("alpha beta gamma", SpanConfig::default());
-        assert!(
-            sp.best_snapped_span("alpha beta gamma", &SpanQuery::new("!!!"))
-                .is_none()
-        );
+        assert!(sp
+            .best_snapped_span("alpha beta gamma", &SpanQuery::new("!!!"))
+            .is_none());
     }
 
     #[test]
