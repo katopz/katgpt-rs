@@ -113,3 +113,13 @@ legacy_ratchet = 7
 # UNDECIDABLE): the LIVE sprints holder keeps 340 — the TASKS row + the gram-split plan
 # name it; the wake holder's home is zed/.issues/098. Ratchet at measured.
 legacy_ratchet = 8
+# 2026-12-05 (zed-m3-s316@m3, the sprint!316 T5 docs lane's gate run — measured at
+# origin post-fetch): 8 -> 9 — the 9th legacy number is .plans/287: 287_an_item_use_
+runs_a_modifier_command (allocated 1212ca7 2026-12-05 by the plan-287 lane) ×
+287_an_npc_opens_the_modifier_window (allocated a8f5381 2026-12-05T03:52Z, golfktp +
+Claude — the SAME plan rewritten in place: the item-use road turned down for the npc-opens
+road, first holder removed, the number re-spent same-day same-dir). Sole LIVE holder on
+disk (the npc-opens rewrite; the number is not reusable below the era boundary). Same
+repair reshaped the rewrite's MALFORMED claim line (a UUID in the epoch slot — the 1226
+blind class) in seal-sprints. Ratchet at measured.
+legacy_ratchet = 9
