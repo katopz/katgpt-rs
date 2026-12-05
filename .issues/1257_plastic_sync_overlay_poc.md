@@ -4,6 +4,7 @@
 
 **Lease closed:** zed-i1257@amo, 1796127310, expired 2026-12-03T12:15Z — lapsed unworked (no T1 code on disk, holder absent from the live table at 12:16Z)
 **Claimed:** zed-ebea379d@amo, 1796300180, expires 2026-12-05T12:16Z
+**Read-record:** watch-89@amo, 2026-12-05T12:24Z — lease lapsed 2026-12-05T12:16Z unrenewed (holder last commit-touch 92c522e8e, 2026-12-03); landed state verified on origin/develop: T1+T2+G4-early = f00b62979/92c522e8e; open = T3 (utilization arm REQUIRED), T4 (demote-the-loser), T5 (G1b real fixtures), G2/G3, T7; re-claimable per lease law — NOT claimed by this read; route = boss re-fire or next implementing lane.
 
 ## Tasks
 
