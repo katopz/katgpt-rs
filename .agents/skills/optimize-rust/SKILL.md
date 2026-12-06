@@ -75,7 +75,7 @@ Hot-path Rust optimization patterns. Apply to any microsecond-sensitive code.
 - Run 10,000+ iterations for stable results
 - Print component-level breakdowns with `--nocapture` test harness
 - Compare same-commit, back-to-back runs to isolate feature impact from system noise
-- A CPU flame graph never shows parked time — a thread sleeping on a contended lock is de-scheduled, so allocator/lock contention reads as inflated on-CPU share in the caller's frames, never as a "wait" frame (dial9 allocator-contention post, 2026-12-03)
+- A CPU flame graph never shows parked time — a thread sleeping on a contended allocator lock is taken off the CPU, so contention shows as a **minimum** share in malloc/free frames, never as a "wait" frame; a stalled load that keeps the thread scheduled can hint at itself as extra samples where it occurs, but parked-on-lock time never shows (dial9 allocator-contention post, 2026-12-03)
 
 ### Data Structures
 
@@ -531,7 +531,7 @@ An ordering assertion can pass green on scheduler luck — the `put_batch_durabl
 
 ### Don't: Trust single-threaded benchmarks for a service that frees on other threads
 
-A single-threaded benchmark of a serialization/parser library cannot show allocator contention — cross-thread frees (tokio work-stealing, worker pools, producer/consumer handoffs) surface it only under the real topology, and a CPU flame graph under-reports it further (parked-on-lock time is de-scheduled). Production evidence: the same serde code measured 12 MB/s on an identity operation, 28 MB/s on real traffic, and 38 MB/s single-threaded — the library looked 3× worse in production than its own single-threaded deficit explained (dial9 allocator-contention post, 2026-12-03). Replicate the topology (producer threads that build values, consumer threads that drop them) before blaming the library — and check allocator frames (`malloc`/`free`/`drop_in_place`) before blaming the algorithm.
+A single-threaded benchmark of a serialization/parser library cannot show allocator contention — cross-thread frees (tokio work-stealing, worker pools, producer/consumer handoffs) surface it only under the real topology, and a CPU flame graph under-reports it further (parked-on-lock time is de-scheduled). Production evidence: the same serde code measured 12 MB/s on an identity operation, 28 MB/s on real traffic, and 38 MB/s single-threaded — production p50 ran >9× the replaced system's while the parser's own single-threaded deficit was only ~2.3× (dial9 allocator-contention post, 2026-12-03). Replicate the topology (producer threads that build values, consumer threads that drop them) before blaming the library — and check allocator frames (`malloc`/`free`/`drop_in_place`) before blaming the algorithm.
 
 ## Profiling Template
 
