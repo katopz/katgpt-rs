@@ -37,9 +37,7 @@ use std::time::{Duration, Instant};
 
 use fastrand::Rng;
 use katgpt_rs::pruners::go::moka_net::GaugeAgg;
-use katgpt_rs::pruners::go::{
-    GoAction, GoCell, GoPlayer, GoPuctMokaPlayer, GoState, MokaWeights,
-};
+use katgpt_rs::pruners::go::{GoAction, GoCell, GoPlayer, GoPuctMokaPlayer, GoState, MokaWeights};
 
 const BOARD_SIZE: usize = 9;
 const MAX_MOVES: usize = 300;
@@ -230,7 +228,9 @@ fn main() {
     std::fs::create_dir_all(&out_dir).expect("arena out dir creates");
 
     println!("plan730 phase-2 arena: {num_games} games per comparison, seed {seed}");
-    println!("posture: PUCT {PUCT_BUDGET}/c{PUCT_C}/top{PUCT_TOPK} both sides, openings {OPENING_MOVES}");
+    println!(
+        "posture: PUCT {PUCT_BUDGET}/c{PUCT_C}/top{PUCT_TOPK} both sides, openings {OPENING_MOVES}"
+    );
 
     // The five pinned comparisons, in the T0.4 item-7 order.
     let schedule: [(Seat, Seat); 5] = [
@@ -244,7 +244,12 @@ fn main() {
     let mut rng = Rng::with_seed(seed);
     let t_all = Instant::now();
     for (idx, (first_seat, second_seat)) in schedule.iter().enumerate() {
-        let row_file = format!("{out_dir}/comp{}_{}_vs_{}.jsonl", idx + 1, first_seat.label(), second_seat.label());
+        let row_file = format!(
+            "{out_dir}/comp{}_{}_vs_{}.jsonl",
+            idx + 1,
+            first_seat.label(),
+            second_seat.label()
+        );
         let done = std::fs::read_to_string(&row_file)
             .map(|c| c.lines().count())
             .unwrap_or(0);
@@ -299,7 +304,11 @@ fn main() {
                 game,
                 first_seat.label(),
                 second_seat.label(),
-                if first_color == GoCell::Black { "B" } else { "W" },
+                if first_color == GoCell::Black {
+                    "B"
+                } else {
+                    "W"
+                },
                 result.first_player_won,
                 result.duration.as_secs_f64()
             );
@@ -338,7 +347,12 @@ fn main() {
             .lines()
             .filter(|l| l.contains("\"first_won\":true"))
             .count();
-        let draws = num_games - f_wins - content.lines().filter(|l| l.contains("\"first_won\":false")).count();
+        let draws = num_games
+            - f_wins
+            - content
+                .lines()
+                .filter(|l| l.contains("\"first_won\":false"))
+                .count();
         let decided = num_games - draws;
         println!(
             "  RESULT {} vs {}: {} wins / {} games ({} draws) — win rate {:.4}, Wilson 95% CI [{:.4}, {:.4}]",
@@ -352,7 +366,10 @@ fn main() {
             (f_wins as f64 / decided.max(1) as f64).min(1.0),
         );
     }
-    println!("all five comparisons complete in {:.1?} — the G2 verdict reads the JSONL rows", t_all.elapsed());
+    println!(
+        "all five comparisons complete in {:.1?} — the G2 verdict reads the JSONL rows",
+        t_all.elapsed()
+    );
 }
 
 fn load_required(name: &str, env_key: &str, agg: GaugeAgg) -> MokaWeights {

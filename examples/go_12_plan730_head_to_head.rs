@@ -30,7 +30,7 @@ use std::time::{Duration, Instant};
 
 use fastrand::Rng;
 use katgpt_rs::pruners::go::{
-    GoAction, GoCell, GoPlayer, GoPuctMokaPlayer, GoReplay, GoState, DEFAULT_KOMI, MokaScratch,
+    DEFAULT_KOMI, GoAction, GoCell, GoPlayer, GoPuctMokaPlayer, GoReplay, GoState, MokaScratch,
 };
 
 const DEFAULT_NUM_GAMES: usize = 20;
@@ -239,7 +239,9 @@ fn main() {
         let mut scratch = MokaScratch::new();
         for _ in 0..20 {
             std::hint::black_box(katgpt_rs::pruners::go::forward_with_scratch(
-                &weights, &features, &mut scratch,
+                &weights,
+                &features,
+                &mut scratch,
             ));
         }
     }
@@ -257,7 +259,11 @@ fn main() {
         } else {
             GoCell::White
         };
-        let color_label = if arm_b_color == GoCell::Black { "B" } else { "W" };
+        let color_label = if arm_b_color == GoCell::Black {
+            "B"
+        } else {
+            "W"
+        };
 
         let mut arm_b = HistPuct::new();
         let mut arm_a = HistPuct::new();
@@ -300,7 +306,9 @@ fn main() {
 
     println!();
     println!("════════════════════════════════════════════════════════════════════");
-    println!("  PLAN 730 T1.2 GATE — arm B vs arm A (PUCT {PUCT_BUDGET}/c{PUCT_C}/top{PUCT_TOPK}, n={num_games})");
+    println!(
+        "  PLAN 730 T1.2 GATE — arm B vs arm A (PUCT {PUCT_BUDGET}/c{PUCT_C}/top{PUCT_TOPK}, n={num_games})"
+    );
     println!("════════════════════════════════════════════════════════════════════");
     println!(
         "  arm B wins: {wins}/{num_games} = {:.2}%  (Wilson 95% CI [{:.2}%, {:.2}%])",
@@ -317,7 +325,10 @@ fn main() {
     println!();
     // The plan's T0.4 item 9 threshold, restated next to the number.
     if lb < 0.40 {
-        println!("  VERDICT: DATA-DEGRADED (Wilson LB {:.2}% < 40%) — the training", lb * 100.0);
+        println!(
+            "  VERDICT: DATA-DEGRADED (Wilson LB {:.2}% < 40%) — the training",
+            lb * 100.0
+        );
         println!("  pipeline is the confound; record NO architecture verdict (the");
         println!("  plan's Plan-391/Bench-583 paired-control law).");
     } else {

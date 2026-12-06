@@ -467,11 +467,7 @@ impl SpanPointer {
                     }
                 }
                 let wnorm = l2_normalize(&mut wacc);
-                if wnorm > 0.0 {
-                    dot(&qacc, &wacc)
-                } else {
-                    0.0
-                }
+                if wnorm > 0.0 { dot(&qacc, &wacc) } else { 0.0 }
             } else {
                 0.0
             };
@@ -806,11 +802,7 @@ fn sigmoid(x: f32) -> f32 {
 /// Sanitize one configurable f32: non-finite falls back to the documented
 /// default (deterministic; NaN comparisons would silently disable gates).
 fn sanitize_f32(v: f32, fallback: f32) -> f32 {
-    if v.is_finite() {
-        v
-    } else {
-        fallback
-    }
+    if v.is_finite() { v } else { fallback }
 }
 
 /// The strict total order of the top-k buffer: descending score, ties by
@@ -957,7 +949,7 @@ mod tests {
     }
 
     use super::*;
-    use crate::alloc_gate::{MeasuringWindow, ALLOC_COUNT};
+    use crate::alloc_gate::{ALLOC_COUNT, MeasuringWindow};
     use std::sync::atomic::Ordering;
 
     const ZERO_SPAN: SpanScore = SpanScore {
@@ -1045,9 +1037,9 @@ mod tests {
         let mut out = [ZERO_SPAN; 16];
         let n = sp.score_into(&q, &mut out);
         assert_eq!(n, 15); // 5 tokens -> 15 windows, all above the gate
-                           // The NINE windows containing "corporation" (the "corp" prefix
-                           // rule) rank first, in (start asc, end asc) order; the "Acme
-                           // Corporation" choice surface is among them verbatim.
+        // The NINE windows containing "corporation" (the "corp" prefix
+        // rule) rank first, in (start asc, end asc) order; the "Acme
+        // Corporation" choice surface is among them verbatim.
         let expected = [
             "Contact Acme Corporation",
             "Contact Acme Corporation for",
@@ -1522,9 +1514,10 @@ mod tests {
     #[test]
     fn best_snapped_span_propagates_no_answer() {
         let sp = SpanPointer::new("alpha beta gamma", SpanConfig::default());
-        assert!(sp
-            .best_snapped_span("alpha beta gamma", &SpanQuery::new("!!!"))
-            .is_none());
+        assert!(
+            sp.best_snapped_span("alpha beta gamma", &SpanQuery::new("!!!"))
+                .is_none()
+        );
     }
 
     #[test]
