@@ -189,32 +189,59 @@ carries over only in one shape is scoped to that shape IN THE BODY.
   Run BOTH trees from workspace-free detached worktrees, diff the named
   failure sets, then delete the worktrees. A baseline measured from a
   different location than the candidate is not a baseline.
+- **Do trace every wrapper and bound you add to the line that handles
+  its failure — in EVERY commit.** A wrapper's tests being green says
+  nothing about the wrapper: the tests may build the wrapped thing and read
+  its shape while none drives a failure THROUGH the wrapper. (Failure:
+  #3025, 2026-12-03 — a rebase resolution gated a two-level cache chain as
+  a whole instead of each level. It compiled at default features, the tests
+  were green, it was pushed, and it took no design verdict (the same
+  resolution failed the per-feature checks, which CI caught days later). Three days later the lead
+  maintainer showed the whole-chain gate never trips: the chain reports a
+  level that outlasted its share as an ordinary error, which the wrapper
+  counted as an answer and reset the gate with — and neither inner level
+  had a gate of its own, so a stalled backend was cut on every lookup and
+  never skipped.)
 - **Do treat a rebase conflict resolution as NEW DESIGN CODE, never as
   mechanics.** Resolving a conflict is a design decision that takes the
   same verdict and the same gates as fresh code — "resolved to both sides,
-  tests green, push" is how a bug ships. (Failure: #3025, 2026-12-03 —
-  upstream grew a fallback level into an arm our PR wrapped; the conflict
-  was resolved by gating the whole two-level chain instead of each level,
-  and that shortcut went to the fork with no design verdict. Three days
-  later the lead maintainer showed the whole-chain gate never trips: the
-  chain reports a level that outlasted its share as an ordinary error,
-  which the wrapper counted as an answer and reset the gate with — and
-  neither inner level had a gate of its own, so a stalled backend was cut
-  on every lookup and never skipped.)
+  tests green, push" is how a bug ships, and it is how the #3025 wrap above
+  shipped. A rebase that touches design takes the verdict and the own-diff
+  read even though no maintainer commented.
 - **Do put a gate or a bound where it can SEE the failure as a failure.**
   A wrapper around a composite does not observe the composite's internal
   failure modes — an inner timeout surfaces as a plain `Err(..)` result,
   i.e. as an answer. When gating or bounding a multilevel structure, wrap
   the LEAF where the timer can actually drop the future; the layer above
   only classifies. Before writing such a wrapper, answer in one sentence:
-  "when the inner thing fails, what does my wrapper's match arm see?"
-- **Do re-read every comment in a resolved region AGAINST the resolved
-  code, and de-duplicate it.** A conflict resolution leaves comments that
-  described the PRE-resolution design sitting next to post-resolution code
-  (#3025: one comment said a level was "NOT individually gated" above two
-  lines that gated it; its twin was pasted twice a few lines apart; both
-  were flagged in one review). Grep the resolved hunks for the old
-  design's vocabulary and delete every hit.
+  "when the inner thing fails, what does my wrapper's match arm see?" —
+  then name the test that observes it THROUGH the wrapper, and prove that
+  test red by restoring the old shape.
+- **Do read every comment you write AGAINST the code directly under it.**
+  A comment is written from the design in your head and the code beside it
+  is what shipped; the two can disagree, and the author is the last person
+  to see it. (#3025: one rebase resolution gated a level on
+  two lines and, directly above them, wrote "It is NOT individually gated";
+  the same resolution added a 4-line comment, and the fix push after it
+  restored the 2-line one it restated, eight lines below. Both were flagged
+  in one review.)
+  After writing or moving any comment — in an ordinary commit, in a review
+  response, in a conflict resolution — read it against the lines under it;
+  when restating a comment, replace the one it restates; one plain
+  sentence, no internal jargon.
+- **Do find where a line came from before you write its origin down.** A
+  post-mortem that blames the wrong commit sends the standing rule at the
+  wrong cause. On a rebased branch `git log -S` names the REWRITTEN commit
+  and keeps its original AUTHOR date, so a line written last week can read
+  as if it were in the PR's first commit. Check the committer date; check
+  whether the upstream commit that introduced the surrounding code is an
+  ancestor; and read the PRE-rebase objects (old pushed heads, the reflog).
+  (#3025's round-3 post-mortem stated this origin three times: "four of
+  five findings came from the rebase" — off by one — then "none" — wrong
+  on the three that mattered, including the real bug — then "three, from
+  the rebase lane; two from the first commit", confirmed on the pre-rebase
+  objects. The first was inferred from an issue record; the second from a
+  rebased `git log -S` author date.)
 - **Do prove a new test discriminates BEFORE trusting its green.** Restore
   the bug (or the old design) and watch the test go red at the assertion
   that names the bug; then restore the fix and watch it go green. A
@@ -364,14 +391,19 @@ carries over only in one shape is scoped to that shape IN THE BODY.
     locations (a clone under one of our cargo workspaces makes the
     target's integration suites red for a path reason) — the named
     failure sets are diffed, not the job names.
-12. If the branch was rebased since the last review: every conflict
-    resolution went through the verdict as design code (not "resolved,
-    green, pushed"); for each wrapper or bound it introduced, the question
-    "when the inner thing fails, what does my wrapper's match arm see?"
-    is answered in writing; and the resolved hunks are re-read so no
-    comment describes the pre-resolution design and none is duplicated.
-13. Every new or changed test: its name states what the body proves, a
-    mutation of the thing each assertion reads made it red (a no-op
-    mutation is INCONCLUSIVE, not a pass), no `from_secs` literal is sat
-    through for longer than the path needs, and every feature arm's
-    WARNING COUNT matches pristine main — not just its exit code.
+12. For every wrapper or bound the diff adds, in any commit: the question
+    "when the inner thing fails, what does my wrapper's match arm see?" is
+    answered in writing, and a test observes it THROUGH the wrapper and
+    went red against the old shape. If the branch was rebased since the
+    last review, each conflict resolution took the verdict as design code
+    (not "resolved, green, pushed"). Any origin you are about to write
+    into a record is read from the committer date and the pre-rebase
+    objects, not from a rebased `git log -S` author date.
+13. Every comment you wrote or moved is read against the code directly
+    under it (none describes a design the code no longer has; none is a
+    near-copy of another). Every new or changed test: its name states what
+    the body proves, a mutation of the thing each assertion reads made it
+    red (a no-op mutation is INCONCLUSIVE, not a pass), no `from_secs`
+    literal is sat through for longer than the path needs, and every
+    feature arm's WARNING COUNT matches pristine main — not just its exit
+    code.
