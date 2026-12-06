@@ -1,6 +1,7 @@
 # 1000 — the x86 matrix attempt-4 cell-8 verdict: t698 band pin re-pinned (1 bit), drafter_lora convergence REAL-RED (training diverges)
 
 **Status:** OPEN — filed 2026-12-06 (zed-0c18ae80@amo) from the attempt-4 adjudication (this lane's 3×-alone re-run cell, job `01a249f8-c6cd-7450-b827-6c9b6f1bdf8b`, exit 0 = the runs completed; the VERDICTS split two ways below).
+**Claimed:** zed-d46d9b31@amo, 1796567839, expires 2026-12-08T14:37:19+00:00
 
 ## Facts (all measured, 3× each, ALONE on the 4090, develop tip aecbfd086^ = 62f7980de, --release)
 

@@ -570,7 +570,19 @@ fn compute_lora_loss(
 /// 1. Compute base loss with current LoRA params
 /// 2. For each of ~288 LoRA params, perturb by ε and recompute loss
 /// 3. Estimate gradient: (loss_perturbed - loss_base) / ε
-/// 4. Apply SGD update: param -= lr × gradient
+/// 4. Apply SGD update: param -= lr × gradient, clipped to `FD_GRAD_CLIP_NORM`
+///
+/// Robustness (issue 1260, the x86_64 attempt-4 cell-8 red): the FD estimate
+/// divides by ε = 1e-3, so a steep patch of the loss surface yields an
+/// enormous gradient, and an unbounded SGD step on it compounds — one libm-ulp-class
+/// difference in the seeded init flips the trajectory from descending to a
+/// ~1e30-loss blow-up on some platforms. Two defenses:
+/// - **Gradient clipping** caps every pair-update at `‖Δp‖ ≤ lr × FD_GRAD_CLIP_NORM`,
+///   killing the exponential step growth without touching the descent direction.
+/// - **Best-epoch restore**: the loop already tracks the best epoch-average loss;
+///   the LoRA is left at THAT state on return, so the returned loss describes
+///   the returned weights (they used to be the last epoch's — the worst state
+///   on a diverging trajectory).
 ///
 /// Returns the best (lowest) average epoch loss across training.
 pub fn train_drafter_lora(
@@ -582,6 +594,9 @@ pub fn train_drafter_lora(
     learning_rate: f32,
 ) -> f32 {
     let eps = 1e-3f32;
+    // Bound is deliberately far above the healthy FD gradient norm so ordinary
+    // trajectories are never clipped; it exists to bound the catastrophic ones.
+    const FD_GRAD_CLIP_NORM: f32 = 100.0;
     let mut ctx = DrafterForwardContext::new(drafter_config, lora.q_lora.rank);
     let mut best_loss = f32::MAX;
 
@@ -593,6 +608,11 @@ pub fn train_drafter_lora(
     let n_params = lora.total_params();
     let mut params: Vec<f32> = Vec::with_capacity(n_params);
     let mut gradients = vec![0.0f32; n_params];
+    // Best-epoch snapshot + the pre-training state it falls back to when no
+    // epoch improves (zero training ⇒ identity restore). Same one-time
+    // allocation discipline as `params`/`gradients`.
+    let mut best_params: Vec<f32> = Vec::with_capacity(n_params);
+    lora.params_flat_into(&mut best_params);
 
     for _epoch in 0..epochs {
         let mut epoch_loss = 0.0f32;
@@ -621,9 +641,22 @@ pub fn train_drafter_lora(
                 lora.set_param_flat(i, prev);
             }
 
+            // Clip to the global norm (sequential fold — local training path,
+            // not a sync crossing; order pinned anyway for reproducibility).
+            let mut sq_sum = 0.0f32;
+            for &g in &gradients {
+                sq_sum += g * g;
+            }
+            let norm = sq_sum.sqrt();
+            let clip = if norm > FD_GRAD_CLIP_NORM {
+                FD_GRAD_CLIP_NORM / norm
+            } else {
+                1.0
+            };
+
             // Apply gradient descent in-place on the snapshot, then commit.
             for i in 0..n_params {
-                params[i] -= learning_rate * gradients[i];
+                params[i] -= learning_rate * gradients[i] * clip;
             }
             lora.set_params_flat(&params);
 
@@ -633,8 +666,16 @@ pub fn train_drafter_lora(
         if !pairs.is_empty() {
             epoch_loss /= pairs.len() as f32;
         }
-        best_loss = best_loss.min(epoch_loss);
+        if epoch_loss < best_loss {
+            best_loss = epoch_loss;
+            best_params.clear();
+            best_params.extend_from_slice(&params);
+        }
     }
+
+    // Leave the LoRA at the best-measured state so the returned loss and the
+    // returned weights describe the same training run.
+    lora.set_params_flat(&best_params);
 
     best_loss
 }
