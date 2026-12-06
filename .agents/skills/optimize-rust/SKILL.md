@@ -75,6 +75,7 @@ Hot-path Rust optimization patterns. Apply to any microsecond-sensitive code.
 - Run 10,000+ iterations for stable results
 - Print component-level breakdowns with `--nocapture` test harness
 - Compare same-commit, back-to-back runs to isolate feature impact from system noise
+- A CPU flame graph never shows parked time — a thread sleeping on a contended lock is de-scheduled, so allocator/lock contention reads as inflated on-CPU share in the caller's frames, never as a "wait" frame (dial9 allocator-contention post, 2026-12-03)
 
 ### Data Structures
 
@@ -173,6 +174,12 @@ pool.install(|| { /* parallel code here */ });
 - Pre-allocate output arrays upfront, write in-place instead of collecting per-iteration
 - Reorder struct fields to eliminate padding (group by alignment: u64 → u32 → u8)
 - Use `#[repr(u8)]` on field-less enums to guarantee 1-byte size
+
+### Allocator Choice & Contention (concurrent services)
+
+**Services that free on other threads: override the default allocator.** Tokio's work-stealing scheduler moves tasks between workers, and producer/consumer pools hand values across threads — so values get **dropped on a different thread than they were allocated on**. glibc's per-thread `tcache` holds only ~7 entries per size class: steady cross-thread frees overflow it on the freeing side and drain it on the allocating side, both fall through to the owning arena's lock, and `malloc_consolidate` adds consolidation on the way. Measured (dial9 allocator-contention post, 2026-12-03 — production + synthetic): swapping to `tikv_jemallocator` or `mimalloc` (slab-served small allocations, nothing to coalesce) cut serde latency **>50% median / ~40% p99** in production and gave **~2.5×** over glibc in a cross-thread harness; **same-thread topologies only differ 15–20%** — the headline win is cross-thread free traffic, nothing else. If the swap is impossible, try `GLIBC_TUNABLES=glibc.malloc.tcache_count=...` first. After swapping, re-check the observability half: jemallocator's prefixed symbols stop interposing C deps' `malloc` unless `unprefixed_malloc_on_supported_platforms` is on, and jemalloc config (`narenas`, `background_thread`) must follow the container's quota, not the host's.
+
+**Reading the flame graph for allocator contention:** prominent `malloc`/`free`/`drop_in_place` frames under a library's samples are the red flag. Measure the **inclusive** share of `^(malloc|free|realloc|calloc)$` (inferno: generate with `--minwidth 0` — narrower frames are omitted and under-count; check versioned symbol aliases like `cfree@GLIBC_2.17`, which is a symbol-version suffix, not the installed glibc). Treat that share as a **floor**: time parked on the allocator lock is de-scheduled and invisible to a CPU profile. To catch contention elapsed-time benchmarks miss, normalize by work (payload bytes ÷ time): an operation that gets *faster* in absolute terms when requests carry more real work has a fixed contention cost, not a compute cost.
 
 ### WASM FFI / Sandboxed Execution
 
@@ -521,6 +528,10 @@ Key clones were **60-70%** of a scan's cost; the seek+walk share was only 13-18%
 ### Don't: Trust a concurrency test that doesn't rendezvous
 
 An ordering assertion can pass green on scheduler luck — the `put_batch_durable` T2 order race held a "vacuity floor" that was pure scheduling fortune until the test was made to rendezvous participants explicitly. Concurrent-order tests must synchronize their participants (barrier/channel); otherwise the floor is vacuous and the fix ships unproven.
+
+### Don't: Trust single-threaded benchmarks for a service that frees on other threads
+
+A single-threaded benchmark of a serialization/parser library cannot show allocator contention — cross-thread frees (tokio work-stealing, worker pools, producer/consumer handoffs) surface it only under the real topology, and a CPU flame graph under-reports it further (parked-on-lock time is de-scheduled). Production evidence: the same serde code measured 12 MB/s on an identity operation, 28 MB/s on real traffic, and 38 MB/s single-threaded — the library looked 3× worse in production than its own single-threaded deficit explained (dial9 allocator-contention post, 2026-12-03). Replicate the topology (producer threads that build values, consumer threads that drop them) before blaming the library — and check allocator frames (`malloc`/`free`/`drop_in_place`) before blaming the algorithm.
 
 ## Profiling Template
 
