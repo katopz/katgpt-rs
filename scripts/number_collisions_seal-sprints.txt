@@ -123,3 +123,21 @@ disk (the npc-opens rewrite; the number is not reusable below the era boundary).
 repair reshaped the rewrite's MALFORMED claim line (a UUID in the epoch slot — the 1226
 blind class) in seal-sprints. Ratchet at measured.
 legacy_ratchet = 9
+# 2026-12-06 (zed-f2dbb8b7@amo, the ai-1263 claim lane's numbering pass — measured at
+# origin post-fetch DURING a live dual-allocation untangle): 9 -> 11 — TWO new legacy
+# numbers in one evening. The 10th: .issues/365 — 365_seal_viewer_capture_script_
+# never_arms_at_no_vessel_refusal (allocated 0b422e5 ~09:0xZ by THIS lane, unpushed at
+# the time) x 365_s359_stamp_left_the_press_broken_clip_set_47959_not_in_character_
+# library (allocated e56673f 08:32Z by the m3 sprint!365 lane, PUSHED) — the classic
+# same-hour dual read off one 364 highwater; the pushed holder keeps 365 (fresh-mention
+# law: zero inbound mentions to move), the unpushed side renumbered -> 366 (5f7568e,
+# the very same push). The 11th: .issues/366 — MY OWN renumber collided AGAIN: 366_
+# seal_viewer_capture_script_never_arms_at_no_vessel_refusal (5f7568e) x a REMOVED
+# 366_holder (removed_by_number carries it; the walk counts the pair). Sole LIVE
+# holder on disk (the capture-regression issue, renamed 366). Ratchet at measured.
+# ALSO FOUND the same run (not this file's scalar — the lane routing): the m3 365
+# landing itself carries a MALFORMED claim line ("**Claimed:** none — claimable per
+# the lease law" — prose in the Claimed slot, the 1226 blind class); left for the
+# owning lane (zed-57dc19dd@m3 lineage) — every lease read in seal-sprints is blind
+# until it is reshaped.
+legacy_ratchet = 11
