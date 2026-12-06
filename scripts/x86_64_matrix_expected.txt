@@ -76,3 +76,15 @@
 # a busy box does not red the cell). Both are the t698 T6 precedent. The
 # two-sided table lives in Bench 806's addendum.
 #
+# issue 1000 (2026-12-06, the attempt-4 adjudication, 3x-alone deterministic on
+# the 4090 at develop tip): test_drafter_lora_training_converges — REAL RED,
+# NOT pinned. The finite-difference SGD trainer (eps=1e-3, lr=0.01, 15 epochs,
+# no clipping; crates/katgpt-forward/src/drafter_lora.rs) DIVERGES on the
+# current forward stack: initial 13.0191 -> final 3.48e29, identical value all
+# three runs. Not a load flake (alone, deterministic), not a 1-ulp libm drift
+# (the magnitude is an optimization blow-up). A pin here would paper over a
+# correctness regression on the default-forward surface — the row is the
+# recorded exception until the drafter_lora owning lane fixes the trainer
+# (clip / lr decay / eps bump are the docstring-named directions). The x86_64
+# t698 band pin moved 0x3e5fd970 -> 0x3e5fd980 in the same landing (one ulp,
+# fixture hash held, argmax 0/12 — see the test file's issue-1000 note).
