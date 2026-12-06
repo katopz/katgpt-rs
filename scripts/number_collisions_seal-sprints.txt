@@ -140,4 +140,23 @@ legacy_ratchet = 9
 # the lease law" — prose in the Claimed slot, the 1226 blind class); left for the
 # owning lane (zed-57dc19dd@m3 lineage) — every lease read in seal-sprints is blind
 # until it is reshaped.
-legacy_ratchet = 11
+# 2026-12-06 16:1x +07 CORRECTED 11 -> 10 (katgpt-rs-f1@m3, the closed-issue-sweep
+# housekeeping lane — the 15:40 untangle pass above was measured, by its own header,
+# "DURING a live dual-allocation untangle", and both rows it added are absent from the
+# settled history: full-history adds of 365_* = e56673f ONLY (the m3 lane's, LIVE on
+# disk — the unpushed twin entered history as 366 via the 5f7568e rename, so the pair
+# never existed as two 365 adds), and full-history adds of 366_* = 5f7568e ONLY — no
+# removed 366 holder has EVER existed (diff-filter=D over .issues/366_* is empty), so
+# the "11th" pair is void. The REAL 10th row, which the untangle pass missed entirely:
+# .issues/346 — 346_amo_queue_starvation_zero_visibility (allocated cd9c3f7 2026-12-05
+# 12:16 by the b74606d6@amo lane; RESOLVED (POLICY, not bug) + REMOVED same day — the
+# HISTORY row carries it) × 346_amo_queue_starvation_est_120_injections_and_zero_
+# visibility_admission (allocated 5eb09c3 2026-12-06 08:09 by the boss@amo follow-up
+# lane — the number re-spent the morning after the first holder's removal; the
+# monotonic-reuse class the ratchet tracks). Sole LIVE holder on disk (the est_120
+# datum issue, still OPEN); nothing to renumber; 346 not reusable below the era
+# boundary. Measured at origin post-fetch at the settled tips (both seal-sprints
+# pushes and this renumber in): the gate's own historical_collisions() returns exactly
+# these 10 rows; renames collapsed: 1 (.plans/007 egg-shell rename chain). Ratchet at
+# measured.
+legacy_ratchet = 10
