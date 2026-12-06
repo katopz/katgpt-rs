@@ -76,15 +76,18 @@
 # a busy box does not red the cell). Both are the t698 T6 precedent. The
 # two-sided table lives in Bench 806's addendum.
 #
-# issue 1000 (2026-12-06, the attempt-4 adjudication, 3x-alone deterministic on
-# the 4090 at develop tip): test_drafter_lora_training_converges — REAL RED,
-# NOT pinned. The finite-difference SGD trainer (eps=1e-3, lr=0.01, 15 epochs,
-# no clipping; crates/katgpt-forward/src/drafter_lora.rs) DIVERGES on the
-# current forward stack: initial 13.0191 -> final 3.48e29, identical value all
-# three runs. Not a load flake (alone, deterministic), not a 1-ulp libm drift
-# (the magnitude is an optimization blow-up). A pin here would paper over a
-# correctness regression on the default-forward surface — the row is the
-# recorded exception until the drafter_lora owning lane fixes the trainer
-# (clip / lr decay / eps bump are the docstring-named directions). The x86_64
-# t698 band pin moved 0x3e5fd970 -> 0x3e5fd980 in the same landing (one ulp,
-# fixture hash held, argmax 0/12 — see the test file's issue-1000 note).
+# RESOLVED 2026-12-06 (issue 1260, fix `3b2ed60b0`): test_drafter_lora_training_converges —
+# the FD-SGD trainer now clips every pair-update to a global gradient norm
+# (FD_GRAD_CLIP_NORM = 100.0, deliberately far above the healthy regime so
+# ordinary trajectories are never clipped) and restores the BEST-epoch snapshot
+# on return (the returned loss describes the returned weights; the last epoch's
+# state was the worst one on the diverging trajectory). Root cause: the FD
+# estimate divides by eps=1e-3 and the SGD step was unbounded, so a steep patch
+# of the loss surface — reached via a libm-ulp-class difference in the
+# Box-Muller seeded init on x86_64 — compounded into the measured
+# 13.0191 -> 3.48e29 blow-up. amo aarch64: T8-T12 6/6 green dev+release (T8
+# 13.0191 -> 3.4280; healthy trajectories never clipped). 4090 x86_64 at the
+# fixed tip: 6/6 green BOTH postures (T8 13.0191 -> 3.0458, best_epoch 3.1853;
+# T9 trained 0.058 vs baseline 0.005) — job 01a24bd5-87d5. The row left per
+# the stale-pin rule; the t698 band re-pin note of the same landing stays in
+# the test file (fixture hash held, argmax 0/12). Full record: Bench 1000.
