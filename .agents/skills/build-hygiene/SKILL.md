@@ -73,6 +73,35 @@ Rules:
    divergences exist), and ecosystem compat (bevy/egui/wgpu) is unproven. Distilled
    MARGINAL 2026-11-12 (riir-refine queue, pin 23d69916) — pilot-only if ever, and
    not worth the pilot on a bevy stack today.
+3b. **[forge](https://github.com/0xtlt/forge)** — a rustc CODEGEN backend written in
+   Rust (MIR → own SSA IR → AArch64/x86-64/wasm32, 0 MB libLLVM) + a cargo-wrapping
+   CLI with a content-addressed CoW crate store (`~/.forge/store`) and built-in
+   dist/docker/audit/size/timings/test tools. **NOT the makepad/relax kill**: forge
+   keeps rustc's parse/typeck/borrowck/MIR optimizer — only codegen swaps, so
+   `check`/`clippy`/test semantics stay rustc's own (the Cranelift-family shape).
+   Distilled MARGINAL C+ corpus / BUILD-LANE INTEL HIGH 2026-12-06 (riir-refine
+   queue; pin `ea9b8a3c`, MIT/Apache, v0.1.0-era). Facts that gate adoption:
+   prebuilt backends serve ONLY stable 1.100.1 + nightly-2026-11-13 (1.102) — every
+   fleet repo pins below that (1.99.0 ×5: katgpt-rs/seal-remake/sge/riir-refine/
+   riir-ai; 1.98.1 ×2: seal-render/riir-refab), and a codegen plugin is ABI-tied to
+   its rustc: the blaze-class toolchain gate (per-pin plugin builds documented for
+   1.100.1 only, unverified on 1.99.0/1.98.1 — a two-build feasibility job); unwinding VERIFIED on aarch64/x86_64 macOS+Linux
+   + Win-gnu (regex-syntax suite same output) but NOT Windows-ARM64-MSVC (the 4090's
+   test targets fall back LLVM); wasm32-unknown-unknown/-wasip1 supported with its
+   OWN codegen (browser/verdict lanes stay LLVM — no cross-backend parity gate);
+   profile `lto` remaps to forge's OWN whole-program mode, never LLVM fat LTO;
+   debug info is line-tables-class (no variable/type records — lldb locals degraded);
+   its size/runtime wins (−20..52% / −21..28%) are THEIR M4-Pro interleaved medians,
+   provenance never bars; the store is a KACHE COMPETITOR — job lanes stay kache
+   (bench 157); `check`/`clippy` invoke no codegen backend, so gate lanes gain
+   nothing and verdict gates stay LLVM-unarmed. Status: PILOT-GATED — pre-registered
+   bars (dev-loop edit→test-green ≥ 1.3×, second-directory ≥ 2× vs SAME-toolchain
+   cargo, full-suite G1, release lanes stay LLVM) in seal-sprints
+   `.issues/363_forge_codegen_backend_dev_loop_rung_pilot.md`; never in a receipt
+   or published lane. If the pilot passes, the forge-store-vs-kache call is a
+   SEPARATE verdict — forge starts store-disabled or dev-loop-only (two
+   content-addressed stores on one box is a disk-accounting hazard); job lanes
+   stay kache (bench 157).
 4. **Measure the LOOP, not the build half.** The metric is edit→first-frame
    (GUI) or edit→test-green (headless): stimulus apply → incremental build →
    observed result. Interleaved A→B pairs, per-arm isolated `CARGO_TARGET_DIR`,
