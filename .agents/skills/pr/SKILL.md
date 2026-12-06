@@ -189,6 +189,41 @@ carries over only in one shape is scoped to that shape IN THE BODY.
   Run BOTH trees from workspace-free detached worktrees, diff the named
   failure sets, then delete the worktrees. A baseline measured from a
   different location than the candidate is not a baseline.
+- **Do treat a rebase conflict resolution as NEW DESIGN CODE, never as
+  mechanics.** Resolving a conflict is a design decision that takes the
+  same verdict and the same gates as fresh code — "resolved to both sides,
+  tests green, push" is how a bug ships. (Failure: #3025, 2026-12-03 —
+  upstream grew a fallback level into an arm our PR wrapped; the conflict
+  was resolved by gating the whole two-level chain instead of each level,
+  and that shortcut went to the fork with no design verdict. Three days
+  later the lead maintainer showed the whole-chain gate never trips: the
+  chain reports a level that outlasted its share as an ordinary error,
+  which the wrapper counted as an answer and reset the gate with — and
+  neither inner level had a gate of its own, so a stalled backend was cut
+  on every lookup and never skipped.)
+- **Do put a gate or a bound where it can SEE the failure as a failure.**
+  A wrapper around a composite does not observe the composite's internal
+  failure modes — an inner timeout surfaces as a plain `Err(..)` result,
+  i.e. as an answer. When gating or bounding a multilevel structure, wrap
+  the LEAF where the timer can actually drop the future; the layer above
+  only classifies. Before writing such a wrapper, answer in one sentence:
+  "when the inner thing fails, what does my wrapper's match arm see?"
+- **Do re-read every comment in a resolved region AGAINST the resolved
+  code, and de-duplicate it.** A conflict resolution leaves comments that
+  described the PRE-resolution design sitting next to post-resolution code
+  (#3025: one comment said a level was "NOT individually gated" above two
+  lines that gated it; its twin was pasted twice a few lines apart; both
+  were flagged in one review). Grep the resolved hunks for the old
+  design's vocabulary and delete every hit.
+- **Do prove a new test discriminates BEFORE trusting its green.** Restore
+  the bug (or the old design) and watch the test go red at the assertion
+  that names the bug; then restore the fix and watch it go green. A
+  mutation that compiles to a no-op (a closure on a path the future never
+  reaches, a branch the timer pre-empts) proves nothing either way — report
+  it as INCONCLUSIVE and mutate the thing the assertion actually reads
+  (#3025: a `.map_err` on a caller-owned read was dead code because the
+  chain drops the future at the cut; the timeout is recorded by the drop
+  guard, so the gate-never-opens mutation was the one that counted).
 
 ## DON'T
 
@@ -264,6 +299,29 @@ carries over only in one shape is scoped to that shape IN THE BODY.
   updating round-based records, prefer appending whole rows or scripted
   replace with uniqueness asserts — three repair incidents in one record
   came from replace-instead-of-prepend edits.
+- **Don't push a diff you have not read as the maintainer will.** Three
+  review rounds on #3025 found diff hygiene a pre-push read would have
+  caught: a comment contradicting the code under it, a duplicated comment,
+  two identical match arms, a test named for behaviour its body did not
+  have, and a 5-second real sleep. Each round patched the flagged lines
+  and the NEXT round found the same classes elsewhere in the file. Before
+  every push, read `git diff <base>..HEAD` in full — not just the
+  incremental change — and hand that read to a different model or a fresh
+  agent, so it is not anchored on the author's reading.
+- **Don't ship a test that costs real seconds for no proof.** Sleep only as
+  long as the path needs (a stall that a share cuts at 50 ms needs a
+  literal a few times that, not 5 s), and name the test for what its body
+  proves — a name saying "stalled" or "times out" over a body where
+  nothing does is a review round. Grep new tests for `from_secs` and ask
+  of each: is this wait ever actually sat through?
+- **Don't trust a green feature-check without reading its warnings.** A
+  `cargo check` per-feature arm passes with warnings, but CI's clippy runs
+  `-D warnings` — a helper with no caller under some feature is a dead-code
+  red the check arm hides (#3025: a new helper had one caller, inside a
+  `cfg(any_cache_remote)` block; the no-default-features arm read PASS
+  with one warning more than pristine main). Diff the WARNING COUNT against
+  pristine main on every arm, and match the neighbouring `cfg_attr`
+  allowance.
 
 ## The pre-push checklist (60 seconds, every push)
 
@@ -306,3 +364,14 @@ carries over only in one shape is scoped to that shape IN THE BODY.
     locations (a clone under one of our cargo workspaces makes the
     target's integration suites red for a path reason) — the named
     failure sets are diffed, not the job names.
+12. If the branch was rebased since the last review: every conflict
+    resolution went through the verdict as design code (not "resolved,
+    green, pushed"); for each wrapper or bound it introduced, the question
+    "when the inner thing fails, what does my wrapper's match arm see?"
+    is answered in writing; and the resolved hunks are re-read so no
+    comment describes the pre-resolution design and none is duplicated.
+13. Every new or changed test: its name states what the body proves, a
+    mutation of the thing each assertion reads made it red (a no-op
+    mutation is INCONCLUSIVE, not a pass), no `from_secs` literal is sat
+    through for longer than the path needs, and every feature arm's
+    WARNING COUNT matches pristine main — not just its exit code.
