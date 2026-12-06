@@ -39,6 +39,11 @@ when you actually run something.
 - Use the parallel drivers where they exist — `guard_parallel.sh`
   (seal-remake, sge, riir-* ports) and `test_gate_parallel.sh` (riir-train):
   lane trees with APFS-CoW warm-base clones, torn down at gate close.
+- The seal-land gate mirrors (plan 266, every seal repo now) warm the same
+  way: the engine CoW-clones the main clone's `target/` into the mirror's
+  tree at gate time, and the D11 rerun CoW-clones each consumer's target
+  before its `cargo check` — never hand-warm a mirror that the engine
+  already warmed.
 
 ### bevy dev loops
 
