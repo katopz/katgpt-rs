@@ -73,6 +73,17 @@ Rules:
    divergences exist), and ecosystem compat (bevy/egui/wgpu) is unproven. Distilled
    MARGINAL 2026-11-12 (riir-refine queue, pin 23d69916) — pilot-only if ever, and
    not worth the pilot on a bevy stack today.
+   *The Cranelift-family cousin measured out too (2026-12-07):* forge
+   (0xtlt/forge — rustc codegen backend, own SSA IR, 0 MB libLLVM; the rung-3b
+   candidate the sprint!363 distill named) ran its pre-registered seal-std pilot
+   on bmo and closed NEGATIVE on the primary bar — A3 dev-loop (edit→test-green,
+   warm) **0.9944× parity** (bar 1.3) over 5 artifact-verified pairs, while its
+   second-directory store won 14.15× (that axis is kache's, bench 157). Lesson
+   for this skill: a codegen-backend swap cannot show on a warm ~550 ms
+   single-leaf loop — frontend + test execution dominate; no-LLVM wins belong to
+   cold codegen-heavy builds, not the dev loop the rungs measure. Fleet pins
+   (≤1.99.0) also sit below forge's prebuilt toolchains (1.100.1) — the blaze-class
+   gate, untested. Re-open = a class change only.
 4. **Measure the LOOP, not the build half.** The metric is edit→first-frame
    (GUI) or edit→test-green (headless): stimulus apply → incremental build →
    observed result. Interleaved A→B pairs, per-arm isolated `CARGO_TARGET_DIR`,
