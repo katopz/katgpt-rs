@@ -26,7 +26,7 @@ ignore = [
     # proc-macro helper. Fix is upstream in metal-rs.
     { id = "RUSTSEC-2024-0436", reason = "unmaintained, not vulnerable; transitive via metal 0.33 (katgpt-backend) proc-macro helper; fix is upstream in metal-rs" },
     # RUSTSEC-2026-0192 (ttf-parser UNMAINTAINED) + RUSTSEC-2026-0543 (chrono
-    # UNMAINTAINED) — DISCHARGED 2026-12-07 (Issue 1261): plotters now builds with
+    # UNMAINTAINED) — DISCHARGED 2026-12-07 (Issue 1261, `a4e8ae43a`): plotters builds with
     # default-features = false + [svg_backend, line_series]; neither crate is in
     # the lock (the `ttf` and `datetime` features pulled them).
     # RUSTSEC-2026-0204 — crossbeam-epoch 0.9.18: fmt::Pointer dereference on
