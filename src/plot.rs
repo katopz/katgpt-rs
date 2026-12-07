@@ -661,4 +661,40 @@ mod tests {
         let regs = check_regression_filtered(&refs, "cat");
         assert!(regs.is_empty());
     }
+
+    /// Executes the SVG lane on plotters' trimmed feature set (Issue 1261:
+    /// `svg_backend` + `line_series`, no `ttf` — text lays out through the naive
+    /// font metrics). Nothing else in-tree runs `plot.rs`, so this is its only
+    /// execution witness: the chart must render bars AND its text.
+    #[test]
+    fn plot_results_renders_svg_on_trimmed_features() {
+        let path =
+            std::env::temp_dir().join(format!("katgpt_plot_smoke_{}.svg", std::process::id()));
+        let path = path.to_str().unwrap();
+        let mk = |label: &str, tp: f64| BenchResult {
+            throughput: tp,
+            time_per_step_us: 1.0,
+            avg_acceptance_len: 1.0,
+            label: label.into(),
+            feature_dim: "SD".into(),
+            category: BenchCategory::Speculative,
+            color: (10, 20, 30),
+        };
+        plot_results(
+            &[mk("alpha", 100.0), mk("beta", 50.0)],
+            path,
+            "smoke title",
+            "tok/s",
+        )
+        .unwrap();
+        let svg = std::fs::read_to_string(path).unwrap();
+        let _ = std::fs::remove_file(path);
+        assert!(svg.contains("<svg"), "not an SVG");
+        assert!(svg.contains("smoke title"), "caption text missing");
+        assert!(
+            svg.contains("alpha") && svg.contains("beta"),
+            "bar labels missing"
+        );
+        assert!(svg.contains("<rect"), "no bars drawn");
+    }
 }

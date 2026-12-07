@@ -88,7 +88,7 @@ katgpt-ruliology = { path = "crates/katgpt-ruliology" }
 # behind its historical feature so `katgpt_rs::gdn2::*` / `katgpt_rs::chiaroscuro::*`
 # / etc. continue to resolve. Forward glue + VortexFlow cluster stay in root.
 katgpt-attn = { path = "crates/katgpt-attn" }
-plotters = { version = "0.3", optional = true }  # Issue 355 Phase 2a: optional — gated behind `plot` feature. Only `src/plot.rs` + `src/main.rs` benchmark runner use it. Default-on (in `default` array) to preserve historical behavior; riir-ai consumers set `default-features = false` to drop it.
+plotters = { version = "0.3", optional = true, default-features = false, features = ["svg_backend", "line_series"] }  # Issue 1261: only SVGBackend + LineSeries (+ core Rectangle/Text) are used — plotters' defaults pulled chrono (RUSTSEC-2026-0543, `datetime`) and ttf-parser (RUSTSEC-2026-0192, `ttf`) plus font-kit/image/gif; SVG text now lays out via plotters' naive font metrics. Issue 355 Phase 2a: optional — gated behind `plot` feature. Only `src/plot.rs` + `src/main.rs` benchmark runner use it. Default-on (in `default` array) to preserve historical behavior; riir-ai consumers set `default-features = false` to drop it.
 rayon = "1.10"
 log = "0.4"
 blake3 = "1"
