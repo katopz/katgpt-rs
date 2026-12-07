@@ -36,6 +36,14 @@ pub mod reconstruction;
 /// katgpt-types (the TemporalDerivativeKernel precedent); the
 /// `sync_bank` FEATURE gates the ReconstructionState wiring.
 pub use katgpt_types::sync_bank;
+
+/// Re-export the PlasticOverlay relation-overlay module (Issue 1257) beside
+/// its sync_bank substrate, so the game-layer consumer (riir-ai Issue 1317,
+/// the sync-relation lane) resolves `katgpt_sense::plastic_overlay` on the
+/// same path without a direct katgpt-types dep. The module itself is
+/// unconditional in katgpt-types (the sync_bank precedent — consumer-side
+/// gating only); the lane's `sync_relation_gate` feature gates the wiring.
+pub use katgpt_types::plastic_overlay;
 #[cfg(feature = "depth_invariance")]
 pub mod reconstruction_depth_invariance;
 #[cfg(feature = "schema_centroid")]
