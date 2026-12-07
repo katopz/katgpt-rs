@@ -159,4 +159,14 @@ legacy_ratchet = 9
 # pushes and this renumber in): the gate's own historical_collisions() returns exactly
 # these 10 rows; renames collapsed: 1 (.plans/007 egg-shell rename chain). Ratchet at
 # measured.
-legacy_ratchet = 10
+# ── pair 11 (2026-12-07, found by numbering_gate's removed-by-number walk the day the
+# renumber landed): .issues/364 — 364_riir_builder_amendment_front_door_and_forge_crosslink
+# (allocated f3280b3d 2026-12-06T14:15:49+07:00 by the forge-distill lane) ×
+# 364_quest_progress_does_not_follow_a_hero_to_another_zone (allocated de3b0149
+# 2026-12-06T14:08:58+07:00 by the plan-373 lane — the FIRST allocation, seven minutes
+# earlier). Same-day double allocation off a stale counter read; resolved the same
+# evening by first-allocation renumber: the builder file moved to 367 (its 364 add is
+# history-only; the 367 live holder carries the provenance in TASKS.md), quest-progress
+# kept 364 as the sole LIVE holder on disk. 364 not reusable below the era boundary.
+# Ratchet at measured.
+legacy_ratchet = 11
