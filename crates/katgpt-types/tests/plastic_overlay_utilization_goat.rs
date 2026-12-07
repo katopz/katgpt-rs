@@ -1,5 +1,10 @@
 //! Issue 1257 T3 + T4 — the utilization arm (REQUIRED) and the
-//! demote-the-loser comparator, on the REAL fixture population.
+//! demote-the-loser comparator, on the REAL fixture population. T5 rides
+//! the same file as the second gate below: the overlay-DETECTOR paired
+//! read vs the INCUMBENT detection lane (`SyncBank::surprise_max`, the
+//! δ_surprise statistic the G1b gate certified 23/23), mirrored on the
+//! R615 §7 protocol (per-detector quiet-population thresholds at matched
+//! FP budgets, Wilson bounds, McNemar discordants, paired bootstrap LB95).
 //!
 //! The task the overlay must serve is the G1b relation-flip DETECTION
 //! population (Research 701 §7: the paired utilization gate runs on
@@ -158,15 +163,21 @@ fn replay_arm(
 
         // The authored transition (the same diagonal+mild-coupling shape
         // the T2 fixtures pin — the "shipped substrate" the dose is a
-        // fraction of).
-        let mut w = vec![0.0f32; 64];
-        for i in 0..8 {
-            w[i * 8 + i] = 1.0;
-            if i + 1 < 8 {
-                w[i * 8 + i + 1] = 0.25;
+        // fraction of). The incumbent arm skips the overlay entirely (the
+        // honest incumbent never pays the overlay's cost); the other arms
+        // unwrap lazily at first use.
+        let overlay = if mode == Arm::Incumbent {
+            None
+        } else {
+            let mut w = vec![0.0f32; 64];
+            for i in 0..8 {
+                w[i * 8 + i] = 1.0;
+                if i + 1 < 8 {
+                    w[i * 8 + i + 1] = 0.25;
+                }
             }
-        }
-        let overlay = PlasticOverlay::<8, 3>::new(&w, 0);
+            Some(PlasticOverlay::<8, 3>::new(&w, 0))
+        };
 
         // The frozen arm's P̃: captured ONCE at warmup (32 ticks — the
         // fast bank's near-converged horizon), then held.
@@ -180,21 +191,25 @@ fn replay_arm(
             let sv = tk.observe(&o.z);
             let _vn = sv.iter().map(|x| x * x).sum::<f32>().sqrt();
             warm += 1;
-            if warm == 32 && mode != Arm::Zeroed {
+            if warm == 32 && mode != Arm::Zeroed && mode != Arm::Incumbent {
                 // Capture the frozen/static direction at the warmup instant
                 // — the captured P̃ tracks the PRE-flip couplings, which is
                 // the point: post-flip z reads OFF the frozen direction.
+                let overlay = overlay.as_ref().expect("capture arms carry the overlay");
                 bank.second_moment_into(overlay.bank(), &mut frozen_p, true);
             }
             let s = match mode {
                 Arm::Live => {
+                    let overlay = overlay.as_ref().expect("live arm carries the overlay");
                     let _applied = overlay.apply_into(&bank, &mut p_tilde, &mut g, true);
                     downstream_relation_readout(&g, &bank, &o.z)
                 }
+                Arm::Incumbent => bank.surprise_max(),
                 Arm::Frozen => {
                     // The same dose law, the FROZEN direction: arm and α
                     // recomputed live (identical magnitude), the dose
                     // direction held at `frozen_p`.
+                    let overlay = overlay.as_ref().expect("frozen arm carries the overlay");
                     let arm = overlay.arm_for(&bank);
                     let mut pf2 = 0.0f32;
                     for &v in frozen_p.iter() {
@@ -220,6 +235,7 @@ fn replay_arm(
                     // (horizon-fair — the A.3 form). Snapshot refreshed at
                     // the same warmup instant as the frozen arm's capture;
                     // the static arm then runs open-loop.
+                    let overlay = overlay.as_ref().expect("static arm carries the overlay");
                     if warm >= 32 {
                         let dose = 0.3 * overlay.w_frob();
                         let mut gf2 = 0.0f32;
@@ -256,6 +272,10 @@ enum Arm {
     Frozen,
     Static,
     Zeroed,
+    /// T5's incumbent: the production detection lane today — `δ_surprise`
+    /// (`surprise_max`) on the identical bank evolution, NO overlay
+    /// constructed (the honest incumbent never pays the overlay's cost).
+    Incumbent,
 }
 
 /// The signed directional residual: `⟨G·z, z⟩` where `G·z` applies the
@@ -536,5 +556,243 @@ fn utilization_live_beats_frozen_and_static_on_the_real_fixture() {
         );
     }
 
+    print!("{reported}");
+}
+
+/// Exact two-sided McNemar p on the discordant pairs (b = overlay-only
+/// detections, c = incumbent-only). n = b + c is tiny here (≤ the warm-event
+/// count), so the exact binomial form — not the χ² approximation — is the
+/// honest statistic (R615 §7's "McNemar 23-0-0" discipline).
+fn mcnemar_exact_p(b: usize, c: usize) -> f64 {
+    let n = b + c;
+    if n == 0 {
+        return 1.0;
+    }
+    let k = b.min(c);
+    // Σ_{j=0..=k} C(n, j) via the multiplicative recurrence (u64-exact
+    // range is far beyond n ≤ 64, f64 carries it losslessly for these n).
+    let mut tail = 1.0f64; // C(n, 0)
+    let mut choose = 1.0f64;
+    for j in 1..=k {
+        choose = choose * (n - j + 1) as f64 / j as f64;
+        tail += choose;
+    }
+    (2.0 * tail / 2f64.powi(n as i32)).min(1.0)
+}
+
+/// Issue 1257 T5 — the overlay-DETECTOR paired read vs the INCUMBENT
+/// detection lane, on the same fixture and windows as T3's gate.
+///
+/// The question (the issue's own bar): "δ_surprise already detects 23/23, so
+/// the overlay must beat or join that read." The overlay arm scores the T3
+/// live readout `surprise(G·z; state)`; the incumbent arm scores
+/// `SyncBank::surprise_max()` (δ_surprise) on the identical bank evolution
+/// with NO overlay constructed. Per-detector thresholds at matched FP
+/// budgets from each arm's own quiet population, Wilson bounds, exact
+/// McNemar on the discordant pairs, paired bootstrap LB95 (minimum over the
+/// budgets — the strictest honest band, the T3 gate's convention).
+///
+/// Verdict law (pre-registered here, before the first read):
+/// - **JOIN** — identical per-event detection sets at EVERY matched budget
+///   (all discordants zero): the overlay's detector joins the incumbent on
+///   every measured operating point (an exact tie below the ceiling is a
+///   measured equivalence, printed as such — never folded into a pass
+///   silently; the non-inferiority claim is what "join" certifies).
+/// - **BEAT** — the overlay's net detection strictly exceeds the
+///   incumbent's AND the strictest-budget paired LB95 > 0.
+/// - Anything else (incumbent net-dominates, or a mixed record that is
+///   neither a clean beat nor a clean join) ⇒ the overlay's DETECTOR claim
+///   is DEMOTED: the negative is recorded, the consumer surface may not
+///   rest on detection (demote-the-loser).
+#[test]
+fn t5_overlay_detector_beats_or_joins_the_incumbent_delta_surprise() {
+    let data = std::fs::read(fixture_path()).expect("fixture readable");
+    let fx = parse(&data);
+
+    // Structural census (the fixture pin, identical to the T3/G1b gates).
+    assert_eq!(fx.obs.len(), 3_229);
+    assert_eq!(fx.events.len(), 49);
+
+    let mut entity_ticks: BTreeMap<[u8; 16], std::collections::BTreeSet<u64>> = BTreeMap::new();
+    for o in &fx.obs {
+        entity_ticks.entry(o.entity).or_default().insert(o.tick);
+    }
+
+    let mut streams: BTreeMap<[u8; 16], Vec<(u64,)>> = BTreeMap::new();
+    for o in &fx.obs {
+        streams.entry(o.entity).or_default().push((o.tick,));
+    }
+    const WINDOW: i64 = 5;
+    const WARM_PRE: usize = 32;
+    let mut event_keys: std::collections::HashSet<([u8; 16], u64)> =
+        std::collections::HashSet::new();
+    let mut warm_events: Vec<(&Ev, usize)> = Vec::new();
+    for ev in &fx.events {
+        let rows = &streams[&ev.entity];
+        for (t,) in rows {
+            if t.abs_diff(ev.tick) <= WINDOW as u64 {
+                event_keys.insert((ev.entity, *t));
+            }
+        }
+        let n_pre = rows
+            .iter()
+            .filter(|(t,)| (*t as i64) < ev.tick as i64 - WINDOW)
+            .count();
+        if n_pre >= WARM_PRE {
+            warm_events.push((ev, n_pre));
+        }
+    }
+    let in_stream = |entity: &[u8; 16], t: u64| -> bool {
+        entity_ticks.get(entity).is_some_and(|ts| ts.contains(&t))
+    };
+
+    // The two arms over the IDENTICAL episodes.
+    let overlay_scores = replay_arm(&fx, &entity_ticks, Arm::Live);
+    let incumbent_scores = replay_arm(&fx, &entity_ticks, Arm::Incumbent);
+
+    let quiet = |scores: &std::collections::HashMap<([u8; 16], u64), f32>| -> Vec<f32> {
+        let mut v: Vec<f32> = scores
+            .iter()
+            .filter(|((entity, t), _)| {
+                !event_keys.contains(&(*entity, *t))
+                    && (-WINDOW..=WINDOW)
+                        .step_by(2)
+                        .all(|dt| in_stream(entity, (*t as i64 + dt) as u64))
+            })
+            .map(|(_, s)| *s)
+            .collect();
+        v.sort_by(|a, b| a.total_cmp(b));
+        v
+    };
+    let mut quiet_ov = quiet(&overlay_scores);
+    let mut quiet_inc = quiet(&incumbent_scores);
+    quiet_ov.sort_by(|a, b| a.total_cmp(b));
+    quiet_inc.sort_by(|a, b| a.total_cmp(b));
+    assert!(quiet_ov.len() >= 2_000, "overlay quiet support collapsed");
+    assert!(
+        quiet_inc.len() >= 2_000,
+        "incumbent quiet support collapsed"
+    );
+
+    let n = warm_events.len();
+    assert!(n > 0, "no warm events — the fixture's warm split collapsed");
+
+    let mut reported = String::with_capacity(1024);
+    reported.push_str(&format!(
+        "T5 detector read: warm events {}, quiet overlay {}, quiet incumbent {}\n",
+        n,
+        quiet_ov.len(),
+        quiet_inc.len()
+    ));
+    reported.push_str(&format!(
+        "  quiet medians: overlay {:.4} incumbent {:.4}\n",
+        percentile(&quiet_ov, 0.5),
+        percentile(&quiet_inc, 0.5)
+    ));
+
+    const FP_BUDGETS: [f64; 4] = [0.01, 0.02, 0.05, 0.10];
+    let event_hit = |flag: &std::collections::HashSet<([u8; 16], u64)>, ev: &Ev| -> bool {
+        streams[&ev.entity]
+            .iter()
+            .any(|(t,)| t.abs_diff(ev.tick) <= WINDOW as u64 && flag.contains(&(ev.entity, *t)))
+    };
+
+    let mut ov_net = 0i64;
+    let mut inc_net = 0i64;
+    let mut b_total = 0usize; // overlay-only detections
+    let mut c_total = 0usize; // incumbent-only detections
+    let mut all_budgets_identical = true;
+    let mut all_ceiling = true;
+    let mut per_budget_lb95: Vec<f64> = Vec::new();
+
+    for fp in FP_BUDGETS {
+        let ov_thr = percentile(&quiet_ov, 1.0 - fp);
+        let inc_thr = percentile(&quiet_inc, 1.0 - fp);
+        let flag_ov: std::collections::HashSet<_> = overlay_scores
+            .iter()
+            .filter(|(_, v)| **v >= ov_thr)
+            .map(|(k, _)| *k)
+            .collect();
+        let flag_inc: std::collections::HashSet<_> = incumbent_scores
+            .iter()
+            .filter(|(_, v)| **v >= inc_thr)
+            .map(|(k, _)| *k)
+            .collect();
+        let d_ov = warm_events
+            .iter()
+            .filter(|(ev, _)| event_hit(&flag_ov, ev))
+            .count();
+        let d_inc = warm_events
+            .iter()
+            .filter(|(ev, _)| event_hit(&flag_inc, ev))
+            .count();
+        let b = warm_events
+            .iter()
+            .filter(|(ev, _)| event_hit(&flag_ov, ev) && !event_hit(&flag_inc, ev))
+            .count();
+        let c = warm_events
+            .iter()
+            .filter(|(ev, _)| !event_hit(&flag_ov, ev) && event_hit(&flag_inc, ev))
+            .count();
+        let (ov_lo, ov_hi) = wilson(d_ov, n);
+        let (inc_lo, inc_hi) = wilson(d_inc, n);
+        let p = mcnemar_exact_p(b, c);
+        reported.push_str(&format!(
+            "  FP {:+.0}%: overlay {d_ov}/{n} [{ov_lo:.3},{ov_hi:.3}]  incumbent {d_inc}/{n} [{inc_lo:.3},{inc_hi:.3}]  discordants b{b}/c{c} McNemar p={p:.4}\n",
+            fp * 100.0
+        ));
+        ov_net += (d_ov as i64) - (d_inc as i64);
+        inc_net += (d_inc as i64) - (d_ov as i64);
+        b_total += b;
+        c_total += c;
+        if d_ov != d_inc {
+            all_budgets_identical = false;
+        }
+        if d_ov != n || d_inc != n {
+            all_ceiling = false;
+        }
+
+        let deltas: Vec<f32> = warm_events
+            .iter()
+            .map(|(ev, _)| {
+                (event_hit(&flag_ov, ev) as i32 - event_hit(&flag_inc, ev) as i32) as f32
+            })
+            .collect();
+        per_budget_lb95.push(bootstrap_lb95(
+            &deltas,
+            0x1257_5000_0000_0000 + (fp * 1000.0) as u64,
+        ));
+    }
+
+    let lb95 = per_budget_lb95
+        .iter()
+        .copied()
+        .fold(f64::INFINITY, f64::min);
+    reported.push_str(&format!(
+        "  net: overlay {ov_net:+} vs incumbent {inc_net:+}; total discordants b{b_total}/c{c_total}; paired LB95 (strictest budget) {lb95:+.4}\n"
+    ));
+
+    // The pre-registered verdict law (see the test's doc comment).
+    let join = all_budgets_identical && b_total == 0 && c_total == 0;
+    let beat = ov_net > inc_net && lb95 > 0.0;
+    if join {
+        let shape = if all_ceiling {
+            "JOIN-AT-CEILING (both detectors 23/23 at every budget)"
+        } else {
+            "JOIN-AT-MEASURED-OPERATING-POINTS (identical detection below the ceiling — measured equivalence)"
+        };
+        reported.push_str(&format!(
+            "  VERDICT: {shape} — the overlay detector joins the incumbent on every matched budget (non-inferior; the consumer surface may rest on this read)\n"
+        ));
+    } else if beat {
+        reported.push_str(
+            "  VERDICT: BEAT — the overlay detector strictly out-detects the incumbent (net win + strictest-budget paired LB95 > 0)\n",
+        );
+    } else {
+        eprintln!("{reported}");
+        panic!(
+            "DETECTOR DEMOTED: the overlay's detector read neither beats nor joins the incumbent δ_surprise lane (net {ov_net:+} vs {inc_net:+}, discordants b{b_total}/c{c_total}, strictest LB95 {lb95:+.4}) — the negative is recorded; the overlay's consumer surface may not rest on detection (demote-the-loser)."
+        );
+    }
     print!("{reported}");
 }
