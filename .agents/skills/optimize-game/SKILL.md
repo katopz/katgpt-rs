@@ -90,15 +90,15 @@ cheap pass.
 ## Checklist (grows — fold recurring checks here, one dated line each)
 
 - [ ] Draw-call census exists and ran this sweep (sprint!343) — *instrument LANDED 2026-12-05 (seal-render `492ac63`, `SEAL_DRAW_CENSUS` arms it); the first census RUN rides the sprint!343 report leg*
-- [ ] AA posture census — player camera is `Msaa::Off`; bevy 0.19 ships SMAA/TAA
-  (`bevy_anti_alias`); AO/DOF currently REQUIRE MSAA off — an AA arm must compose — *filed 2026-12-05*
+- [x] AA posture census — RUN 2026-12-07 (zed-92bc746d@m3, sprint!344): one grade seam (`seal-view viewer::camera_grade`) — authored zone `None + Msaa::Off`, demo boots bevy defaults; every RUN camera + the popup overlay cameras take the grade; the canvas core pins `None + Off`; `bevy_anti_alias` (SMAA/TAA) used nowhere across the three repos; AO/DOF require `Msaa::Off`. Quality bar + cost cell remain the promotion precondition (rig lane).
 - [ ] Ink-outline cost cell — selection outline exists (`OUTLINE_WGSL`); asset-wide ink
   outline does not; the UTS2 toon's outline is not drawn today — *filed 2026-12-05*
-- [ ] HDR/tone-curve posture census — `Tonemapping::None` everywhere (deliberate for
-  authored sheets); HDR sun/glow budget unmeasured — *filed 2026-12-05*
+- [x] HDR/tone-curve posture census — RUN 2026-12-07 (sprint!344): `Tonemapping::None` authored everywhere (canvas in-code rationale: sheets carry final colour); filmic only on demo boots; NO `Bloom` armed anywhere — only the `dof.before(bloom)` ordering seam exists. HDR-on-authoring stays a measured cell IF wanted (rig + owner look verdict).
 - [ ] Occlusion-culling posture cell — zero occlusion culling today (research 001);
   bevy 0.19 `OcclusionCulling` needs DepthPrepass (the canvas gives one when shadows>0) — *filed 2026-12-05*
-- [ ] Bundle-size budget row (browser lane) + zone-entry hitch census — *filed 2026-12-05*
+- [ ] Bundle-size budget row (browser lane) + zone-entry hitch census — bundle MEASURED 2026-12-07
+  (sprint!344): 85.5 MB raw / **20.4 MB gzip -9** (sprint!303 strip already applied) — AT the
+  reference's <20 MB class, just over; budget-bar pin + hitch instrument still owed
 - [x] Grass stays instanced, never chunk-merged — sge plan 348 measured chunking NEGATIVE
   and reverted (`dd51ee36`/`53fd107e`). Standing negative; re-test only with per-instance
   GPU culling.
