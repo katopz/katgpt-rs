@@ -33,4 +33,9 @@ ignore = [
     # rides the plan 298 T2.2 small-bump set (owning lane) — katgpt-rs is the
     # upstream, so a bump here propagates to every consumer lock.
     { id = "RUSTSEC-2026-0204", reason = "crossbeam-epoch 0.9.18 below patched floor (fmt::Pointer invalid-pointer edge); bump = plan 298 T2.2 small-bump set" },
+    # RUSTSEC-2026-0543 — chrono 0.4.44 UNMAINTAINED, not vulnerable.
+    # Transitive via plotters 0.3.7 (root package plotting — the only in-tree
+    # path, `cargo tree -i chrono` single-path). Fix is upstream in plotters
+    # (axis backend); replacement survey tracked in Issue 1261.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained, not vulnerable; transitive via plotters 0.3.7 (root plotting, only in-tree path); fix upstream in plotters — replacement survey tracked katgpt-rs Issue 1261" },
 ]
