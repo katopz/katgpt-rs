@@ -26,6 +26,7 @@ grant katgpt-core latent_geometry   # Plan 635 Tranche 2 family umbrella
 grant katgpt-core estimators        # Plan 635 Tranche 2 family umbrella
 grant katgpt-core formats_weights   # Plan 635 Tranche 2 family umbrella (verdict rename of `artifacts`)
 grant katgpt-core grafts            # issue-988 overlay family umbrella (reads/rules/writes/switches + artifact — the Plan 025 deterministically-constructed-overlay family's fitted instance)
+grant katgpt-core fp_solve           # Issue 1260 (promotes Issue 1248 T1–T7): closed-form loop-depth repair primitive — capture → protected-ridge solve → thin-SVD rank-r overlay; opt-in, zero deps, hermetic fixture only; kept as its OWN key so consumer riir-train Issue 713 T3's required-features rows stay stable
 grant katgpt-core emeans_poc        # issue-997 measured-negative PoC lane (mini-batch EMA k-means fit; closed negative, opt-in forever — negative_results.md)
 grant katgpt-core assignment_descent # Issue 1211 — the descent lane through the assign re-export (K chains + abstain-on-budget + the fitted-level gate; Research 670/CRAM); implies `assignment`, granted individually per the one-feature growth
 grant katgpt-core ternary_circuit   # Issue 1225 — the circuit→ternary compiled-lane family umbrella (Research 677 GOAT fusion; T1 npz→.cact transcode + Arm A forward + Arm B builder land under this feature); implies `kpt_archive`, granted per the one-feature growth
