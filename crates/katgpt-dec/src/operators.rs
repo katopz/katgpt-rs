@@ -435,9 +435,13 @@ fn graph_laplacian_grid_into(
     }
 
     // Boundary: top + bottom rows (full width). deg = 2 at corners, 3 on edges.
+    // ⛔ h == 1: both entries are the SAME row and the hardcoded perpendicular
+    // flags would read one full row out of bounds (down past the end at y=0,
+    // up before the start at y=h-1) — Issue 1264. The flags guard with
+    // `h > 1`, degenerating the row to the correct path-graph Laplacian.
     for &(y, up_off, down_off, has_up, has_down) in [
-        (0usize, 0usize, stride, false, true),
-        (h - 1, stride, 0usize, true, false),
+        (0usize, 0usize, stride, false, h > 1),
+        (h - 1, stride, 0usize, h > 1, false),
     ]
     .iter()
     {
@@ -480,10 +484,13 @@ fn graph_laplacian_grid_into(
     }
 
     // Boundary: left + right columns (excluding corners already written above).
+    // ⛔ w == 1: the hardcoded deg=3 assumes both x-neighbors exist; a single-
+    // column grid has none and its degree is 2 (Issue 1264, found by the
+    // orientation pin). Derive deg from the same flags instead.
     if h >= 3 {
         for &(x, left_off, right_off, has_left, has_right) in [
-            (0usize, 0usize, dim, false, true),
-            (w - 1, dim, 0usize, true, false),
+            (0usize, 0usize, dim, false, w > 1),
+            (w - 1, dim, 0usize, w > 1, false),
         ]
         .iter()
         {
@@ -494,10 +501,11 @@ fn graph_laplacian_grid_into(
                 let right = base.wrapping_add(right_off);
                 let up = row - stride + x * dim;
                 let down = row + stride + x * dim;
+                let deg = 2.0 + has_left as u8 as f32 + has_right as u8 as f32;
                 unsafe {
                     for c in 0..dim {
                         let center = *p.add(base + c);
-                        let mut acc = 3.0 * center;
+                        let mut acc = deg * center;
                         if has_left {
                             acc -= *p.add(left + c);
                         }

@@ -69,6 +69,7 @@ pub mod hodge;
 pub mod htno;
 #[cfg(feature = "heat_kernel_trajectory")]
 pub mod krylov;
+pub mod lattice_signature;
 // Loop-straightness trajectory diagnostics (Issue 922 — LiFT appendix C
 // modelless extraction): weighted path action + Cauchy–Schwarz efficiency η
 // + the floor readout, pure functions over a knot log. Opt-in.
