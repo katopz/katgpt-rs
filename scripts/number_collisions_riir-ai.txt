@@ -25,8 +25,13 @@ max_hand_read = 30
 legacy_ratchet = 65
 
 # All six numbers are above the era boundary (700); both holders verified in
-# riir-ai's full history; all twelve holders closed/removed except 1177's
-# league lane (LIVE) — no live file, no citation rewrite; the pin is the record.
+# riir-ai's full history; all twelve holders closed/removed. The 1177 row
+# (hero_combo x league_agent_arm_proposal_lane) was REMOVED at its resolution
+# 2026-12-08 per the gate's own law (riir-ai close commit 4e255e648, verdict
+# 7209611a; the league lane CLOSED-NEGATIVE + removed at the hygiene fold) —
+# with both holders gone the lifecycle is add→del→add→del, a clean recycle
+# with no simultaneous overlap, so the number leaves the historical-collision
+# set and the pin goes with it. The row's full text: this file's git history.
 # ── riir-ai's OWN six above-boundary historical collisions, pinned 2026-11-12 ─
 # (riir-ai Issue 1205's reconciliation, this commit). All six numbers are
 # above the era boundary, both holders verified in riir-ai's full history by
@@ -38,5 +43,5 @@ collision = .issues 753 qwen38_cudarc_kv_dtype_f32_lever (added 17168e277, f16-K
 collision = .issues 959 feature_gap_dead_code_consumer_sweep (added b4eb6ea23, closed COMPLETE 76bca147c) x heart_icon_text2d_raster_hierarchy_traps (added 13e6eff53, owner call dropped c91733301) — same-day 2026-09-15 dual allocation
 collision = .issues 1035 bonsai_decode_rearm_cell_ambiguous_ambient (added bcd71d741, superseded ->1036, removed 8360b9ee0) x shot_flight_lead_of_int_sigmoid_copy (added 14e94c4f8, landed+closed 3ab803b92) — same-day 2026-10-07 dual allocation
 collision = .issues 1111 fishing_walk_never_repins_dead_belief_ray (added 4bf6c8c59 — the recycled-number slip; repaired by renumber to 1119 at f59c107f8) x split_the_three_7k_line_combat_files (added 8305fa859, closed deb904344) — the sweep floors row's recorded 2026-10-22/24 event
-collision = .issues 1177 hero_combo_breaks_the_brains_grid_walk (added 70cac1845, REFUTED + removed same day 811721871 — "the rig had no executor") x league_agent_arm_proposal_lane (added 9f6812150, LIVE) — same-day 2026-11-05 dual allocation
+# (the 1177 row was removed at its resolution 2026-12-08 — see the comment block above)
 collision = .issues 1227 bout_window_decode_race_stop_identity_red (added 578900649 2026-11-15, resolution record e2cb572b9, removed 3956141b9) x policy_head_gelu_cancellation_class (added 65582e38e 2026-11-16 by the katgpt-rs i1220 census lane — the number was already allocated-and-closed the prior day; fix landed b8f946a31, closed+removed 5ccf8b4db) — cross-day dual allocation, both holders closed+removed, no live file, no citation rewrite — the pin is the record (2026-11-16, zed-6556a077@4090)
