@@ -8,6 +8,7 @@
 > **Cross-ref:** riir-train Issue 682 (the filed recipe arms)
 > **Classification:** Public
 > **PASS-Redirects (synthesis):** Mathur, Pearlmutter, Plis [arXiv:2611.40535 "Closing the Loop with Fixed-Point Self-Attention"] (NeurIPS 2026 — the expanded form of this census's own halting-class entry Change of Thought 2507.13569) — modelless PASS: weight-tied whole-block FP iteration (LoopMode 108/136), damped FP halting (266 + Issue 717 tangential-first), residual/stability calibration (Bench 731), values-fixed retrieval (cp_hopfield) occupy the runtime surface (Plan 276 a RELATED untrained-attractor null — a per-tick belief kernel, not an attention FP loop); deltas are training-recipe rows → riir-train Issue 728.
+> **PASS-Redirects (synthesis):** Rodriguez, Kim, Guo, Du [arXiv:2612.07853 "Unifying Reasoning and Planning through Energy Minimization" (EMS, NeurIPS 2026)] — **Gain** (katgpt-rs Research 704 + riir-train Issue 737): same-group successor to EBR in the EBM lineage — EqM direction-field supervision + shared-corruption contrastive are a THIRD supervision family this lineage's census (388 outcome-BCE / 682 convergence-BCE + CRAM PL/min-PF) did not carry; the inference-time search-on-fixed-landscape class stays occupied per this note's TL;DR map — modelless Pass per 704's Path 0.
 
 ---
 
