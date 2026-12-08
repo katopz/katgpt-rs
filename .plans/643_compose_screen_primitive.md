@@ -14,7 +14,7 @@
 
 The generic modelless kernel behind the refine compose screen: typed interface records (canonical label + dimension vector + carrier kind + bounds), the domain-preservation composition law (`f(D_X) ⊆ D_Y`, `g(D_Y) ⊆ D_Z` ⇒ `(g∘f)(D_X) ⊆ D_Z`), exact-rational JOINT feasibility over linear constraints (Fourier-Motzkin elimination — no Z3, no new dep), and chain-guarantee assembly over any proof-carrying registry (ordered fold of per-node guarantees, assembled without search). Consumers on activation: riir-refine Plan 453 (migrated onto the kernel) + the second consumer that triggered the hoist.
 
-**Activation triggers (either):** (a) a second real consumer of the composition kernel exists (the grams act verification seam landing counts); (b) Plan 453 G2 (recovery-rank bar) is green and the refine-local leg has stabilized across ≥ 2 landings. Before either, this file changes NOTHING in katgpt-rs.
+**Activation triggers (either):** (a) a second real consumer of the composition kernel exists (the grams act verification seam landing counts; so does a `.proofs/` compose-lane — assembled whole-domain Lean guarantees over the chain/dapps/ai proof registries, where certificate assembly is SOUND at full strength, no evidence-honesty downgrade — owner clarification 2026-12-08); (b) Plan 453 G2 (recovery-rank bar) is green and the refine-local leg has stabilized across ≥ 2 landings. Before either, this file changes NOTHING in katgpt-rs.
 
 ## Phase 1 — Records + typed match (spec frozen at filing; implemented only on activation)
 
