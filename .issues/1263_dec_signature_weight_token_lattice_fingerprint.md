@@ -2,7 +2,7 @@
 
 **Status:** open — fusion POC proposal, filed from the owner challenge 2026-12-08 ("where's the novel fusion poc aspect?"); verdict round 1 AGREE recorded in the session log (PASS-Redirects verdict for Research 655/648 `d1d41b4cf`; this issue is the challenge-driven follow-through, not part of that verdict's file set)
 
-**Claimed:** — (unclaimed; pick up via the claim-lease protocol before implementing)
+Unclaimed — pick up via the claim-lease protocol before implementing.
 
 ## Pinned claim
 
