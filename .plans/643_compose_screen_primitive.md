@@ -1,7 +1,7 @@
 # Plan 643: `compose_screen` — Generic Typed-Interface Composition Kernel (HOIST SPEC, DEFERRED)
 
 **Date:** 2026-12-08
-**Research:** [riir-refine/.research/487_FormalGen_Typed_Composition_Screen.md](../riir-refine/.research/487_FormalGen_Typed_Composition_Screen.md) (cross-repo)
+**Research:** [katgpt-rs/.research/705_FormalGen_Typed_Composition_Screen.md](../.research/705_FormalGen_Typed_Composition_Screen.md) (note of record; consumer guide riir-refine 488, consumer plan riir-refine 453)
 **Source paper:** [arXiv:2611.41809](https://arxiv.org/abs/2611.41809) — FormalGen (Marom & Buehler); code Apache-2.0 `lamm-mit/FormalGen` @ `84c9d2a`, method-mined (never copied)
 **Target (on activation):** `katgpt-rs/crates/katgpt-core/src/compose_screen.rs` (new module) — KEYLESS under an existing umbrella feature, never a new key (the feature-cap law, Plan 635 tier-2 posture)
 **Status:** Deferred — hoist on a second consumer or riir-refine Plan 453 G2 green (verdict round 1 REVISE, addressed: a single-consumer hoist would violate the extract-on-second-consumer law; the kernel builds refine-local under Plan 453 T2/T3 first. The number is allocated and kept; this file is the hoist SPEC.)
