@@ -1,0 +1,53 @@
+# Plan 643: `compose_screen` — Generic Typed-Interface Composition Kernel (HOIST SPEC, DEFERRED)
+
+**Date:** 2026-12-08
+**Research:** [riir-refine/.research/487_FormalGen_Typed_Composition_Screen.md](../riir-refine/.research/487_FormalGen_Typed_Composition_Screen.md) (cross-repo)
+**Source paper:** [arXiv:2611.41809](https://arxiv.org/abs/2611.41809) — FormalGen (Marom & Buehler); code Apache-2.0 `lamm-mit/FormalGen` @ `84c9d2a`, method-mined (never copied)
+**Target (on activation):** `katgpt-rs/crates/katgpt-core/src/compose_screen.rs` (new module) — KEYLESS under an existing umbrella feature, never a new key (the feature-cap law, Plan 635 tier-2 posture)
+**Status:** Deferred — hoist on a second consumer or riir-refine Plan 453 G2 green (verdict round 1 REVISE, addressed: a single-consumer hoist would violate the extract-on-second-consumer law; the kernel builds refine-local under Plan 453 T2/T3 first. The number is allocated and kept; this file is the hoist SPEC.)
+
+- [ ] P0 filing committed (this spec + the riir-refine consumer plan 453) — the ONLY task active in the deferred posture
+
+---
+
+## Goal (on activation)
+
+The generic modelless kernel behind the refine compose screen: typed interface records (canonical label + dimension vector + carrier kind + bounds), the domain-preservation composition law (`f(D_X) ⊆ D_Y`, `g(D_Y) ⊆ D_Z` ⇒ `(g∘f)(D_X) ⊆ D_Z`), exact-rational JOINT feasibility over linear constraints (Fourier-Motzkin elimination — no Z3, no new dep), and chain-guarantee assembly over any proof-carrying registry (ordered fold of per-node guarantees, assembled without search). Consumers on activation: riir-refine Plan 453 (migrated onto the kernel) + the second consumer that triggered the hoist.
+
+**Activation triggers (either):** (a) a second real consumer of the composition kernel exists (the grams act verification seam landing counts); (b) Plan 453 G2 (recovery-rank bar) is green and the refine-local leg has stabilized across ≥ 2 landings. Before either, this file changes NOTHING in katgpt-rs.
+
+## Phase 1 — Records + typed match (spec frozen at filing; implemented only on activation)
+
+### Tasks
+
+- [ ] **T1.1** `InterfaceRecord` (zero-alloc-friendly, `Copy`-where-possible, fixed-capacity `[T; N]` per the bounded-domain law): canonical quantity label id, SI-style dimension powers `[i8; 8]`, carrier kind (`#[repr(u8)]`: Scalar/History/Event), optional bounds pair.
+- [ ] **T1.2** `MorphismRecord<S, T>`: src/dst interface sets + proof-handle slot (monotonic, the GraftSlot shape); `compose` refuses domain mismatch typed (the abstain law — refusal is an answer).
+- [ ] **T1.3** `typed_match(a, b)` — canonical label + dimension-vector equality + carrier equality; returns the typed wire set, never a boolean collapse of the wire detail.
+
+## Phase 2 — Joint feasibility (exact rational, no dep)
+
+### Tasks
+
+- [ ] **T2.1** Affine constraint extraction over `i128`/rational pairs; fixed-parameter propagation to fixpoint (single-unknown Eq solve — the `connection_screen.py` `fixed_by_owner` loop).
+- [ ] **T2.2** Fourier-Motzkin elimination over the joint linear system with an EXPLICIT BUDGET (const `MAX_VARS`, `MAX_ROWS` — FM can square the constraint set per elimination step, so an unbounded run is doubly-exponential in the worst case and both a correctness and a cost hazard); verdict typed FOUR-WAY: `Feasible{witness}` / `Infeasible{conflict}` / `UndecidableNonlinear{omitted}` / `UndecidableBudget{vars, rows}` — the omitted list and the budget refusal are part of the verdict, never dropped or truncated silently (honest-omission law + the G3 cost bar's precondition).
+- [ ] **T2.3** Property tests: composition soundness of the FEASIBILITY leg (the assembled joint-feasibility verdict never claims feasible where the end-to-end constraint set is infeasible — a planted violating chain MUST be caught); `d∘d`-style algebraic pins in the katgpt-dec test tradition (tie pairs: (f∘g)∘h = f∘(g∘h) on guarantees). ⛔ No soundness claim is made for any CONSUMER-side fixture-evidence leg — that stays measured-evidence at the consumer (Plan 453 G4); the kernel proves only the interface + feasibility algebra.
+
+## Phase 3 — Chain assembly
+
+### Tasks
+
+- [ ] **T3.1** `assemble_chain(guarantees)` — ordered fold of per-node domain guarantees with composition-order pinning (Issue-940 determinism law: fixed order, first-index ties); zero-alloc fold into a caller buffer.
+- [ ] **T3.2** Golden fixture: a small registry (8 nodes) with per-node guarantees; enumerate all 2-4-node chains, assemble, assert count + verdict stability (the paper's 8-node registry reproduction, our own numbers).
+
+## GOAT gates (on activation)
+
+| Gate | Bar | Falsifier |
+|---|---|---|
+| G1 correctness | soundness property battery green on the interface + feasibility legs; planted violating chain caught; golden fixture stable ×3 | a planted infeasible chain certified feasible = FAIL (the module is WRONG, demote) |
+| G2 value | measured at the CONSUMERS: Plan 453's G2 recovery-rank cell + the second consumer's own cell — no solo micro-bench claim | consumer cell red = the kernel stays opt-in (never promoted) |
+| G3 no-regression | zero new deps (Fourier-Motzkin, no Z3); KEYLESS feature membership (no new feature key — the feature-cap law); feature-off compile byte-identical; kernel adds no code to default builds (cfg-gated) | any default-build surface change or a new key = fix before landing |
+| G4 alloc | decision path zero-alloc after caller-provided scratch (the G4 discipline), WITH the budget refusal reachable inside the cost bar | allocation on the match/fold path, or the budget cap unreachable in practice = FAIL |
+
+## Non-goals
+
+- No semantics beyond the kernel (signatures, posture resolution, region logic are the consumer's); no Lean output (the guarantees are OUR fixture/property evidence, not Lean files); no serving-path use; no activation before the triggers fire.
