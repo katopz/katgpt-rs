@@ -169,7 +169,18 @@ legacy_ratchet = 9
 # history-only; the 367 live holder carries the provenance in TASKS.md), quest-progress
 # kept 364 as the sole LIVE holder on disk. 364 not reusable below the era boundary.
 # Ratchet at measured.
-legacy_ratchet = 10
+# ── pair 12 (2026-12-08, found by numbering_gate on the sprint!344 continuation lane
+# zed-e0d884b4@m3 — the 11th MEASURED row; the 364 pair above is rename-collapsed and
+# not counted by the gate): .issues/389 — 389_a_connected_window_still_asks_for_a_steps_items
+# (allocated a64e6a70 by the sprint!389 lane) × 389_sprint374_phase_3_contract
+# (allocated 6900c49c — the SAME lane rewriting the ticket in place under a new stem:
+# a delete+create the rename walk cannot follow, so the number reads as held by two
+# documents across history). Both sides REMOVED (7c6f18ea, the 12-07/08 close-out
+# sweep) — the sprint!389 → sprint#374 phase-3 correction's sole record is git history
+# + the plan 374 ledger. Nothing live to renumber; 389 not reusable below the era
+# boundary. Re-pinned UP to the measured 11 by the lane that tripped the wall (the
+# rewrite commit skipped its own re-pin).
+legacy_ratchet = 11
 
 # 2026-12-08 re-pin DOWN 11 -> 10 (zed-e33a888d@amo, at the sprint!346 close gate run):
 # settled tips measure exactly 10 historical collisions again - the 364 row pinned at
