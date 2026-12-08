@@ -16,6 +16,15 @@ gated by a liveness check.
    integration branch (and any frozen promote lane). Only ticket-prefixed
    branches (`fix/*`, `feature/*`, `chore/*`, a lane's `sprint*/…`) are
    candidates.
+1b. **Fleet-infrastructure branches, BY NAME** — a branch that is lane
+    INFRASTRUCTURE rather than landed-work residue is never a candidate even
+    though the "merged" predicate matches it. Known members (add the next one
+    here when found): **`sb-develop`** in katopz/katgpt-rs (katgpt-rs issue
+    1262: the i932 guard chain's fetch target, re-ff'd to origin/develop's
+    tip every booking, so it is by-definition fully merged yet is the lane's
+    live wiring — four origin deletions killed four guard attempts before
+    this exclusion landed). The survey's classification step SKIPS these
+    names on both sides: no local prune, no `git push origin --delete`.
 2. **Live lanes** — a branch/worktree stays when ANY of these hold:
    - a claim line with an unexpired lease exists for its sprint/ticket;
    - a file under the worktree was modified TODAY by another agent;
@@ -99,3 +108,15 @@ For a landed (merged) ticket's leftovers:
 A close-out table: deleted (branch/worktree/dir + size), kept (thing + owner
 + reason — live lease, fresh mtime, unmerged), owner-gated (thing + the exact
 unblock command). The df delta lands in the Summary's cleanup line.
+
+## Deleter adjudication (katgpt-rs issue 1262, 2026-12-08)
+
+This box's lane is NOT the sb-develop deleter: this clone's local branch set
+is only `develop` + `main` (no sb-develop ever existed locally to prune), the
+skill carried no name that matches sb-develop before the 1262 exclusion
+landed, and this box has no history of pushing `origin :sb-develop` (no reflog
+entry, no sweep record naming the branch). The amo clone's reflog shows the
+branch was last written by lane bookings (`branch: Reset to origin/develop`),
+never by a delete. If the deletions recur after this exclusion is live on
+every sweep lane, the suspect moves to GitHub-side automation or a non-sweep
+lane's explicit push (issue 1262 carries the alternatives).
