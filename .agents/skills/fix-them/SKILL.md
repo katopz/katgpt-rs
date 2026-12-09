@@ -87,8 +87,15 @@ stays adjudicable.
   sharing boundary is the DISJOINT WRITE SET, not the tree); a lane that spawns a
   worktree per issue has misread the design. Concurrent batches in the same repo
   each get their OWN worktree AND their own target dir (the shared-target hazard);
-  a SEQUENTIAL next batch in the same repo may CoW-clone the previous batch's warm
-  target (`cp -cR`) instead of cold-building. riir-* repos in the batch take NO
+  a SEQUENTIAL next batch in the same repo may CoW-clone a warm target (`cp -cR`)
+  instead of cold-building — from the MAIN clone's `target/` (the same source the
+  seal-land engine clones from; a predecessor's target only before its teardown),
+  ONLY between lanes of the same kache arming (armed/unarmed never mix), and never
+  into an engine-warmed gate mirror. INSIDE one batch the shared worktree means a
+  shared target dir: subagents' cargo runs serialize on the build lock and
+  different feature sets invalidate each other's fingerprints — expected and
+  correct (same source tree, so the want-A-got-B class does not apply); the
+  batch's single gate run is still the verdict, never a reason to split worktrees. riir-* repos in the batch take NO
   branch — commit straight on `develop`, message carries `fix(i353-358): ...` so the
   numbers stay greppable there too.
 - Paired landings (seal-std + its consumers) → the `git-workflow` paired road: one
