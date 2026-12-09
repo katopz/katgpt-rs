@@ -1,0 +1,188 @@
+---
+name: fix-them
+description: Batch-fix seal-sprints issues end to end. Scan .issues for unclaimed or dead-holder claims, steal stale claims with proof + inform the holder, group 2-3 same-effect issues into one batch branch (fix/NNN-NNN-NNN-slug), solve via subagents, and land through ONE gate run per batch with the rebase-until-landed loop. Use when the owner says fix-them, batch-fix, fix the issues, or asks to continue a batch from BATCH.md.
+---
+
+# fix-them — the seal-sprints batch-fix lane
+
+One pass over `seal-sprints/.issues` that turns the open-issue pile into 2–3-issue
+batches landed through ONE gate run each. Built for the owner's pain: a gate costs an
+hour+, so issues that can share a branch share a gate. The map lives in
+`seal-sprints/BATCH.md` — the one-stop surface for restarts and auto_prompt successors
+(the overflow handoff's Summary (4) carries `BATCH.md: <batch>`).
+
+## Entry points
+
+- `fix-them` / `batch fix` / "fix the issues" → a fresh cycle (steps 0 → 8).
+- "continue the batch", a restart, or an overflow handoff whose Summary (4) names
+  `BATCH.md: <batch>` → RESUME: fetch, read that batch row in `seal-sprints/BATCH.md`,
+  re-run the scan to refresh leases, continue at the row's state. Rows are
+  self-sufficient (paths + commands) — never "see above".
+
+## 0. Sync
+
+`git fetch origin` in the seal-sprints clone FIRST, then in every repo the last
+BATCH.md row or this scan touches. The lease check never fetches itself — a stale
+fetch reads as a clean scan.
+
+## 1. Scan (from the seal-sprints clone; any box, the sibling layout)
+
+```sh
+git fetch origin
+python3 ../katgpt-rs/scripts/claim_lease_check.py
+grep -H -E '^\*\*(Status|Claimed|Lease closed)' .issues/*.md
+```
+
+Partition every file: UNCLAIMED / LIVE / EXPIRED / CLOSED-unreshaped / MALFORMED /
+EMBEDDED. Fix MALFORMED + EMBEDDED claim lines FIRST (`--lint <file>` prints the
+reshape) — a blind claim file poisons the lease check for every lane. Emptiness
+claims come from THIS scan, never from memory (terminal-scope law); box-scoped
+counts say "from this box" and list every open unit found with a route.
+
+## 2. Liveness + steal
+
+A LIVE claim is not ownership until the holder proves alive. Probe before touching:
+
+- Same rig: the holder's session present in `list_threads` (idle/generating = alive).
+- Cross-rig: `agent-mail rig status <rig>` agent list; an inbox with undelivered
+  backlog / no wake armed is dark.
+- Repo activity: `git --no-pager log --grep "Session: <holder>" --since="24 hours"`
+  in the batch repo; worktree/target mtimes; the holder's jobs in the rig queue.
+
+Steal bar (evidence-first — the sprint!024 succession precedent):
+
+- **EXPIRED** lease → claimable directly (a re-read, not a ceremony); still note the
+  takeover in the Status line.
+- **LIVE but dead** (holder absent from rig status AND no 24 h repo activity, or a
+  dead inbox + no rig jobs) → steal:
+  1. Append `**Lease closed:** <old-holder>, <epoch>, was expires <ISO> — <one-line
+     evidence>` (absent-from-rig + activity dates; an owner word is the strongest
+     signal and goes in the row).
+  2. Replace the `**Claimed:**` line with our own lease — its OWN line,
+     `<session>, <epoch>, expires <ISO+48h>`, NOTHING after the expiry token; update
+     the Status line.
+  3. Mail the old holder: `agent-mail send <old>@<rig> "took sprint!NNN — evidence:
+     ...; shout if you were mid-flight"` — record delivery; undelivered is said in
+     the row.
+  4. `python3 ../katgpt-rs/scripts/claim_lease_check.py --lint <file>`, then
+     commit+push BEFORE implementing (the push is the arbiter).
+- **LIVE and plausibly active** → NEVER steal. Coordinate by mail or batch around
+  the holder.
+
+## 3. Group into batches (2–3)
+
+Cluster by (a) primary repo, (b) effect area (title + the `**Repos:**` line), (c)
+shared gate cost. Size 2–3 — enough to amortize the gate, small enough that one red
+stays adjudicable.
+
+- **SKIP, never batch**: owner-lane / owner-gated rows (Status names golfktp /
+  owner / routed-to-owner / GATED-by-owner-ruling), standing sweep checklists (e.g.
+  sprint!344), big solo lanes that need their own rig cells (e.g. sprint!024,
+  sprint!414), `.issues/GOLF.md`.
+- One batch = one slug, ascending numbers: branch `fix/353-358-browser-interaction`.
+  Every seal-* repo the batch touches gets the SAME branch in its own worktree
+  (`git worktree add ../<slug>-<repo> -b fix/<batch> develop` — worktrees beside the
+  clones so `../<sibling>` path deps resolve). riir-* repos in the batch take NO
+  branch — commit straight on `develop`, message carries `fix(i353-358): ...` so the
+  numbers stay greppable there too.
+- Paired landings (seal-std + its consumers) → the `git-workflow` paired road: one
+  branch name in every touched repo, gate the consumer halves against it, land
+  back-to-back.
+
+## 4. BATCH.md is the map (CRUD at every state change)
+
+`seal-sprints/BATCH.md` — create it if missing; update + commit at: batch proposal,
+claim, worktree/target-dir creation, gate start/end, rebase, landing, teardown. One
+row per batch: issues + lease state, branch names, worktree paths, CARGO_TARGET_DIR,
+gate posture, state (`PROPOSED → CLAIMED → IN-FLIGHT → GATED → LANDED / EJECTED /
+ABANDONED`), one-line resume note. auto_prompt successors read the row named in
+Summary (4) — keep every row self-sufficient.
+
+## 5. Claim + solve via subagents
+
+- Claim EVERY batch issue first: own `**Claimed:**` line + Status update, `--lint`
+  the file, commit+push (one commit covering the batch is fine; the push is the
+  arbiter).
+- One `spawn_agent` per issue. The subagent sees none of this context — its message
+  carries: the issue path (it reads it), the worktree path + branch, the repo's
+  AGENTS.md pointers (boundary, lint law, test gates), constraints (no develop
+  commits, no sibling moves, mechanical lints via `cargo refine`, fix the root
+  cause), and the expected output (files touched, why, repro/test notes). Parallel
+  subagents REQUIRE disjoint write sets; same-crate overlaps serialize.
+- The lane (you) integrates: review every diff, run the cheap pre-flight — scoped
+  `cargo clippy` on touched crates + each issue's own repro/unit test — BEFORE the
+  hour gate. Mechanical clippy findings → `cargo refine fix` (bare = dry run;
+  `--verify-args "--features <set>"` for gated code).
+
+## 6. ONE gate per batch
+
+The batching IS the gate amortization — never a full guard per issue.
+
+- Posture: seal-* repos → `scripts/gate.sh` from the branch worktree (the MERGE
+  TIER — scope measures affected crates; measured ~3.6 min warm vs 34 min full).
+  The sheriff owns develop's full gate post-landing; a red the branch did not cause
+  is adjudicated against develop's known-red signatures, never fixed by the branch.
+- Box: `agent-mail rig status` first — never a gate on a BUSY/battery box.
+  seal-remake takes its build slot (`scripts/box_slot.py`); long cells go to a rig
+  (`agent-mail rig run --est ...`). Isolate `CARGO_TARGET_DIR=/tmp/<batch>` (disk
+  <1 GB → the SDXC twin); warm lane trees via CoW clone (`cp -cR`).
+- Red in-batch: fix, re-run the same gate. Eject an issue to its own batch ONLY
+  when it is the sole cause of a red class — record the eject in BATCH.md
+  (EJECTED). No preemptive splitting.
+- Rebase-until-landed: before gating, fetch — if develop moved past the branch
+  point, rebase non-interactively onto the new tip and re-run ONLY the
+  moved-overlap scope; at landing `land.sh` re-runs the overlap itself. Loop until
+  landed; more than 3 cycles → mail the colliding lane and sleep between attempts
+  (never hot-loop).
+
+## 7. Land + close + teardown
+
+- seal-*: `scripts/land.sh` on the green receipt (landing lock, lease-push,
+  overlap rerun, mirror/worktree cleanup). Hooks never bypassed (`--no-verify`
+  banned; `SEAL_ALLOW_DEVELOP_COMMIT=1` only for an owner-named develop fix).
+- riir-*: already on develop.
+- Close each issue IN THE SAME ACT: tick the tasks, note + ref the landing hash in
+  the doc, fold `**Claimed:**` into `**Lease closed:** ... discharged <hash>`, then
+  REMOVE the issue file, record the removal in seal-sprints `HISTORY.md`, and
+  update `TASKS.md`. Update BATCH.md rows to LANDED with hashes.
+- Teardown: worktrees + their `target/` + `/tmp/<batch>` + mirrors; verify with
+  `df -h /` (the delta must cover the deleted `du`). Subagent leftovers ride the
+  same act.
+
+## 8. Verdict discipline
+
+Design calls mid-fix → `request_verdict` (record the verdict in the issue/plan).
+Perf claims → `cargo refine` first, GOAT-gated flag, `bench_preflight.sh`
+PROVENANCE. A bad result → a Claude verdict before assuming a bug. New dep/crate/
+module → the repo's `BOUNDARY.md` + the boundary-guard skill first.
+
+## Standing speed checklist (pro-grade fast tests that still yield quality)
+
+1. **Merge tier, not the full guard** — scope-derived affected crates only; the
+   sheriff covers develop wide.
+2. **One gate per batch** — eject-on-red, never preemptive splits.
+3. **Narrowed layers while iterating** — `ci_feature_guard.sh --layers/--since` for
+   a few layers; the full scope once, at the end.
+4. **Parallel lane drivers on a quiet box** — `guard_parallel.sh` /
+   `test_gate_parallel.sh` where the repo ships one; serial when loaded.
+5. **Warm caches** — CoW-clone a warm `target/debug` into the worktree;
+   `CARGO_TARGET_DIR` per batch; kache on job lanes (`RUSTC_WRAPPER=kache` +
+   per-lane `KACHE_CACHE_DIR`/`KACHE_RUNTIME_DIR`; gates stay `KACHE_DISABLED=1`).
+6. **box_slot build queue** — two slots per box, shared with sibling gates; wait
+   instead of racing.
+7. **Cheap pre-flight** — scoped clippy + the per-issue repro before the hour gate;
+   fail in minutes, not hours.
+8. **Count floors over wall-clock bars** — load-invariant verdicts are lane-safe;
+   timing rows run alone, exclusive, after `bench_preflight.sh`.
+9. **Doc-only merges skip cargo** — the owner carve-out; batch the doc-only
+   closures separately (minutes, not hours).
+10. **Long cells to rigs** — `agent-mail rig run --est` with durable state +
+    `--resume`; never a >20 min run that cannot resume.
+
+## Stop rules
+
+- BUSY box → route the gate to a rig; never gate or bench on a contender.
+- No steal without dead-proof; no owner-lane touches; no riir-* feature branches;
+  never `mv`/`rm` sibling repos; never trust a summary alone — re-scan.
+- End with the fleet Summary format; section (4) carries `BATCH.md: <batch>` so any
+  overflow successor resumes from the map.
