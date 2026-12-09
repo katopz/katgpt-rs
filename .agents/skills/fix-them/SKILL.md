@@ -82,7 +82,13 @@ stays adjudicable.
 - One batch = one slug, ascending numbers: branch `fix/353-358-browser-interaction`.
   Every seal-* repo the batch touches gets the SAME branch in its own worktree
   (`git worktree add ../<slug>-<repo> -b fix/<batch> develop` — worktrees beside the
-  clones so `../<sibling>` path deps resolve). riir-* repos in the batch take NO
+  clones so `../<sibling>` path deps resolve). **The worktree is shared, never
+  per-issue**: all 2–3 issues and every subagent work inside the ONE worktree (the
+  sharing boundary is the DISJOINT WRITE SET, not the tree); a lane that spawns a
+  worktree per issue has misread the design. Concurrent batches in the same repo
+  each get their OWN worktree AND their own target dir (the shared-target hazard);
+  a SEQUENTIAL next batch in the same repo may CoW-clone the previous batch's warm
+  target (`cp -cR`) instead of cold-building. riir-* repos in the batch take NO
   branch — commit straight on `develop`, message carries `fix(i353-358): ...` so the
   numbers stay greppable there too.
 - Paired landings (seal-std + its consumers) → the `git-workflow` paired road: one
