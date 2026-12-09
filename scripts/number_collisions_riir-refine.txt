@@ -24,3 +24,20 @@
 # growth-red is the only witness: the tracked-duplicate check is blind
 # (both 245 holders are removed).
 legacy_ratchet = 10
+#
+# Re-pinned UP 10 -> 11 at the 453 Phase-1 landing (riir-refine, 2026-12-10):
+# the eleventh is .issues/232 — 232_t3_holdout_epistemology_extraction
+# (51e65ad7, 11-13, the LIVE issue — T1-T5 landed, HISTORY 1599-1764) x
+# 232_t3_holdout_epistemology_extract (deb6abb9, 12-09, a same-number
+# route-note FILED ON TOP of the live issue without a fetch; removed
+# d62ce0478 the same day, content folded as a dated row, zero lost — the
+# file's own commit message names the class). The rename collapse cannot
+# take it: same number, same commit author, but the two stems were ADDED
+# 26 days apart (the extract add postdates the extraction add), so
+# is_rename's old-predates-new guard refuses the pair — correctly, since it
+# was never a rename, it was a blind re-file of a live number. The gate
+# has redded `legacy collisions 11 > ratchet 10` since the 232 pair landed
+# (the fix commit's own message says so); this re-pin is the discipline's
+# growth-red remedy, not this lane's allocation (the batch landed zero
+# numbered docs).
+legacy_ratchet = 11
