@@ -134,6 +134,10 @@ The batching IS the gate amortization — never a full guard per issue.
   moved-overlap scope; at landing `land.sh` re-runs the overlap itself. Loop until
   landed; more than 3 cycles → mail the colliding lane and sleep between attempts
   (never hot-loop).
+- Mixed batches (a seal-* branch + riir-* develop commits): the riir-* commit lands
+  ONLY after the seal-* branch's gate is green — or is written safe-standalone. The
+  consumer half gates against the LOCAL uncommitted riir-* change through the
+  sibling path deps — never a half-fix sitting on develop under a red branch.
 
 ## 7. Land + close + teardown
 
