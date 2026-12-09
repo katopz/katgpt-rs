@@ -154,10 +154,20 @@ plan/issue is terminal ∧ no mtime within 48 h ∧ no rig job references the
 path. Never mid-campaign.
 
 Dispositions of record (bmo census 2026-12-09, this procedure's founding
-case): `w9a165` (~1.8G, standalone git-DIR repo, all tips unmerged) → KEEP,
-A-procedure at the 7-day mark; `seal-online-remaster` bmo clone (737M vs the
+case): `w9a165` (~1.8G at /Users/katopz/w9a165, NOT a standalone repo — a
+Nov-3 fleet BOOKING MIRROR: ~29 sibling repos laid out for ../sibling path
+deps, .tree-ok marker, untouched since Nov 13 dir-mtime / ≥ Dec-2 file-mtime;
+its seal-online-remaster member is a linked worktree at 4e86f6b, an
+ANCESTOR of the shared HEAD — the census's "all tips unmerged" read was
+WRONG) → KEEP pending the mirror-class check: sweep every member's tip; if
+ALL are origin-reachable/merged, tear down as the standard landed-booking
+mirror (no bundle owed — origin carries the work), then and only then the
+B rm below becomes safe; `seal-online-remaster` bmo clone (737M vs the
 m3 archive 815M) → B-procedure PASSED (same HEAD `c26e2bac`, both trees
 clean, both stashes empty, five divergent tips all ancestry-merged into that
-HEAD, non-shallow both sides) → the bmo copy is deletable at the next quiet
-window, the rm must not ride a benchmark-in-flight box; `sr1095_v653_campaign`
+HEAD, non-shallow, gitignored set EMPTY count 0) — but the rm waits until
+w9a165 resolves: the mirror holds a linked worktree of this repo, and
+deleting the parent first would break it (worktree list verified
+2026-12-09: the mirror member + wt-repin's member, the latter already in
+the standing batch); `sr1095_v653_campaign`
 (16G) → C-procedure, waits on the v653 lane going terminal.
