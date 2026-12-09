@@ -1,6 +1,7 @@
 ---
 name: fix-them
-description: Batch-fix seal-sprints issues end to end. Scan .issues for unclaimed or dead-holder claims, steal stale claims with proof + inform the holder, group 2-3 same-effect issues into one batch branch (fix/NNN-NNN-NNN-slug), solve via subagents, and land through ONE gate run per batch with the rebase-until-landed loop. Use when the owner says fix-them, batch-fix, fix the issues, or asks to continue a batch from BATCH.md.
+description: Batch-fix seal-sprints issues end to end. Scan .issues for unclaimed or dead-holder claims, steal stale claims with proof + inform the holder, group 2-3 same-effect issues into one batch branch (fix/NNN-NNN-NNN-slug), solve via subagents, and land through ONE gate run per batch with the rebase-until-landed loop. Speed arms consume the build-tricks skill's
+record-carrying rows. Use when the owner says fix-them, batch-fix, fix the issues, or asks to continue a batch from BATCH.md.
 ---
 
 # fix-them — the seal-sprints batch-fix lane
@@ -122,10 +123,19 @@ The batching IS the gate amortization — never a full guard per issue.
   TIER — scope measures affected crates; measured ~3.6 min warm vs 34 min full).
   The sheriff owns develop's full gate post-landing; a red the branch did not cause
   is adjudicated against develop's known-red signatures, never fixed by the branch.
-- Box: `agent-mail rig status` first — never a gate on a BUSY/battery box.
-  seal-remake takes its build slot (`scripts/box_slot.py`); long cells go to a rig
-  (`agent-mail rig run --est ...`). Isolate `CARGO_TARGET_DIR=/tmp/<batch>` (disk
-  <1 GB → the SDXC twin); warm lane trees via CoW clone (`cp -cR`).
+- Box: `agent-mail rig status` first — never a gate on a BUSY/battery box. The
+  box-slot law is fleet-wide (build-tricks): two slots per box, EVERY cargo
+  invocation a lane makes goes through one (`scripts/box_slot.py` where the repo
+  ships it), a third concurrent cargo lane is banned — wait, never race. Long
+  cells go to a rig (`agent-mail rig run --est ...`).
+- Gate env — build-tricks' gate arm, records there: `KACHE_DISABLED=1` (the exact
+  literal), `CARGO_INCREMENTAL=0` (the free ~3× CPU cut), `CARGO_BUILD_JOBS =
+  cores ÷ 2`, `--locked` (or restore a rewritten Cargo.lock before reading the
+  verdict). Isolate `CARGO_TARGET_DIR=/tmp/<batch>` (disk <1 GB → the SDXC twin) —
+  a shared target dir defeats even a worktree split (the want-A-got-B class).
+  Hand-CoW warm (`cp -cR` of a warm `target/debug`) arms ONLY on the batch's OWN
+  worktree or scratch tree — never hand-warm a seal-land gate mirror; the
+  seal-land engine CoW-warms its mirrors itself at gate time.
 - Red in-batch: fix, re-run the same gate. Eject an issue to its own batch ONLY
   when it is the sole cause of a red class — record the eject in BATCH.md
   (EJECTED). No preemptive splitting.
@@ -162,6 +172,12 @@ module → the repo's `BOUNDARY.md` + the boundary-guard skill first.
 
 ## Standing speed checklist (pro-grade fast tests that still yield quality)
 
+**The arms are `build-tricks`' rows, not re-derived here** — that skill is the
+fleet's apply-now speed book, every row carrying its record; fix-them keeps only
+the batch-specific rows below and obeys the same law: a trick arms only where its
+record allows, and a measured negative (sccache, blaze, the cargo fork,
+kache-on-gates) is never re-tried without new evidence.
+
 1. **Merge tier, not the full guard** — scope-derived affected crates only; the
    sheriff covers develop wide.
 2. **One gate per batch** — eject-on-red, never preemptive splits.
@@ -169,15 +185,19 @@ module → the repo's `BOUNDARY.md` + the boundary-guard skill first.
    a few layers; the full scope once, at the end.
 4. **Parallel lane drivers on a quiet box** — `guard_parallel.sh` /
    `test_gate_parallel.sh` where the repo ships one; serial when loaded.
-5. **Warm caches** — CoW-clone a warm `target/debug` into the worktree;
-   `CARGO_TARGET_DIR` per batch; kache on job lanes (`RUSTC_WRAPPER=kache` +
-   per-lane `KACHE_CACHE_DIR`/`KACHE_RUNTIME_DIR`; gates stay `KACHE_DISABLED=1`).
+5. **Caches + isolation, per build-tricks' arms** — `CARGO_TARGET_DIR=/tmp/<batch>`
+   (a shared target dir defeats even a worktree split); kache on job lanes
+   (`RUSTC_WRAPPER=kache` + per-lane `KACHE_CACHE_DIR`/`KACHE_RUNTIME_DIR`, never
+   blanket `kache init`; armed and unarmed lanes never share a target dir); gates
+   stay `KACHE_DISABLED=1` + `CARGO_INCREMENTAL=0`; hand-CoW warm (`cp -cR`) only
+   on the batch's OWN worktree — the seal-land engine warms its own mirrors.
 6. **box_slot build queue** — two slots per box, shared with sibling gates; wait
    instead of racing.
 7. **Cheap pre-flight** — scoped clippy + the per-issue repro before the hour gate;
    fail in minutes, not hours.
 8. **Count floors over wall-clock bars** — load-invariant verdicts are lane-safe;
-   timing rows run alone, exclusive, after `bench_preflight.sh`.
+   timing rows run alone, exclusive, after `bench_preflight.sh`; never quote a
+   build-time or perf number without build-hygiene's preflight bar.
 9. **Doc-only merges skip cargo** — the owner carve-out; batch the doc-only
    closures separately (minutes, not hours).
 10. **Long cells to rigs** — `agent-mail rig run --est` with durable state +
