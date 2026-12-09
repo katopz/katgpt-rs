@@ -120,3 +120,41 @@ branch was last written by lane bookings (`branch: Reset to origin/develop`),
 never by a delete. If the deletions recur after this exclusion is live on
 every sweep lane, the suspect moves to GitHub-side automation or a non-sweep
 lane's explicit push (issue 1262 carries the alternatives).
+
+## Gray-item deletion procedure (verdict ceaf23ef-1e0c, 2026-12-09)
+
+A census item that is neither regenerable-safe nor law-refused (unmerged tips,
+unknown owner, lineage duplicate) is decided by a Claude verdict, never parked
+as owner-gated — the gating law reserves the owner for a credential/secret
+touch only. The verdict folded three procedures into this sweep:
+
+- **Unmerged-tip tree** — delete only when ALL hold: mtime inactivity ≥ 7
+days ∧ no live claim (the fleet lease check) ∧ no running/queued rig job
+references the path. BEFORE the rm: `git worktree list` from the parent (a
+linked worktree tears down via `git worktree remove` + prune, never a bare
+rm); then `git bundle create <durable-dir>/<name>-<date>.bundle --all` +
+`git bundle verify`, and record the bundle path + `git for-each-ref` in the
+census — an unmerged bundle is KB–MB, not the tree size, so the work is
+recoverable if a holder appears later.
+- **Lineage duplicate** (two copies of a retired repo) — DELETE the lesser
+copy only when ALL hold: same HEAD commit; `git status --porcelain` empty on
+BOTH; `git stash list` empty and no `refs/stash` on BOTH; and every divergent
+ref tip on either side ancestry-verified (`merge-base --is-ancestor` against
+the shared HEAD) — that makes the divergence ref-bookkeeping drift with zero
+unique commits, which is safe; an UNEXPLAINED divergence = KEEP and record
+the delta. Both sides non-shallow (or spot-resolve the other side's extra
+tip). The size delta between copies is not itself a blocker when the checks
+pass (ignored/build content explains it; untracked is already covered by the
+porcelain check).
+- **Another lane's staging** — delete only when ALL three hold: the owning
+plan/issue is terminal ∧ no mtime within 48 h ∧ no rig job references the
+path. Never mid-campaign.
+
+Dispositions of record (bmo census 2026-12-09, this procedure's founding
+case): `w9a165` (~1.8G, standalone git-DIR repo, all tips unmerged) → KEEP,
+A-procedure at the 7-day mark; `seal-online-remaster` bmo clone (737M vs the
+m3 archive 815M) → B-procedure PASSED (same HEAD `c26e2bac`, both trees
+clean, both stashes empty, five divergent tips all ancestry-merged into that
+HEAD, non-shallow both sides) → the bmo copy is deletable at the next quiet
+window, the rm must not ride a benchmark-in-flight box; `sr1095_v653_campaign`
+(16G) → C-procedure, waits on the v653 lane going terminal.
