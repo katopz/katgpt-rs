@@ -12,3 +12,16 @@
 # each renumbered pair to one document, leaving 11 historical rows. Ratchet at
 # MEASURED; a NEW legacy re-spend reds.
 legacy_ratchet = 11
+#
+# 11 -> 12 2026-12-09 (zed-f7212a08@amo, incident-routing session): .issues/105
+# held by TWO distinct removed documents — the 2026-12-07 THREE-WAY highwater
+# race (three boxes read .issues/.highwater=104 the same day): zed-69d447a7@m3
+# tool_loop_guard (cc86cdf525, 105), zed-cb50914d@m3 steering-injection +
+# auto-prompt-toggle (6b1fa43b2a, 105); the same-day renumber 25d9f04137
+# adjudicated steering-vs-toggle (steering kept 105, toggle -> 106) but MISSED
+# the third claimant, leaving 105 double-held by steering
+# (105_queued_mail_to_busy_thread..., later re-spelled to 104) and
+# tool_loop_guard (closed e9cf1385b5). Both holders removed; citation weight
+# not owed — the renumber already adjudicated, no live ambiguity remains.
+# Ratchet re-pinned at MEASURED 12; a further legacy re-spend reds again.
+legacy_ratchet = 12
