@@ -214,3 +214,51 @@ riir-esp32 riir-game-sdk riir-instinct riir-kat riir-llm
 riir-mmorpg-examples riir-neuron-db riir-refab riir-refine riir-reflex
 riir-reflexer riir-rethink riir-shader riir-train riir-viewbridge
 seal-game-editor seal-online-remaster seal-remake seal-render seal-std.
+
+## Standing batch payload (recovered 2026-12-10, exec lane)
+
+The 14-path batch payload lived only in the wake-text chain (recovered this
+date from the delivered wake mail `01a25c61` after the chain's earlier arms
+were consumed) — payloads ride the SKILL, not the mail. The exec lane's
+conversion: instead of wake-armed manual window checks, the batch + follow-up
+submit as QUEUED EXCLUSIVE jobs (`rig run bmo --exclusive --pin --notify … --
+sh -c '<payload>'`, single-quoted so `$(date)` expands on bmo) — an exclusive
+job starts only on a quiet-empty rig, which IS the never-under-a-benchmark
+guard, structurally. Exec record 2026-12-09T22:12Z: batch `01a25cdc-b2161e41`
+(est 10m) + follow-up `01a25cdc-b6fda19a` (est 15m), queued behind the i932
+attempt-46 8h boss exclusive (started ~21:57Z; window ~06:00Z Dec 10).
+
+BATCH payload (14 dirs under /Users/katopz/git/, per-dir today-mtime guard,
+then the 14-parent worktree prune, df BEFORE/AFTER; expected reclaim ~50.5G;
+set -e not used — the per-dir guard decides):
+
+```sh
+df -h /
+for d in i1225-gate s077-t7-cell s102-gate-wt i1236-t0-wt i1241-sweep-wt \
+  i1243-census-wt riir-infer-benchwt riir-infer-i1178wt riir-infer-i1179wt \
+  p607d4 p607repin wt-repin wt-egg-gate prismml-llama.cpp; do
+  if [ ! -d "/Users/katopz/git/$d" ]; then echo "ABSENT $d"; continue; fi
+  hits=$(find "/Users/katopz/git/$d" -type f -newermt "$(date +%Y-%m-%d)" 2>/dev/null | head -3)
+  if [ -n "$hits" ]; then echo "SKIP $d — today-writes:"; echo "$hits"; else
+    du -sh "/Users/katopz/git/$d"; rm -rf "/Users/katopz/git/$d"; echo "REMOVED $d"; fi
+done
+for r in riir-infer seal-remake seal-game-editor katgpt-rs riir-ai riir-auth \
+  riir-chain riir-dapps riir-kat riir-llm riir-neuron-db riir-shader riir-train \
+  seal-online-remaster; do git -C "/Users/katopz/git/$r" worktree prune 2>&1; done
+df -h /
+```
+
+Census verdicts the batch carries (pre-verified, do not re-derive):
+i1225-gate=46G orphan gate-scratch (tip ddbf8eb4 held by
+bridge/chore/drive-sequence-dump, top-level untouched since Nov 16);
+s077-t7-cell=39M merged tip 63bf24698; s102-gate-wt=111M gate scratch,
+content landed via 4b7326f9e, scratch tip ad3bc20c8 unheld; the six
+riir-infer wt=2.5G all tips MERGED 6–34 days old; p607d4+p607repin+wt-repin
+=2.4G all member tips MERGED (repin-era Oct–Nov); wt-egg-gate=empty;
+prismml-llama.cpp=314M re-cloneable research raw clone (distill law).
+KEEP-DO-NOT-TOUCH (never enter the batch): s414-tcp-lane (live), s077-bench
+(Dec 9 mtime), s377-mirror (Dec 8 engine lane), sr1095_v653_campaign (16G —
+C1 trigger: v653 terminal ∧ 48h mtime quiet, earliest Dec 10 evening),
+i019t4p_quarantine (deliberate), vendor, artifacts, .cache/s432-gate (today),
+.cache/s319-t4 (in-flight). A delta smaller than the removed du = something
+missed — find it before ending.
