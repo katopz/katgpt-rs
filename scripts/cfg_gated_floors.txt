@@ -264,5 +264,13 @@ min_ignore_targets	400
 # `nora_phase2_g4_alloc_probe` + `probe_684_topology_hotpath_alloc`. Each is
 # fixable the same way once its own allocator module takes a feature.
 
-max_profile_release_only	0
+# ── 2026-12-09 (the i1263 landing residue): max_profile_release_only 0 -> 1.
+# crates/katgpt-dec/tests/lattice_signature_cross_process.rs (landed in
+# f0c1f2cf9) pins the Issue-1263 lattice signature's cross-process digest
+# stability — a RELEASE-posture measurement: the G3 digest claim it asserts
+# was measured at release, and a debug build would pin a different number
+# for a different binary. Release-only BY DESIGN, reason stated in the
+# file header; the landing missed this pin, the docs gate caught it the
+# same day.
+max_profile_release_only	1
 max_profile_debug_only	0
