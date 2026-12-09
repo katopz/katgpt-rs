@@ -138,7 +138,10 @@ census — an unmerged bundle is KB–MB, not the tree size, so the work is
 recoverable if a holder appears later.
 - **Lineage duplicate** (two copies of a retired repo) — DELETE the lesser
 copy only when ALL hold: same HEAD commit; `git status --porcelain` empty on
-BOTH; `git stash list` empty and no `refs/stash` on BOTH; and every divergent
+BOTH; `git stash list` empty and no `refs/stash` on BOTH; and the gitignored
+set of the copy being deleted carries nothing unique (`git status --porcelain
+--ignored` — an empty listing passes; data/secret-shaped rows mean KEEP those
+paths or byte-verify first; regenerable build output only may pass); and every divergent
 ref tip on either side ancestry-verified (`merge-base --is-ancestor` against
 the shared HEAD) — that makes the divergence ref-bookkeeping drift with zero
 unique commits, which is safe; an UNEXPLAINED divergence = KEEP and record
