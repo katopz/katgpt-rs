@@ -215,6 +215,19 @@ riir-mmorpg-examples riir-neuron-db riir-refab riir-refine riir-reflex
 riir-reflexer riir-rethink riir-shader riir-train riir-viewbridge
 seal-game-editor seal-online-remaster seal-remake seal-render seal-std.
 
+**EXECUTED 2026-12-10 05:16 +0700 (22:16Z), bmo job b6fda19a, exit 0** —
+by the fleet lane that caught the quiet window (payload read from this
+skill; both jobs exclusive-lane, start/done mails to the lane inbox):
+END-STATE VERIFIED live on bmo 22:19Z — mirror dir GONE, B parent GONE,
+bundle on disk 60.9 MB, w9a165 seal-remake registration absent from the
+parent's worktree list. df 900→902 GiB (≈2.1 GiB; du-basis ~2.5G — apfs
+async purge lags, acceptable). TOTAL sweep reclaim tonight ~51 GiB
+(49 GiB batch + ~2 GiB follow-up). LESSON (bundle verify): `git bundle
+verify` needs a REPO cwd — run it from the parent repo (or any repo),
+never from $HOME; the job's verify line errored harmlessly (the bundle
+itself verified fine in-repo: `is okay`, 128 refs, complete history,
+holdout tip b5b16400 carried at `worktrees/seal-remake/HEAD`).
+
 ## Standing batch payload (recovered 2026-12-10, exec lane)
 
 The 14-path batch payload lived only in the wake-text chain (recovered this
