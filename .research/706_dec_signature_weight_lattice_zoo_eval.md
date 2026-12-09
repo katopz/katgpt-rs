@@ -115,3 +115,18 @@ read + a JSON-subset header parser) — katgpt-dec stays zero-dep.
 3. **Trajectory rows** — the zoos save every epoch; a within-trajectory
    signature-stability probe (init vs final) is a free extension on the already-paid
    download if a consumer asks.
+
+> **Delegated verdict (2026-12-09, Claude session `14f6bffa`, round 1 REVISE — owner path):
+> the proposed theta-200M fusion cell (theta-200M encoder embedding vs DEC-only vs fused
+> concat, on these zoos) is NOT filed.** Reasons: (a) no consumer — Plan 487 T1.1's
+> population is linear heads where Theta is inapplicable, league checkpoints are
+> ternary/GGUF = Theta OOD (their curation excluded quantized), Plan 487 Phase 2
+> stopped-premature (N=4 vs bar 40); (b) decisive — these zoos are AT CEILING (the
+> training-free floor already reads 1.000), so any arm incl. a learned embedding also
+> reads 1.000 and three-arm separation is structurally impossible on this corpus; the
+> question only answers at 50k-scale or a below-ceiling corpus; (c) the encoder forward
+> is a day-plus of new code (transformer cVAE, hand-rolled, no candle); (d) compute-law
+> profit axis fails (feeds none of seal-*/rethink/refine/infer); (e) Research 648 §14 +
+> 655 §2.2's "no new filing" stand absent new evidence. **Re-open on ANY of:** (1) a
+> consumer whose population is full-precision unquantized nets; (2) Plan 487 Phase 2
+> reaching N ≥ 40; (3) a corpus where the arms separate (below ceiling).
