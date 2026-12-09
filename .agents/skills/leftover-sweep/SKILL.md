@@ -171,3 +171,46 @@ deleting the parent first would break it (worktree list verified
 2026-12-09: the mirror member + wt-repin's member, the latter already in
 the standing batch); `sr1095_v653_campaign`
 (16G) → C-procedure, waits on the v653 lane going terminal.
+
+Mirror-class check EXECUTED 2026-12-09T19:56Z (this procedure's step, run
+live on bmo under the s319 r8 exclusive — read-only, safe): **w9a165 is a
+WORKTREE MIRROR, not a clone tree — all 27 repo members are LINKED
+WORKTREES of the bmo parents** (`/Users/katopz/git/<repo>/.git/worktrees/<name>`,
+`.git` files, not dirs; `vendor/` is the one NOREPO member, a du -sh 0B
+empty dir of symlink-style stubs: ds4/mlx/mlxfast-bonsai2/mtplx/omlx/
+prismml-llama.cpp/rapid-mlx/splash). Consequences: (a) teardown is
+`git worktree remove` per parent + prune, NEVER a bare rm (the
+unmerged-tip procedure's rule already said this); (b) the stash counts
+seen inside members (riir-ai 4, instinct 1, refine 1, rethink 2,
+seal-remake 9) are the PARENTS' stashes — a worktree teardown never
+touches them; (c) all trees dirty=0, TODAY-WRITES empty, newest file
+Nov-3 (booking creation). Tips: 26/27 remote-reachable (bridge/gh/lan/amo
+remotes) incl. seal-online-remaster member 4e86f6b → amo/develop. ONE
+holdout: `w9a165/seal-remake` detached at `b5b16400` "wip: issue 165"
+(2026-11-03, +0700) — NO local/remote/tag ref carries it, NOT an ancestor
+of parent HEAD 6b785b64, zero parent-reflog hits, and NO other worktree
+contains it — its ONLY GC protection is the mirror worktree's own HEAD.
+An unpushed 35-day WIP commit in a fleet-booking mirror → the unmerged-tip
+procedure's bundle arm: ONE cheap seal-remake bundle (--all, KB–MB) into
+the durable dir BEFORE teardown, then the mirror teardown is clean.
+**READY-TO-EXECUTE follow-up sweep payload (sequenced AFTER the standing
+14-path batch, separate managed job, same or next quiet window):** (1)
+`git -C /Users/katopz/git/seal-remake bundle create
+/Users/katopz/git/bundles/w9a165-seal-remake-b5b16400-20261209.bundle --all`
++ `git bundle verify` (durable dir: mkdir -p /Users/katopz/git/bundles);
+(2) for each of the 27 member parents: `git -C <parent> worktree remove
+/Users/katopz/w9a165/<member> 2>&1 || { rm -rf /Users/katopz/w9a165/<member>;
+git -C <parent> worktree prune; }` (clean trees → remove should succeed);
+(3) rm -rf /Users/katopz/w9a165 (removes the worktree dirs' residue +
+.tree-ok + vendor stubs); (4) `git -C /Users/katopz/git/seal-online-remaster
+worktree prune` (clears the seal-online-remaster1 registration) — THEN
+and only then `rm -rf /Users/katopz/git/seal-online-remaster` (the B rm,
+B2-PASSED 2026-12-09, m3 archive 815M holds the lineage); (5) df -h /
+BEFORE/AFTER + delta (expect ~2.5G: mirror 1.8G + B 0.737G). Guard: the
+follow-up rides the same quiet-window rule as the batch (never under a
+benchmark). Members list for the remove loop (27, from the census):
+katgpt-rs riir-ai riir-auth riir-chain riir-dao riir-dapps riir-deployer
+riir-esp32 riir-game-sdk riir-instinct riir-kat riir-llm
+riir-mmorpg-examples riir-neuron-db riir-refab riir-refine riir-reflex
+riir-reflexer riir-rethink riir-shader riir-train riir-viewbridge
+seal-game-editor seal-online-remaster seal-remake seal-render seal-std.
