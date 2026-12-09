@@ -103,6 +103,7 @@ pub struct FinalStageSaved {
 }
 
 /// Checkpoint data for one token: per-layer inputs + final-stage data.
+#[derive(Clone)]
 pub struct TokenCheckpoint {
     pub token_id: u32,
     pub pos: usize,

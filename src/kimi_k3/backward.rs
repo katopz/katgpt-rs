@@ -113,6 +113,7 @@ pub struct LayerSavedActivations {
 }
 
 /// Model-level saved activations for one token.
+#[derive(Clone)]
 pub struct TokenSavedActivations {
     pub token_id: u32,
     pub layers: Vec<LayerSavedActivations>,
