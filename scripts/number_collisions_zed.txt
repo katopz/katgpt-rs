@@ -24,4 +24,11 @@ legacy_ratchet = 11
 # tool_loop_guard (closed e9cf1385b5). Both holders removed; citation weight
 # not owed — the renumber already adjudicated, no live ambiguity remains.
 # Ratchet re-pinned at MEASURED 12; a further legacy re-spend reds again.
-legacy_ratchet = 12
+legacy_ratchet = 13
+
+# 12 -> 13 2026-12-10 (zed-d775104e@m3, the fleet-sweep housekeeping lane): the 13th
+# legacy pair is .issues/111 — 111_watch_tick_git_children_unbounded (removed
+# d1180fe88d3 12-09) x 111_windows_boss_lane_strangled (removed 160e1fabd7a 12-09),
+# a same-day double-file for two distinct subjects, both closed same day, no live
+# ambiguity (dup 0); the 12-09 re-pin pass counted 12 with this pair already landing —
+# its walk missed it, the finder up-pins at measured.
