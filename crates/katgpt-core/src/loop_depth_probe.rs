@@ -49,8 +49,10 @@
 //! functions over caller slices; fed by `LoopDeepRun::capture_logits`.
 
 /// `ln Σ exp(x_i)` in f64 with max-shift. NaN if any input is non-finite.
+/// `pub(crate)`: the Issue-1266 acceptance census reuses this decode
+/// primitive instead of a second copy (the substrate-first law).
 #[inline]
-fn log_sum_exp(x: &[f32]) -> f64 {
+pub(crate) fn log_sum_exp(x: &[f32]) -> f64 {
     let mut max = f64::NEG_INFINITY;
     for &v in x {
         let v = v as f64;

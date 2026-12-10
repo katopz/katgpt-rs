@@ -1314,6 +1314,9 @@ pub use convergence_cadence::{CadenceConfig, CadenceVerdict, ConvergenceCadence}
 #[cfg(feature = "compute_control")]
 pub mod loop_depth_probe;
 
+#[cfg(feature = "compute_control")]
+pub mod loop_acceptance_census;
+
 pub mod loop_alignment_probe;
 
 #[cfg(feature = "diagnostics")]
