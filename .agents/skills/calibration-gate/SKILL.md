@@ -152,6 +152,12 @@ windows only; they never re-run or re-adjudicate a live lease.
 - riir-infer plan 633 — every gate explicit and honest, negatives quoted beside positives.
 - sprint#029 tasks 6/8 — calibration cell separate from the chaos cell, SKIP-not-pass,
   PROVENANCE beside every bar.
+- riir-reflex derived lane (plan 015 T8, bench 209, 2026-12-10) — the authored-machinery
+  sibling of this loop: pre-registered bars BEFORE the frozen read, per-cell verdict rows
+  with the marginal margin quoted (sst5 LB95 +0.0006 PASS, never a headline), a typed
+  shape refusal recorded as a scope boundary (never a failure), and the disclosed gap
+  (the paraphrase-echo bar) gating the seat to PROVISIONAL. Record:
+  `../riir-reflex/.benchmarks/209_derived_pilot/RESULTS.md`.
 
 ## Instruments
 
