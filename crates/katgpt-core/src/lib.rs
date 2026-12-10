@@ -145,6 +145,14 @@ pub mod ane_m2_numerics;
 #[cfg(feature = "diagnostics")]
 pub mod geometry_targets;
 
+/// Typed-interface composition kernel (Plan 643 — the Plan-453 compose
+/// screen's hoisted substrate, FormalGen distill / Research 705). Rides
+/// the `diagnostics` umbrella KEYLESS (the feature-cap law) — no own
+/// feature key, the whole module gates on the umbrella. Instrument
+/// posture: the rulewright's screen substrate, never a serving forward.
+#[cfg(feature = "diagnostics")]
+pub mod compose_screen;
+
 #[cfg(feature = "decoding")]
 pub mod relaxed_accept;
 
