@@ -124,6 +124,16 @@ Present a markdown table (path, size, bucket, one-line note) sorted by size, the
 
 ## Phase 4 — Execute (SAFE rows autonomously; gated rows only after explicit approval)
 
+0. **Lane-owned shapes go through the guard, never a bare `rm`** (seal-sprints
+   sprint!420): any worktree, mirror, gate dir, `/tmp/<plan>` or overflow
+   target, or `merge-*` scratch is deleted ONLY via
+   `python3 ../leftover-sweep/tools/sweep_guard.py delete <paths>` — it appends
+   the assessment record to `~/.local/state/sweep-ledger/<host>.jsonl` BEFORE
+   the first rm and refuses FRESH (< 24 h), LIVE (lsof / rig job), LEASE (live
+   `**Claimed:**` on a number the name carries), UNMERGED and UNKNOWN. A
+   primary clone's own `target/` SAFE row keeps step 1's recheck (the 24 h
+   floor would block every ENOSPC reclaim of an active repo's caches).
+
 1. Re-check `ps aux | grep -E "cargo|rustc" | grep -v grep` immediately
    before deleting — sibling agents start builds concurrently.
 2. Delete with explicit FULL paths — no shell globbing across repos, no

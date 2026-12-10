@@ -35,6 +35,37 @@ gated by a liveness check.
 3. **Unmerged branches** — never deleted, never force-pushed. `git branch -d`
    refuses unmerged branches; trust that refusal.
 
+## Enforcement - every delete goes through `tools/sweep_guard.py` (sprint!420)
+
+An unledgered sweep (2026-11-15, m3) deleted a live gate world with a guard
+running inside it, a 215G warm target and an UNMERGED branch on origin. The
+law below always forbade it; the guard makes it mechanical. The delete verbs
+live inside the tool, so the checks cannot be skipped:
+
+```sh
+G=~/git/katgpt-rs/.agents/skills/leftover-sweep/tools/sweep_guard.py
+python3 $G assess <path>...                    # record + verdicts, deletes nothing
+python3 $G delete <path>...                    # record FIRST, then rm only CLEAR paths
+python3 $G branch --repo R --branch B [--remote] --delete   # branch, local or origin
+python3 $G self-test
+```
+
+- The assessment record is appended + fsynced to
+  `~/.local/state/sweep-ledger/<host>.jsonl` BEFORE any rm; an unwritable
+  ledger exits 2 with nothing deleted.
+- Refusals: FRESH (any entry < 24 h; `--min-age-h` may only RAISE it - the
+  gray procedures below pass 168/48), LIVE (lsof cwd/open file under the
+  path, or a running/queued rig job naming it), LEASE (a live `**Claimed:**`
+  in `--lease-repo` boards, default seal-sprints, whose number the path or
+  branch name carries), UNMERGED (tip on no remote ref; branch mode: not an
+  ancestor of `origin/<integration>`, fetched first), DIRTY, PROTECTED
+  (integration + `sb-develop`), UNKNOWN (no lsof, walk over budget, blind
+  lease scan) - unknown refuses, never passes.
+- Unmerged-tip override = the gray procedure: `--bundle <file>` (verified,
+  carries the tip) AND >= 7 days quiet. No other refusal has an override.
+- Batch payloads (the standing batch below and its successors) call
+  `$G delete` on their path list instead of an inline `rm -rf` loop.
+
 ## Survey (fetch first)
 
 ```sh
