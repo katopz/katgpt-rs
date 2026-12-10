@@ -1,6 +1,7 @@
 # Issue 1266 — Loop-acceptance census instrument (the LoopMax distill's modelless filing)
 
-**Status:** OPEN — unclaimed · filed 2026-12-10 from the LoopMax distill (riir-infer Research 054; No-GD advocate session 6b623b40, adjudicated to issue-class per the file-hygiene law). Paused-lane-adjacent: the owning specdec lanes (riir-infer Issues 1179/1183) stay PAUSED (d9c2bb28) — this issue is the MEASUREMENT INSTRUMENT the trigger-(3) pre-registration consumes, never itself a lane or a serving claim.
+**Status:** T0a/T0b/T1 claimed 2026-12-10 (zed-1b677df8@m3) — math core this pass; T0c/T2/T3 stay open (runner lane) · filed 2026-12-10 from the LoopMax distill (riir-infer Research 054; No-GD advocate session 6b623b40, adjudicated to issue-class per the file-hygiene law). Paused-lane-adjacent: the owning specdec lanes (riir-infer Issues 1179/1183) stay PAUSED (d9c2bb28) — this issue is the MEASUREMENT INSTRUMENT the trigger-(3) pre-registration consumes, never itself a lane or a serving claim.
+**Claimed:** zed-1b677df8@m3, 1796923711, expires 2026-12-12T17:28:31Z
 
 ## Problem
 
