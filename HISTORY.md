@@ -1276,3 +1276,7 @@ Full text: `git log --follow -- .issues/1260_x86_matrix_attempt4_cell8_verdict.m
 ## Issue 1257 (filed 2026-11-30 → closed 2026-12-09) — `plastic_overlay` POC in katgpt-types: every scope landed; G3 closed by the consumer wiring (riir-ai 1317); the file removed per the noise-reduction rule
 `PlasticOverlay<D, K>` landed `f00b62979`/`92c522e8e`, `d19952495`, `c2b85df03` (utilization live beats frozen 23/23, paired LB95 +0.8696; JOIN-AT-CEILING vs δ_surprise); G3 closed by riir-ai Issue 1317 (`e1cce29a5`, `9810c7542`). Promotion stays owner-gated (config default `overlay: None`).
 Full text: `git log --follow -- .issues/1257_plastic_sync_overlay_poc.md`.
+
+## Plan 603 file removed (2026-12-10, docs-hygiene closure sweep, zed-30af1d6c@m3) — Phase 1 COMPLETE 2026-09-22, all acceptance rows green
+`603_reflex_phase1_engine_harness.md`: every T1.x row LANDED + verified in-file (decision_wire, the reflex repo birth + registration, the modelless engine, the laya port G5 PASS, the harness T1.5, T1.8 catalog closure); no live claim. The standing record lives in riir-reflex's AGENTS/HISTORY (it cites this plan as its birth record).
+Full text: `git log --follow -- .plans/603_reflex_phase1_engine_harness.md`.
