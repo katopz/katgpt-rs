@@ -159,7 +159,8 @@ def job_refs(path: str, raw: str) -> list[str]:
 def live_leases(repos: list[Path], now: datetime):
     """[(repo, file, number, session, expiry)] of LIVE leases; plus blind list."""
     here = Path(__file__).resolve()
-    for cand in (here.parents[4] / "scripts", Path.home() / "git" / "katgpt-rs" / "scripts"):
+    # The repo root is an ancestor (any depth: a copy outside the repo must not crash).
+    for cand in [a / "scripts" for a in here.parents] + [Path.home() / "git" / "katgpt-rs" / "scripts"]:
         if (cand / "claim_lease_check.py").is_file():
             sys.path.insert(0, str(cand))
             break
