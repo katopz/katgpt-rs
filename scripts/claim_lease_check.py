@@ -128,6 +128,13 @@ EXPIRY_RE = re.compile(r"\bexpires\s+(\S+)\s*$", re.IGNORECASE)
 CLOSED_LINE_RE = re.compile(
     r"^\s*\*{0,2}Lease closed:\*{0,2}\s*`?([^\s,(`*]+)")
 EPOCH_TOKEN_RE = re.compile(r"\b(\d{9,})\b")
+# Issue 1265: the reshape vocabulary's own "no holder" token. A claim line
+# whose holder field is exactly this (case-insensitive, token-exact) is a
+# PLACEHOLDER — never a lease (it names no one) and never claimable-blank
+# (the line asserts a record). The seal-sprints 438 discipline record and the
+# 928c1cc4 defective-claim reshape both parsed LIVE under the holder name
+# "UNCLAIMED". The grammar is not widened: the token is classified.
+PLACEHOLDER_HOLDER = "unclaimed"
 
 # The EMBEDDED-CLAIM class (2026-11-25, the seal-sprints 141/082 findings):
 # claim fields inside a line the claim grammar cannot anchor. The detector
@@ -160,7 +167,9 @@ def parse_expiry(raw: str) -> datetime | None:
 
 def parse_claim_line(line: str) -> tuple[str, int, datetime] | None | str:
     """A (session, epoch, expiry) tuple, None (not a claim line / template),
-    or the string "malformed" (a genuine-looking claim that cannot parse)."""
+    the string "malformed" (a genuine-looking claim that cannot parse), or
+    the string "placeholder" (a well-formed line whose holder is the
+    reshape vocabulary's UNCLAIMED token — Issue 1265)."""
     m = CLAIM_LINE_RE.match(line)
     if not m:
         return None
@@ -176,7 +185,10 @@ def parse_claim_line(line: str) -> tuple[str, int, datetime] | None | str:
     expiry = parse_expiry(em.group(1))
     if expiry is None:
         return "malformed"
-    return (parts[0].strip("`* "), int(parts[1]), expiry)
+    session = parts[0].strip("`* ")
+    if session.lower() == PLACEHOLDER_HOLDER:
+        return "placeholder"
+    return (session, int(parts[1]), expiry)
 
 
 def embedded_claim_fields(
@@ -267,8 +279,8 @@ def leases_in_file(path: Path) -> list:
             if emb is not None:
                 found.append(("embedded",) + emb)
             continue
-        if parsed == "malformed":
-            found.append("malformed")
+        if parsed in ("malformed", "placeholder"):
+            found.append(parsed)
         elif isinstance(parsed, tuple) and parsed not in found:
             found.append(("closed", parsed) if is_closed(parsed, closed)
                          else parsed)
@@ -332,6 +344,15 @@ def lint_file(path: Path) -> list[str] | None:
                 f"  ⛔ LINT {path}:{lineno} malformed claim line:\n"
                 f"      {line.strip()}\n"
                 f"      reshape → {reshape_hint(line)}")
+        elif parsed == "placeholder":
+            findings.append(
+                f"  ⛔ LINT {path}:{lineno} PLACEHOLDER-CLAIM — the holder "
+                f"is the UNCLAIMED token: no one holds it, yet every lease "
+                f"reader without this class sees a LIVE lease (Issue 1265):\n"
+                f"      {line.strip()}\n"
+                f"      reshape → delete the line; the item's **Status:** "
+                f"line is the record (claim it for real with "
+                f"{CANONICAL_CLAIM})")
         elif isinstance(parsed, tuple) and is_closed(parsed, closed):
             findings.append(
                 f"  ⛔ LINT {path}:{lineno} STALE-CLAIM — {parsed[0]}'s lease "
@@ -383,6 +404,10 @@ def classify(repo: Path, now: datetime) -> tuple[list[dict], list[str]]:
                 elif lease == "malformed":
                     rows.append({"file": rel, "state": "MALFORMED",
                                  "session": "?", "epoch": None, "expiry": None})
+                elif lease == "placeholder":
+                    rows.append({"file": rel, "state": "PLACEHOLDER",
+                                 "session": None, "epoch": None,
+                                 "expiry": None})
                 elif lease[0] == "closed":
                     session, epoch, expiry = lease[1]
                     rows.append({"file": rel, "state": "CLOSED",
@@ -540,6 +565,24 @@ def selftest() -> list[str]:
                   "Claimed. Reopen condition: real-use misses"):
         if parse_claim_line(prose) is not None:
             fails.append(f"prose continuation parsed as a lease: {prose!r}")
+    # Issue 1265: the UNCLAIMED holder token is a PLACEHOLDER, never a
+    # lease — the seal-sprints 438 shape (future expiry) and the 928c1cc4
+    # defective-claim reshape (past expiry), any case, bold or bare.
+    for ph in ("**Claimed:** UNCLAIMED, 1796861700, "
+               "expires 2026-12-16T23:55:00+00:00",
+               "Claimed: unclaimed, 1796861700, expires 2020-01-01T00:00:00Z",
+               "**Claimed:** `Unclaimed`, 1796861700, "
+               "expires 2099-01-01T00:00:00Z"):
+        if parse_claim_line(ph) != "placeholder":
+            fails.append(f"a placeholder holder read as "
+                         f"{parse_claim_line(ph)!r}: {ph}")
+    # token-exact: a session that merely CONTAINS the word stays a lease
+    near = parse_claim_line(
+        "Claimed: unclaimed-sweeper@amo, 1796861700, "
+        "expires 2099-01-01T00:00:00Z")
+    if not isinstance(near, tuple):
+        fails.append(f"a session containing 'unclaimed' lost its lease: "
+                     f"{near!r}")
     for bad in ("Claimed: a, notanumber, expires 2099-01-01T00:00:00Z",
                 "Claimed: a, 12345678, expires maybe-tomorrow",
                 "Claimed: a, 12345678",
@@ -652,6 +695,19 @@ def selftest() -> list[str]:
         af = lint_file(ambig)
         if not af or "AMBIGUOUS" not in af[0]:
             fails.append(f"lint missed the ambiguous pair: {af}")
+        # Issue 1265: a placeholder holder lints loud, never pairs into an
+        # AMBIGUOUS count beside a real lease, and reads PLACEHOLDER (not
+        # LIVE) at read time.
+        ph = d / "ph.md"
+        ph.write_text(
+            "**Claimed:** real@amo, 1790000000, expires 2099-01-01T00:00:00Z\n"
+            "**Claimed:** UNCLAIMED, 1796861700, "
+            "expires 2099-01-01T00:00:00Z\n", encoding="utf-8")
+        pf = lint_file(ph) or []
+        if len(pf) != 1 or "PLACEHOLDER-CLAIM" not in pf[0]:
+            fails.append(f"lint missed the placeholder holder: {pf}")
+        if "placeholder" not in leases_in_file(ph):
+            fails.append(f"read time lost the placeholder: {leases_in_file(ph)}")
         # the closed-lease arms (2026-10-28): a same-session closed row
         # retires the claim (no epoch, or the matching epoch); a closed row
         # naming a DIFFERENT epoch must NOT swallow a re-claim; another
@@ -900,6 +956,11 @@ def warn_line(row: dict, item: str, own_epoch: int | None) -> str:
                 f"no line-anchored **Claimed:** line) — the lease cannot "
                 f"be adjudicated; `--lint {row['file']}` prints the "
                 f"reshape")
+    if row["state"] == "PLACEHOLDER":
+        return (f"⛔ item {item}: a PLACEHOLDER claim (holder UNCLAIMED) — "
+                f"no one holds the lease, but the line is not a claim "
+                f"either; read the item's Status line before working, and "
+                f"`--lint {row['file']}` prints the reshape (Issue 1265)")
     if row["state"] == "CLOSED":
         return (f"— item {item}: lease CLOSED by its holder ({row['session']}, "
                 f"epoch {row['epoch']}; the claim line was not reshaped — "
@@ -1056,9 +1117,11 @@ def main() -> int:
     bad = [r for r in rows if r["state"] == "MALFORMED"]
     closed = [r for r in rows if r["state"] == "CLOSED"]
     embedded = [r for r in rows if r["state"] == "EMBEDDED"]
+    placeholder = [r for r in rows if r["state"] == "PLACEHOLDER"]
     print(f"claim_lease_check {repo.name}: {len(live)} live, {len(expired)} "
           f"expired, {len(closed)} closed-unreshaped, {len(bad)} malformed, "
-          f"{len(embedded)} embedded claim line(s)"
+          f"{len(embedded)} embedded, {len(placeholder)} placeholder claim "
+          f"line(s)"
           + (f", target item {item}" if item else ""))
     for r in expired:
         print(f"  EXPIRED  {r['file']}  {r['session']} epoch={r['epoch']} "
@@ -1076,6 +1139,10 @@ def main() -> int:
         print(f"  ⛔ MALFORMED {r['file']} — a claim-shaped line that cannot "
               f"parse (want `**Claimed:** session, <epoch digits>, expires "
               f"<ISO-UTC>`); cannot adjudicate")
+    for r in placeholder:
+        print(f"  ⚠ PLACEHOLDER {r['file']} — holder is the UNCLAIMED token: "
+              f"neither a lease nor blank (--lint prints the reshape; "
+              f"Issue 1265)")
     for r in embedded:
         print(f"  ⛔ EMBEDDED  {r['file']} — claim fields inside prose (no "
               f"line-anchored **Claimed:** line); the lease cannot be "

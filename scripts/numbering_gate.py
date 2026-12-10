@@ -360,6 +360,11 @@ def claim_lint_findings(repo: Path):
                         f"{dname}/{f.name}:{lineno} MALFORMED claim line — every "
                         f"lease read in this repo is BLIND until it is reshaped: "
                         f"{line.strip()[:110]}")
+                elif parsed == "placeholder":
+                    advisories.append(
+                        f"{dname}/{f.name}:{lineno} PLACEHOLDER-CLAIM — the holder "
+                        f"is the UNCLAIMED token (Issue 1265): no lease, but older "
+                        f"readers see LIVE; delete the line")
                 elif isinstance(parsed, tuple):
                     if clc.is_closed(parsed, closed):
                         advisories.append(
