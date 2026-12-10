@@ -12,4 +12,11 @@
 # A NEW legacy collision here breaches this ratchet and reds the gate —
 # the commit that grows the count re-pins UP with the reason, per the
 # legacy_ratchet discipline.
-legacy_ratchet = 0
+#
+# 0 -> 1 2026-12-10 (zed-d775104e@m3, the fleet-sweep housekeeping lane): the FIRST
+# legacy pair is .issues/009 — 009_evidence_scaled_budget_advisory (added 2026-10-31,
+# the Issue-009 evidence-budget item, closed+removed) x 9_parallel_guard_port (added
+# 2026-11-29, the no-leading-zero stem, closed+removed) — both holders removed,
+# dup 0, nothing live to move; ratchet at MEASURED. (This is also the measurement
+# the drift floors row demanded — its max_hist 0→1 up-pin rides katgpt-rs ded31c243.)
+legacy_ratchet = 1
