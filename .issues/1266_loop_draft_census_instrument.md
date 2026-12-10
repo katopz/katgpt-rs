@@ -2,6 +2,7 @@
 
 **Status:** T0a/T0b/T1 LANDED katgpt-rs `bb2d5f627` 2026-12-10 (zed-1b677df8@m3) — math core + substrate-first classification + work-unit reconciliation, 9 G1 fixtures green, clippy -D both postures, lib default 2528/0 (module compiles out) + compute_control 2722/0 · T0c/T2/T3 stay OPEN (the runner half: riir-infer dory eval lane posture; Dory GGUF absent on m3, restore per data/BASE_MODELS.md pin before any real-checkpoint cell) · filed 2026-12-10 from the LoopMax distill (riir-infer Research 054; No-GD advocate session 6b623b40, adjudicated to issue-class per the file-hygiene law). Paused-lane-adjacent: the owning specdec lanes (riir-infer Issues 1179/1183) stay PAUSED (d9c2bb28) — this issue is the MEASUREMENT INSTRUMENT the trigger-(3) pre-registration consumes, never itself a lane or a serving claim.
 **Lease closed:** zed-1b677df8@m3, 1796923711, was expires 2026-12-12T17:28:31Z — T0a/T0b/T1 DISCHARGED `bb2d5f627`; the issue stays OPEN unclaimed for the runner half (T0c/T2/T3)
+**Claimed:** zed-21db7bc4@amo, 1796928826, expires 2026-12-12T20:00:00+00:00
 
 ## Problem
 
