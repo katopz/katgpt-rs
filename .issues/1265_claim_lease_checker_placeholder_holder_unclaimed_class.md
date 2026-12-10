@@ -1,6 +1,7 @@
 # Issue 1265: claim-lease checker — a claim line whose holder field is literally "UNCLAIMED" parses as a LIVE lease (the seal-sprints 438 blind)
 
 **Status:** OPEN — filed 2026-12-10T08:1xZ by zed-415443e4@4090 out of the fleet lease sweep (subagent detection, 15 repos, verified first-hand). Tooling finding, no consumer code touched.
+**Claimed:** zed-claude-i122@amo, 1796906400, expires 2026-12-12T13:00:00+00:00
 
 ## The finding
 
