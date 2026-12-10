@@ -905,7 +905,11 @@ refuses the unclaimed verdict (the MALFORMED treatment); the detector arms on
 the FULL shape only (claim word + 9-10-digit epoch + parsable `expires` —
 `**Lease closed:**` rows/templates/closure narrative suppressed, 13-digit
 ms-epochs out). Corpus repaired same-day: seal-sprints 141 `a87934c`,
-riir-refine 331 `63c4bcb0`, seal-remake 076 `bebc5b11`. **The check also
+riir-refine 331 `63c4bcb0`, seal-remake 076 `bebc5b11`. **PLACEHOLDER-CLAIM
+(Issue 1265, `a70476722`)**: a holder field equal to the `UNCLAIMED` token
+(token-exact) is neither a lease nor blank — read time prints PLACEHOLDER,
+`--lint` exits 1 (reshape: delete the line; the Status line is the record).
+**The check also
 freshness-checks the enclosing dir's `.highwater` (Issue 1240): a counter
 below the dir's max allocated number — or a populated dir with no counter
 — refuses `--item` (bump the counter in the same commit as your
