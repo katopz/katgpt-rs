@@ -71,6 +71,25 @@ repo's debug dir**. Measured precedent (2026-09-13): that freed ~480G internal
   `cargo run --release -p X` process means X's release dir is IN USE (its
   debug/incremental dirs are still safe to delete). Deleting a target dir
   under a live cargo breaks that build.
+- **Shared-scratch mirrors/worktrees (`E:\tmp`, `/tmp`, `/Volumes/SDXC1TB/tmp`)
+  — the 2026-12-10 4090 incident (3 rig runs killed, riir-train 738).** Before
+  deleting ANY dir under a shared scratch root: (1) run
+  `git -C <dir> rev-parse --git-dir` — a git repo there is a MIRROR or
+  worktree a sibling lane cloned for path-dep resolution, LOAD-BEARING while
+  that lane's lease is live — lease-check (`**Claimed:**` lines) or announce
+  before deleting; (2) dir-mtime is MEANINGLESS for read-only clones — the
+  mtime is the clone date and never moves, so "stale for 8+ days" proves
+  nothing; (3) time your batches honestly — estimate windows from real
+  timestamps (long census scans with timeouts can push deletions hours past
+  your guess), never quote an unmeasured window in an incident report.
+- **A git repo dir is deletable only with FULL provenance — `porcelain = 0`
+  is NOT proof.** The working tree can be pristine while the repo holds
+  gitignored bulk (`mmorpg/` was 11.86 GB untracked under a clean clone),
+  unpushed commits (`git log --branches --not --remotes`), stashes
+  (`git stash list`), extra worktrees (`git worktree list`), and secret files
+  (`.dev.vars`-class). Run all five checks before classifying any repo dir as
+  redundant, and note that `git status --porcelain` never shows ignored files
+  — use `--ignored` when untracked bulk matters.
 - **`/Volumes/SDXC1TB/git/zed`** — the ONLY copy of the user's patched Zed
   source (they build Zed from it). Its `target/` (359G measured) is deletable
   cache; the source never is. Warn about the ~1h+ cold rebuild.
