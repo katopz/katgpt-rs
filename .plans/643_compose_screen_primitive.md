@@ -4,7 +4,9 @@
 **Research:** [katgpt-rs/.research/705_FormalGen_Typed_Composition_Screen.md](../.research/705_FormalGen_Typed_Composition_Screen.md) (note of record; consumer guide riir-refine 488, consumer plan riir-refine 453)
 **Source paper:** [arXiv:2611.41809](https://arxiv.org/abs/2611.41809) — FormalGen (Marom & Buehler); code Apache-2.0 `lamm-mit/FormalGen` @ `84c9d2a`, method-mined (never copied)
 **Target (on activation):** `katgpt-rs/crates/katgpt-core/src/compose_screen.rs` (new module) — KEYLESS under an existing umbrella feature, never a new key (the feature-cap law, Plan 635 tier-2 posture)
-**Status:** Deferred — hoist on a second consumer or riir-refine Plan 453 G2 green (verdict round 1 REVISE, addressed: a single-consumer hoist would violate the extract-on-second-consumer law; the kernel builds refine-local under Plan 453 T2/T3 first. The number is allocated and kept; this file is the hoist SPEC.)
+- **Status:** ACTIVATED 2026-12-10 — trigger (b) adjudicated MET at the 453 close: G2 PASS (mean recovery rank 3.61 ≤ the pre-registered 7.34 bar, preregistered T1.3, never re-pinned; landed across `47946854` → `8db04baf`) + the refine-local leg API-stable across three landings (Phase 2 `47946854`, Phase 3 + bench 180 `8db04baf`, close + the G4-falsifier landing `bf01499b` — the demote touched the fixture-evidence CLAIM surface only, never the interface/feasibility algebra the kernel owns). Phases 1–3 in flight under the claim below; the G4 re-open prereg + the G3 cost pass stay 453-side follow-up lanes (recorded there, not here).
+
+**Claimed:** zed-df89a132@amo, 1796903631, expires 2026-12-12T12:00Z
 
 - [ ] P0 filing committed (this spec + the riir-refine consumer plan 453) — the ONLY task active in the deferred posture
 
