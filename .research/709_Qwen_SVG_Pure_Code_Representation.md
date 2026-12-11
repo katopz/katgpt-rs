@@ -158,10 +158,12 @@ fusion. Corroboration row; the atlas unchanged.
   the gate says so instead of laundering it through a proxy metric.
 - **G4 cost + placement:** authoring-time only (never the 20 Hz path — envelope-fit
   law); pre-registered budget ≤ 2 min + local-lane cost per map.
-- **BLOCKER rows:** Qwen-SVG weights/license absent (Arm 1 stays gated); Ideogram
-  license acceptance is an owner act (HF gate + the revenue clause adjudicated by the
-  owner, not an agent) — the only gate between the roster and its actionable default
-  arm (0.5, owner priority 2026-12-11).
+- **BLOCKER rows:** Qwen-SVG weights/license absent (Arm 1 stays gated); Ideogram: the
+  HF gate ACCEPTED by the owner 2026-12-12 (granted-access — rung A / the 4090
+  downloads unblocked non-commercial); the <$1M revenue adjudication remains the open
+  owner act for COMMERCIAL use. Cited per the model card as
+  `@misc{ideogram-4-6-2026, author={Ideogram AI}, title={{Ideogram 4.6 dev}},
+  year={2026}, howpublished={\url{https://ideogram.ai/}}}`.
 
 ## 5. Path 0 inventory (per component)
 
