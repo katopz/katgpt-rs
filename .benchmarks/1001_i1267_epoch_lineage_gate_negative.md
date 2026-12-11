@@ -1,4 +1,10 @@
-# Bench 1000 — i1267 trajectory-lineage gate cell (CLOSED NEGATIVE)
+# Bench 1001 — i1267 trajectory-lineage gate cell (CLOSED NEGATIVE)
+
+> **Numbering correction (same session, pre-merge):** first landed as `1000_i1267_*` —
+> a re-spend of 1000, which the LANDED x86-matrix verdict already holds (`f7e9b5fcf`,
+> tracked; the .highwater read 1000 because THAT commit had consumed it — the value+1
+> rule gives 1001). Renumbered 1000→1001 in its own commit before any citation landed;
+> no other file ever cited the 1000 spelling (checked). The x86 holder keeps 1000.
 
 **Date:** 2026-12-11 · **Lane:** katgpt-rs Issue 1267 (checkpoint atlas KG, Research 708 residue) · **Box:** amo (M5 Ultra, AC, load ~13/30, 3 managed sibling jobs running — count-floor read, no latency claim) · **Session:** katgpt-rs-d2@amo, epoch 1796960200
 

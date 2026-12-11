@@ -69,7 +69,10 @@ zero new model deps.
 > (they were). Research 706's size-matched CROSS-architecture re-open bar stays UNDECIDED;
 > this cell resolves the WITHIN-architecture lineage claim as a measured negative. The
 > pooled-signature geometry (signatures computed per epoch row over ~60 layers each,
-> 30 rows × 22 dims) is the artifact of record; corpus + harness are reproducible from the
+> 30 rows × 22 dims) is the artifact of record (Bench 1001,
+> `.benchmarks/1001_i1267_epoch_lineage_gate_negative.md` — the 1000 spelling was a same-session
+> re-spend of the LANDED x86 verdict's number, renumbered pre-merge with zero citations moved);
+> corpus + harness are reproducible from the
 > probe note's repo/layout pins (harness env knobs: `I1267_EPOCHS`, `I1267_PERMS`).
 
 ⚠ **Round-2 correction (the reviewer's catch, adopted):** a FINALS-ONLY corpus has NO
