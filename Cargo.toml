@@ -1955,12 +1955,19 @@ required-features = ["go", "sdpg_bandit"]
 name = "go_11_moka_head_to_head"
 required-features = ["go"]
 
+# Plan 730 (riir-train) T1.2 — the DATA-DEGRADED gate harness (PUCT-200 pinned
+# posture both sides, colour-alternated, Wilson LB95 readout vs the 40% bar;
+# calibration cells n=20/n=100).
+[[example]]
+name = "go_12_plan730_head_to_head"
+required-features = ["go"]
+
 # Plan 730 (riir-train) Phase-2 arena — the five pinned T0.4-item-7 comparisons
 # among A (vendored) / B / B0 / C (the trained checkpoints via the
 # moka_checkpoint seam); resumable per comparison (JSONL rows).
 [[example]]
 name = "go_13_plan730_arena"
-required-features = ["moka_checkpoint"]
+required-features = ["moka_checkpoint", "go"]
 
 [[example]]
 name = "go_replay_gen"
