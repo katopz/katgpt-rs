@@ -4,7 +4,11 @@
 track was already EXTRACTED two days ago by Research 706/Issue 1263 — this note prices the
 **trained-encoder lane** (blog + GitHub @ `7953fb4206bb00522661e397c56a4da22c9bd74d`),
 reconciles with the standing 706 delegated verdict (no re-open condition newly met), and
-files the ONE new-to-workspace residue: the fleet **checkpoint-atlas KG** → Issue 1267.
+files the ONE new-to-workspace residue: the fleet **checkpoint-atlas KG** → Issue 1267
+(filed; its trajectory-lineage gate cell **CLOSED NEGATIVE 2026-12-11** — within-trajectory
+epoch rows measured MORE distant than cross-trajectory rows on the pooled 22-dim signature
+(p=0.9986 anti-direction, Bench 1001) — the atlas POC earns no corpus on its lineage claim;
+Research 706's cross-architecture re-open bar stays UNDECIDED).
 The serving-codec framing is REFUTED on Theta's own numbers + the fleet's digest-pin law.)
 
 > **Source:** Knyazev, Lutz, Falk, Jin, Asefaw, Meynent, Grävinghoff, Ettling, Tzevelekakis,
