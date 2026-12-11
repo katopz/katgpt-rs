@@ -854,6 +854,21 @@ fn blocked_dot8_scalar(
     (s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])
 }
 
+/// Issue-1268 gate twins: the production matmuls (band UNCHANGED — the
+/// lift was refused by the measured bit-divergence; these exist so the
+/// gate test drives the real code paths, not a copy).
+#[cfg(feature = "newton_schulz")]
+#[doc(hidden)]
+pub fn matmul_symmetric_ref_sha(a: &[f32], r: usize, c: &mut [f32]) {
+    matmul_symmetric(a, r, c)
+}
+
+#[cfg(feature = "newton_schulz")]
+#[doc(hidden)]
+pub fn matmul_nn_ref_sha(a: &[f32], b: &[f32], r: usize, c: &mut [f32], bt_buf: &mut [f32]) {
+    matmul_nn(a, b, r, c, bt_buf)
+}
+
 /// Newton-Schulz N-iteration with pre-allocated scratch buffers (zero-alloc after first call).
 #[cfg(feature = "newton_schulz")]
 pub fn newton_schulz_n_into(

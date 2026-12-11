@@ -659,8 +659,8 @@ pub use types::{CacheStrategy, IterationMode, SubStepStrategy, TrainingFreeLoopC
 
 pub use simd::{
     DEFAULT_L3_BYTES, l3_cache_bytes, plasma_prefers_ternary, plasma_prefers_ternary_with_l3,
-    simd_matvec_plasma_dispatch, simd_matvec_plasma_dispatch_with_l3, simd_ternary_matmul_batch,
-    simd_ternary_matvec, ternary_matvec_scalar,
+    simd_dot_f32, simd_matvec_plasma_dispatch, simd_matvec_plasma_dispatch_with_l3,
+    simd_ternary_matmul_batch, simd_ternary_matvec, ternary_matvec_scalar,
 };
 pub use types::TernaryWeights;
 
