@@ -4112,3 +4112,9 @@ required-features = ["closure_audit"]
 name = "bench_1244_closure_audit_g2_goat"
 harness = false
 required-features = ["closure_audit"]
+
+# Issue 1268 — serial-band bit-identity (newton_schulz is default-off in
+# katgpt-core; required-features, never #![cfg] — the green-zero rule).
+[[test]]
+name = "i1268_serial_band_bit_identity"
+required-features = ["newton_schulz"]

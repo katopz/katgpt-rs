@@ -45,11 +45,13 @@ try:
     from coremltools.converters.mil.mil import types as mil_types
     from coremltools.models import MLModel
 except ImportError:
+    # Re-raise the ORIGINAL error (never sys.exit at import) so
+    # import_health_gate buckets an absent coremltools as MISSING-DEP.
     print(
-        "ERROR: coremltools is required. Install with: pip install coremltools",
+        "ERROR: coremltools is required. Install with: uv pip install coremltools",
         file=sys.stderr,
     )
-    sys.exit(1)
+    raise
 
 
 # ---------------------------------------------------------------------------
