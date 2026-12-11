@@ -2,6 +2,11 @@
 
 **Status:** OPEN — poc-grade fusion idea (Research 708 §6/§7); no promotion claim, no
 standing consumer (named honestly below). Smallest artifact per the ungoat discipline.
+T1 corpus-restore PROBE LANDED 2026-12-11 (zoos = dataset repos, `repo_type="dataset"`,
+zero `*final*` files — finals = the last epoch row; the gate's epoch corpus confirmed
+present, ~134 MB bounded slice; see the T1 PROBE row below). Next: a fresh `**Claimed:**`
+lease takes T1 download + the gate cell per the file grammar.
+**Claimed:** katgpt-rs-d2@amo, 1796960200, expires 2026-12-13T03:40:00+00:00
 
 ## The idea
 
@@ -34,6 +39,22 @@ ViT zoo repo alone is ~86 GB); (2) **THE GATE'S corpus: ~3 epoch checkpoints per
 for ONE zoo — `eval-zoo-resnet18-cifar10` (10 trajectories × ~45 MB F32 ≈ 1.4 GB bounded,
 same bounded `allow_patterns` discipline).** Cell is an afternoon ONCE both pulls land;
 zero new model deps.
+
+> **T1 PROBE LANDED 2026-12-11 (katgpt-rs-d2@amo — bounded listing + metadata-only fetch, ZERO weight bytes):**
+> the zoos are **DATASET repos, not model repos** — every `list_repo_files` call needs
+> `repo_type="dataset"` (the issue's original spellings 404 as models; the search that finds
+> them is `list_datasets(search="eval-zoo")`). Layout VERIFIED on all four:
+> `models/model_NN/epoch_KKK.safetensors` (resnet18-cifar10: 10 trajectories × epochs 000–050
+> = 510 rows; gpt2-lm1b uses `step_NNNNN` ×500; vit-cifar10/resnet18-cifar100 `epoch_KKK` ×1010/×610);
+> **`*final*` matches ZERO files in every zoo** — the finals corpus is `epoch_050` (the LAST
+> epoch row; `models.parquet` names it), never a name-pattern match. The gate's corpus is
+> CONFIRMED PRESENT at bounded cost: `checkpoints.parquet` (510 rows) carries per-checkpoint
+> `dtype=float32`, `file_size=44,745,280 B` (~44.7 MB — the ~45 MB/epoch estimate holds;
+> per-trajectory 51-epoch full pull ≈ 2.2 GB, a ~3-epoch slice ≈ 134 MB), `sha256` pins per
+> row, and `split=test` + seed/optimizer/LR metadata — so the gate's size-matched
+> within-architecture contrast runs on the issue's pre-registered spec UNCHANGED, with the
+> epoch rows selected as `{0, 25, 50}` (early/mid/late) per trajectory. Metadata + probe
+> scripts staged at `.raw_i1267/` (work-dir, gitignored class — removed at cell close).
 
 ⚠ **Round-2 correction (the reviewer's catch, adopted):** a FINALS-ONLY corpus has NO
 within-trajectory pairs (one final per trajectory — Research 706 §1), and a shape-tuple
