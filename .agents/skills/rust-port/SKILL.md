@@ -37,6 +37,13 @@ expected values by RUNNING the original program and recording what it
 actually does — not what it should do. Label the file `characterization` so
 nobody mistakes it for a spec.
 
+**Recording, at scale** (larger ports, or when the original's suite exists but
+is thin): record per call the return value AND the error class AND every
+other effect — arguments it mutated, stdout/stderr, files written. Run the
+original's own test suite under the recorder too, so every call it makes
+becomes a case. Then port one module at a time behind the original API and
+replay EVERY recorded case after each module, not only at the end.
+
 ## 3. Design the Rust API, then implement it
 
 Decide the public types and signatures from the behavior list, not from the
@@ -81,6 +88,12 @@ chaining → enums and traits. Do not carry a bigger table than you will use.
   or fix it (the test changes deliberately, named as a fix).
 - Done means: every original test has a Rust counterpart, all of them pass,
   and every keep-or-fix decision is recorded.
+- With recorded cases, done also means the cases were PASSED HONESTLY: the
+  port computes its answers (no table of recorded outputs), never calls the
+  original to answer, the recordings are byte-identical to what was captured,
+  and a fresh batch of inputs the port never saw — recorded from the original
+  in the gate harness, never from inside the port — matches too. A port that
+  memorizes its cases is not a port.
 
 ## 5. Audit the port
 
@@ -95,7 +108,10 @@ before handing it back: `.clone()` that exists only to end a borrow,
 *Provenance: procedure synthesized from morganlinton/BeautifulRust `rust-port`
 @ 355776404b0a115df476401f86e3cbe2bc9cd15d (MIT, distill verdict session
 3b3dc8eb, 2026-12-11) — transcribed, never pasted; amendments A1–A3 from the
-verdict gate. Pending amendment: erkamyaman/rust-anything's
-record-behavior → port-module-by-module → replay-compare loop (source #7 of
-the same distill batch, verdict pending) folds into §2's characterization
-branch.*
+verdict gate. Amendment A4 (§2 "Recording, at scale" + §4 honest-pass
+clause): mechanics from erkamyaman/rust-anything @
+ecf07b501c206111991a7f0569d55a1c1cce4dd1 (MIT, v5.3.1; distill verdict
+2026-12-11) — packaged golden-master/differential testing; the claim is the
+mechanics (effects beside returns, suite calls as cases, per-module replay,
+subversion refusals, held-out inputs), not the idea. Test-weakening refusal
+stays §4's first bullet pair (not restated).*
