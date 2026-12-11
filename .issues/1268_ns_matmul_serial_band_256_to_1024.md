@@ -28,4 +28,4 @@ Consequence: every muon step at C=704 (the Plan 493 / phase7b 4M-floor cell clas
 
 Filing from the Plan 493 lane; the fix un-blocks every 256<r≤1024 muon cell fleet-wide (the 4M-floor micro-cell band). Riir-train cross-ref lands in `../riir-train/.plans/493_simplehc_residual_arm.md`'s orchestration record.
 
-**Claimed:** — (unclaimed; fix work should re-derive the premise from source first: read both threshold sites, confirm the band, then claim)
+**Claimed:** zed-32e3db3b@amo, 1796972900, expires 2026-12-12T07:30:00+00:00
