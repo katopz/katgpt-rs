@@ -102,6 +102,13 @@ classify the domain first:
   contention.
 - **Pre-completion gate:** `cargo clippy --all-targets -- -D warnings`
   (zero warnings), then `cargo clean` if you want a pristine state.
+- **Suppressions must explain themselves and expire:** prefer
+  `#[expect(clippy::name, reason = "why")]` over `#[allow]` — `expect`
+  warns when the lint stops firing, so stale suppressions surface instead of
+  accumulating. Reserve `#[allow]` for generated code / macro output.
+- **Porting code INTO Rust** is its own lane — use the `rust-port` skill
+  (tests first, characterization tests, keep-or-fix gate); this file audits
+  the result.
 - **Combo-regression check:** when adding a field to a `#[derive]`-heavy type
   or a constructor, run `cargo test --all-features` (or
   `cargo hack --each-feature` if available) — single-feature checks miss the
@@ -124,7 +131,13 @@ classify the domain first:
   internally per method (cheap) and document it.
 - **AI borrow-checker appeasement (audit AI-ported Rust for this class):**
   code can compile clean and pass deterministic replay hashes while being
-  architecturally hollow. The tells and their fixes:
+  architecturally hollow. Before any ownership/borrow/lifetime fix, ask the
+  data's role — entity (unique identity → own it), value (interchangeable →
+  Copy/clone is fine), temporary (computation result → restructure) — then
+  apply the fix that matches. If three fixes at the mechanics layer leave the
+  error in the same class (same E-code family, even at a new location), stop
+  patching: the ownership DESIGN is wrong — name the design question before
+  the next edit. The tells and their fixes:
   - `std::mem::take(&mut self.field)` check-out/check-in — the field is
     EMPTY between the take and the reassign; any nested call that reads it
     sees nothing. Fix: disjoint borrows (`split_at_mut`), split the struct
