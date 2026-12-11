@@ -3794,3 +3794,16 @@ Docs are grouped into numbered folders by primitive class — see
 - [microgpt-c](https://github.com/nicholasgasior/microgpt-c) — Original C implementation
 - [talos-vs-macbook](https://github.com/AlexCheema/talos-vs-macbook) — Reference model
 - [Percepta](https://www.percepta.ai/blog/can-llms-be-computers) — 2D convex hull attention, WASM in transformer weights
+
+## Citation
+
+If you use katgpt-rs in your work, cite it:
+
+```bibtex
+@misc{katgpt-rs-2026,
+    author={RIIR AI},
+    title={{katgpt-rs}},
+    year={2026},
+    howpublished={\url{https://github.com/katopz/katgpt-rs}},
+}
+```
