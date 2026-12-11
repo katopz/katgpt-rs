@@ -7,8 +7,12 @@ sge next step; reconciled with the sibling riir-reframe media lane (proposals 00
 issues 007–008). The owner's direct reading — "use Qwen-SVG to generate maps" — is
 split: as PLANNER refused (no game semantics, no weights, no license); as FILL LEAF
 adopted in principle, gated on weights+license, activatable today with local
-generators. Routing per the owner's law: primitive research HERE (katgpt-rs), the
-novel fusion at each repo.)
+generators. **Owner priority ruling 2026-12-11: Ideogram 4.6-dev is the generator for
+us right now** (weights + code + hosted API live today; #1 Rapidata multi-step edit;
+4090-fit quantized) — the fill leaf's actionable arm is 0.5, Qwen-SVG stays the gated
+Arm 1 (the vector-addressable differentiator WHEN weights land; the format/consumption
+lane proceeds independently via reframe). Routing per the owner's law: primitive
+research HERE (katgpt-rs), the novel fusion at each repo.)
 
 > **Source:** Zhang, Zhang, Yin, Yan, Xu, Liu, Zheng, Wu, "Qwen-SVG: Unified
 > Vision-Language-Audio Generation via Pure Code Representation", Qwen-Image Team,
@@ -51,12 +55,19 @@ to "controllable creation".
 **Release posture (verified on disk):** report + demos only. No weights, no inference
 code, no license, no stated base model/size, no serving API. Any USE is gated on a
 future weights+terms release; the FORMAT, however, is fully specified — **decoder
-spot-check (coordinator, this session):** report confirms N = 512 at 16 kHz (hop 32 ms,
-window 2N = 1024 = 64 ms), Eq (2) the MDCT basis `ψm,k[n] = w[r]·cos(π(r+½+k/2)/(2N))·
-sin(π(r+½)/N)`, ≤ 16 quantized coefficients per `bins` run — the riir-reframe lane's
-"Eqs 1–3 fully specify the decoder" reading is CORRECT (their Â magnitude law
-`(|q|/9)^1.5`-class and gain groups are theirs to carry; the basis, windowing, and
-quantization grid verified here against the report text).
+spot-check (coordinator, this session; Eq 2 re-transcribed + re-verified against the
+report text 2026-12-11):** report confirms N = 512 at 16 kHz (hop N = 512 = 32 ms,
+window 2N = 1024 = 64 ms), Eq (2) the MDCT basis
+`ψm,k[n] = w[r]·cos[(π/N)(r + ½ + N/2)(k + ½)]` with sine window
+`w[r] = sin[(π/2N)(r + ½)]`, r = 0..2N−1 (peak at the window centre), ≤ 16 quantized
+coefficients per `bins` run, Eq (3) the coefficient law
+`â = sgn(q)·10^(gm/20)·(|q|/9)^(3/2)`. Self-consistency: the basis's instantaneous
+frequency is (k+½)·fs/(2N), matching the report's own f_k formula and its k=21 → 336 Hz
+figure ((21.5)·(16000/1024) = 335.94) — basis, windowing, quantization grid and
+coefficient law verified against the report text (an earlier transcription here
+mis-placed the k-shift into the r-term and doubled the sine-window rate; corrected
+this session). The riir-reframe lane's "Eqs 1–3 fully specify the decoder" reading is
+CORRECT.
 
 ## 2. The alignment — why the owner's instinct is right (and where it stops)
 
@@ -113,13 +124,24 @@ fusion. Corroboration row; the atlas unchanged.
   lint-gated, seeded); the fill leaf emits ONLY a dressing/art sidecar compiled into
   the vessel at pack time; the topogram never moves. **Generator roster (arms):**
   - **Arm 0 (today):** local ComfyUI (seal-ui-generator lane) — raster dressing.
-  - **Arm 0.5 (new candidate): Ideogram 4.6-dev** (open weights 2026-12-09, HF gated
+  - **Arm 0.5 (OWNER PRIORITY — the near-term default arm, ruling 2026-12-11):
+    Ideogram 4.6-dev** (open weights 2026-12-09, HF gated
     `ideogram-ai/Ideogram-4.6-dev`, code Apache-2.0 at ideogram-oss/ideogram4.6,
     weights NON-COMMERCIAL with a commercial carve-out under $1M annual revenue, nf4
-    14 GB fits the 4090 — per riir-reframe Proposal 001, existence-verified via web
-    this session): instruction-based EDIT of a rendered dressing frame ("change the
-    terrain mood, keep the layout") is exactly the G2-friendly shape — the edit
-    operates on the rendered art, never the plan. License acceptance = owner click.
+    14 GB / fp8 21 GB fit one 24 GB GPU → the 4090 — per riir-reframe Proposal 001,
+    existence-verified via web this session): instruction-based EDIT of a rendered
+    dressing frame ("change the terrain mood, keep the layout") is exactly the
+    G2-friendly shape — the edit operates on the rendered art, never the plan. Why
+    "better right now" is MEASURED, not vibes: #1 on Rapidata's Multi-step Image Edit
+    leaderboard (2026-12-08 snapshot, +89 leaderboard SCORE POINTS — 1818 ±29 vs
+    Seedream 5.5's 1729 ±26 — beyond both error margins combined); a hosted-API
+    fallback exists for zero-GPU runs (its Precise Edit mode
+    adds non-open systems — never compared as one model; egress-consented per reframe
+    Proposal 001 rung C); output returns at the FIRST reference's size, so a
+    dressing-frame edit round-trips at native size. Weights-fit wording: nf4/fp8 fit
+    one 24 GB GPU — the WEIGHTS fit; peak VRAM at native-size edits unmeasured (the
+    text encoder, VAE and activations ride on top; G4 pins the nf4 build if a cell
+    needs the bound). License acceptance = owner click.
   - **Arm 1 (gated): Qwen-SVG** — vector, element-addressable dressing — blocked on
     weights+license (release posture above).
 
@@ -136,8 +158,10 @@ fusion. Corroboration row; the atlas unchanged.
   the gate says so instead of laundering it through a proxy metric.
 - **G4 cost + placement:** authoring-time only (never the 20 Hz path — envelope-fit
   law); pre-registered budget ≤ 2 min + local-lane cost per map.
-- **BLOCKER rows:** Qwen-SVG weights/license absent; Ideogram license acceptance is an
-  owner act (HF gate + the revenue clause adjudicated by the owner, not an agent).
+- **BLOCKER rows:** Qwen-SVG weights/license absent (Arm 1 stays gated); Ideogram
+  license acceptance is an owner act (HF gate + the revenue clause adjudicated by the
+  owner, not an agent) — the only gate between the roster and its actionable default
+  arm (0.5, owner priority 2026-12-11).
 
 ## 5. Path 0 inventory (per component)
 
@@ -209,7 +233,22 @@ reframe builds.
   corroboration (the owner's routing law: primitive research here, novel fusion at
   each repo).
 - **riir-grams/.issues/002** — the fill-leaf first-real-instance candidate with the
-  pre-registered GOAT gate (§4), highwater 001→002.
+  pre-registered GOAT gate (§4), highwater 001→002. LANDED this session through the
+  verdict condition: the sibling had left the file UNTRACKED — the issue text landed
+  `627ecde` (with the Arm 0.5 owner-priority wording) and the counter bump landed
+  `774a6b1` (the allocation's bump rides the commit that lands the allocation).
+- **Verdict (delegated-owner, 2026-12-11, session `cf9ba549`, round 1): AGREE.** The
+  reviewer independently re-derived the MDCT math (basis, window, hop, the 336 Hz
+  figure — all confirmed) and required two conditions + three nits, all executed:
+  (1) riir-grams Issue 002's Arm 0.5 wording synced to the owner-priority form and
+  committed in the same act (`627ecde`, cited above) — research and issue must not
+  disagree about the default arm; (2) the +89 figure named by unit (leaderboard score
+  points, 1818 ±29 vs 1729 ±26); (3) the 24 GB read restated as weights-fit with peak
+  VRAM unmeasured (text encoder + VAE + activations ride on top; G4 pins the nf4
+  build if a bound is ever needed); (4) the "2026-12-08 snapshot" date kept wherever
+  the ranking repeats. Refinements this session: the Eq 2 transcription corrected
+  (§1, disclosed in-place) + the f_k self-consistency check + the owner priority
+  ruling (Status/§3c/§4).
 - **riir-reframe proposals 001–002 / issues 007–008** (sibling, already landed
   `7a1bbfb`) — the media + Ideogram lanes; cited, not duplicated.
 - **Named next step (not filed here):** the sge-side work (SVG Render impl behind
