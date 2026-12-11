@@ -1,11 +1,6 @@
 # Issue 1267 — checkpoint atlas KG: the modelless "model atlas" over the fleet (Research 708 residue)
 
-**Status:** OPEN — poc-grade fusion idea (Research 708 §6/§7); no promotion claim, no
-standing consumer (named honestly below). Smallest artifact per the ungoat discipline.
-T1 corpus-restore PROBE LANDED 2026-12-11 (zoos = dataset repos, `repo_type="dataset"`,
-zero `*final*` files — finals = the last epoch row; the gate's epoch corpus confirmed
-present, ~134 MB bounded slice; see the T1 PROBE row below). Next: a fresh `**Claimed:**`
-lease takes T1 download + the gate cell per the file grammar.
+**Status:** GATE CELL EXECUTED — **CLOSED NEGATIVE** (pre-registered falsifier fired, anti-direction): the 22-dim DEC signature does NOT separate within- from cross-trajectory geometry on the size-matched within-architecture home contrast (within 0.004468 > cross 0.002979, permutation p = 0.9986, seed 1267; 10×3 epoch rows; the artifact + fold live in the T1/T2 rows below and the landing commit). T1 corpus-restore probe LANDED same day (zoos = dataset repos, `repo_type="dataset"`, zero `*final*` files — finals = the last epoch row; the gate's epoch corpus confirmed present, ~134 MB bounded slice). The atlas POC does not earn a corpus on its lineage claim; Research 706's cross-architecture re-open bar stays UNDECIDED. Issue file removed at the negative close (this row + git history the record).
 **Claimed:** katgpt-rs-d2@amo, 1796960200, expires 2026-12-13T03:40:00+00:00
 
 ## The idea
@@ -55,6 +50,27 @@ zero new model deps.
 > within-architecture contrast runs on the issue's pre-registered spec UNCHANGED, with the
 > epoch rows selected as `{0, 25, 50}` (early/mid/late) per trajectory. Metadata + probe
 > scripts staged at `.raw_i1267/` (work-dir, gitignored class — removed at cell close).
+>
+> **T2 GATE CELL EXECUTED 2026-12-11 (same lane, `7a31afacc` lease; corpus 30 epoch rows
+> ×44.7 MB = 1.3 GB pulled 188 s; harness `crates/katgpt-dec/examples/i1267_epoch_lineage_gate.rs`
+> over the REAL `katgpt-dec::lattice_signature` primitive + the i1263 reader block
+> include-verbatim; release run, 10.0 s wall / 9.8 s signing, RUN digest `adfdda63cfbdf293`,
+> identical on the second read — deterministic):**
+>
+> | leg | value |
+> |---|---|
+> | corpus | resnet18-cifar10, 10 trajectories × epochs {0, 25, 50} (`I1267_EPOCHS` default; the early/mid/late slice per the probe note) |
+> | observed | within-trajectory mean cosine distance **0.004468** vs cross-trajectory **0.002979** — within is BIGGER (stat +0.001489, the WRONG direction for the lineage claim) |
+> | permutation | 10,000 trajectory-label permutations, SplitMix64 seed 1267, one-sided add-one p = **0.9986** (9,986/10,000 draws at-or-below the observed statistic — the observed sits deep INSIDE the null, in the anti-claim tail) |
+> | verdict | **GATE FAIL — CLOSED NEGATIVE** per the pre-registered rule: the size-only baseline is null by construction on this contrast (identical architectures → p = 1, never a comparator), so the signature must reject on its own and it does not — the falsifier fired in the ANTI direction (within-trajectory epoch rows are measurably MORE distant than cross-trajectory rows: epochs within a trajectory DIVERGE geometrically faster than independent seeds converge, which is the opposite of lineage-compactness). |
+>
+> The fallback contrast (resnet18-c10 vs c100 finals, fc excluded) is **NOT opened by a
+> miss** — the issue's own clause: only if epoch rows were not retrievable at bounded cost
+> (they were). Research 706's size-matched CROSS-architecture re-open bar stays UNDECIDED;
+> this cell resolves the WITHIN-architecture lineage claim as a measured negative. The
+> pooled-signature geometry (signatures computed per epoch row over ~60 layers each,
+> 30 rows × 22 dims) is the artifact of record; corpus + harness are reproducible from the
+> probe note's repo/layout pins (harness env knobs: `I1267_EPOCHS`, `I1267_PERMS`).
 
 ⚠ **Round-2 correction (the reviewer's catch, adopted):** a FINALS-ONLY corpus has NO
 within-trajectory pairs (one final per trajectory — Research 706 §1), and a shape-tuple
