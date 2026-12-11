@@ -12,4 +12,17 @@
 # A NEW legacy collision here breaches this ratchet and reds the gate —
 # the commit that grows the count re-pins UP with the reason, per the
 # legacy_ratchet discipline.
+# 2026-12-11 re-pin UP 0 -> 1 (load@amo): the 12-11 T4 landing (issue 008, commit
+# 7b69f51 era) allocated .research/001 twice — 001_codeaudio_sample_manifest.md
+# landed beside the existing 001_AViT_Active_Vision_Transformers.md; found by the
+# numbering gate on the i007 rung-A landing session, resolved same session by
+# renumber (006, zero citations moved, highwater 6). History is immutable: the
+# number-001 double allocation remains one historical collision forever.
+# 2026-12-11 incident + resolution (load@amo): the 12-11 T4 landing (issue 008)
+# allocated .research/001 twice — 001_codeaudio_sample_manifest.md landed beside
+# the existing 001_AViT_Active_Vision_Transformers.md; found by the numbering gate
+# on the i007 rung-A landing session, resolved same session by renumber
+# (006_codeaudio_sample_manifest.md, zero citations moved, .research highwater 6).
+# Post-renumber census: 0 historical collisions — the ratchet stays 0, the
+# incident lives in this comment (never a silent re-spend).
 legacy_ratchet = 0
