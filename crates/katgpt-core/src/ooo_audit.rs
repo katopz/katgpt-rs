@@ -821,6 +821,7 @@ mod tests {
     /// measures the concept's dataset fraction and Cross-OOO reads exactly
     /// 0.0 for same-concept units (every comparison ties) — the deterministic
     /// form of the paper's chance-level redundancy signal.
+    #[cfg(feature = "factorized_action")]
     fn concept_block_sim(n: usize, m: usize, hi: f32, lo: f32) -> Vec<f32> {
         let mut s = vec![0.0f32; n * n];
         for i in 0..n {
