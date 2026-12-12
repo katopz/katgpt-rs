@@ -67,6 +67,7 @@ riir-instinct            3           3           0  # measured 5/5
 riir-kat                 0           0           0  # measured 0/0: no .py
 riir-llm                 0           0           0  # measured 0/0: no .py
 riir-mmorpg-examples     1           1           0  # measured 2/2
+riir-music               0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per seal-sprints Proposal 003); no .py (Rust-only language law)
 riir-neuron-db           0           0           0  # measured 0/0: no .py
 riir-react                 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no .py
 riir-refab               0           0           0  # not on the landing box; unmeasured zero, re-pin at first measure

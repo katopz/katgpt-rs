@@ -28,6 +28,7 @@ katgpt-rs               60    450    0
 riir-ai                 12     33   0    # repaired 4df109c65; +6 sites (dflash2_fidelity: compare/torch/essay_cell) repaired 2026-10-09 dc37d0693 (katgpt-rs 928 wave 4); floors raised to measured ~60% (py=21/io=55)
 riir-auth                0      0    0
 riir-chain               3      0    0    # repaired bebf78a
+riir-music                 0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per seal-sprints Proposal 003); no .py
 riir-react                 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no .py
 riir-refine                     17      50   0    # repaired 638fa224, 54b999de; +2 sites (plan159 pack scratch writes) repaired 2026-10-09 c126f441 (katgpt-rs 928 wave 2); floors raised to measured ~60% (py=28/io=84)
 riir-dapps               1      0    0

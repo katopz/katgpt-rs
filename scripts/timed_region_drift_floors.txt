@@ -51,6 +51,7 @@ mmorpg-remake                     25            0              0
 riir-ai                          600          400             15  # 16->15 2026-10-22: riir-ai d2f534eb8 defended bench_618 bench_admit + bench_lookup
 riir-auth                          0            0              0
 riir-chain                       120           30              6
+riir-music                 0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per seal-sprints Proposal 003); 0 scanned .rs, 0 timed regions
 riir-react                 2 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration 2 scanned files, 0 timed regions (plan_cost example uses black_box, no bar)
 riir-refine                       70           15              2
 riir-dao                           0            0              0

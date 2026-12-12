@@ -52,6 +52,7 @@ katgpt-web                        3     0        0
 riir-ai                          26   485        0
 riir-auth                         1     0        0
 riir-chain                        9   103        0
+riir-music                 0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per seal-sprints Proposal 003); 0 manifests (docs-only birth)
 riir-react                 2 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration 2 manifests, 0 rows
 riir-refine                       1    41        0
 riir-dao                          2     0        0

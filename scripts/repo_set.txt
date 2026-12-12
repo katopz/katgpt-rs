@@ -25,6 +25,7 @@ riir-kat
 riir-ledger
 riir-llm
 riir-mmorpg-examples
+riir-music
 riir-neuron-db
 riir-react
 riir-refab
