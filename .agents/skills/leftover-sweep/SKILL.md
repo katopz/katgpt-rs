@@ -20,10 +20,13 @@ gated by a liveness check.
     INFRASTRUCTURE rather than landed-work residue is never a candidate even
     though the "merged" predicate matches it. Known members (add the next one
     here when found): **`sb-develop`** in katopz/katgpt-rs (katgpt-rs issue
-    1262: the i932 guard chain's fetch target, re-ff'd to origin/develop's
-    tip every booking, so it is by-definition fully merged yet is the lane's
-    live wiring — four origin deletions killed four guard attempts before
-    this exclusion landed). The survey's classification step SKIPS these
+    1262, CLOSED 2026-12-12 at its closure bar: the exclusion held — 4 days
+    zero-deletion against the ~6 h pre-exclusion cadence; the standing rule
+    stays regardless, this row is its permanent home — the i932 guard chain's
+    fetch target, re-ff'd to origin/develop's tip every booking, so it is
+    by-definition fully merged yet is the lane's live wiring — four origin
+    deletions killed four guard attempts before this exclusion landed). The
+    survey's classification step SKIPS these
     names on both sides: no local prune, no `git push origin --delete`.
 2. **Live lanes** — a branch/worktree stays when ANY of these hold:
    - a claim line with an unexpired lease exists for its sprint/ticket;
