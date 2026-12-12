@@ -135,3 +135,82 @@ fn the_affine_decision_path_allocates_zero_after_scratch_construction() {
         "fill-to-cap + refusal allocated {budget_allocs} times"
     );
 }
+
+#[test]
+fn the_fm_eliminates_allocates_zero_after_scratch_construction() {
+    use katgpt_core::compose_screen::{FeasibilityVerdict, MAX_ROWS};
+
+    // Warm outside the window.
+    let warm = AffineScratch::new();
+    let _ = &warm;
+
+    // One scratch, four eliminate postures, all inside the tracked
+    // window: feasible (with witness extraction), infeasible (conflict
+    // sink), nonlinear (omission arm), budget (pair blowup). The
+    // eliminator's whole working state is fixed-capacity stack arrays.
+    let mut scratch = AffineScratch::new();
+    for (a, b, rhs, sense) in [
+        (0i128, 1i128, 4i128, AffineSense::Ge),
+        (0, 1, 9, AffineSense::Le),
+        (1, 1, 7, AffineSense::Eq),
+    ] {
+        scratch
+            .push_row(AffineRow::new(&[(a as u32, b)], sense, rhs, "fm-g4").expect("row"))
+            .expect("under budget");
+    }
+
+    TRACKING.store(1, Ordering::Relaxed);
+    match scratch.eliminate(&[]) {
+        FeasibilityVerdict::Feasible { witness } => {
+            let _ = witness.value_of(0);
+            let _ = witness.value_of(1);
+            let _ = witness.value_of(2);
+            let _ = witness.len();
+            for _ in witness.iter() {}
+        }
+        other => panic!("expected Feasible, got {other:?}"),
+    }
+    match scratch.eliminate(&["nl:quad", "nl:disjunction"]) {
+        FeasibilityVerdict::UndecidableNonlinear { omitted } => {
+            let _ = omitted.labels();
+            let _ = omitted.total();
+        }
+        other => panic!("expected UndecidableNonlinear, got {other:?}"),
+    }
+    // Infeasible: x0 ≥ 5 against x0 ≤ 3.
+    let mut bad = AffineScratch::new();
+    bad.push_row(AffineRow::new(&[(0, 1)], AffineSense::Ge, 5, "lo").expect("row"))
+        .unwrap();
+    bad.push_row(AffineRow::new(&[(0, 1)], AffineSense::Le, 3, "hi").expect("row"))
+        .unwrap();
+    match bad.eliminate(&[]) {
+        FeasibilityVerdict::Infeasible { conflict } => {
+            let _ = conflict.labels();
+        }
+        other => panic!("expected Infeasible, got {other:?}"),
+    }
+    // Budget: the 400-pair blowup (20 upper + 20 lower on x0 with the
+    // varying terms spread across x2/x3 so the pair rows stay distinct).
+    let mut big = AffineScratch::new();
+    for i in 0..20i128 {
+        big.push_row(
+            AffineRow::new(&[(0, 1), (2, i + 1)], AffineSense::Le, 10, "up").expect("row"),
+        )
+        .expect("under budget");
+        big.push_row(
+            AffineRow::new(&[(0, -1), (3, i + 1)], AffineSense::Le, 5, "dn").expect("row"),
+        )
+        .expect("under budget");
+    }
+    match big.eliminate(&[]) {
+        FeasibilityVerdict::UndecidableBudget { rows, .. } => assert_eq!(rows, MAX_ROWS),
+        other => panic!("expected UndecidableBudget, got {other:?}"),
+    }
+
+    let allocs = ALLOC_COUNT.load(Ordering::Relaxed);
+    TRACKING.store(0, Ordering::Relaxed);
+    assert_eq!(
+        allocs, 0,
+        "the FM decision path (feasible/nonlinear/infeasible/budget) allocated {allocs} times"
+    );
+}

@@ -4126,3 +4126,11 @@ required-features = ["newton_schulz"]
 [[test]]
 name = "i643_compose_screen_affine_g4"
 required-features = ["diagnostics"]
+
+# Plan 643 T2.2/T2.3 — the Fourier–Motzkin leg's soundness battery: the
+# witness plug-in, the brute-force grid cross-check, planted violating
+# chains, and the d∘d-style algebraic pins (permutation renaming +
+# grouping invariance). No RNG; deterministic corpora only.
+[[test]]
+name = "i643_compose_screen_fm_soundness"
+required-features = ["diagnostics"]

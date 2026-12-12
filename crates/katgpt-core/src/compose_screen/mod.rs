@@ -29,10 +29,19 @@
 //!   posture** — rides the `diagnostics` umbrella KEYLESS
 //!   (the feature-cap law); measurement-grade, never a serving forward.
 //!   Phase scope: this module carries Plan 643 Phase 1 (records, typed
-//!   match, composition) + Phase 2 T2.1 (the affine constraint leg:
-//!   exact extraction + fixed-parameter propagation to fixpoint);
-//!   Fourier–Motzkin elimination (T2.2) and chain assembly (T3) land in
-//!   their own increments under the same plan lease.
+//!   match, composition), Phase 2 T2.1 (the affine constraint leg:
+//!   exact extraction + fixed-parameter propagation to fixpoint), and
+//!   Phase 2 T2.2+T2.3 (Fourier–Motzkin joint feasibility with the
+//!   four-way typed verdict + the soundness battery, in the [`fm`]
+//!   child module); chain assembly (T3) lands in its own increment
+//!   under the same plan lease.
+
+pub mod fm;
+
+pub use fm::{
+    FeasibilityVerdict, FeasibilityWitness, InfeasibilityConflict, MAX_CONFLICT, MAX_OMITTED,
+    MAX_WITNESS_ROWS, OmittedList,
+};
 
 use core::fmt;
 
