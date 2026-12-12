@@ -81,6 +81,41 @@ Classify each candidate: `git merge-base --is-ancestor <branch>
 origin/<integration> && echo MERGED`. Record tip + last-commit date beside
 every verdict so the report explains itself.
 
+### Stale remote-tracking refs (survey step 4, gap found 2026-12-12 m3)
+
+The two steps above see LOCAL branches and LIVE remote heads only — a
+`refs/remotes/origin/*` whose upstream was deleted is invisible to both and
+accumulates in every clone that fetches without `--prune` (13 found on m3
+across 6 repos in one pass; editors show them, lanes resolve them BY NAME —
+the s385 instrument's `cell_s385_capture.sh` read `REF=origin/fix/s385-capture-cell`).
+Reconcile after the fetch:
+
+```sh
+live=$(git -R <repo> ls-remote --heads origin | awk '{print $2}' | sed 's|refs/heads/||')
+git -R <repo> for-each-ref --format='%(refname:short)' refs/remotes/origin/ \
+  | grep -E 'origin/(fix|feature|chore|docs)/' | sed 's|origin/||' \
+  | while read ref; do echo "$live" | grep -qx "$ref" || echo "STALE $ref"; done
+```
+
+Classification before ANY prune — a stale ref is either residue or the last
+copy of work whose upstream deletion may itself be the drift (the sb-develop
+class, issue 1262; s385-capture-cell was restored to origin from m3's stale
+ref 2026-12-12 because the closure record retained it and a script resolved
+it by name):
+
+- **MERGED + stale** → drop via `git fetch --prune origin` (zero unique
+  content; the `# minus protected`/infra-name set is checked first).
+- **UNMERGED + stale** → the tip lives ONLY in the tracking ref on this box
+  (GC eats it after prune). Check content-presence on develop first (the
+  branch is often superseded — squash-landed or evolved past; e.g.
+  `feature/shop-chaos-lane`'s shop_chaos.sh was an OLDER draft of develop's).
+  Then `git tag archive/<branch> <tip>` BEFORE pruning — a tag survives
+  `fetch --prune`, a tracking ref does not. Unexplained unmerged work with no
+  supersession evidence → KEEP the ref and mail the owning lane; upstream
+  deletion of retained work is a drift finding, not sweep fodder.
+- **Never blanket `fetch.prune=true`** — it would have silently destroyed the
+  s385 instrument handle. Classify, then prune, per repo.
+
 ## Delete
 
 - Local merged branch: `git branch -d <branch>` (it refuses unmerged).
