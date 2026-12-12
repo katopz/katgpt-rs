@@ -104,6 +104,11 @@ cheap pass.
   GPU culling.
 - [x] Meshlet stays refused — seal-render research 001 / Issue 003 POC, every cell refuted.
   Standing negative.
+- [x] Wire-bundle re-measure fires whenever seal-remake's dep closure or run-set features move
+  (folded 2026-12-12, amo — the class's second catch: 12-07 pin at 20.4 MB → 12-12 re-measure 20.8
+  MB after quest_drive/grammaturgy + sprint!475 joined the wasm build; row 32's falsifier fired,
+  sprint!484 filed). Cheap instrument: warm `./scripts/build-wasm.sh webgpu` + `gzip -9` on
+  `seal_view_wasm_bg.wasm`; compare decimal MB vs the pinned bar.
 
 ## Termination
 
