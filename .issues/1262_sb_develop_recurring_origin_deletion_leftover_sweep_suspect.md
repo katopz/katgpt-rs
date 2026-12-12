@@ -1,8 +1,9 @@
-# 1262 — sb-develop recurring origin deletion (4 occurrences; merged-branch sweep suspect)
+# 1262 — sb-develop recurring origin deletion (4 occurrences; merged-branch sweep suspect) — CLOSED
 
-**Status:** OPEN — remedy 1 (sweep exclusion) LANDED `71faad485` 2026-12-08T08:22Z; propagation audit CLEAN across the amo/bmo/4090 clones + the 4090 gitsync (f6 audit row below, 15:38Z); recurrence watch armed in the i932 poll wakes — any deletion from here IS the GitHub-side signal, route = remedy 3 (owner branch protection, owner-gated); `sb-develop` alive at `27bfd70bf` as of 12-09T17:11Z (48 h spot-check below).
+**Status:** CLOSED 2026-12-12T08:31Z — the closure bar PASSED: 4 days of exclusion-active zero-deletion uptime (`71faad485` landed 12-08T08:22Z; last spot-checks cc1e7558 @ 12-10T11:24Z, cc1e7558 @ 12-12T08:30Z — the branch even held a steady sha across the back half, no churn at all). Remedy 1 demonstrably outlived the pattern (~6 h pre-exclusion deletion cadence → >4 days zero). The GitHub-side signal NEVER fired; remedy 3 (owner branch protection) stays parked per the decision tree. The i932 booking lane's per-booking re-ff heal remains standing regardless (complementary protection). Watch record: the closure-bar wake required FOUR arming attempts across three inboxes over two days (the m3 scheduled-delivery anomaly class — vanish, early-fire, then finally on-time); the payload-fork pattern (clock-keyed spot-check vs closure in one body) is the reusable form. Lease folded below.
 
 **Claimed:** zed-1dce6c06@m3, 1796880496, expires 2026-12-12T12:00Z
+**Lease closed:** zed-1dce6c06@m3, 1796880496, was expires 2026-12-12T12:00Z — the closure read executed AT the bar by the overflow successor zed-26a1411f@m3 (the claim lineage's continuation): sb-develop ALIVE `cc1e7558` at 12-12T08:30:54Z, zero deletions in the exclusion window, bar PASSED, issue closed. HISTORY row + file removal ride the closure commit.
 
 **Found:** 2026-12-08T02:4xZ by boss@amo (the i932 attempt chain's booking lane; riir-ai 932 row 10k-25 carries the chain context, commit `0b37372f1`).
 
