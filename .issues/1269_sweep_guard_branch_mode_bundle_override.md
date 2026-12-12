@@ -1,6 +1,7 @@
 # sprint!1269 — sweep_guard branch mode lacks the --bundle unmerged-tip override
 
 **Status:** OPEN — filed 2026-12-12 (m3 leftover-sweep run, tree census at `~/.local/state/sweep-ledger/m3.jsonl`)
+**Claimed:** zed-continuation@m3, 1765518100, expires 2026-12-14T05:15:00+00:00
 
 ## Finding
 
