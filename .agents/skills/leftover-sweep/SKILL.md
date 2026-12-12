@@ -306,3 +306,49 @@ C1 trigger: v653 terminal ∧ 48h mtime quiet, earliest Dec 10 evening),
 i019t4p_quarantine (deliberate), vendor, artifacts, .cache/s432-gate (today),
 .cache/s319-t4 (in-flight). A delta smaller than the removed du = something
 missed — find it before ending.
+
+## 2026-12-12 amo sweep (zed lane, epoch 1797051232)
+
+- **amo `~/git/.sheriff-target` (151G) DELETED via `$G delete` (CLEAR)** — the
+  seal-remake sheriff's CARGO_TARGET_DIR (`seal-remake/scripts/sheriff.py:96`,
+  `SEAL_SHERIFF_TARGET` or root()/.sheriff-target): last write Dec 7, sheriff
+  record Dec 8 16:24, no lsof/lease/rig-job, quiet_h 113.5. df +149G (117→286
+  GiB avail). The next sheriff run pays one cold gate build (~34 min measured)
+  and rebuilds leaner — the cache was accumulated postures, not warm state
+  worth 151G. Regenerable-safe class, no verdict owed.
+- **amo `~/git/i319-import-chain` (sge worktree, 116M) TORN DOWN** — guard
+  CLEAR (quiet_h 136.2); tip `d3c023081` preserved (local tag
+  `archive/fix/import-error-chain` + `bridge/fix/import-error-chain`);
+  `git worktree remove` + prune. Branch KEPT (unmerged — `-d` refusal stands).
+- **amo `~/git/i131-battery` (sge worktree, 552M) KEPT — REFUSED UNMERGED**:
+  tip `e5528f0da` lives only on local tag
+  `archive/feature/wp3p2-held-side-tables`, and the gray 7-day quiet is NOT
+  met (re-prepared Dec 9; quiet_h 74.4). The plan-100/082 "books 39G kept
+  re-open-cheap" premise is VOID — the books are already gone, only the shell
+  remains. Unblock: ~2026-12-16 (7d quiet) → bundle + delete per the gray
+  procedure.
+- **bmo `sr1095_v653_campaign` (24G, census said 16G) KEEP — LIVE LANE
+  supersedes the C1 wait**: four `hero_sampler.sh` processes cwd'd in
+  `wt/seal-remake` (the sr1095_probe665 / plan-665 goal-hold probe lane),
+  `target/` built 12-12 07:46. Re-run the C-procedure only after probe665
+  goes terminal + 48h quiet.
+- **amo /tmp: NOTHING sweepable** — every sized candidate (i1243_t5p1 3.7G,
+  i720r3-target 5.1G, i727fix 1.3G, plan725 547M, i1305/i1240/i1306 targets,
+  fh_test ×2, qwen4-captures, seal-localnet-docker 854M — its docker authority
+  container Up) carries same-day mtimes; active lanes. Kept wholesale.
+- **New fleet-infra keep class: `~/permanode/i324` (amo, 3.5G)** — the
+  sprint!324 rig-permanode lane runs HERE under a launchd supervisor
+  (supervisor bash + tail hold its log; containers cycle down/up). Never a
+  sweep candidate; teardown only via `rig_permanode.sh stop`.
+- **Prunes**: stale s385-diag registrations (seal-std, sge, riir-game-sdk,
+  seal-remake) + riir-ai `wt-932-gate` — all "gitdir points to non-existent
+  location".
+- **Branch census**: every local ticket branch (fix/364-t5-two-zone — LIVE
+  lease to 12-12T08:52Z + today-writes in `wt-t5-rebase` and `/tmp/s364t5`;
+  fix/i1316t4 — lease to 12-12T06:00Z held by a 4090 successor;
+  fix/import-error-chain; feature/hp-pool-dial; fix/024-sand-host) UNMERGED →
+  none deleted. Kept also: sandcheck-024 (boss trio lane, plan 377 note),
+  i932-mirror + `.seal-lane-0/1` (live engine lanes), octocrab-pin.git
+  (Dec 11, 2M), i303-probe-wt (Dec 11+ writes).
+- Ledger: `~/.local/state/sweep-ledger/amo.jsonl` — the 3-record assess batch
+  + the delete action appended, fsynced.
