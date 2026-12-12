@@ -68,6 +68,22 @@ same-named RE-claim after an old close is not silently swallowed. `--lint`
 flags the leftover claim line (STALE-CLAIM, exit 1) with the fold-in
 reshape.
 
+A RENEWAL row (Issue 1270, 2026-12-12) — `**Claim renewal:**` /
+`**Claim renewal N (label):**`, the SAME holder/epoch/expires grammar as the
+base line — is a supersession chain under the base line. The LIVE lease is
+the MAX-EPOCH row among the base + renewal rows; earlier rows are history
+(never phantom EXPIRED rows beside the live one — the measured class: a
+base line whose original expiry lapsed while `**Claim renewal 3:**` held a
+live lease read EXPIRED to every reader until this fix). Rows sharing the
+max epoch must AGREE on holder + expiry or the file is AMBIGUOUS — loud at
+read (exit 1), linted at write. A renewal row is never an EMBEDDED finding
+(its narrative may carry the claim word; the anchor owns the line). The
+canonical carrier is still the base line — prefer REWRITING it on renewal
+(the riir-train `621737064` shape; the renewal rows stay as history) — but
+both shapes now read identically. `--renewal-sweep` censuses the phantom
+shape (base expiry < latest renewal expiry) over the workspace pools,
+report-only, so holding lanes can canonicalize their base lines.
+
 Template placeholders (`Claimed: <session>, <epoch>, ...` spelled in prose)
 contain `<...>` and are ignored — a spec file that QUOTES the convention
 must not red the repo that defines it.
@@ -121,6 +137,18 @@ NUM_RE = re.compile(r"^(\d+)_")
 # finding.
 CLAIM_LINE_RE = re.compile(
     r"^\s*\*{0,2}Claimed:\*{0,2}\s*(.+)$")
+# Issue 1270 — the renewal-row convention: `**Claim renewal:**` /
+# `**Claim renewal N (label):**` rows under the base line, the SAME
+# holder/epoch/expires grammar. The label between the anchor and the body
+# is free text and may itself hold colons (the measured live shape:
+# `**Claim renewal 3 (continuation, 23:5xZ):**`), and the narrative after
+# the body holds more — so the body is found BY SHAPE (`holder, <epoch>,
+# expires <token>`, leftmost match = the body, which always precedes the
+# narrative), never by a colon split.
+RENEWAL_LINE_RE = re.compile(r"^\s*\*{0,2}Claim renewal\b")
+RENEWAL_BODY_RE = re.compile(
+    r"([^\s,()`*:]+)\s*,\s*(\d{9,10})\s*,\s*expires\s+(\S+)",
+    re.IGNORECASE)
 PLACEHOLDER_RE = re.compile(r"<[^<>\n]+>")
 EXPIRY_RE = re.compile(r"\bexpires\s+(\S+)\s*$", re.IGNORECASE)
 # `**Lease closed:** <session> (...)` — the closing row of the lease-reshape
@@ -191,12 +219,34 @@ def parse_claim_line(line: str) -> tuple[str, int, datetime] | None | str:
     return (session, int(parts[1]), expiry)
 
 
+def parse_renewal_line(line: str) -> tuple[str, int, datetime] | None | str:
+    """The same grammar anchored on a `**Claim renewal ...:**` row (Issue
+    1270). None when the line is not renewal-anchored or is a template;
+    the base anchor wins first — call this only after parse_claim_line
+    returned None."""
+    if not RENEWAL_LINE_RE.match(line):
+        return None
+    m = RENEWAL_BODY_RE.search(line)
+    if not m:
+        return "malformed"
+    holder, epoch, expiry_tok = m.group(1), int(m.group(2)), m.group(3)
+    if PLACEHOLDER_RE.search(m.group(0)):
+        return None                      # a quoted template, not a lease
+    expiry = parse_expiry(expiry_tok)
+    if expiry is None:
+        return "malformed"
+    if holder.lower() == PLACEHOLDER_HOLDER:
+        return "placeholder"
+    return (holder, epoch, expiry)
+
+
 def embedded_claim_fields(
         line: str) -> tuple[str | None, str, str] | None:
     """(session-or-None, epoch-digits, expiry-token) when the line carries
     the full claim shape OUTSIDE the line-anchored grammar — None
     otherwise. See the EMBEDDED-CLAIM block by the regex table."""
-    if CLAIM_LINE_RE.match(line) or CLOSED_LINE_RE.match(line):
+    if (CLAIM_LINE_RE.match(line) or CLOSED_LINE_RE.match(line)
+            or RENEWAL_LINE_RE.match(line)):
         return None
     if PLACEHOLDER_RE.search(line):
         return None
@@ -261,33 +311,69 @@ def fold_hint(line: str) -> str:
             f"{x.isoformat()})")
 
 
+def live_lease(base: list, renewals: list) -> tuple[tuple | None, bool]:
+    """The supersession pick (Issue 1270): the MAX-EPOCH row among the base
+    **Claimed:** line and every **Claim renewal ...:** row is the LIVE
+    lease; earlier rows are history. Returns (lease, ambiguous) — ambiguous
+    when rows sharing the top epoch DISAGREE on holder or expiry (two
+    leases claiming one live slot). An epoch tie with agreeing fields is
+    one lease (the canonicalized shape: the base was REWRITTEN with the
+    latest renewal's fields, riir-train 621737064)."""
+    pool = list(base) + list(renewals)
+    if not pool:
+        return None, False
+    top = max(e for _s, e, _x in pool)
+    at_top = [l for l in pool if l[1] == top]
+    heads = {(s, x) for s, _e, x in at_top}
+    return at_top[0], len(heads) > 1
+
+
 def leases_in_file(path: Path) -> list:
-    """Every parsed claim line in one file: a (session, epoch, expiry) lease,
-    ("closed", lease) when a same-session `Lease closed:` row retires it, or
-    "malformed"/"unreadable". >1 distinct lease = ambiguous."""
+    """Every parsed lease row in one file, COLLAPSED to the live lease by
+    the renewal-supersession law (live_lease): a (session, epoch, expiry)
+    lease, ("closed", lease) when a same-session `Lease closed:` row
+    retires the LIVE row, or the markers "malformed" / "placeholder" /
+    "ambiguous" / ("embedded", ...). >1 lease sharing the live slot with
+    disagreeing fields = "ambiguous"; legitimate base+renewal chains
+    collapse to one."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return ["unreadable"]
-    found: list[tuple[str, int, datetime] | str] = []
     lines = text.splitlines()
     closed = closed_sessions(lines)
+    base: list[tuple[str, int, datetime]] = []
+    renewals: list[tuple[str, int, datetime]] = []
+    found: list = []
     for line in lines:
         parsed = parse_claim_line(line)
         if parsed is None:
-            emb = embedded_claim_fields(line)
-            if emb is not None:
-                found.append(("embedded",) + emb)
+            rparsed = parse_renewal_line(line)
+            if rparsed is None:
+                emb = embedded_claim_fields(line)
+                if emb is not None:
+                    found.append(("embedded",) + emb)
+                continue
+            if rparsed in ("malformed", "placeholder"):
+                found.append(rparsed)
+            elif rparsed not in renewals:
+                renewals.append(rparsed)
             continue
         if parsed in ("malformed", "placeholder"):
             found.append(parsed)
-        elif isinstance(parsed, tuple) and parsed not in found:
-            found.append(("closed", parsed) if is_closed(parsed, closed)
-                         else parsed)
+        elif isinstance(parsed, tuple) and parsed not in base:
+            base.append(parsed)
+    lease, amb = live_lease(base, renewals)
+    if amb:
+        found.append("ambiguous")
+    elif lease is not None:
+        found.append(("closed", lease) if is_closed(lease, closed)
+                     else lease)
     return found
 
 
 CANONICAL_CLAIM = "**Claimed:** <session>, <epoch digits>, expires <ISO-UTC>"
+CANONICAL_RENEWAL = "**Claim renewal:** <session>, <epoch digits>, expires <ISO-UTC>"
 
 
 def reshape_hint(line: str) -> str:
@@ -323,18 +409,35 @@ def reshape_hint(line: str) -> str:
             + (expiry or "<ISO-UTC>"))
 
 
+def renewal_reshape_hint(line: str) -> str:
+    """The reshape for a malformed renewal row — recover the fields the row
+    carries (by the body shape the validator reads), template the rest
+    (mirrors reshape_hint, Issue 1270)."""
+    m = RENEWAL_BODY_RE.search(line)
+    if not m:
+        return CANONICAL_RENEWAL
+    holder, epoch, expiry_tok = m.group(1), m.group(2), m.group(3)
+    if PLACEHOLDER_RE.search(m.group(0)):
+        return CANONICAL_RENEWAL
+    expiry = expiry_tok if parse_expiry(expiry_tok) is not None else "<ISO-UTC>"
+    return f"**Claim renewal:** {holder}, {epoch}, expires {expiry}"
+
+
 def lint_file(path: Path) -> list[str] | None:
     """The write-time guard (P92): findings for one file, or None if
     unreadable. Findings = malformed claim lines (each with the exact
-    reshape) + the AMBIGUOUS class (>1 distinct lease in one file — the
-    scanner's other exit-1 blind). Templates and prose continuations are
-    ignored, exactly as at read time."""
+    reshape, base AND renewal rows) + the AMBIGUOUS classes (>1 distinct
+    BASE line — keep exactly one **Claimed:** line — or rows sharing the
+    top epoch with disagreeing fields, the Issue-1270 renewal-tie class).
+    A legitimate base+renewal supersession chain lints clean. Templates
+    and prose continuations are ignored, exactly as at read time."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return None
     findings: list[str] = []
-    leases: list[tuple[str, int, datetime]] = []
+    base_leases: list[tuple[str, int, datetime]] = []
+    renewals: list[tuple[str, int, datetime]] = []
     lines = text.splitlines()
     closed = closed_sessions(lines)
     for lineno, line in enumerate(lines, 1):
@@ -361,25 +464,60 @@ def lint_file(path: Path) -> list[str] | None:
                 f"instrument sees a live lease):\n"
                 f"      {line.strip()}\n"
                 f"      reshape → {fold_hint(line)}")
-        elif isinstance(parsed, tuple) and parsed not in leases:
-            leases.append(parsed)
-        else:
-            emb = embedded_claim_fields(line)
-            if emb is not None:
+        elif isinstance(parsed, tuple) and parsed not in base_leases:
+            base_leases.append(parsed)
+        elif parsed is None:
+            rparsed = parse_renewal_line(line)
+            if rparsed == "malformed":
                 findings.append(
-                    f"  ⛔ LINT {path}:{lineno} EMBEDDED-CLAIM — claim "
-                    f"fields ride inside a line the grammar cannot anchor "
-                    f"(every reader parses NONE; the item reads UNCLAIMED "
-                    f"fleet-wide; the seal-sprints 141/082 class, "
-                    f"2026-11-25):\n"
+                    f"  ⛔ LINT {path}:{lineno} malformed RENEWAL row (the "
+                    f"holder/epoch/expires grammar is shared with the base "
+                    f"line, Issue 1270):\n"
                     f"      {line.strip()}\n"
-                    f"      reshape → {embedded_reshape(emb)}")
-    if len(leases) > 1:
-        sessions = ", ".join(s for s, _, _ in leases)
+                    f"      reshape → {renewal_reshape_hint(line)}")
+            elif rparsed == "placeholder":
+                findings.append(
+                    f"  ⛔ LINT {path}:{lineno} PLACEHOLDER-CLAIM on a "
+                    f"renewal row — the holder is the UNCLAIMED token "
+                    f"(Issue 1265):\n"
+                    f"      {line.strip()}\n"
+                    f"      reshape → delete the row")
+            elif isinstance(rparsed, tuple) and rparsed not in renewals:
+                renewals.append(rparsed)
+            elif rparsed is None:
+                emb = embedded_claim_fields(line)
+                if emb is not None:
+                    findings.append(
+                        f"  ⛔ LINT {path}:{lineno} EMBEDDED-CLAIM — claim "
+                        f"fields ride inside a line the grammar cannot anchor "
+                        f"(every reader parses NONE; the item reads UNCLAIMED "
+                        f"fleet-wide; the seal-sprints 141/082 class, "
+                        f"2026-11-25):\n"
+                        f"      {line.strip()}\n"
+                        f"      reshape → {embedded_reshape(emb)}")
+    if len(base_leases) > 1:
+        sessions = ", ".join(s for s, _, _ in base_leases)
         findings.append(
-            f"  ⛔ LINT {path}: AMBIGUOUS — {len(leases)} distinct leases "
-            f"({sessions}); the scanner goes BLIND on this file; keep "
-            f"exactly one **Claimed:** line")
+            f"  ⛔ LINT {path}: AMBIGUOUS — {len(base_leases)} distinct base "
+            f"leases ({sessions}); the scanner goes BLIND on this file; keep "
+            f"exactly one **Claimed:** line (fold the loser into its "
+            f"`Lease closed:` row)")
+    else:
+        lease, amb = live_lease(base_leases, renewals)
+        if amb:
+            findings.append(
+                f"  ⛔ LINT {path}: AMBIGUOUS — rows sharing the top epoch "
+                f"disagree on holder or expiry (the Issue-1270 renewal-tie "
+                f"class); the live lease cannot be adjudicated — make the "
+                f"latest row the one **Claimed:** line and fold the rest "
+                f"into `Lease closed:` rows")
+        elif (lease is not None and is_closed(lease, closed)
+                and lease not in base_leases):
+            # the LIVE row is a renewal row retired by its holder's close
+            findings.append(
+                f"  ⛔ LINT {path}: STALE-CLAIM — the live lease (a renewal "
+                f"row, epoch {lease[1]}) is closed by a `Lease closed:` row "
+                f"but the row remains; fold it into the close")
     return findings
 
 
@@ -406,6 +544,10 @@ def classify(repo: Path, now: datetime) -> tuple[list[dict], list[str]]:
                                  "session": "?", "epoch": None, "expiry": None})
                 elif lease == "placeholder":
                     rows.append({"file": rel, "state": "PLACEHOLDER",
+                                 "session": None, "epoch": None,
+                                 "expiry": None})
+                elif lease == "ambiguous":
+                    rows.append({"file": rel, "state": "AMBIGUOUS",
                                  "session": None, "epoch": None,
                                  "expiry": None})
                 elif lease[0] == "closed":
@@ -745,6 +887,95 @@ def selftest() -> list[str]:
         hint = reshape_hint("Claimed: lane-x, 1792085272, expires soon")
         if hint != "**Claimed:** lane-x, 1792085272, expires <ISO-UTC>":
             fails.append(f"reshape hint wrong: {hint!r}")
+        # Issue 1270 renewal-supersession arms — the T2 fixture pair plus
+        # the two shapes measured live on riir-train i705 (the canonicalized
+        # epoch-tie rewrite 621737064, and a renewal row with a narrative
+        # that would trip the embedded detector without the anchor
+        # exclusion).
+        with tempfile.TemporaryDirectory() as td2:
+            repo2 = Path(td2)
+            (repo2 / ".issues").mkdir()
+            # (a) the phantom shape: base lapsed, a later-epoch renewal
+            # holds the live lease — ONE LIVE row, never a phantom EXPIRED
+            # beside it, and the expiry named is the RENEWAL's.
+            (repo2 / ".issues" / "700_renew.md").write_text(
+                "**Claimed:** s1, 1790000000, expires 2020-01-01T00:00:00Z\n"
+                "**Claim renewal:** s1, 1790000100, "
+                "expires 2099-01-01T00:00:00Z\n", encoding="utf-8")
+            # (b) a PAST latest renewal adjudicates EXPIRED by ITS expiry,
+            # never the base's (the T2 second direction).
+            (repo2 / ".issues" / "701_past_renew.md").write_text(
+                "**Claimed:** s2, 1790000000, expires 2099-01-01T00:00:00Z\n"
+                "**Claim renewal 2 (wake):** s2, 1790000200, "
+                "expires 2020-01-01T00:00:00Z\n", encoding="utf-8")
+            # (c) the canonicalized i705 shape: the base was REWRITTEN with
+            # renewal-3's fields — epoch tie with agreeing fields, earlier
+            # renewals history — ONE live lease, never ambiguous.
+            (repo2 / ".issues" / "702_canon.md").write_text(
+                "**Claimed:** s3, 1790000300, expires 2099-01-01T00:00:00Z\n"
+                "**Claim renewal:** s3, 1790000100, "
+                "expires 2020-01-01T00:00:00Z\n"
+                "**Claim renewal 3 (continuation, 23:5xZ):** s3, 1790000300, "
+                "expires 2099-01-01T00:00:00Z\n", encoding="utf-8")
+            rows2, blind2 = classify(repo2, now)
+            if blind2:
+                fails.append(f"renewal fixtures reported blind: {blind2}")
+            by_file2 = {r["file"]: r for r in rows2}
+            a = by_file2.get(".issues/700_renew.md")
+            if (not a or a["state"] != "LIVE" or a["session"] != "s1"
+                    or a["epoch"] != 1790000100):
+                fails.append(f"renewal supersession misclassified: {a}")
+            if any(r["file"].endswith("700_renew.md")
+                   and r["state"] == "EXPIRED" for r in rows2):
+                fails.append("the phantom EXPIRED row survived beside a "
+                             "live renewal")
+            p = by_file2.get(".issues/701_past_renew.md")
+            if (not p or p["state"] != "EXPIRED"
+                    or p["expiry"] != parse_expiry("2020-01-01T00:00:00Z")):
+                fails.append(f"the past latest renewal lost the verdict: {p}")
+            c = by_file2.get(".issues/702_canon.md")
+            if not c or c["state"] != "LIVE" or c["epoch"] != 1790000300:
+                fails.append(f"the canonicalized epoch-tie misclassified: {c}")
+            # lint: legitimate chains lint clean; the renewal-tie conflict
+            # is AMBIGUOUS; a broken renewal row lints loud with the
+            # renewal reshape; a renewal narrative holding the claim word
+            # never fires the embedded detector.
+            for fname in ("700_renew.md", "701_past_renew.md",
+                          "702_canon.md"):
+                lf = lint_file(repo2 / ".issues" / fname)
+                if lf:
+                    fails.append(f"lint flagged a legitimate chain "
+                                 f"({fname}): {lf}")
+            tie = repo2 / ".issues" / "703_tie.md"
+            tie.write_text(
+                "**Claimed:** s4, 1790000400, expires 2099-01-01T00:00:00Z\n"
+                "**Claim renewal:** s5, 1790000400, "
+                "expires 2098-01-01T00:00:00Z\n", encoding="utf-8")
+            tf = lint_file(tie)
+            if not tf or "AMBIGUOUS" not in tf[0]:
+                fails.append(f"lint missed the renewal-tie conflict: {tf}")
+            tie_rows, _ = classify(repo2, now)
+            if "AMBIGUOUS" not in {r["state"] for r in tie_rows
+                                   if r["file"].endswith("703_tie.md")}:
+                fails.append("read time missed the renewal-tie conflict")
+            broken_r = repo2 / ".issues" / "704_broken_renew.md"
+            broken_r.write_text(
+                "**Claimed:** s6, 1790000000, expires 2099-01-01T00:00:00Z\n"
+                "**Claim renewal:** s6, notanumber, expires someday\n",
+                encoding="utf-8")
+            brf = lint_file(broken_r)
+            if not brf or "RENEWAL" not in brf[0]:
+                fails.append(f"lint missed the broken renewal row: {brf}")
+            br_rows, _ = classify(repo2, now)
+            if "MALFORMED" not in {r["state"] for r in br_rows
+                                   if r["file"].endswith("704_broken_renew.md")}:
+                fails.append("read time lost the malformed renewal row")
+            narrative = embedded_claim_fields(
+                "**Claim renewal (claimed after fold):** s7, 1790000000, "
+                "expires 2099-01-01T00:00:00Z")
+            if narrative is not None:
+                fails.append(f"a renewal-anchored row fired the embedded "
+                             f"detector: {narrative!r}")
     # Issue 1240 arms — the highwater-freshness half. Two fixture arms per
     # the ask (counter-fresh = silent; counter-stale = warning + the
     # --item exit), plus the missing-counter twin. The EXIT arms spawn the
@@ -965,9 +1196,109 @@ def warn_line(row: dict, item: str, own_epoch: int | None) -> str:
         return (f"— item {item}: lease CLOSED by its holder ({row['session']}, "
                 f"epoch {row['epoch']}; the claim line was not reshaped — "
                 f"`--lint {row['file']}` prints the fold-in)")
+    if row["state"] == "AMBIGUOUS":
+        return (f"⛔ item {item}: AMBIGUOUS leases on {row['file']} — rows "
+                f"sharing the top epoch disagree (or the base line is "
+                f"duplicated); the live lease cannot be adjudicated — "
+                f"`--lint {row['file']}` names the rows")
     return (f"⚠ WARN: item {row['file']} carries a MALFORMED claim line — "
             f"cannot adjudicate; fix the line (session, epoch digits, "
             f"expires ISO-UTC)")
+
+
+def renewal_phantom(path: Path) -> tuple[datetime, tuple, int] | None:
+    """(base_expiry, top_renewal_lease, top_lineno) when the file's BASE
+    line expires BEFORE the latest renewal row — the Issue-1270 phantom
+    shape: the canonical (pre-T1) checker read EXPIRED on the base while a
+    later renewal row held a live lease. Multiple base lines take the LAST
+    one in file order (the most recent rewrite). None otherwise."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    base_expiry: datetime | None = None
+    base_lineno = 0
+    renewals: list[tuple[tuple, int]] = []
+    for lineno, line in enumerate(lines, 1):
+        parsed = parse_claim_line(line)
+        if isinstance(parsed, tuple):
+            base_expiry = parsed[2]
+            base_lineno = lineno
+            continue
+        rparsed = parse_renewal_line(line)
+        if isinstance(rparsed, tuple):
+            renewals.append((rparsed, lineno))
+    if base_expiry is None or not renewals:
+        return None
+    top, top_lineno = max(renewals, key=lambda t: t[0][1])
+    if base_expiry < top[2]:
+        return (base_expiry, top, top_lineno)
+    return None
+
+
+def renewal_sweep(repo_args: list[str]) -> int:
+    """Issue 1270 T3 — census the phantom-expiry class over the workspace
+    pools: files whose base-line expiry precedes the latest renewal row's
+    expiry. REPORT-ONLY (exit 0 with findings; exit 1 only on a blind
+    walk): with the T1 supersession read landed, the checker already
+    adjudicates these files correctly — the census is the signal for the
+    holding lanes to canonicalize their base lines (the riir-train
+    621737064 rewrite shape), and either fix stops the class."""
+    script_dir = Path(__file__).resolve().parent
+    workspace = script_dir.parent.parent
+    sys.path.insert(0, str(script_dir))
+    try:
+        import repo_alias  # noqa: E402
+    except ImportError as exc:
+        print(f"✗ renewal-sweep REFUSED: repo_alias unimportable ({exc})")
+        return 1
+    if repo_args:
+        repos = []
+        for name in repo_args:
+            cand = workspace / repo_alias.disk(name)
+            repos.append((name, cand if cand.is_dir() else Path(name)))
+    else:
+        derived = sorted(d for d in workspace.iterdir()
+                         if d.is_dir() and repo_alias.is_contract_repo_dir(d))
+        repos = [(d.name, d) for d in derived]
+    present = [(n, p) for n, p in repos if p.is_dir()]
+    absent = len(repos) - len(present)
+    if not present:
+        print("✗ renewal-sweep BLIND — zero repos opened (population "
+              f"{len(repos)}, all absent on this box)")
+        return 1
+    findings = 0
+    print(f"=== renewal-phantom census (Issue 1270 T3) ===")
+    print(f"population: {len(repos)} repo(s), {len(present)} present, "
+          f"{absent} absent on this box (disclosed)")
+    for name, repo in present:
+        repo_findings = 0
+        for d in SCAN_DIRS:
+            base = repo / d
+            if not base.is_dir():
+                continue
+            try:
+                files = sorted(base.glob("*.md"))
+            except OSError:
+                continue
+            for f in files:
+                hit = renewal_phantom(f)
+                if hit is None:
+                    continue
+                base_expiry, (session, epoch, expiry), lineno = hit
+                print(f"  {name}/{d}/{f.name}:{lineno}  base expires "
+                      f"{base_expiry.isoformat()} < renewal {session} "
+                      f"epoch={epoch} expires {expiry.isoformat()}")
+                repo_findings += 1
+        findings += repo_findings
+    print(f"files with base expiry < latest renewal expiry: {findings} "
+          f"over {len(present)} repo(s)")
+    if findings:
+        print("fix: rewrite the base **Claimed:** line with the latest "
+              "renewal's fields (the riir-train 621737064 shape) — the "
+              "renewal rows stay as history; the T1 supersession read "
+              "already adjudicates the file correctly either way")
+    return 0
 
 
 def main() -> int:
@@ -1084,10 +1415,14 @@ def main() -> int:
             return 1
         return 0
 
+    if "--renewal-sweep" in sys.argv:
+        return renewal_sweep(args)
+
     if len(args) > 1:
         print("usage: claim_lease_check.py [repo] [--item NNN] "
               "[--epoch N] [--allow-stale-highwater] | --lint <file.md> "
-              "[...] | --prove-fires | --self-test")
+              "[...] | --renewal-sweep [repo ...] | --prove-fires "
+              "| --self-test")
         return 1
     repo = Path(args[0]).resolve() if args else Path.cwd()
     if not repo.is_dir():
@@ -1118,10 +1453,12 @@ def main() -> int:
     closed = [r for r in rows if r["state"] == "CLOSED"]
     embedded = [r for r in rows if r["state"] == "EMBEDDED"]
     placeholder = [r for r in rows if r["state"] == "PLACEHOLDER"]
+    ambiguous = [r for r in rows if r["state"] == "AMBIGUOUS"]
     print(f"claim_lease_check {repo.name}: {len(live)} live, {len(expired)} "
           f"expired, {len(closed)} closed-unreshaped, {len(bad)} malformed, "
           f"{len(embedded)} embedded, {len(placeholder)} placeholder claim "
           f"line(s)"
+          + (f", {len(ambiguous)} ambiguous" if ambiguous else "")
           + (f", target item {item}" if item else ""))
     for r in expired:
         print(f"  EXPIRED  {r['file']}  {r['session']} epoch={r['epoch']} "
@@ -1147,6 +1484,10 @@ def main() -> int:
         print(f"  ⛔ EMBEDDED  {r['file']} — claim fields inside prose (no "
               f"line-anchored **Claimed:** line); the lease cannot be "
               f"adjudicated (--lint prints the reshape)")
+    for r in ambiguous:
+        print(f"  ⛔ AMBIGUOUS {r['file']} — leases sharing the live slot "
+              f"disagree (Issue 1270); adjudication would be arbitrary "
+              f"(--lint names the rows)")
     verdict = ""
     if item is not None:
         hit = target_rows(rows, item)
@@ -1182,6 +1523,11 @@ def main() -> int:
         print("✗ BLIND — an EMBEDDED claim line cannot be adjudicated (the "
               "item it names reads UNCLAIMED to every lane); --lint names "
               "the file and the reshape")
+        return 1
+    if ambiguous:
+        print("✗ BLIND — AMBIGUOUS leases on one file cannot be adjudicated "
+              "(rows sharing the top epoch disagree, or the base line is "
+              "duplicated); --lint names the rows")
         return 1
     return 0
 

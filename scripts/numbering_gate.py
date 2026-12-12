@@ -353,6 +353,7 @@ def claim_lint_findings(repo: Path):
             n += 1
             closed = clc.closed_sessions(lines)
             open_leases: list[tuple] = []
+            renewals: list[tuple] = []
             for lineno, line in enumerate(lines, 1):
                 parsed = clc.parse_claim_line(line)
                 if parsed == "malformed":
@@ -373,11 +374,34 @@ def claim_lint_findings(repo: Path):
                             f"remains (read-time sees CLOSED; fold it)")
                     elif parsed not in open_leases:
                         open_leases.append(parsed)
+                elif parsed is None:
+                    rparsed = clc.parse_renewal_line(line)
+                    if rparsed == "malformed":
+                        walls.append(
+                            f"{dname}/{f.name}:{lineno} MALFORMED renewal row — "
+                            f"the holder/epoch/expires grammar is shared with the "
+                            f"base line (Issue 1270): {line.strip()[:110]}")
+                    elif isinstance(rparsed, tuple) and rparsed not in renewals:
+                        renewals.append(rparsed)
             if len(open_leases) > 1:
                 walls.append(
                     f"{dname}/{f.name}: AMBIGUOUS — {len(open_leases)} distinct "
                     f"open leases ({', '.join(s for s, _e, _x in open_leases)}); "
                     f"the lease scanner cannot adjudicate this file")
+            else:
+                lease, amb = clc.live_lease(open_leases, renewals)
+                if amb:
+                    walls.append(
+                        f"{dname}/{f.name}: AMBIGUOUS — rows sharing the top "
+                        f"epoch disagree on holder or expiry (Issue 1270 "
+                        f"renewal-tie); the lease scanner cannot adjudicate "
+                        f"this file")
+                elif (lease is not None and clc.is_closed(lease, closed)
+                        and lease not in open_leases):
+                    advisories.append(
+                        f"{dname}/{f.name}: STALE-CLAIM — the live lease (a "
+                        f"renewal row, epoch {lease[1]}) is closed by a "
+                        f"`Lease closed:` row but the row remains; fold it")
     return walls, advisories, n
 
 

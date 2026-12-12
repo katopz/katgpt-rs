@@ -909,6 +909,17 @@ riir-refine 331 `63c4bcb0`, seal-remake 076 `bebc5b11`. **PLACEHOLDER-CLAIM
 (Issue 1265, `a70476722`)**: a holder field equal to the `UNCLAIMED` token
 (token-exact) is neither a lease nor blank — read time prints PLACEHOLDER,
 `--lint` exits 1 (reshape: delete the line; the Status line is the record).
+**RENEWAL rows are checker-honored (Issue 1270, 2026-12-12)**:
+`**Claim renewal:**` / `**Claim renewal N (label):**` rows under the base
+line (the label may hold colons — the body is found by shape, not a colon
+split) form a supersession chain — the LIVE lease is the MAX-EPOCH row
+among base + renewals (ties must agree on holder+expiry, else AMBIGUOUS,
+exit 1), earlier rows are history, and a renewal row is never an
+EMBEDDED finding. The canonical carrier stays the base line: prefer
+REWRITING it on renewal (the riir-train `621737064` shape; renewal rows
+stay as history) — both shapes read identically now. Phantom census:
+`py ../katgpt-rs/scripts/claim_lease_check.py --renewal-sweep`
+(report-only, workspace-wide).
 **The check also
 freshness-checks the enclosing dir's `.highwater` (Issue 1240): a counter
 below the dir's max allocated number — or a populated dir with no counter

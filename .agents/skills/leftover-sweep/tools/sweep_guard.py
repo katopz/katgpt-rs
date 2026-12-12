@@ -178,7 +178,7 @@ def live_leases(repos: list[Path], now: datetime):
         rows, b = clc.classify(repo, now)
         blind += [f"{repo.name}: {x}" for x in b]
         for r in rows:
-            if r["state"] in ("MALFORMED", "EMBEDDED"):
+            if r["state"] in ("MALFORMED", "EMBEDDED", "AMBIGUOUS"):
                 blind.append(f"{repo.name}/{r['file']}: {r['state']} claim line")
             if r["state"] != "LIVE":
                 continue
