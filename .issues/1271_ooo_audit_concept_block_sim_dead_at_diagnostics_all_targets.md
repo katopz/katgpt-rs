@@ -1,6 +1,7 @@
 # Issue 1271: `concept_block_sim` reads "never used" at the `diagnostics --all-targets -D warnings` posture
 
-**Status:** OPEN — filed 2026-12-12 (zed-00d11d98@amo, plan 643 T2.1's landing gate). **Claimed:** zed-00d11d98@amo, 1797076806, expires 2026-12-14T12:00:06Z
+**Status:** OPEN — filed 2026-12-12 (zed-00d11d98@amo, plan 643 T2.1's landing gate).
+**Claimed:** zed-00d11d98@amo, 1797076806, expires 2026-12-14T12:00:06Z
 
 ## The finding
 
