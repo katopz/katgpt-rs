@@ -1,7 +1,8 @@
 # Issue 1271: `concept_block_sim` reads "never used" at the `diagnostics --all-targets -D warnings` posture
 
 **Status:** OPEN — filed 2026-12-12 (zed-00d11d98@amo, plan 643 T2.1's landing gate).
-**Claimed:** zed-00d11d98@amo, 1797076806, expires 2026-12-14T12:00:06Z
+**Claimed:** zed-eb81c20e@amo, 1797081300, expires 2026-12-14T12:00:06Z
+**Custody:** holder chain zed-00d11d98@amo → zed-72913042@amo → zed-eb81c20e@amo (context-overflow succession, same lease expiry carried; the one-line `#[cfg(feature = "factorized_action")]` gate is pre-staged in `.state/plan643-t3prep/i1271_patch.md`, lands with the plan 643 T3 compile pass).
 
 ## The finding
 
