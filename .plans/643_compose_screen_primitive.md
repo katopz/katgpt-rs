@@ -6,9 +6,10 @@
 **Target (on activation):** `katgpt-rs/crates/katgpt-core/src/compose_screen.rs` (new module) — KEYLESS under an existing umbrella feature, never a new key (the feature-cap law, Plan 635 tier-2 posture)
 - **Status:** ACTIVATED 2026-12-10 — trigger (b) adjudicated MET at the 453 close: G2 PASS (mean recovery rank 3.61 ≤ the pre-registered 7.34 bar, preregistered T1.3, never re-pinned; landed across `47946854` → `8db04baf`) + the refine-local leg API-stable across three landings (Phase 2 `47946854`, Phase 3 + bench 180 `8db04baf`, close + the G4-falsifier landing `bf01499b` — the demote touched the fixture-evidence CLAIM surface only, never the interface/feasibility algebra the kernel owns). Phases 1–3 in flight under the claim below; the G4 re-open prereg + the G3 cost pass stay 453-side follow-up lanes (recorded there, not here).
 
-**Claimed:** zed-df89a132@amo, 1796903631, expires 2026-12-12T12:00Z
+**Claimed:** zed-00d11d98@amo, 1797076806, expires 2026-12-14T12:00:06Z
+**Lease closed:** zed-df89a132@amo, epoch 1796903631, was expires 2026-12-12T12:00Z — lapsed unlanded (T1.1–T1.3 were its landed increments; folded by the claiming session for the T2 increment)
 
-- [ ] P0 filing committed (this spec + the riir-refine consumer plan 453) — the ONLY task active in the deferred posture
+- [x] P0 filing committed (this spec + the riir-refine consumer plan 453) — done at activation; Phase 1 landed 2026-12-10 under the prior claim
 
 ---
 
