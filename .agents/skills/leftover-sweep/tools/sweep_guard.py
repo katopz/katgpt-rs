@@ -27,16 +27,19 @@ be removed after
 Verbs:
   assess  <path>...                      record + verdict, deletes nothing
   delete  <path>...                      record, then delete only CLEAR paths
-  branch  --repo R --branch B [--remote] [--delete]   same for a branch
+  branch  --repo R --branch B [--remote] [--delete] [--bundle F]
+                                         same for a branch; F carries an
+                                         unmerged tip whose commit is >= 7d old
 
 Exit: 0 = every candidate CLEAR (and deleted, under delete), 1 = at least one
 REFUSED (CLEAR ones still processed), 2 = usage / ledger unwritable (nothing
 deleted - no record, no rm).
 
 Unmerged-tip override (the leftover-sweep gray-item procedure): pass
-`--bundle <file>`; the tip is accepted only when `git bundle verify` passes,
-the bundle carries the tip, AND the tree is >= 7 days quiet. Every other
-refusal has no override - wait, mail the holder, or fold the lease.
+`--bundle <file>` (tree AND branch mode); the tip is accepted only when
+`git bundle verify` passes, the bundle carries the tip, AND the evidence is
+>= 7 days quiet - tree mtime for paths, tip commit age for branches. Every
+other refusal has no override - wait, mail the holder, or fold the lease.
 """
 from __future__ import annotations
 
@@ -311,13 +314,20 @@ def assess_branch(repo: str, branch: str, remote: bool, ctx: dict) -> dict:
         return rec
     sha = sha.strip()
     rec["tip"] = sha
-    rc, _, _ = _git(repo, "merge-base", "--is-ancestor", sha, f"origin/{integ}")
-    if rc != 0:
-        ref.append(f"UNMERGED: {sha[:12]} not an ancestor of origin/{integ}")
     rc, ts, _ = _git(repo, "log", "-1", "--format=%ct", sha)
     if rc == 0 and ts.strip():
         age = time.time() - int(ts.strip())
         rec["tip_age_h"] = round(age / 3600, 1)
+    rc, _, _ = _git(repo, "merge-base", "--is-ancestor", sha, f"origin/{integ}")
+    if rc != 0:
+        b = ctx.get("bundle")
+        if b and bundle_carries(b, repo, sha) and \
+                rec.get("tip_age_h", 0) * 3600 >= BUNDLE_MIN_AGE_H:
+            rec["notes"].append(f"unmerged tip {sha[:12]} carried by bundle {b}")
+            rec["bundle_clear"] = True
+        else:
+            ref.append(f"UNMERGED: {sha[:12]} not an ancestor of origin/{integ}"
+                       " (override: --bundle <verified bundle> + >= 7d tip age)")
     rc, wl, _ = _git(repo, "worktree", "list", "--porcelain")
     if rc == 0 and f"branch refs/heads/{branch}\n" in wl + "\n":
         ref.append("LIVE: the branch is checked out in a worktree (tear that down first)")
@@ -359,8 +369,12 @@ def delete_branch(rec: dict, repo: str, branch: str) -> str:
     if rec["remote"]:
         rc, _, err = _git(repo, "push", "origin", "--delete", branch, timeout=300)
         return "push --delete ok" if rc == 0 else f"push --delete FAILED: {err.strip()[:160]}"
-    rc, _, err = _git(repo, "branch", "-d", branch)
-    return "branch -d ok" if rc == 0 else f"branch -d FAILED: {err.strip()[:160]}"
+    # An unmerged tip cleared via the bundle override needs -D; plain -d
+    # would refuse the very tip the record just carried.
+    flag = "-D" if rec.get("bundle_clear") else "-d"
+    rc, _, err = _git(repo, "branch", flag, branch)
+    ok = f"branch {flag} ok" + (" (bundle-carried tip)" if rec.get("bundle_clear") else "")
+    return ok if rc == 0 else f"branch {flag} FAILED: {err.strip()[:160]}"
 
 
 def make_ctx(args) -> dict:
@@ -436,9 +450,9 @@ def self_test() -> int:
     fails: list[str] = []
     base = Path(tempfile.mkdtemp(prefix="sweep_guard_st_"))
     try:
-        def sh(*a, cwd=None):
+        def sh(*a, cwd=None, env=None):
             p = subprocess.run(list(a), cwd=cwd, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace")
+                               encoding="utf-8", errors="replace", env=env)
             if p.returncode != 0:
                 raise RuntimeError(f"{a}: {p.stderr}")
             return p.stdout
@@ -460,7 +474,11 @@ def self_test() -> int:
         sh("git", "-C", str(clone), "worktree", "add", "-q", "-b", "fix/x", str(unmerged), "develop")
         (unmerged / "b").write_text("b\n", encoding="utf-8")
         sh("git", "-C", str(unmerged), "add", "b")
-        sh("git", "-C", str(unmerged), "commit", "-q", "-m", "b")
+        # Backdate past the bundle-override quiet bar (7d) so the branch arm
+        # of the override is exercisable in-test.
+        old_date = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - 8 * 86400))
+        sh("git", "-C", str(unmerged), "commit", "-q", "-m", "b", env={
+            **os.environ, "GIT_AUTHOR_DATE": old_date, "GIT_COMMITTER_DATE": old_date})
         leased = base / "s777-mirror"
         leased.mkdir()
         (leased / "f").write_text("x", encoding="utf-8")
@@ -529,6 +547,35 @@ def self_test() -> int:
         _, out, _ = _git(str(clone), "branch", "--list", "fix/x")
         if rc != 1 or "fix/x" not in out:
             fails.append(f"branch: rc={rc}, unmerged fix/x deleted={'fix/x' not in out}")
+        # branch bundle override (issue 1269): the unmerged tip is CLEAR only
+        # under a verified bundle carrying it + >= 7d tip age.
+        bnd = base / "fixx.bundle"
+        sh("git", "-C", str(clone), "bundle", "create", str(bnd), "fix/x")
+        bnd_other = base / "develop.bundle"
+        sh("git", "-C", str(clone), "bundle", "create", str(bnd_other), "develop")
+        def branch_ns(bundle):
+            return argparse.Namespace(verb="branch", repo=[str(clone)], branch=["fix/x"],
+                                      remote=False, delete=False, integration="develop",
+                                      min_age_h=24.0, walk_budget=60.0, lease_repo=[str(board)],
+                                      ledger=str(base / "ledger"), session="selftest", bundle=bundle)
+        got_ok = assess_branch(str(clone), "fix/x", False, make_ctx(branch_ns(str(bnd))))
+        if got_ok["verdict"] != "CLEAR" or not got_ok.get("bundle_clear"):
+            fails.append(f"branch+bundle: {got_ok['verdict']} {got_ok['refusals']} notes={got_ok['notes']}")
+        got_none = assess_branch(str(clone), "fix/x", False, make_ctx(branch_ns(None)))
+        if got_none["verdict"] != "REFUSED" or not any(
+                x.startswith("UNMERGED") for x in got_none["refusals"]):
+            fails.append(f"branch-nobundle: {got_none['verdict']} {got_none['refusals']}")
+        got_wrong = assess_branch(str(clone), "fix/x", False, make_ctx(branch_ns(str(bnd_other))))
+        if got_wrong["verdict"] != "REFUSED" or not any(
+                x.startswith("UNMERGED") for x in got_wrong["refusals"]):
+            fails.append(f"branch-wrongbundle: {got_wrong['verdict']} {got_wrong['refusals']}")
+        # delete under the override: -D must actually remove the unmerged tip.
+        bns.branch = ["fix/x"]
+        bns.bundle = str(bnd)
+        rc = run(bns)
+        _, out, _ = _git(str(clone), "branch", "--list", "fix/x")
+        if rc != 0 or "fix/x" in out:
+            fails.append(f"branch+bundle delete: rc={rc}, fix/x still present")
     except Exception as exc:  # noqa: BLE001 - a crashed arm is a failure
         fails.append(f"crash: {exc!r}")
     finally:
@@ -559,6 +606,7 @@ def main() -> int:
     bp.add_argument("--branch", action="append", required=True)
     bp.add_argument("--remote", action="store_true", help="the origin branch, not the local one")
     bp.add_argument("--delete", action="store_true")
+    bp.add_argument("--bundle", help="verified bundle carrying an unmerged tip")
     bp.add_argument("--integration", default="develop")
     sub.add_parser("self-test")
     args = ap.parse_args()

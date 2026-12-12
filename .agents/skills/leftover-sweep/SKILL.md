@@ -62,7 +62,9 @@ python3 $G self-test
   (integration + `sb-develop`), UNKNOWN (no lsof, walk over budget, blind
   lease scan) - unknown refuses, never passes.
 - Unmerged-tip override = the gray procedure: `--bundle <file>` (verified,
-  carries the tip) AND >= 7 days quiet. No other refusal has an override.
+  carries the tip) AND >= 7 days quiet - tree mtime for paths, tip commit
+  age for branches (both modes accepted since issue 1269). No other refusal
+  has an override; a bundle-cleared branch deletes with `-D`.
 - Batch payloads (the standing batch below and its successors) call
   `$G delete` on their path list instead of an inline `rm -rf` loop.
 
