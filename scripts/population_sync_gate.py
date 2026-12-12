@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""GATE: the TEN independent "which repos are contract repos" predicates must agree.
+"""GATE: the ELEVEN independent "which repos are contract repos" predicates must agree.
 
 Every cross-repo instrument in this workspace derives its own population — a
-root `BOUNDARY.md` **and** a `.git` DIRECTORY — and ten of them do it with ten
-separate implementations:
+root `BOUNDARY.md` **and** a `.git` DIRECTORY — and eleven of them do it with
+eleven separate implementations:
 
     cfg_gated_target_audit.derive_repos      (also used by the required-features
                                               audit and the cfg-gated sweep)
@@ -16,6 +16,7 @@ separate implementations:
     len_derived_binding_audit.derive_repos   (Issue 788; joined 2026-09-14)
     docs_drift_sweep.derive_population       (Issue 788)
     wasm32_surface_audit.derive_population   (Issue 788)
+    claim_lease_check.renewal_sweep          (Issue 1270; joined 2026-12-13)
 
 plus ONE subset predicate, `restatement_theorem_audit.repos`, which adds a
 `.proofs` test and is asserted to be a strict subset rather than an equal.
@@ -145,6 +146,12 @@ PREDICATES = (
      "derive_population"),
     ("wasm32_surface_audit.derive_population", "wasm32_surface_audit",
      "derive_population"),
+    # Issue 1270: the claim-lease checker grew a workspace renewal-phantom
+    # census whose population is the standard contract-repo walk — extracted
+    # as renewal_sweep_population (the issue-848 law: extraction IS the
+    # repair) so this registry can assert it beside the others.
+    ("claim_lease_check.renewal_sweep_population", "claim_lease_check",
+     "renewal_sweep_population"),
 )
 
 # SUBSET predicates: BOUNDARY.md + `.git` AND something more. Registering one in

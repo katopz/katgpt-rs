@@ -1236,6 +1236,24 @@ def renewal_phantom(path: Path) -> tuple[datetime, tuple, int] | None:
     return None
 
 
+def renewal_sweep_population(root=None):
+    """The population derivation `renewal_sweep` walks — the standard contract-repo
+    walk (repo_alias.is_contract_repo_dir over the workspace), extracted so the
+    population_sync_gate registry can assert it against the other predicates
+    (the issue-848 extraction law: extraction IS the repair). `root` overrides
+    the workspace for the synthetic-workspace arms. Names pass through the
+    alias codec like every predicate — the CONTRACT spelling is what the pins
+    are keyed on."""
+    script_dir = Path(__file__).resolve().parent
+    workspace = Path(root) if root is not None else script_dir.parent.parent
+    sys.path.insert(0, str(script_dir))
+    import repo_alias  # noqa: E402
+    return [workspace / n for n in repo_alias.apply(
+        d.name for d in workspace.iterdir()
+        if repo_alias.is_contract_repo_dir(d)
+    )]
+
+
 def renewal_sweep(repo_args: list[str]) -> int:
     """Issue 1270 T3 — census the phantom-expiry class over the workspace
     pools: files whose base-line expiry precedes the latest renewal row's
@@ -1258,9 +1276,7 @@ def renewal_sweep(repo_args: list[str]) -> int:
             cand = workspace / repo_alias.disk(name)
             repos.append((name, cand if cand.is_dir() else Path(name)))
     else:
-        derived = sorted(d for d in workspace.iterdir()
-                         if d.is_dir() and repo_alias.is_contract_repo_dir(d))
-        repos = [(d.name, d) for d in derived]
+        repos = [(d.name, d) for d in renewal_sweep_population()]
     present = [(n, p) for n, p in repos if p.is_dir()]
     absent = len(repos) - len(present)
     if not present:
