@@ -4118,3 +4118,11 @@ required-features = ["closure_audit"]
 [[test]]
 name = "i1268_serial_band_bit_identity"
 required-features = ["newton_schulz"]
+
+# Plan 643 T2.1 — the affine leg's G4 zero-alloc canary (the scratch
+# construction is the ONE permitted allocation; every decision path after
+# it is counted at zero). Separate binary: #[global_allocator] is
+# crate-binary-unique.
+[[test]]
+name = "i643_compose_screen_affine_g4"
+required-features = ["diagnostics"]

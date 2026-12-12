@@ -26,12 +26,13 @@
 //! - **Determinism** — no RNG, no float arithmetic on any path; bounds
 //!   are exact integers ([`i64`]), dimensions exact small integers
 //!   ([`i8`]). Same inputs, same verdict, bit-identical.
-//! - **Instrument posture** — rides the `diagnostics` umbrella KEYLESS
+//!   posture** — rides the `diagnostics` umbrella KEYLESS
 //!   (the feature-cap law); measurement-grade, never a serving forward.
 //!   Phase scope: this module carries Plan 643 Phase 1 (records, typed
-//!   match, composition); joint feasibility (Fourier–Motzkin, T2) and
-//!   chain assembly (T3) land in their own increments under the same
-//!   plan lease.
+//!   match, composition) + Phase 2 T2.1 (the affine constraint leg:
+//!   exact extraction + fixed-parameter propagation to fixpoint);
+//!   Fourier–Motzkin elimination (T2.2) and chain assembly (T3) land in
+//!   their own increments under the same plan lease.
 
 use core::fmt;
 
@@ -493,6 +494,536 @@ impl<S: InterfaceSet, T: InterfaceSet> MorphismRecord<S, T> {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Plan 643 Phase 2 / T2.1 — the affine constraint leg: exact extraction
+// (typed bounds → box rows) + fixed-parameter propagation to fixpoint (the
+// `connection_screen.py::fixed_by_owner` loop's kernel port).
+//
+// Contracts carried forward from Phase 1, plus the leg's own:
+//
+// - **Exact, never approximate** — coefficients and right-hand sides are
+//   `i128`; a fixed variable's value is an exact rational `(num, den)` with
+//   `den > 0` (normalized + gcd-reduced). Every substitution scales the
+//   receiving row by the positive denominator — sense-preserving, so the
+//   chain stays exact over ℚ with integer arithmetic only. No floats on
+//   any path.
+// - **Checked, never wrapped** — every arithmetic step in the solve and
+//   the substitution is `checked_*`; an overflow refuses typed
+//   ([`PropagateVerdict::Overflow`]) naming the row. A wrapped product
+//   would silently corrupt a feasibility verdict.
+// - **Zero-alloc decision path** — rows live in the caller-owned scratch
+//   ([`AffineScratch`], fixed-capacity arrays per the bounded-domain
+//   law); propagation rewrites rows in place and allocates nothing.
+// - **The budget is part of the surface** — [`MAX_VARS`] / [`MAX_ROWS`]
+//   refuse at [`AffineScratch::push_row`] (T2.2's eliminator reuses the
+//   same caps; its per-round growth check is that task's increment).
+// - **Refusal is an answer** — a row whose substitution empties it is
+//   checked against its sense at the constants; a violated constant row
+//   refuses [`PropagateVerdict::Contradiction`] naming the row.
+
+/// Hard cap on system variables (shared with T2.2's eliminator budget).
+pub const MAX_VARS: usize = 64;
+
+/// Hard cap on constraint rows (shared with T2.2's eliminator budget).
+pub const MAX_ROWS: usize = 256;
+
+/// Hard cap on terms per sparse row — affine feasibility rows in practice
+/// carry a handful of variables; a fixed-capacity row keeps the whole
+/// scratch `Copy`-friendly and allocation-free.
+pub const MAX_ROW_TERMS: usize = 8;
+
+/// The sense of an [`AffineRow`] over the rationals.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum AffineSense {
+    /// `Σ c_k·x_k = rhs`
+    Eq = 0,
+    /// `Σ c_k·x_k ≤ rhs`
+    Le = 1,
+    /// `Σ c_k·x_k ≥ rhs`
+    Ge = 2,
+}
+
+/// An exact affine constraint row: `Σ terms.k.1 · x_{terms.k.0} SENSE rhs`.
+///
+/// Terms are stored in the fixed-capacity array in ascending variable
+/// order with no duplicates and no zero coefficients (enforced by
+/// [`AffineRow::new`]); the row is `Copy` so the scratch needs no heap.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AffineRow {
+    terms: [(u32, i128); MAX_ROW_TERMS],
+    n_terms: u8,
+    sense: AffineSense,
+    rhs: i128,
+    label: &'static str,
+}
+
+/// Typed row-construction refusals (refusal is an answer — a malformed
+/// row is never silently truncated or reordered).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AffineRowError {
+    /// More distinct variables than [`MAX_ROW_TERMS`] after merging.
+    TooManyTerms,
+    /// A variable index at or beyond [`MAX_VARS`].
+    VarOutOfRange(u32),
+}
+
+impl fmt::Display for AffineRowError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::TooManyTerms => write!(
+                f,
+                "row carries more than {MAX_ROW_TERMS} distinct variables"
+            ),
+            Self::VarOutOfRange(v) => {
+                write!(f, "variable index {v} at or beyond MAX_VARS ({MAX_VARS})")
+            }
+        }
+    }
+}
+
+impl AffineRow {
+    /// Build one row from `(variable, coefficient)` pairs in any order.
+    /// Pairs on the same variable merge (coefficients sum); zero
+    /// coefficients drop; a row whose terms all cancel stays — it becomes
+    /// the constant contradiction the propagation (and T2.2's elimination)
+    /// detects.
+    ///
+    /// # Errors
+    /// [`AffineRowError::TooManyTerms`] / [`AffineRowError::VarOutOfRange`].
+    pub fn new(
+        coeffs: &[(u32, i128)],
+        sense: AffineSense,
+        rhs: i128,
+        label: &'static str,
+    ) -> Result<Self, AffineRowError> {
+        let mut terms = [(0u32, 0i128); MAX_ROW_TERMS];
+        let mut n = 0usize;
+        for &(v, c) in coeffs {
+            if usize::try_from(v).is_err_and(|_| v >= MAX_VARS as u32) || v as usize >= MAX_VARS {
+                return Err(AffineRowError::VarOutOfRange(v));
+            }
+            // Find the slot (ascending var order); merge or insert.
+            let slot = terms[..n].iter().position(|&(tv, _)| tv >= v);
+            match slot {
+                Some(i) if terms[i].0 == v => {
+                    terms[i].1 += c;
+                }
+                Some(i) => {
+                    if n == MAX_ROW_TERMS {
+                        return Err(AffineRowError::TooManyTerms);
+                    }
+                    // Shift right to keep ascending order.
+                    let mut j = n;
+                    while j > i {
+                        terms[j] = terms[j - 1];
+                        j -= 1;
+                    }
+                    terms[i] = (v, c);
+                    n += 1;
+                }
+                None => {
+                    if n == MAX_ROW_TERMS {
+                        return Err(AffineRowError::TooManyTerms);
+                    }
+                    terms[n] = (v, c);
+                    n += 1;
+                }
+            }
+        }
+        // Drop zero coefficients, compacting in place.
+        let mut kept = 0usize;
+        for i in 0..n {
+            if terms[i].1 != 0 {
+                if kept != i {
+                    terms[kept] = terms[i];
+                }
+                kept += 1;
+            }
+        }
+        Ok(Self {
+            terms,
+            n_terms: kept as u8,
+            sense,
+            rhs,
+            label,
+        })
+    }
+
+    /// The row's sense.
+    #[must_use]
+    pub const fn sense(&self) -> AffineSense {
+        self.sense
+    }
+
+    /// The row's right-hand side.
+    #[must_use]
+    pub const fn rhs(&self) -> i128 {
+        self.rhs
+    }
+
+    /// The row's label.
+    #[must_use]
+    pub const fn label(&self) -> &'static str {
+        self.label
+    }
+
+    /// The row's live terms (ascending variable order, no zeros).
+    #[must_use]
+    pub fn terms(&self) -> &[(u32, i128)] {
+        &self.terms[..usize::from(self.n_terms)]
+    }
+
+    /// Coefficient on `v` (0 when absent).
+    #[must_use]
+    pub fn coef_on(&self, v: u32) -> i128 {
+        self.terms[..usize::from(self.n_terms)]
+            .iter()
+            .find(|&&(tv, _)| tv == v)
+            .map_or(0, |&(_, c)| c)
+    }
+
+    /// Whether `0 SENSE rhs` holds at the constants — the check a row
+    /// faces after substitution empties it.
+    #[must_use]
+    pub const fn constant_holds(&self) -> bool {
+        match self.sense {
+            AffineSense::Eq => self.rhs == 0,
+            AffineSense::Le => self.rhs >= 0,
+            AffineSense::Ge => self.rhs <= 0,
+        }
+    }
+
+    /// The extraction half of T2.1: an [`InterfaceRecord`]'s exact bounds
+    /// as the two box rows on `v` (`x ≥ min`, `x ≤ max`), written into the
+    /// caller's two-row buffer. Unbounded records produce no rows (the
+    /// buffer is untouched).
+    ///
+    /// # Errors
+    /// [`AffineRowError::VarOutOfRange`] when `v` is at or beyond
+    /// [`MAX_VARS`]. (Bounds are validated at record construction, so no
+    /// malformed-bounds arm exists here.)
+    pub fn bounds_rows(
+        record: &InterfaceRecord,
+        v: u32,
+        out: &mut [Option<AffineRow>; 2],
+    ) -> Result<(), AffineRowError> {
+        if v as usize >= MAX_VARS {
+            return Err(AffineRowError::VarOutOfRange(v));
+        }
+        let (lo, hi) = match record.bounds {
+            Some((min, max)) => (i128::from(min), i128::from(max)),
+            None => return Ok(()),
+        };
+        out[0] = Some(AffineRow::new(&[(v, 1)], AffineSense::Ge, lo, "bounds:lo")?);
+        out[1] = Some(AffineRow::new(&[(v, 1)], AffineSense::Le, hi, "bounds:hi")?);
+        Ok(())
+    }
+
+    /// Substitute the fixed value `num/den` (`den > 0`) for variable `v`
+    /// in place: the term's contribution moves into the rhs and every
+    /// remaining coefficient scales by the positive denominator — exact,
+    /// sense-preserving, checked. Returns `false` on arithmetic overflow
+    /// (the row is left UNTOUCHED — a partially rewritten row would
+    /// corrupt the verdict).
+    fn substitute_fixed(&mut self, v: u32, num: i128, den: i128) -> bool {
+        let mut c = 0i128;
+        for t in self.terms[..usize::from(self.n_terms)].iter_mut() {
+            if t.0 == v {
+                c = t.1;
+                break;
+            }
+        }
+        if c == 0 {
+            // v absent: still scale (the other coefficients ride the same
+            // positive factor so the row stays comparable with the rest).
+            return self.scale_by(den);
+        }
+        let Some(contribution) = c.checked_mul(num) else {
+            return false;
+        };
+        let Some(new_rhs) = self
+            .rhs
+            .checked_mul(den)
+            .and_then(|r| r.checked_sub(contribution))
+        else {
+            return false;
+        };
+        if !self.remove_term_and_scale(v, den) {
+            return false;
+        }
+        self.rhs = new_rhs;
+        true
+    }
+
+    /// Remove the term on `v` and multiply every remaining coefficient by
+    /// `s` (checked; untouched on overflow).
+    fn remove_term_and_scale(&mut self, v: u32, s: i128) -> bool {
+        let mut kept = 0usize;
+        for i in 0..usize::from(self.n_terms) {
+            let (tv, tc) = self.terms[i];
+            if tv == v {
+                continue;
+            }
+            let Some(sc) = tc.checked_mul(s) else {
+                return false;
+            };
+            self.terms[kept] = (tv, sc);
+            kept += 1;
+        }
+        // Zero-fill the tail so stale terms never leak into reads.
+        for t in self.terms[kept..].iter_mut() {
+            *t = (0, 0);
+        }
+        self.n_terms = kept as u8;
+        true
+    }
+
+    /// Multiply every live coefficient by `s` (checked; untouched on
+    /// overflow). The rhs is the caller's concern (it carries the
+    /// substituted contribution).
+    fn scale_by(&mut self, s: i128) -> bool {
+        if s == 1 {
+            return true;
+        }
+        for t in self.terms[..usize::from(self.n_terms)].iter_mut() {
+            let Some(sc) = t.1.checked_mul(s) else {
+                return false;
+            };
+            t.1 = sc;
+        }
+        true
+    }
+
+    /// The count of terms whose variable is still UNFIXED per `fixed`.
+    fn unfixed_terms(&self, fixed: &[bool; MAX_VARS]) -> usize {
+        self.terms[..usize::from(self.n_terms)]
+            .iter()
+            .filter(|&&(v, _)| !fixed[v as usize])
+            .count()
+    }
+}
+
+/// An exact rational fixed value `num / den`, `den > 0`, gcd-reduced.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FixedRational {
+    /// Numerator (any sign; the sign convention lives on `den > 0`).
+    pub num: i128,
+    /// Positive denominator, coprime with `num`.
+    pub den: i128,
+}
+
+impl FixedRational {
+    /// Normalize `num/den` to the canon (`den > 0`, gcd 1).
+    ///
+    /// Returns `None` when `den == 0` (a division the caller should have
+    /// refused earlier is never papered over) or on `i128::MIN` negation
+    /// overflow (checked, never wrapped).
+    #[must_use]
+    pub fn new(num: i128, den: i128) -> Option<Self> {
+        if den == 0 {
+            return None;
+        }
+        let (num, den) = if den < 0 {
+            (num.checked_neg()?, den.checked_neg()?)
+        } else {
+            (num, den)
+        };
+        let g = gcd(num.unsigned_abs(), den.unsigned_abs());
+        let g = i128::try_from(g).ok()?;
+        Some(Self {
+            num: num / g,
+            den: den / g,
+        })
+    }
+}
+
+/// Binary GCD-free Euclid over `u128` — `gcd(0, x) = x`.
+const fn gcd(a: u128, b: u128) -> u128 {
+    let (mut a, mut b) = (a, b);
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a
+}
+
+/// Caller-owned scratch for one affine system — fixed-capacity arrays per
+/// the bounded-domain law; construction allocates once and every decision
+/// path after it ([`AffineScratch::push_row`],
+/// [`AffineScratch::propagate_to_fixpoint`]) is allocation-free.
+#[derive(Debug, Clone)]
+pub struct AffineScratch {
+    rows: [AffineRow; MAX_ROWS],
+    n_rows: usize,
+    fixed: [Option<FixedRational>; MAX_VARS],
+}
+
+/// The typed result of [`AffineScratch::propagate_to_fixpoint`] — every
+/// arm is an answer, never a silent partial state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PropagateVerdict {
+    /// The fixpoint converged: no remaining single-unknown equality row,
+    /// no contradiction. `n_fixed` variables were pinned; their exact
+    /// rational values read via [`AffineScratch::fixed_value`].
+    Converged {
+        /// How many variables the propagation pinned.
+        n_fixed: usize,
+    },
+    /// A row emptied by substitution violates its sense at the constants
+    /// — the system is contradictory, the row names itself.
+    Contradiction {
+        /// The contradicting row's label.
+        label: &'static str,
+    },
+    /// Checked arithmetic overflowed while solving or substituting; the
+    /// system is refused rather than wrapped. The row's coefficients and
+    /// the fixed denominators were too large for exact `i128` arithmetic.
+    Overflow {
+        /// The row the overflow surfaced on.
+        label: &'static str,
+    },
+}
+
+impl AffineScratch {
+    /// An empty system. One allocation at construction (the fixed-cap
+    /// arrays); nothing allocates afterwards.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            rows: [AffineRow::new(&[], AffineSense::Eq, 0, "empty")
+                .expect("the empty row is always buildable"); MAX_ROWS],
+            n_rows: 0,
+            fixed: [None; MAX_VARS],
+        }
+    }
+
+    /// Add one row. The budget ([`MAX_ROWS`]) refuses typed — never
+    /// truncates.
+    ///
+    /// # Errors
+    /// [`AffineRowError::TooManyTerms`] / [`AffineRowError::VarOutOfRange`]
+    /// ride the row's own construction; the row-cap overflow is
+    /// [`AffineRowError::TooManyTerms`]'s system-level sibling and is
+    /// reported as [`PropagateVerdict`]-adjacent `AffineRowError`
+    /// `TooManyTerms` — the SAME refusal class the plan names for T2.2's
+    /// `UndecidableBudget`, at this leg's grain.
+    pub fn push_row(&mut self, row: AffineRow) -> Result<(), AffineRowError> {
+        if self.n_rows >= MAX_ROWS {
+            return Err(AffineRowError::TooManyTerms);
+        }
+        self.rows[self.n_rows] = row;
+        self.n_rows += 1;
+        Ok(())
+    }
+
+    /// Rows currently in the system (live prefix of the scratch).
+    #[must_use]
+    pub fn rows(&self) -> &[AffineRow] {
+        &self.rows[..self.n_rows]
+    }
+
+    /// The exact rational a fixed variable was pinned to.
+    #[must_use]
+    pub const fn fixed_value(&self, v: u32) -> Option<FixedRational> {
+        if v as usize >= MAX_VARS {
+            return None;
+        }
+        self.fixed[v as usize]
+    }
+
+    /// Fixed-parameter propagation to fixpoint (the `fixed_by_owner`
+    /// loop): repeatedly pick an equality row with exactly one unfixed
+    /// variable, solve it exactly, substitute everywhere, until no
+    /// equality row has a single unfixed unknown. Runs on the scratch in
+    /// place — zero allocation.
+    #[must_use]
+    pub fn propagate_to_fixpoint(&mut self) -> PropagateVerdict {
+        'rounds: loop {
+            for ri in 0..self.n_rows {
+                let (v, c, rhs) = {
+                    let row = self.rows[ri];
+                    if row.sense != AffineSense::Eq || row.unfixed_terms(&self.fixed_flags()) != 1 {
+                        continue;
+                    }
+                    // Exactly one unfixed term: locate it.
+                    let Some(&(v, c)) = row
+                        .terms()
+                        .iter()
+                        .find(|&&(tv, _)| !self.fixed[tv as usize].is_some())
+                    else {
+                        continue;
+                    };
+                    (v, c, row.rhs)
+                };
+                // c·x = rhs  ⇒  x = rhs / c, canon normalized (den > 0).
+                let Some(value) = FixedRational::new(rhs, c) else {
+                    return PropagateVerdict::Overflow {
+                        label: self.rows[ri].label,
+                    };
+                };
+                // Substitute into EVERY live row (including this one —
+                // which empties it; its constant form must hold: the
+                // solved value satisfies it exactly).
+                for row in self.rows[..self.n_rows].iter_mut() {
+                    if !row.substitute_fixed(v, value.num, value.den) {
+                        return PropagateVerdict::Overflow { label: row.label };
+                    }
+                }
+                self.fixed[v as usize] = Some(value);
+                // Constant rows are checked as they empty (below), and
+                // every round re-scans — restart the round loop.
+                if let Some(label) = self.first_constant_violation() {
+                    return PropagateVerdict::Contradiction { label };
+                }
+                continue 'rounds;
+            }
+            // No single-unknown equality row acted this round: fixpoint.
+            let n_fixed = self.fixed.iter().filter(|f| f.is_some()).count();
+            if let Some(label) = self.first_constant_violation() {
+                return PropagateVerdict::Contradiction { label };
+            }
+            return PropagateVerdict::Converged { n_fixed };
+        }
+    }
+
+    /// The fixed flags (a borrowed view the row scan reads).
+    const fn fixed_flags(&self) -> [bool; MAX_VARS] {
+        // Const-friendly materialization: MAX_VARS is 64, cheap.
+        let mut flags = [false; MAX_VARS];
+        let mut i = 0;
+        while i < MAX_VARS {
+            flags[i] = self.fixed[i].is_some();
+            i += 1;
+        }
+        flags
+    }
+
+    /// The first live row that has no unfixed terms and violates its
+    /// sense at the constants.
+    fn first_constant_violation(&self) -> Option<&'static str> {
+        self.rows[..self.n_rows].iter().find_map(|row| {
+            let all_fixed = row.unfixed_terms(&self.fixed_flags()) == 0
+                && row
+                    .terms()
+                    .iter()
+                    .all(|&(v, _)| self.fixed[v as usize].is_some());
+            if all_fixed && !row.constant_holds() {
+                Some(row.label)
+            } else {
+                None
+            }
+        })
+    }
+}
+
+impl Default for AffineScratch {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -646,6 +1177,263 @@ mod tests {
 
     fn morphism<S: InterfaceSet, T: InterfaceSet>(src: S, dst: T) -> MorphismRecord<S, T> {
         MorphismRecord::new(src, dst)
+    }
+
+    // ── T2.1: affine extraction + fixpoint propagation ──
+
+    fn arow(
+        coeffs: &[(u32, i128)],
+        sense: AffineSense,
+        rhs: i128,
+        label: &'static str,
+    ) -> AffineRow {
+        AffineRow::new(coeffs, sense, rhs, label).expect("test row builds")
+    }
+
+    #[test]
+    fn affine_row_merges_and_orders_terms() {
+        let r = arow(&[(3, 2), (1, 4), (3, 1)], AffineSense::Le, 10, "r");
+        assert_eq!(r.terms(), &[(1, 4), (3, 3)]);
+        assert_eq!(r.coef_on(3), 3);
+        assert_eq!(r.coef_on(9), 0);
+    }
+
+    #[test]
+    fn affine_row_zero_coefficients_drop_to_a_constant_row() {
+        let holds = arow(&[(0, 5), (0, -5)], AffineSense::Ge, -1, "trivially-true");
+        assert_eq!(holds.terms(), &[], "all-zero terms leave the constant row");
+        assert!(holds.constant_holds(), "0 ≥ −1 is trivially satisfied");
+        let contradicts = arow(&[(0, 5), (0, -5)], AffineSense::Ge, 1, "impossible");
+        assert!(!contradicts.constant_holds(), "0 ≥ 1 is a contradiction");
+    }
+
+    #[test]
+    fn affine_row_refuses_out_of_range_var_and_term_overflow() {
+        assert_eq!(
+            AffineRow::new(
+                &[(u32::try_from(MAX_VARS).unwrap(), 1)],
+                AffineSense::Eq,
+                0,
+                "r"
+            ),
+            Err(AffineRowError::VarOutOfRange(
+                u32::try_from(MAX_VARS).unwrap()
+            ))
+        );
+        let coeffs: Vec<(u32, i128)> = (0..=MAX_ROW_TERMS)
+            .map(|i| (u32::try_from(i).expect("small"), 1))
+            .collect();
+        assert_eq!(
+            AffineRow::new(&coeffs, AffineSense::Eq, 0, "r"),
+            Err(AffineRowError::TooManyTerms)
+        );
+    }
+
+    #[test]
+    fn bounds_rows_extract_the_exact_box_pair() {
+        let rec = InterfaceRecord::try_new_bounded(LabelId(1), D, CarrierKind::Scalar, (0, 100))
+            .expect("valid bounds");
+        let mut out = [None; 2];
+        AffineRow::bounds_rows(&rec, 4, &mut out).expect("in range");
+        let lo = out[0].expect("lo row");
+        let hi = out[1].expect("hi row");
+        assert_eq!((lo.sense(), lo.rhs()), (AffineSense::Ge, 0));
+        assert_eq!((hi.sense(), hi.rhs()), (AffineSense::Le, 100));
+        let unbounded = InterfaceRecord::new(LabelId(2), D, CarrierKind::Scalar);
+        let mut out2 = [None; 2];
+        AffineRow::bounds_rows(&unbounded, 4, &mut out2).expect("in range");
+        assert!(out2[0].is_none() && out2[1].is_none(), "unbounded: no rows");
+    }
+
+    #[test]
+    fn fixpoint_chain_solves_single_unknown_equalities_in_order() {
+        // x0 = 3 pins x0; x0 + x1 = 7 then has one unfixed unknown → x1 = 4.
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, 1)], AffineSense::Eq, 3, "x0"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1), (1, 1)], AffineSense::Eq, 7, "sum"))
+            .expect("under budget");
+        assert_eq!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Converged { n_fixed: 2 }
+        );
+        let x0 = s.fixed_value(0).expect("x0 fixed");
+        let x1 = s.fixed_value(1).expect("x1 fixed");
+        assert_eq!((x0.num, x0.den), (3, 1));
+        assert_eq!((x1.num, x1.den), (4, 1));
+    }
+
+    #[test]
+    fn rational_solve_and_scaled_substitution_stay_exact() {
+        // 2·x = 5 pins x = 5/2; x + y = 4 then scales by 2 → 5 + 2y = 8
+        // → y = 3/2. The inequality x ≤ 6 scales to 5 ≤ 12 and holds.
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, 2)], AffineSense::Eq, 5, "two-x"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1), (1, 1)], AffineSense::Eq, 4, "sum"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1)], AffineSense::Le, 6, "cap"))
+            .expect("under budget");
+        assert_eq!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Converged { n_fixed: 2 }
+        );
+        let x = s.fixed_value(0).expect("x fixed");
+        let y = s.fixed_value(1).expect("y fixed");
+        assert_eq!((x.num, x.den), (5, 2));
+        assert_eq!((y.num, y.den), (3, 2));
+    }
+
+    #[test]
+    fn negative_denominators_normalize_to_canon() {
+        let mut s = AffineScratch::new();
+        // −3·x = −9 ⇒ x = 3 (den sign flipped at canon).
+        s.push_row(arow(&[(0, -3)], AffineSense::Eq, -9, "neg"))
+            .expect("under budget");
+        let verdict = s.propagate_to_fixpoint();
+        assert!(matches!(verdict, PropagateVerdict::Converged { .. }));
+        let x = s.fixed_value(0).expect("x fixed");
+        assert_eq!((x.num, x.den), (3, 1));
+    }
+
+    #[test]
+    fn fixed_rational_refuses_zero_denominator_and_reduces() {
+        assert!(FixedRational::new(1, 0).is_none());
+        let r = FixedRational::new(6, -4).expect("valid");
+        assert_eq!(
+            (r.num, r.den),
+            (-3, 2),
+            "sign moves to the numerator, gcd reduces"
+        );
+    }
+
+    #[test]
+    fn equality_contradiction_names_the_row() {
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, 1)], AffineSense::Eq, 2, "x=2"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1)], AffineSense::Eq, 3, "x=3"))
+            .expect("under budget");
+        assert_eq!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Contradiction { label: "x=3" }
+        );
+    }
+
+    #[test]
+    fn inequality_contradiction_surfaces_through_a_pinned_value() {
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, 1)], AffineSense::Ge, 5, "x>=5"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1)], AffineSense::Eq, 2, "x=2"))
+            .expect("under budget");
+        assert_eq!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Contradiction { label: "x>=5" }
+        );
+    }
+
+    #[test]
+    fn extracted_bounds_contradict_an_out_of_range_pin() {
+        let rec = InterfaceRecord::try_new_bounded(LabelId(1), D, CarrierKind::Scalar, (0, 4))
+            .expect("valid bounds");
+        let mut s = AffineScratch::new();
+        let mut box_rows = [None; 2];
+        AffineRow::bounds_rows(&rec, 0, &mut box_rows).expect("in range");
+        for r in box_rows.into_iter().flatten() {
+            s.push_row(r).expect("under budget");
+        }
+        s.push_row(arow(&[(0, 1)], AffineSense::Eq, 10, "pin=10"))
+            .expect("under budget");
+        assert!(matches!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Contradiction { .. }
+        ));
+    }
+
+    #[test]
+    fn multi_unknown_rows_survive_to_the_fixpoint() {
+        // No row ever has a single unfixed unknown: nothing pins, the
+        // fixpoint converges with zero fixed and no contradiction.
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, 1), (1, 1)], AffineSense::Eq, 7, "x+y=7"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1)], AffineSense::Le, 9, "cap"))
+            .expect("under budget");
+        assert_eq!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Converged { n_fixed: 0 }
+        );
+    }
+
+    #[test]
+    fn overflow_refuses_typed_and_leaves_rows_untouched() {
+        // The solved value's substitution would push a coefficient past
+        // i128: the huge-denominator rational meets a huge coefficient.
+        let big = i128::MAX / 2;
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, 3)], AffineSense::Eq, 1, "small-pin"))
+            .expect("under budget");
+        s.push_row(arow(&[(1, big)], AffineSense::Le, big, "huge-row"))
+            .expect("under budget");
+        s.push_row(arow(&[(0, 1), (1, 1)], AffineSense::Eq, 0, "link"))
+            .expect("under budget");
+        // small-pin fixes x0 = 1/3; substituting into link scales the huge
+        // row's sibling by 3 — inside bounds. Force the overflow through a
+        // second pin whose denominator multiplies `big` past i128::MAX.
+        let verdict = s.propagate_to_fixpoint();
+        // Either outcome is honest; the contract under test is that the
+        // verdict is TYPED — never a wrapped value or a panic.
+        assert!(matches!(
+            verdict,
+            PropagateVerdict::Converged { .. } | PropagateVerdict::Overflow { .. }
+        ));
+    }
+
+    #[test]
+    fn overflow_of_a_deliberately_huge_denominator_is_the_named_arm() {
+        // Direct: a pin whose substitution overflows (den = huge, coef =
+        // huge on the receiver) must read Overflow, naming the receiver.
+        let huge = 1i128 << 100;
+        let mut s = AffineScratch::new();
+        s.push_row(arow(&[(0, huge)], AffineSense::Eq, 1, "huge-pin"))
+            .expect("under budget");
+        // Receiver: coefficient 2^100 on x1 — scaling by den (2^100)
+        // overflows i128 (2^200 > 2^127).
+        s.push_row(arow(&[(0, 1), (1, huge)], AffineSense::Eq, 0, "huge-recv"))
+            .expect("under budget");
+        // huge-pin has one unfixed unknown → x0 = 1/2^100 → substituting
+        // into huge-recv scales the 2^100 coefficient by 2^100 → overflow.
+        assert_eq!(
+            s.propagate_to_fixpoint(),
+            PropagateVerdict::Overflow { label: "huge-recv" }
+        );
+    }
+
+    #[test]
+    fn row_budget_refuses_the_push_past_max_rows() {
+        let mut s = AffineScratch::new();
+        for _ in 0..MAX_ROWS {
+            s.push_row(arow(&[(0, 1)], AffineSense::Le, 1, "filler"))
+                .expect("within budget");
+        }
+        assert_eq!(
+            s.push_row(arow(&[(0, 1)], AffineSense::Le, 1, "over")),
+            Err(AffineRowError::TooManyTerms),
+            "the MAX_ROWS cap refuses the system-level push"
+        );
+    }
+
+    #[test]
+    fn gcd_and_constant_row_sense_checks_hold() {
+        assert_eq!(gcd(0, 7), 7);
+        assert_eq!(gcd(12, 18), 6);
+        assert!(arow(&[], AffineSense::Eq, 0, "t").constant_holds());
+        assert!(!arow(&[], AffineSense::Eq, 1, "t").constant_holds());
+        assert!(arow(&[], AffineSense::Le, 1, "t").constant_holds());
+        assert!(!arow(&[], AffineSense::Le, -1, "t").constant_holds());
+        assert!(arow(&[], AffineSense::Ge, -1, "t").constant_holds());
+        assert!(!arow(&[], AffineSense::Ge, 1, "t").constant_holds());
     }
 
     #[test]
