@@ -4134,3 +4134,10 @@ required-features = ["diagnostics"]
 [[test]]
 name = "i643_compose_screen_fm_soundness"
 required-features = ["diagnostics"]
+# Plan 643 T3.1/T3.2 — the chain-guarantee fold + the golden chain
+# fixture: the 8-node registry reproduction (17 chains: 9 two-node,
+# 6 three-node, 2 four-node; 9 feasible / 8 infeasible), determinism,
+# grouping + rename invariance, the typed/value equivalence.
+[[test]]
+name = "i643_compose_screen_chain_fixture"
+required-features = ["diagnostics"]

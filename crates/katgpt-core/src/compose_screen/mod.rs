@@ -43,6 +43,10 @@ pub use fm::{
     MAX_WITNESS_ROWS, OmittedList,
 };
 
+pub mod chain;
+
+pub use chain::{ChainAssembler, ChainError, ChainNode, assemble_chain};
+
 use core::fmt;
 
 /// Canonical quantity label id — the interface record's identity axis.

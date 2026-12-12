@@ -214,3 +214,65 @@ fn the_fm_eliminates_allocates_zero_after_scratch_construction() {
         "the FM decision path (feasible/nonlinear/infeasible/budget) allocated {allocs} times"
     );
 }
+
+#[test]
+fn the_chain_fold_allocates_zero_after_assembler_construction() {
+    use katgpt_core::compose_screen::{
+        ChainAssembler, ChainNode, DimensionPowers, FeasibilityVerdict, assemble_chain,
+    };
+
+    // Warm outside the window.
+    let warm = ChainAssembler::new();
+    let _ = &warm;
+    ALLOC_COUNT.store(0, Ordering::Relaxed);
+
+    // The ONE permitted allocation: the assembler's scratch construction.
+    let mut asm = ChainAssembler::new();
+    let after_asm = ALLOC_COUNT.load(Ordering::Relaxed);
+    TRACKING.store(0, Ordering::Relaxed);
+    assert!(
+        after_asm <= 1,
+        "assembler construction allocates at most once, measured {after_asm}"
+    );
+
+    // A bounded two-node chain (the fixture's [0,2] shape): records are
+    // caller-owned fixed-capacity values; the fold is intern + row-push
+    // + FM — all stack-only by construction.
+    let d: DimensionPowers = [0; 8];
+    let bounded = |label: u16, min: i64, max: i64| {
+        InterfaceRecord::try_new_bounded(LabelId(label), d, CarrierKind::Scalar, (min, max))
+            .expect("ordered bounds")
+    };
+    let r_t1 = bounded(1, 0, 100);
+    let r_t2a = bounded(2, 0, 10);
+    let r_t2b = bounded(2, 0, 12);
+    let r_t4 = bounded(4, 0, 5);
+    let rec_a = [r_t1, r_t2a];
+    let rec_b = [r_t2b, r_t4];
+    let prov_a: [(&'static str, &'static str); 2] = [("g4:lo1", "g4:hi1"), ("g4:lo2", "g4:hi2")];
+    let prov_b: [(&'static str, &'static str); 2] = [("g4:lo3", "g4:hi3"), ("g4:lo4", "g4:hi4")];
+    let nodes = [
+        ChainNode {
+            records: &rec_a,
+            provenance: &prov_a,
+        },
+        ChainNode {
+            records: &rec_b,
+            provenance: &prov_b,
+        },
+    ];
+
+    TRACKING.store(1, Ordering::Relaxed);
+    let verdict = assemble_chain(&nodes, &mut asm).expect("well-formed");
+    match &verdict {
+        FeasibilityVerdict::Feasible { witness } => {
+            let _ = witness.value_of(0);
+            let _ = witness.value_of(1);
+            let _ = witness.value_of(2);
+        }
+        other => panic!("expected Feasible, got {other:?}"),
+    }
+    let allocs = ALLOC_COUNT.load(Ordering::Relaxed);
+    TRACKING.store(0, Ordering::Relaxed);
+    assert_eq!(allocs, 0, "the chain fold allocated {allocs} times");
+}
