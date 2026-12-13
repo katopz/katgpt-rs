@@ -6,7 +6,7 @@ GoF bar (p > 1e-3/stage), vacuous Byte/BPE gate replaced, T12 scoped staged-path
 removed. Round 2 applied: pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES (16 MiB, Staged
 fallback), MAC-total-equal correction (round-1 "3× MAC" retracted), clone-free staged comparator
 T2b as G2's honest baseline, G4 enemies = hot-path allocations. Cleared for T1.
-**Claimed:** Pixel-rs@m3, 1797149435, expires 2026-12-15T08:10Z
+**Claimed:** zed-06578544@m3 (Research 710 continuation), 1797178459, expires 2026-12-15T23:34Z
 **Status:** Phase 1 (T1–T4) LANDED — f626ea032, 2026-12-13. The `chained_head` module behind
 the opt-in `chained_head` key (grant row rides feature_count_pins.txt, cap 200/300); NEON 4×16
 pre-packed projection + scalar fallback; typed bounds (MAX_STAGES 8 / MAX_ALPHABET 4096 /
@@ -21,7 +21,9 @@ both postures; decode bit-identical run-twice; CE parity; greedy argmax agreemen
 fallback + validation + cache-mismatch battery. Clippy -D clean both postures; feature-cap
 docs gate 37/37; numbering gate green. Phase 2 (T5–T8 formal GOAT record at --release with
 bench_preflight PROVENANCE; the ≥1.25× G2 decode bar is the pre-registered MISS-DEMOTES
-guess) is the next act. Issue 1329 Row 1 stays unclaimed until the G2 result is in.
+guess) is the next act — IN FLIGHT by the continuation lane (owner-directed 2026-12-13;
+the prior Pixel-rs holder session is absent from the live thread list, lease renewed same
+day). Issue 1329 Row 1 stays unclaimed until the G2 result is in.
 
 Consumes: Research 710 (the distillation; per-idea verdicts + homes), Proposal 067 Part C
 (riir-ai-qualified — the byte-patch engine cells; this plan is the katgpt-rs-side primitive the
