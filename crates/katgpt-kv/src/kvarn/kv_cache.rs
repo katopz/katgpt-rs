@@ -54,6 +54,19 @@ pub struct KVarNConfig {
     /// When set, uses per-head bit-width instead of uniform.
     #[cfg(feature = "targeted_precision")]
     pub precision_budget: Option<PrecisionBudget>,
+    /// RTN sub-channel group size override (katgpt-rs-facing: riir-infer Issue 1328
+    /// task 2, census finding 2). `None` derives the codec default from `bits`
+    /// (≤2 → grouped g4, the Bench-053 2-bit champion; ≥3 → per-row, ungrouped).
+    /// `Some(0)` = UNGROUPED per-row scales at any bits — at 2-bit this is the
+    /// storage-sane serving posture (264 vs 2304 B/layer-token at league geometry),
+    /// i.e. plain per-token RTN; accuracy drops to the RTN floor class by design.
+    /// `Some(g)` pins an explicit group width (measurement postures).
+    ///
+    /// Issue-907 non-interpolation law still applies: the bits-derived machinery
+    /// classes do not compose — a grouped override at bits ≥ 3 (or ungrouped at 2)
+    /// is a DIFFERENT quantizer, pick arms by measurement, never interpolate
+    /// quality across machinery classes.
+    pub group_size: Option<usize>,
 }
 
 impl Default for KVarNConfig {
@@ -68,6 +81,7 @@ impl Default for KVarNConfig {
             hadamard: false,
             #[cfg(feature = "targeted_precision")]
             precision_budget: None,
+            group_size: None,
         }
     }
 }
@@ -304,9 +318,11 @@ impl KVarNKVCache {
         // Max scales/zps entries = max_rows * max_groups_per_row.
         let rtn_max_rows = varn_max_dim;
         let rtn_max_cols = varn_max_dim;
-        let rtn_max_groups = if cfg.bits <= 2 {
-            // 2-bit path uses group_size=4; ceil(cols/4) groups per row.
-            rtn_max_cols.div_ceil(4)
+        // Effective group size: the config override wins (Issue 1328 ungrouped-V
+        // serving posture), else the bits-derived codec default.
+        let group_size = cfg.group_size.unwrap_or(if cfg.bits <= 2 { 4 } else { 0 });
+        let rtn_max_groups = if group_size > 0 {
+            rtn_max_cols.div_ceil(group_size)
         } else {
             1
         };
@@ -352,7 +368,7 @@ impl KVarNKVCache {
             hadamard: cfg.hadamard,
             skip_varn: cfg.bits <= 2,
             effective_hadamard: cfg.hadamard,
-            group_size: if cfg.bits <= 2 { 4 } else { 0 },
+            group_size,
             #[cfg(feature = "targeted_precision")]
             precision_budget: cfg.precision_budget.clone(),
         }
@@ -1296,6 +1312,7 @@ mod tests {
                 ..Default::default()
             },
             hadamard: false,
+            group_size: None,
             #[cfg(feature = "targeted_precision")]
             precision_budget: None,
         }
@@ -1615,6 +1632,7 @@ mod tests {
             tile_size: 128,
             var_norm: VarNormConfig::default(),
             hadamard: false,
+            group_size: None,
             #[cfg(feature = "targeted_precision")]
             precision_budget: None,
         };

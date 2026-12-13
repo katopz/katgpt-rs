@@ -333,6 +333,7 @@ fn main() {
                     tile_size: 128,
                     var_norm: VarNormConfig::default(),
                     hadamard: false,
+                    group_size: None,
                     #[cfg(feature = "targeted_precision")]
                     precision_budget: None,
                 }),

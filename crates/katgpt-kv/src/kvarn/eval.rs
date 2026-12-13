@@ -72,6 +72,7 @@ pub fn pseudo_decode_eval(
         tile_size,
         var_norm: *config,
         hadamard: false,
+        group_size: None,
         #[cfg(feature = "targeted_precision")]
         precision_budget: None,
     };

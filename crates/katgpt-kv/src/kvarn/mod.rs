@@ -44,6 +44,8 @@ mod dequant_oracle_tests;
 pub mod eval;
 pub mod hadamard;
 #[cfg(test)]
+mod issue_1328_tests;
+#[cfg(test)]
 mod issue_896_tests;
 pub mod kv_cache;
 pub mod var_norm;

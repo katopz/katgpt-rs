@@ -155,6 +155,7 @@ fn main() {
             tile_size: TILE,
             var_norm: Default::default(),
             hadamard: false,
+            group_size: None,
             #[cfg(feature = "targeted_precision")]
             precision_budget: None,
         };
