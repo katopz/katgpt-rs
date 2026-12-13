@@ -75,3 +75,7 @@ No mechanism novelty (published class; the paper is the citation). No Super-GOAT
 2. **Hierarchy validator for 693's F2** — the parent-coverage metric run on OUR checkpoint would turn 693's fixed-basis facet-accretion observation into a measured structure; rides 1255 T2's cell, never a standalone claim.
 3. **Neuron-space direction source for the 301 bank** — SNMF combos mapped by W_out·z as bank entries; only worth a cell if the bank's next consumer lane opens.
 4. **Shared-core overlap as a census-side summary** — Z̄·Zᵀ bands as a per-layer artifact column (which units participate in how many features) — a cheap rider on 1255 T2's outputs.
+
+## PASS-Redirects (synthesis)
+
+> **PASS-Redirects (synthesis):** Hu, Jiang, Xie, Ratan Murty, Varma [arXiv:2611.14483 "Mechanistic Interpretability Needs a Logic of Inference"] — paper-P2 (represented vs computationally used; the same split this lane's neighbor enforces as `screen_auroc` vs `control_verdict` in `crates/katgpt-pruners/src/mech_attribution/census_screen.rs`) explains this lane's measured screen-vs-intervention gap (T3: SNMF groups 3.72× over census_screen but 0.33× vs FastICA — observational screens sit near the decode-only ceiling); PASS, no new filing.

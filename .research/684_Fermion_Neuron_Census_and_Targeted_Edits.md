@@ -112,6 +112,8 @@ Surveys naming the landscape: Locate-Steer-Improve (2025), ACM CSUR MI survey, A
 
 > **PASS-Redirects (synthesis):** Fermion Research [no arXiv — "Mapping every neuron in Qwen3-8B" + "Reading the neurons of a speech model", fermionresearch.com, 2026-11-16/18] — interventional census instrument + decoy battery + training backlog distilled to 684; speech readouts pass to riir-infer Research 005 (audio lane owner-deferred, Issue 015).
 
+> **PASS-Redirects (synthesis):** Hu, Jiang, Xie, Ratan Murty, Varma [arXiv:2611.14483 "Mechanistic Interpretability Needs a Logic of Inference"] — position paper (NeurIPS 2026 Interpretability-for-Discovery ws); its P2 (represented vs computationally used) is the published vocabulary for THIS note's `screen_auroc` (READ screen) vs `control_verdict` (interventional confirmation) split in `crates/katgpt-pruners/src/mech_attribution/census_screen.rs` — PASS, no new filing.
+
 ## Provenance
 
 - Pages fetched over the wire 2026-11-20; all numbers are **their measurements on their harnesses** — none reproduced here. The `Qwen3.5-0.8B-edited` card is the only artifact-level claim (2,048 weights, layer 19, columns 353/803; Apache-2.0).
