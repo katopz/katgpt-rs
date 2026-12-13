@@ -1,6 +1,7 @@
 # Issue 1272: KVarN fp16 outlier/sink pool — re-open the KV-exemption question at 2–3 bits
 
 **Status:** open — filed from Research 159 §6 delta (2026-12-13, the vLLM RFC #46613 / PR #46812 re-visit); re-aims katgpt-rs Issue 919 T3's closed NO-GO at KVarN's operating point
+**Claimed:** check-in@amo (zed-51e713bf), epoch=1797178040, expires=2026-12-15T16:07:20+00:00
 
 ## Premise
 
