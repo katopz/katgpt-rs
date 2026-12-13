@@ -29,6 +29,31 @@ conflict.
 - **Identity / fingerprinting:** prefer BLAKE3 of canonical bytes over ad-hoc
   hashing.
 
+### Constant-time kernels (optional, when a value must not leak through timing)
+
+Use when writing or reviewing a branchless/constant-time kernel (crypto
+compare, secret-keyed lookup, timing-sensitive gate). Procedure transcribed
+from sortforge/ttsort's verification discipline (AGENTS.md Known Pitfalls,
+@ `394c4b69`, MIT OR Apache-2.0) — distill verdict 517, session
+`30bdb869-2631-4f12-94a4-50211aedc2f1` r1 AGREE:
+
+1. **Author branchless masks** with a `black_box`/volatile fold on secret
+   values; avoid spellings compilers lower to `cmov` on secret-derived masks
+   (`0 - (v >> 63)`, `-(a < b) as i64`, `!!mark`) — Clang does, and a `cmov`
+   on a secret path is a leak-shaped artifact. Verify the mask is data-only
+   (no branch on it).
+2. **Time it both-ways** (dudect-class): fixed-size first/second-order
+   Welch t-test over interleaved runs on the two input classes, bar
+   `|t| < 4.5`; initialize the input classes branchlessly (`rand() & mask`,
+   never `if class { rand() } else { 0 }` — data-dependent setup branches
+   manufacture false artifacts).
+3. **Audit the disassembly** of the hot path under BOTH compiler postures
+   (debug + `-O3`, and `-O2`/lto when shipped): zero conditional jumps or
+   `cmov`/`csel` on secret-derived values, zero secret-dependent addresses.
+
+Gate: any cmov/branch on a secret-derived value in the audited window, or
+`|t| >= 4.5`, is a finding — fix the mask construction, never lower the bar.
+
 ## 3. Concurrency
 
 - **Lock-free maps:** prefer `papaya` over `Arc<RwLock<HashMap>>` for hot
