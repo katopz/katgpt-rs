@@ -1,6 +1,6 @@
 # Issue 1272: KVarN fp16 outlier/sink pool — re-open the KV-exemption question at 2–3 bits
 
-**Status:** open — filed from Research 159 §6 delta (2026-12-13, the vLLM RFC #46613 / PR #46812 re-visit); re-aims katgpt-rs Issue 919 T3's closed NO-GO at KVarN's operating point
+**Status:** open — T1 LANDED (2026-12-13, the 2/3-bit RTN arms in the kvq_ab harness; T2–T4 open). Filed from Research 159 §6 delta (2026-12-13, the vLLM RFC #46613 / PR #46812 re-visit); re-aims katgpt-rs Issue 919 T3's closed NO-GO at KVarN's operating point
 **Claimed:** check-in@amo (zed-51e713bf), epoch=1797178040, expires=2026-12-15T16:07:20+00:00
 
 ## Premise
@@ -51,8 +51,17 @@ That is a legitimate outcome — this issue exists to measure it honestly, not t
 
 ## Tasks
 
-- [ ] Extend the `kvq_ab` A/B harness with a 2-bit and 3-bit RTN arm (same `QuantizedKVCache`
+- [x] Extend the `kvq_ab` A/B harness with a 2-bit and 3-bit RTN arm (same `QuantizedKVCache`
       trait; tile-level per-token scale semantics as in `katgpt-kv/src/kvarn/`) — reuse, no new backend
+      — **DONE 2026-12-13, riir-infer `230c3b51c68f`**: `KVarNRtnKvCache` in `riir-infer/src/quant/kvarn_kvq.rs` (symmetric
+      pure-RTN pair: both streams at bits∈{2,3}, VarN FORCED off via `set_quant_mode` — the
+      Issue-907 `quant_mode_override` knob, now forwarded by riir-infer's `kvarn_kvq_ternary`
+      feature row; ungrouped `Some(0)` per-token/row scales; hadamard off) + the env-armed
+      `T3_KV_RTN2=1`/`T3_KV_RTN3=1` arms in the decisive `spike_census_t3_kv_ab_ternary` cell
+      (gemma cell-1 not wired: gemma-2-2b is RETIRED, riir-train Issue 617). 5 fixture gates:
+      league byte pins (320,264)/(448,392) · varn-off+ungrouped posture pin at BOTH bits through
+      the codec views · open-tile raw + closed-tile RTN floor band · width ordering rtn3≥rtn2 ·
+      reset/pos contract. Cell-1 note: the gemma bin still compiles unchanged (feature-gated).
 - [ ] Add a sink-row exemption arm (outlier tokens held fp16 — the coverage delta 919 never tested;
       distinct from T4's folding) with the seeded-random equal-budget control
 - [ ] GOAT cell on the outlier-dominant fixture: pool arms vs skip-VarN+group4 incumbent AND vs
