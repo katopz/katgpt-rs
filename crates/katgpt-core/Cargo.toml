@@ -877,6 +877,13 @@ latent_geometry = ["analytic_lattice", "elasticity_gated_update", "meld", "signe
 # lepski_cascade module (Issue 1229) rides this umbrella with NO key of its own — the compounding/Issue-1222 precedent; katgpt-core sits at 296/300 of the crates.io feature cap. Lepski agreement cascade — the adaptive_k family's third arm (Issue 1229, Research 681, arXiv:2611.22198; constants read from the paper's TeX source). lepski_cascade::{lepski_cascade, prefix_means_into, tau_hat(_into), sigma_hat_from_abs_diffs, sigma_hat_consecutive, sigma_hat_disagreement, sigma_hat_bulk_mad_f32 (null-level MAD for covariate-free ranked scores — the dash_attn arm), lambert_w0, critical_radius_sq, tau_full, implementable_k0/j, geometric_grid_into}: per-query largest k whose nested-prefix estimate agrees with every smaller one within A·τ̂_ℓ (eq. 5.1, stop at first rejection; serving A_DEFAULT=1 — G1 cell 2 PASS; theory A_THEORY=4.5 falsified as a serving constant by cell 1), σ̂ = NN-MAD/(0.6745√2), discrete analog √(D/2) (derived), Halley Lambert-W (no dep). Zero-alloc hot path; Issue-940 order/tie rule pinned (≤ passes, NaN rejects, k̂ local-only). G1 (cell 2) + G4 PASS in tests/issue_1229_lepski_*; G2 FAIL at n=1024 (dash_attn arm, e2e 1.027 vs fixed-K_max); G3 routed to riir-reflex Issue 130 — opt-in.
 estimators = ["anti_common_mode", "jsd_topk", "karc_conditioned_readout", "occupancy_ratio", "sigmoid_calibration"]
 formats_weights = ["decision_wire", "extraction_wire", "kpt_archive", "lthash", "quant_error_lora"]
+# Plan 644 T1 — the fused chained conditional head (the byte-patch output head, fused;
+# verdict CLOSED AGREE fcd94f68 r3). Own opt-in key per the plan (KEYLESS in no default
+# chain — nothing implies it; a serving-capable model primitive, not measurement-grade,
+# so it does not ride the diagnostics umbrella). Consumption rows: plan 644 T9 (the
+# zero-dep ports hand-roll the technique) + T11 (engine, deferred). Grant row rides
+# scripts/feature_count_pins.txt (the one-feature growth).
+chained_head = []
 
 [[bench]]
 name = "bench_371_mean_field_regime_goat"
@@ -931,6 +938,16 @@ required-features = ["diagnostics"]
 [[test]]
 name = "i1258_linear_cka_g4_g2"
 required-features = ["diagnostics"]
+
+# Plan 644 — the fused chained conditional head's hermetic gate battery
+# (G1 exactness band fused-vs-staged on the three shapes + the pre-registered
+# chi-square Gumbel GoF bar, G4 zero-alloc both postures, decode run-twice
+# bit-identity, CE fused-vs-staged parity, greedy agreement, cache
+# round-trip + mismatch refusals, bound fallback). required-features
+# protects the reader; the file carries no #![cfg] (the green-zero rule).
+[[test]]
+name = "chained_head_gates"
+required-features = ["chained_head"]
 
 [[bench]]
 name = "flow_field_bench"

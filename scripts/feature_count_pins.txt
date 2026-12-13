@@ -35,3 +35,4 @@ grant katgpt-core relevance_core   # Research 683/Plan 640 — label-free releva
 grant katgpt-core kernel_fourier_features # Issue 1234/Research 682 — kernel-derived Fourier latent embeddings (spectral/ family); granted per the one-feature growth
 grant katgpt-core closure_audit        # Issue 1244 — the closure-audit macrostate gate (Research 692, arXiv:2605.09294); member of the diagnostics family umbrella, granted per the one-feature growth
 grant katgpt-core karc_conditioned_readout  # Issue 1239 — the conditioned-KARC rank-1 correction bank; member of the estimators family umbrella (row 26), granted per the one-feature growth (cap 298/300)
+grant katgpt-core chained_head  # Plan 644 T1 — the fused chained conditional head (the byte-patch output head, fused; verdict CLOSED AGREE fcd94f68 r3); own key per the plan (KEYLESS in no default chain, serving-capable — not umbrella material); granted per the one-feature growth (cap 200/300)

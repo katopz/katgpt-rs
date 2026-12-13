@@ -153,6 +153,17 @@ pub mod geometry_targets;
 #[cfg(feature = "diagnostics")]
 pub mod compose_screen;
 
+/// Fused chained conditional head (Plan 644 — the byte-patch output head,
+/// fused; verdict CLOSED AGREE, session fcd94f68 r3): `logits_c = W_c·h_0 +
+/// b_c + Σ_{c'<c} T[c][c'][cls_{c'}]` as ONE stacked GEMM + pair-table
+/// row-gathers over the pixel ports' chain-rule head; Gumbel-max sampling
+/// (exact, seeded, Issue-940-pinned), typed table-memory bound with the
+/// staged fallback, BLAKE3 freeze/thaw cache. Opt-in `chained_head` (own
+/// key per the plan — KEYLESS in no default chain, serving-capable, not
+/// diagnostics-umbrella material).
+#[cfg(feature = "chained_head")]
+pub mod chained_head;
+
 #[cfg(feature = "decoding")]
 pub mod relaxed_accept;
 
