@@ -2,8 +2,8 @@
 
 **Paper:** [arXiv:2606.03458](https://arxiv.org/abs/2606.03458) — Müller, Bich, Boretti, Chang, Zhuang, Cavigelli (Huawei), Jun 2026
 **Code:** `.raw/KVarN/` (vLLM implementation, Python + Triton)
-**Related:** Research 20 (TurboQuant), 39 (SpectralQuant), 63 (OCTOPUS), 65 (RotorQuant), 81 (Asymmetric K/V), 109 (Shard), 194 (Adaptive CoT)
-**Date:** 2026-06-04
+**Related:** Research 20 (TurboQuant), 39 (SpectralQuant), 63 (OCTOPUS), 65 (RotorQuant), 81 (Asymmetric K/V), 109 (Shard), 194 (Adaptive CoT), 652 (Adversarial Speculative Reasoning)
+**Date:** 2026-06-04 · **Updated:** 2026-12-13 — upstream vLLM landing story + engineering deltas (§6)
 
 ---
 
@@ -230,3 +230,38 @@ One extra multiply vs standard RTN — trivial SIMD fusion.
 - GPU Triton/WGSL kernels for fused variance-normalize + quantize
 - Fused attention on variance-normalized tiles (skip dequant for inner products)
 - Training-aware: LoRA adapter quality under KVarN-compressed KV cache
+
+---
+
+## 6. Delta 2026-12-13 — the upstream vLLM landing story (owner re-visit)
+
+**Trigger:** owner handed the four upstream surfaces: the official repo (huawei-csl/KVarN), the paper (arXiv:2606.03458), vLLM PR #46812, vLLM RFC #46613. This §6 records what is NEW vs §1–5; nothing below re-opens the §2 verdict.
+
+**Upstream status (fetched 2026-12-13):**
+- RFC #44578 (Jun 4 — the same day as this note): an INDEPENDENT contributor's upstreaming RFC, offering ownership to the authors.
+- RFC #46613 (Jun 24): the AUTHORS' own RFC with the full benchmark tables — CLOSED ("1 task done").
+- PR #46812 (Jun 26): the authors' native-backend PR (dense/GQA path, Triton JIT, presets `kvarn_k4v2_g128`/`k4v4`, fp16 outlier/sink pool) — OPEN, `needs-rebase`, no approving review ~5.5 months after filing. MLA declared a follow-up there but SHIPPED in the fork.
+- The official Apache-2.0 fork (huawei-csl/KVarN, vLLM v0.23.0) carries the full surface regardless: MLA latent-quant path (first sub-8-bit KV quant on MLA in vLLM; ~2.77x capacity at parity on GLM-4.7-Flash — tangential to us: league models never run MLA, the `mla_absorbed` lane is Kimi-only), hybrid models (compresses full-attention layers ONLY, leaves linear-attention/Mamba state untouched — the Bonsai GDN-hybrid shape), MTP + DFlash speculative-decoding compat (non-causal cross-attention served against the quantized cache; a block is committed to the quantized cache only once ALL its tokens are accepted — same discipline as the riir-infer 1253-T5 MTP lane), and an Intel XPU community port (jasonboukheir, 256k ctx on Arc B70 with k4v4, zero corruption reported).
+- Landscape: 13 citations + an OpenReview submission; Octave KV (AMD native 3-bit KV, #59774) MERGED upstream referencing this RFC — the sub-8-bit KV class is landing via other lanes.
+
+**What is new vs §1–5 / Plan 179:**
+1. **fp16 outlier/sink pool** — the accuracy mechanism our katgpt-kv codec lacks (though the CLASS
+   was already A/B'd at Q8 in riir-infer: katgpt-rs Issue 919 T3, measured-diagonal per-channel
+   exemption = NO-GO, cause per Research 605 — QK-norm squashes per-channel scale upstream of the
+   cache, so per-channel outlier premises weaken on QK-normed archs; upstream's evidence base is
+   Qwen3 = QK-normed). Upstream keeps the small fp16 outlier/sink pool beside the quantized tiles;
+   with the 4-bit-K budget split it carries FP16-lossless AIME at k4v2 (4-bit K / 2-bit V ≈ 3 bits
+   avg). Our 2-bit arm reached cosine 0.9894 via skip-VarN + group_size=4 (Bench 053) — a
+   codec-level systematic-search workaround with NO outlier exemption, and our GOAT never measured
+   end-to-end reasoning. → katgpt-rs Issue 1272 (re-aims 919 T3 at the 2–3-bit operating point,
+   with the seeded-random equal-budget control and the three named deltas: bit depth / sink-row
+   coverage / VarN composition). NOT killed by the Issue-897 negative (`static_cal` per-row scales
+   were absorbed by per-row RTN min/max — a pool EXEMPTS outliers from quantization instead of
+   re-scaling; RTN min/max cannot absorb an exemption).
+2. **Throughput ≥ FP16, uniquely** (RFC #46613 tables): the only sub-8-bit KV backend sustaining memory-bound throughput above FP16 (+9.4% Qwen3-14B, +17.6% GLM-4.5-Air ~106B), while TurboQuant lands 15–41% below; mechanism named upstream — dequant-cheapness decides whether the capacity gain nets positive. Internal corroboration: Bench 455 measured THIS codec's dequant at 293ns vs turboquant 1753ns (6.0x cheaper).
+3. **End-to-end evidence class**: AIME-2026 avg@3 lossless vs FP16 (Qwen3-14B/30B-A3B; GLM-4.5-Air seed-for-seed 78.9 = 78.9). Our Bench 053 GOAT is reconstruction-cosine + accumulation-ratio only — never end-to-end reasoning.
+4. **Method-posture divergence (recorded, not a defect)**: upstream runs Hadamard + VarN per tile at store time (one-flag generality across attention impls); ours DROPPED Hadamard (cosine 0.9988 vs 0.9974 — Sinkhorn alone equalizes, `kv_cache.rs` L46) and shipped skip-VarN+group4 at 2-bit. Two engineering answers to the same outlier problem; neither measured against the other end-to-end.
+5. **Consumer record (goat-audit)**: `KVarNKVCache` still has ZERO riir-* imports ~6 months after default-on. riir-engine's `kvarn_quality.rs` + `kvarn_tier.rs` (Plan 199 T1/T2) are deliberate LOCAL concept-level abstractions — `crowd_attention.rs` documents riir-engine does not depend on katgpt-kv. League lead filed: riir-infer Issue 1328 (k4v2 challenger vs the Q8KV incumbent on the bandwidth-governed Metal decode path — Issue 1211's own T3b/T6 finding "bandwidth-governed, not ALU-governed" predicts byte reduction is the remaining lever after the ALU-level arms measured wash).
+6. **Cousin already consumed**: Research 652 (Adversarial Speculative Reasoning, Nov) uses this paper's error-accumulation axis in its family check — slot-position census inside a verification block is the unoccupied delta, recorded there.
+
+**Routing re-confirmed (greps run this session):** decision family `KVCache|kv_cache` in src — reflex/rethink/instinct ZERO hits (modelless engine, ESC planes over laya encoders, arena heads — no autoregressive KV); refine hits are rust_perf CORPUS rules (mined vLLM KV-offload perf rules, B461–465 pool) — not transferable. riir-ai consumed (Plan 199 + Research 049). Inference substrate stays the league home (riir-infer).
