@@ -7,6 +7,21 @@ removed. Round 2 applied: pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES
 fallback), MAC-total-equal correction (round-1 "3× MAC" retracted), clone-free staged comparator
 T2b as G2's honest baseline, G4 enemies = hot-path allocations. Cleared for T1.
 **Claimed:** Pixel-rs@m3, 1797149435, expires 2026-12-15T08:10Z
+**Status:** Phase 1 (T1–T4) LANDED — f626ea032, 2026-12-13. The `chained_head` module behind
+the opt-in `chained_head` key (grant row rides feature_count_pins.txt, cap 200/300); NEON 4×16
+pre-packed projection + scalar fallback; typed bounds (MAX_STAGES 8 / MAX_ALPHABET 4096 /
+MAX_TABLE_BYTES 16 MiB → the typed Staged fallback); T2b clone-free staged comparator in both
+modes; T3 Gumbel-max (SplitMix64, strict-> first-index); T4 CE instrument; BLAKE3 freeze/thaw
+cache (verified adopt or loud refusal; adopt strictly cheaper than rebuild, gate-asserted).
+Hermetic battery 9/9: G1 band ROW-MAX-normalized (pure per-logit rel is ill-posed at
+cancellation zeros — measured abs diff 1.4–3.8e-6 at row scale 9–16, reassociation class,
+printed per shape) + the chi-square Gumbel GoF bar p > 1e-3/stage vs the EXACT analytic
+marginal (stage 0 softmax(l0); stage 1 the mixture Σ_r p0(r)·softmax(l1(r))); G4 zero-alloc
+both postures; decode bit-identical run-twice; CE parity; greedy argmax agreement; bound
+fallback + validation + cache-mismatch battery. Clippy -D clean both postures; feature-cap
+docs gate 37/37; numbering gate green. Phase 2 (T5–T8 formal GOAT record at --release with
+bench_preflight PROVENANCE; the ≥1.25× G2 decode bar is the pre-registered MISS-DEMOTES
+guess) is the next act. Issue 1329 Row 1 stays unclaimed until the G2 result is in.
 
 Consumes: Research 710 (the distillation; per-idea verdicts + homes), Proposal 067 Part C
 (riir-ai-qualified — the byte-patch engine cells; this plan is the katgpt-rs-side primitive the
@@ -62,10 +77,10 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 
 ### Phase 1 — core primitive (katgpt-core)
 
-- [ ] T1 `chained_head` module behind feature `chained_head` (opt-in; KEYLESS in no other feature's
+- [x] T1 `chained_head` module behind feature `chained_head` (opt-in; KEYLESS in no other feature's
       default chain — count guard: katgpt-core feature cap 198/300, +1 fine). Zero-dep, no std-math
       beyond f32; fixed-size staging for K ≤ 8 (`[f32; 8]` scratch), loud refusal above.
-- [ ] T2 fused forward: ONE GEMM of the hidden against the stacked weight matrix ((K·A)×h), then
+- [x] T2 fused forward: ONE GEMM of the hidden against the stacked weight matrix ((K·A)×h), then
       sequential per-stage A-wide row-gather adds from the PAIR-indexed tables
       (`T[c][c'][class] = E_{c'}[class]·W_cᵀ`, K(K−1)/2 of them) — no hidden-state clone, no
       per-stage logit allocation, no h-dim work after the GEMM. Typed table-memory bound:
@@ -74,14 +89,15 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
       tile path for the stacked projection (the port's tile shape) with a scalar fallback lane;
       table build + BLAKE3 cache pin at construction (rebuild on weight freeze/thaw, cache verify
       on thaw).
-- [ ] T2b clone-free STAGED comparator (G2's honest baseline, verdict round 2): three GEMVs into
+- [x] T2b clone-free STAGED comparator (G2's honest baseline, verdict round 2): three GEMVs into
       pre-allocated scratch, each conditioned hidden written into ONE reused buffer (no clones, no
       allocations) — the fused form gates against THIS arm; the naive reference's gap (which still
       allocates five Vecs per forward) is reported alongside as CONTEXT ONLY, never as the win.
-- [ ] T3 `sample_chained` Gumbel path (exact + seeded, NOT a perf claim): SplitMix64-seeded,
+- [x] T3 `sample_chained` Gumbel path (exact + seeded, NOT a perf claim): SplitMix64-seeded,
       first-index strict tie rule (Issue-940: pinned reduction order + fixed tie rule). Optional
       inverse-CDF arm: single uniform draw over the raw logits, ascending cumulative fold.
-- [ ] T4 CE instrument (`chained_cross_entropy`) for parity testing: softmax-based, exact upstream
+      (Inverse-CDF arm DEFERRED with T11 — the module doc carries it.)
+- [x] T4 CE instrument (`chained_cross_entropy`) for parity testing: softmax-based, exact upstream
       math (teacher-forced pick semantics: stages condition on OBSERVED classes when provided —
       the port's training behavior — vs sampled classes at decode).
 
