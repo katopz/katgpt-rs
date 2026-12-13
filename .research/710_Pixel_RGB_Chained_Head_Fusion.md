@@ -1,0 +1,264 @@
+# Research 710 — Pixel RGB byte-stream kernel fusion: the byte-patch engine optimization roadmap
+
+**Status:** DISTILLED — Gain verdict (primitive plan `644_fused_chained_head_primitive.md` + riir-ai issue 1329 filed same session). Verdict session fcd94f68 CLOSED AGREE round 3 of 3 (cap-round AGREE — the verdict of record): round 1 applied (linearity-decomposition fused form, chi-square GoF bar, vacuous Byte/BPE gate replaced, T12 scoped staged-path, training arm removed); round 2 applied (pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES bound, MAC-total-equal correction, clone-free staged comparator T2b as G2's honest baseline). Cleared: plan 644 T1; issue 1329 Row 1 gates on plan 644's G2 result.
+
+## TL;DR
+
+An owner-relayed advisory (Grok, 2026-12-13, not a paper) proposes six optimization directions plus a
+depthwise-conv deep-dive for the two public byte-patch ports (`pixel-rs`, `pixel-omni-rs` — the
+"text as RGB pixels" byte-level LMs, Proposal 067 Part C's engine candidates). This note decomposes
+all seven into mechanisms, grades each against published prior art AND in-workspace substrate, and
+routes the survivors:
+
+- **One GOAT-tier primitive survives**: the **fused chained conditional output head** — and the
+  exact fused form is the LINEARITY DECOMPOSITION (verdict rounds 1–2): the port's conditioning
+  adds are linear (`gh = xn + E_r[r]` straight into `gemm_nt + bias`), so folding `E·Wᵀ` into
+  PAIR-indexed tables (`T[c][c'][class] = E_{c'}[class]·W_cᵀ` — K(K−1)/2 of them, 768 KiB at the
+  ports' K=3/A=256) reduces the whole chain-rule head to ONE stacked GEMM ((K·A)×h) + sequential
+  A-wide gather adds — no clones, no per-stage logit allocations, no h-dim work after the GEMM.
+  The MAC total is EQUAL either way (the round-1 "3× MAC cut" retracted in round 2); the fused
+  advantages are the one wider sample-independent dispatch (hidden loaded once, no inter-stage
+  stall) and the allocation eliminations. Plus a seeded Gumbel-max sample path (exact, kept for
+  determinism not speed). Plan 644, gated against a clone-free staged comparator. It is also the
+  precondition lever for the workspace's own ANE "fewer, bigger calls" law (idea 5 is
+  corroboration, not novelty).
+- **Depthwise/ShortConv does NOT need a new primitive — it already ships**: `katgpt-attn::gdn2::short_conv`
+  (`ShortConv1D`, causal depthwise, ring buffer, G4 alloc-free, k=4 per Kimi Linear) and riir-infer's
+  GDN `conv1d` lanes. The Grok depthwise deep-dive is corroboration + one application experiment
+  (RGB-grouped stem ablation on the ports).
+- **Ideas 2/4 (GPU ingest shader, persistent execution) are resident-posture levers**, gated on the
+  10M-stack Metal-resident engine that Proposal 067 C7 already names — not primitives, and not
+  justified at the 150k regime (Metal measured 1.95× SLOWER at per-GEMM dispatch, Bench 1315,
+  riir-ai-qualified).
+- **Idea 6a (intra-pixel speculative decoding) closes by inspection**: the chain-rule head already
+  emits all three conditionals from ONE forward — the parallelism Grok asks for is the architecture.
+- **6b (diffusion over pixels) is training-track** → riir-train row. **6c (Hebbian head) reframes**
+  to the modelless deterministic-overlay law (freeze/thaw + reader-LoRA shape).
+
+## Provenance
+
+- **Source**: owner-relayed advisory text (Grok, 2026-12-13), transcribed in the session that filed
+  this note. No arXiv ID — it is an advisory, not a paper. Every claim below is graded against the
+  ports' actual code and published literature, not against the advisory's own numbers.
+- **The ports**: `pixel-rs` (upstream Summer110622/Pixel @ `9c9b829`, incl. PR #4 chain-rule head;
+  MIT, credited) and `pixel-omni-rs` (upstream PixelOmni @ `1225dbc`). Both zero-dependency Rust,
+  NEON GEMM tiles + Accelerate/Metal-MPS optional arms. Records: riir-ai Benches 1313/1314/1315
+  (repo-qualified: `riir-ai/.benchmarks/1313_pixel_rgb_byte_bpe_rust_port.md`,
+  `1314_pixel_v2_conditional_rgb_rust_port.md`, `1315_pixel_device_arms_record.md` — verified on
+  disk this session).
+- **Proposal 067 Part C live state** (read this session): tasks A1–C4, C5, D1–D4 OPEN; C1 (wait for
+  pixel-omni-rs) functionally discharged — the omni port README shows the completed port with
+  gradchecks + 34 passing tests — but C2's freeze banners have NOT landed, so the ports are
+  pre-freeze and port-level optimization is still lawful.
+
+## The substrate census (what already ships — the §1 fusion greps)
+
+| surface | file | what it is |
+|---|---|---|
+| ShortConv | `katgpt-rs/crates/katgpt-attn/src/gdn2/short_conv.rs` | `ShortConv1D` — causal depthwise 1-D conv, per-channel taps `weight[c*k+k']`, ring buffer for single-token decode, zero-alloc hot path (G4), k=4 per Kimi Linear (arXiv:2510.26692 §4/§5.2), Mamba/HGRN/GLA lineage cited in-module |
+| GDN conv1d | `riir-infer/src/glm5_kda.rs` (`q_conv1d/k_conv1d/v_conv1d`), `src/bin/si_zero_shot_ppl.rs` (`ssm_conv1d`) | the same mechanism substrate-side in the serving lanes |
+| Chain-rule head | `pixel-rs/src/model.rs` (`head(c, x)`: `gemm_nt` 256×h + bias per channel; R on the final hidden, G on `gh = xn.clone() + emb[r]`, B on `bh = gh.clone() + emb[g]`) | three separate GEMM dispatches + **two full `[m*h]` hidden-state clones per forward** + three separate `softmax_row` passes in CE |
+| Pixel benches | riir-ai 1313/1314/1315 | port reproduces upstream quality; Accelerate 2.18× over NEON; Metal 1.95× slower (commit-and-wait per GEMM); ANE 8.40× slower (per-GEMM dispatch + fp16 packing at tiny shapes) |
+| ANE corpus laws | riir-refine ane domain (`ane-prediction-gap-fewer-bigger-calls`, `one-program-many-functions-accelerator-service-memory`, cold-wake ~260 ms rows) | "fewer, bigger calls" is a DISTILLED workspace law — idea 5 restates it |
+| Spec decode | katgpt-rs `.research/316_DSpark_*` (confidence-scheduled spec decoding), `.research/634_FlashMap_*`; riir-train plan 439/639's MTP `mtp_draft_block` lane | the spec-decode stack slot exists; token-level |
+| Batch sharding | pixel-omni-rs commit `282fb13` A/B record | shipped: score 1.57×, train 1.40–1.49× (NEON), 1.76–1.80× (Accelerate) — idea 4's cheap half is DONE |
+
+Internal-first rule: no prior workspace `.research/` note distills the Pixel ports themselves (grep
+`PixelOmni|pixel-rs|byte-patch|chain rule` over katgpt-rs/riir-ai/riir-infer/riir-train `.research/`
+→ only unrelated hits: DSpark, Path-Kernel, ODEWorld, EBT, QGF, riir-infer 051, riir-train 467).
+The bench records 1313–1315 are measurement records, not distillations — this note is the first.
+
+## Published prior-art search record (§4)
+
+Queries run (web, 2026-12-13): (1) "Pixel text as RGB pixels language model arxiv" — found the
+pixel-space LM landscape; (2) "depthwise causal convolution language model short conv Mamba RWKV
+Hyena"; (3) "byte-level speculative decoding sub-token draft verify chain rule factorized output
+head"; (4) "MegaByte Byte Latent Transformer patch byte language model fused multi-token prediction
+head kernel"; (5) PixelOmni search (empty — upstream is GitHub-only under that name); (6) fetch of
+arXiv:2609.01147 (turned out to be Pixel Linguist II — a *rendered-image* encoder, NOT the
+byte-triple model; cited only as landscape).
+
+| idea | published prior art found | effect on novelty |
+|---|---|---|
+| Pixel-space LMs | PIXEL (Rust et al. 2022, arXiv:2207.06991 — rendered images); Pixar (arXiv:2401.03321 — decoder-only pixel-space AR LM); Autoregressive Pre-Training on Pixels and Texts (arXiv:2404.10710); Pixel Linguist II (arXiv:2609.01147); BLT (arXiv:2412.09871 — dynamic byte patches, conv local encoder) | the CLASS is heavily published; the byte-triple chain-rule head is upstream's contribution (PR #4), already credited. No claim available or needed here |
+| Depthwise conv in LMs | Kimi Linear ShortConv k=4 (2510.26692); "Dynamic Short Convolutions Improve Transformers" (arXiv:2606.03825); Token-Adaptive Short Conv / MoC (OpenReview EAy9tE5Br2); "Convolution for LLMs" tech report (arXiv:2607.18413); Mamba/DeltaNet static short convs; "The Query Cannot See the Question" (researchsquare 10934426 — kernel-size-4 reach); BLT's conv byte encoder | **Q1 killed for any "depthwise conv for LMs" primitive.** The only honest residue: the RGB-grouped/byte-stem APPLICATION experiment, corroborated by BLT's conv encoder |
+| Factorized/chain heads | PixelCNN lineage (chain-rule pixel decoders), hierarchical softmax, MTP multi-token heads | chain-rule heads as a *concept*: published. As a *fused single-dispatch kernel with conditioning adds folded in*: not found published — but that is kernel engineering, not a research mechanism (honest tier: engineering-grade novelty) |
+| Spec decode | enormous literature; block verification (arXiv:2403.10444), standard | nothing byte-triple-specific found, but see 6a closure below — the mechanism is redundant with the head's own factorization |
+
+## Idea-by-idea verdicts (Path-0 decomposition + tiers)
+
+### Idea 1 — Fused chain-rule head kernel → **GOAT-tier primitive (plan 644)**
+
+**Pinned claim** (§1.5 precondition form): *Fused chained conditional output head — three chained
+256-way classifiers with per-step conditioning adds executed as ONE zero-clone dispatch — plus a
+softmax-free Gumbel-max categorical sample path, as a generic small-alphabet head primitive;
+distinguished from the published chain-rule/factorized-head lineage (which trains such heads but
+publishes no fused formulation) and from in-workspace ShortConv (a q/k/v projection conv, not an
+output head) by being the output-side fusion that also doubles as the ANE "fewer, bigger calls"
+lever.*
+
+What the port does today (read from `pixel-rs/src/model.rs`):
+- three separate `gemm_nt` calls (each 256×h);
+- `gh = xn.clone()` then `bh = gh.clone()` — **two full `[m*h]` allocations + copies per forward**;
+- three separate `softmax_row` passes inside CE;
+- at decode, three sequential head evaluations per pixel.
+
+The fused primitive — the exact algebra (verdict rounds 1–2, applied): nothing non-linear sits
+between the conditioning adds and the heads, so by linearity `logits_G = W1·xn + b1 + E_r·W1ᵀ[r]`
+and `logits_B = W2·xn + b2 + E_r·W2ᵀ[r] + E_g·W2ᵀ[g]` with the PAIR-indexed cross-conditioning
+tables `T[c][c'][class] = E_{c'}[class]·W_cᵀ` for every c' < c — K(K−1)/2 tables, 768 KiB at the
+ports' K=3/A=256 (three tables; the 768 KiB figure is a K=3 coincidence, not a K−1 count — the
+K=5/A=128 fixture needs 10). The fused form is ONE sample-independent GEMM of the hidden against
+the stacked `[W0;W1;W2]` (768×h), then sequential A-wide gather adds — no hidden clone, no
+per-stage logit allocation, no h-dim work after the GEMM. Tables are weight-derived: rebuilt (or
+BLAKE3-verified against a cache) on freeze/thaw; the build amortizes over forward calls (plan
+644's G2 cache-fit arm counts it), and a typed `MAX_TABLE_BYTES` bound (16 MiB) falls back to a
+clone-free staged mode above the cap — never a silent 1.9 GB table block (the K=8/A=4096
+arithmetic). Sample path: seeded Gumbel-max — the exact categorical draw, kept for determinism
+(not a speed lever: two logs per logit vs softmax's one exp); an optional inverse-CDF arm rides
+plan T3. The MAC total is EQUAL (verdict round 2 — the round-1 "~3× MAC cut" retracted: the
+stacked GEMM computes the same 768×h MACs as three staged GEMVs, plus the gathers); the fused
+advantages are the one wider sample-independent dispatch (hidden loaded once, no inter-stage
+stall) and the allocation eliminations — the ≥1.25× head-phase bar is a PRE-REGISTERED GUESS on
+those grounds, gated against a clone-free staged comparator (plan T2b) with MISS-DEMOTES, and the
+naive allocating reference is context only. Training posture arm removed — backward needs the
+conditioned input for `dW`, out of the modelless mandate.
+
+Why this is the anchor: it is modelless (pure inference math), leaf-clean (no deps), generic (any
+chained small-alphabet head: byte triples, RGBA, prosody triples, action triples), and it is the
+*precondition* for ideas 2/4/5 — one big fused call is exactly what a resident GPU/ANE posture
+needs, and the 150k regime's device arms lost because of per-GEMM dispatch (Bench 1315). Fusion
+with the ANE corpus law gives it a second consumer axis beyond the ports.
+
+Tier check: Q1 no direct prior art on the fused formulation (yes, with the engineering-grade
+honesty above); Q2 no new behavior class (no); Q3 perf selling point, not capability (no);
+Q4 force multiplier — ports + engine extraction (067 C4) + ANE lanes + sampling stack slot (yes).
+**→ Gain/GOAT tier: plan, not Super-GOAT guide.**
+
+### Idea 2 — Pack+embed+project ingest shader (Omni) → **issue row, gated on the resident posture**
+
+The pack lane is already 10–11 GB/s CPU and "does no model math" (omni README, unaffected by the
+optimization pass) — at the 150k–274k regime there is no CPU↔GPU round-trip to remove because the
+GPU posture loses (Metal 1.95× slower, Bench 1315). The idea is REAL only inside a resident-buffer
+engine where weights AND activations live on-device — exactly Proposal 067 C7's "resident-buffer
+Metal training" row (flip expected at 10M, unmeasured). **Route: riir-ai issue 1329 row, gated on
+C7's 10M stack; never a standalone primitive.**
+
+### Idea 3 — Depthwise/ShortConv stem → **corroborated experiment row (no new primitive)**
+
+The primitive ships (`ShortConv1D`, G4, ring buffer) and the literature is saturated (§4 table;
+BLT's local encoder is conv-over-bytes — the stem idea is BLT's design at tiny scale). The honest
+residue is ONE ablation experiment on the ports: replace the input path (per-channel byte embedding
++ position sum) with an RGB-grouped causal depthwise stem (k=3–5 over the packed 3-channel stream,
+optionally per-channel filters respecting R→G→B order) + pointwise expansion, and measure held-out
+bpb + wall. Quality gate: bpb must not regress the Byte-mode band; the RGB mode's disclosed band
+(stochastic conditional head, Bench 1314) is the comparison frame. **Route: riir-ai issue 1329
+experiment row.** Place B (ShortConv-style residual inside blocks) and the dilated/residual-gate
+variants ride the same row as optional arms — each arm its own pre-registered cell, never
+batch-tuned.
+
+### Idea 4 — Batching/persistent execution → **engineering row**
+
+Batch sharding shipped (`282fb13`, measured above). Persistent kernels/weight-resident tiles are
+the 10M-stack resident-posture work (same gate as idea 2). No novel content. **Route: issue row,
+folded into the C7 posture work.**
+
+### Idea 5 — ANE/Metal whole-block fusion → **corroboration + the fused-head lever**
+
+The workspace's own ANE corpus already distills every ingredient: per-GEMM dispatch is the killer
+at tiny shapes (Bench 1315: ANE 8.40× slower), the fix is "fewer, bigger calls"
+(`ane-prediction-gap-fewer-bigger-calls`), programs are billed per loaded program
+(`one-program-many-functions`), cold wake ~260 ms (`DEC_KA_HOLD_MS` rows). Idea 5's "fuse the
+entire RGB head into one program so there is only one dispatch" IS the fused head (idea 1) viewed
+from the ANE seat. **No separate filing; the lever rides plan 644's ANE note + the issue's C7
+re-arm row.** Hybrid CPU-NEON attention + device projections stays the measured hybrid posture.
+
+### Idea 6a — Intra-pixel speculative decoding → **closed by inspection**
+
+The chain-rule head emits all three conditionals from ONE forward (one hidden state feeds three
+256-way heads). "Emit multiple RGB pixels per dispatch exploiting the chain-rule structure" —
+that is what the head already does per pixel; there is no sequential drafting to overlap at the
+intra-pixel scale. Spec decode's real win needs a drafter CHEAPER than the verifier — at 150k
+params the model IS the cheap tier. The one honest residue: **video temporal drafting** (draft
+next-frame pixels from the previous frame under a motion-constant prior, verify under the chain
+rule) for omni video lanes — a small, real idea, worth a recorded row, not a lane.
+**Route: issue row (low), no plan.**
+
+### Idea 6b — Diffusion over pixels → **training track (riir-train row)**
+
+A diffusion head over RGB sequences is a training-loop innovation (training IS the value — no
+closed-form extraction exists for the denoiser). Path 0.5: applicable in principle, but the
+tiny-model regime (150k–274k params, synthetic corpora) makes it LOW priority and there is no
+game consumer. **Route: recorded row in issue 1329 pointing at riir-train; a plan only if a real
+corpus + consumer exists.** Out of scope for katgpt-rs (not modelless).
+
+### Idea 6c — Hebbian/weight-space head → **reframed to the modelless overlay law**
+
+In-place Hebbian head updates violate the freeze/thaw mandate. The modelless reframe: a
+**deterministically constructed** overlay on the chain-rule head — corpus statistics (BigRAM/
+trigram byte tables) → a reader-LoRA-shaped additive bias correction, freeze-state-carried and
+BLAKE3-checked, never gradient-trained. This composes the raw/lora hot-swap law with the head
+primitive. Novelty TBD (a genuine fusion idea, no pinned claim yet). **Route: issue row (fusion
+idea, novelty TBD), no plan.**
+
+### Depthwise deep-dive (second advisory message) → **absorbed into idea 3's row**
+
+Placements A/B/C, dilated pyramid, RGB-grouped depthwise, depthwise-before-head, learnable+gate:
+all arms of the one stem-ablation experiment row (idea 3), consuming the shipped `ShortConv1D`
+technique; the depthwise-before-head arm composes with plan 644's fused head (a tiny depthwise mix
+of the final hidden before the chained projection) as an OPTIONAL fused-head arm. No separate
+primitive; each arm gets its own pre-registered cell and dies loud if the quality gate fails.
+
+## Fusion map (per-family rows — the artifact requirement)
+
+| family | surface grep run | verdict |
+|---|---|---|
+| **refine** | `pixel\|byte.patch\|chained` over `riir-refine/src` → only unrelated corpus-entry rule names (`shader_perf` pixel rules, `rust_perf` entries) | **not-transferable** — the rulewright consumes code spans + lint corpora; no byte-stream consumer. The fused head does not touch any rulewright surface |
+| **rethink** | grep over `riir-rethink/src` → zero hits | **not-transferable today** — the encoder lane serves laya checkpoints; a byte-patch LM could seat as a `LaneBackend` ONLY if the 10M stack trains a real decision corpus (067 C7). Recorded, no action |
+| **instinct** | grep over `riir-instinct/src` → zero hits | **not-transferable now** — arena heads are signed vessel artifacts; a byte-patch game head is a named future seat behind C7 |
+| **reflex** | grep over `riir-reflex/src` → zero hits | **not-transferable** — corpus-is-the-model modelless scoring is a different mechanism family |
+| **game (riir-ai)** | Proposal 067 Part C read this session; cells 1–3 consumers named | **fusion** — the fused head serves cell 1's G2 <1 ms/submit budget and cell 3's on-device rendering; the resident-posture rows serve C7; issue 1329 is the wiring record |
+| **train (riir-train)** | Path 0.5 run on 6b | **deferred row** — diffusion-over-pixels recorded; no plan without a real corpus |
+| **infer (riir-infer)** | GDN `conv1d` census + 067 C.2 runtime home | **consume-when-landed** — the engine runtime extraction (C4's issue) carries the fused head + Gumbel path as substrate; ShortConv technique already substrate-side |
+
+## Game-context reframe (step 4)
+
+Cell 1 (vibe intent fallback, 150k–1M classifier): the head-phase is on the submit path — the
+fused head + zero-clone decode is the direct G2 (<1 ms) lever, and G4 (alloc-free after warmup)
+is served by the clone elimination at batch=1. Cell 3 (comon renderer): on-device (ANE/Metal)
+rendering at a tick budget needs exactly one fused call per step — the resident posture's first
+real consumer. Omni ingest shader: named for a future screenshot/sprite-conditioned intent lane
+(NOT one of 067's current cells — recorded as out-of-scope-today in the issue).
+
+## Stationary-surface check
+
+The fused head is exact inference math — a pure function of weights and inputs; no dynamics signal
+is claimed anywhere in this filing, so the mutated-state test has no surface to bind. The issue's
+rows gate on measured cells, never on stationary-surface monitors.
+
+## Verdict
+
+**Gain** (fusion roadmap + one GOAT-tier primitive). Not Super-GOAT: Q2/Q3 fail — this is a perf
+primitive and an engineering roadmap, not a new behavior class or a "no competitor can" capability.
+
+**Files created this session:**
+- `katgpt-rs/.plans/644_fused_chained_head_primitive.md` — the primitive (T1 module + table
+  precompute, T2 stacked-GEMM fused forward, T3 seeded Gumbel + optional inverse-CDF sample path,
+  T4 CE instrument, T5–T8 GOAT gates G1–G4, T9 port-adoption row, T10 ANE lever note, T11 deferred
+  engine consumption, T12 staged-path-only depthwise arm).
+- `riir-ai/.issues/1329_byte_patch_engine_optimization_lanes.md` — the product-side roadmap tied to
+  Proposal 067 Part C (resident posture, stem ablation, temporal draft, diffusion → train,
+  deterministic overlay).
+
+## Weakest point (named)
+
+The ≥1.25× head-phase bar is a PRE-REGISTERED GUESS (verdict round 2: the MAC total is equal, so
+the guess rests on the one wider sample-independent dispatch + the allocation eliminations, gated
+against a clone-free staged comparator — not against the naive allocating reference, whose five
+Vecs per forward would fake the win). The ANE re-arm claim is doubly indirect (fused head →
+whole-block program → ANE win): the last link is unmeasured at every scale in this workspace, and
+Bench 1315's 8.4× ANE loss is the prior odds against it. Tiny-model regime numbers (150k) may not
+transfer to the 10M stack either direction. The K(K−1)/2 conditioning tables are a NEW
+weight-derived cache — on memory-tight targets (wasm32, esp32-class, named in Proposal 067 C.3 as
+plausible) the table cost may dominate the dispatch win; the typed MAX_TABLE_BYTES bound falls
+back to the clone-free staged mode, which is the honest floor the fused form must beat.
