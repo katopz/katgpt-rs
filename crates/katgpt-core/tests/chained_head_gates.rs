@@ -713,25 +713,27 @@ fn cache_roundtrip_adopts_and_mismatches_refuse() {
     ));
 }
 
-// ── G2: the pre-registered latency bars (timing cell — #[ignore]d; the i1258
-// pattern). Run at --release on an EXCLUSIVE quiet rig with bench_preflight
-// PROVENANCE wrapping the invocation — the bars are the pre-registered
-// MISS-DEMOTES guess (verdict round 2: the MAC total is equal, so the guess
-// rests on the one wider dispatch, no inter-stage stall, no per-stage
-// allocations):
+// ── G2 timing cell (#[ignore]d; the i1258 pattern) — the DEMOTE INSTRUMENT
+// for plan 644's CLOSED NEGATIVE (Benches 1002 + 1003). Run at --release on
+// an EXCLUSIVE quiet rig with bench_preflight PROVENANCE wrapping the
+// invocation:
 //
 //   cargo test -p katgpt-core --release --features chained_head \
 //     --test chained_head_gates g2_ -- --ignored --nocapture
 //
 // Arms: a = the FUSED forward, b = the clone-free STAGED comparator (T2b —
-// the honest baseline), so `ratio b/a` = staged/fused = the SPEEDUP and the
-// bars read directly: decode median >= 1.25, scoring median >= 1.15. A miss
-// FAILS this test loudly — that failure IS the demote evidence (the plan
-// flips to CLOSED NEGATIVE with the numbers; no silent keep). The naive
-// allocating staged reference (the port's original shape — five Vecs per
-// forward) is timed alongside as CONTEXT ONLY, never asserted as the win.
+// the honest baseline), so `ratio b/a` = staged/fused = the SPEEDUP. The
+// pre-registered bars (decode m=1 >= 1.25, scoring m=32 >= 1.15) were
+// MEASURED-MISSED (decode 0.7288/0.7241 on m3, 0.6776 on bmo — cross-box
+// confirmed) and the plan DEMOTED; the bars are records now, not asserts —
+// this cell reports the measured speedups against them. A re-open (the
+// named CLASS-change lever: a GEMV-shaped stacked kernel for the m=1 fused
+// projection) re-registers a NEW bar here via a NEW pre-registration, never
+// a retune. The naive allocating staged reference (the port's original
+// shape — five Vecs per forward) is timed alongside as CONTEXT ONLY, never
+// asserted as the win.
 #[test]
-#[ignore = "timing cell --release on an exclusive quiet rig (see the comment above the test for the invocation)"]
+#[ignore = "demote instrument for the CLOSED plan 644 (Benches 1002+1003) --release on an exclusive quiet rig"]
 fn g2_fused_vs_staged_timing_bars() {
     // ── decode posture: m = 1, the ports' shape K=3/A=256/h=64 ──
     const DECODE_ROUNDS: usize = 15;
@@ -785,15 +787,19 @@ fn g2_fused_vs_staged_timing_bars() {
     );
     decode.report("G2 decode m=1 (b = staged T2b, a = fused)");
     black_box(state.borrow().sink);
+    // MEASURED-NEGATIVE (plan 644 CLOSED NEGATIVE — Benches 1002 + 1003):
+    // the pre-registered decode bar (>= 1.25) MISSED at 0.7288/0.7241 (m3,
+    // two windows) and 0.6776 (bmo Exclusive, rounds 0.5973..0.8089) — the
+    // primitive DEMOTED, the plan is closed, and the bar is no longer
+    // enforced. This cell stays as the demote instrument: it MEASURES and
+    // reports against the closed bars, so any future re-open (the named
+    // CLASS-change lever: a GEMV-shaped stacked kernel for the m=1 fused
+    // projection) re-registers a NEW bar here before any promotion talk.
+    // Never re-enforce the closed bar silently, never retune it.
     println!(
-        "   G2 decode BAR: speedup (staged/fused) median {:.4} >= 1.25 ?",
-        decode.median
-    );
-    assert!(
-        decode.median >= 1.25,
-        "G2 decode MISS: fused speedup {:.4} < the pre-registered 1.25 bar — \
-         the primitive DEMOTES (plan 644 demotion path; record the numbers \
-         and close negative, no silent keep)",
+        "   G2 decode RECORD (plan 644 CLOSED NEGATIVE, Benches 1002+1003): \
+         speedup median {:.4} vs the closed >= 1.25 bar — re-open needs a \
+         new pre-registration, never a retune",
         decode.median
     );
 
@@ -849,15 +855,12 @@ fn g2_fused_vs_staged_timing_bars() {
     );
     score.report("G2 scoring m=32 (b = staged T2b, a = fused)");
     black_box(state32.borrow().sink);
+    // The scoring arm's bar (>= 1.15) never adjudicated — the decode demote
+    // fired first in the verdict run and the plan closed. Report-only, same
+    // discipline as the decode record above.
     println!(
-        "   G2 scoring BAR: speedup (staged/fused) median {:.4} >= 1.15 ?",
-        score.median
-    );
-    assert!(
-        score.median >= 1.15,
-        "G2 scoring MISS: fused speedup {:.4} < the pre-registered 1.15 bar — \
-         the primitive DEMOTES (plan 644 demotion path; record the numbers \
-         and close negative, no silent keep)",
+        "   G2 scoring RECORD (never adjudicated — the decode demote closed the plan): \
+         speedup median {:.4} vs the never-enforced >= 1.15 bar",
         score.median
     );
 
@@ -920,10 +923,11 @@ fn g2_fused_vs_staged_timing_bars() {
 
     // ── cache-fit arm: table build amortized vs N forwards, N in {1, 100, 1e4} ──
     let (wa, ba, ea) = (fx.weight_refs(), fx.bias_refs(), fx.embedding_refs());
-    let build_us = ab_timing::best_of_us(3, 5, || {
+    let build_us = ab_timing::best_of_us(2, 5, || {
+        let t = std::time::Instant::now();
         let built = ChainedHead::try_new(fx.a, fx.h, &wa, &ba, &ea).expect("build");
         black_box(built.tables_digest());
-        std::time::Duration::ZERO
+        t.elapsed()
     });
     // Per-forward cost from the interleaved run's own totals (load-invariant).
     let fused_ns = decode.a_ns_per_iter();
