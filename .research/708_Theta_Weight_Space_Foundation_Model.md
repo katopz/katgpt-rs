@@ -10,6 +10,9 @@ epoch rows measured MORE distant than cross-trajectory rows on the pooled 22-dim
 (p=0.9986 anti-direction, Bench 1001) — the atlas POC earns no corpus on its lineage claim;
 Research 706's cross-architecture re-open bar stays UNDECIDED).
 The serving-codec framing is REFUTED on Theta's own numbers + the fleet's digest-pin law.)
+**§8 follow-up (2026-12-13): the third-party `theta-quant` quantization + quantized-backward
+kernel lane priced — verdicts unchanged (codec still refuted, 706 refusal stands); kernel-tier
+lane-intel recorded, strongest unfiled candidate left an annotation per the ungoat law.**
 
 > **Source:** Knyazev, Lutz, Falk, Jin, Asefaw, Meynent, Grävinghoff, Ettling, Tzevelekakis,
 > Städeli, Borth, "Theta: A Foundation Model of Neural Networks", Weight Space Labs blog,
@@ -170,3 +173,115 @@ that standing verdict and files the one residue it did not cover (the atlas).
 with candidates, not a product surface. 1267's epoch-row gate tests lineage on a
 size-matched within-architecture contrast; the cross-architecture size-vs-structure bar
 (706's re-open lever) stays UNDECIDED.
+
+## 8. Follow-up (2026-12-13) — theta-quant: the third-party quantization + quantized-backward kernel lane (priced; verdict unchanged)
+
+> **Source:** dansolombrino/theta-quant — "Production quantization (BF16, FP8, SmoothQuant
+> INT8, AutoRound W4A16, NVFP4) and fused Triton/Tensor-Core inference & refinement kernels
+> for Weight Space Labs Theta models" — https://github.com/dansolombrino/theta-quant (MIT,
+> cloned & read this session @ `9771fde45cdbc92ccaebdb231265a9c95a826fbe`;
+> `theta_kernels/{linear,v3_ops,v4_ops,v5_mlp_gemm,fast_ops}.py`, `specs.py`,
+> `quantize/exporters.py`, `docs/QUANTIZED_BACKWARD_AND_REFINEMENT.md`) + the 15-checkpoint
+> HF collection https://huggingface.co/collections/dansolombrino/quantized-theta-weight-space-labs
+> ({bf16, fp8-block-128, int8-w8a8-SmoothQuant+TorchAO, w4a16-AutoRound-g128, nvfp4-E2M1} ×
+> {theta-3B, theta-1B, theta-200M}, each MIT preserving upstream Copyright (c) 2026 WeightSpace
+> Labs). Third-party (not WSL); upstream model = this note's §1 Theta @ `7953fb4206bb`.
+> **All numbers theirs, unreplicated here**; mechanisms cited below were byte-verified at the
+> pin (docs-only claims marked "docs").
+
+**What it is:** the kernel-engineering tier of the lane this note priced only at the model tier.
+Production quantization of Theta's dense checkpoints (up to 7.15× disk: 13.07 GB → 1.83 GB
+w4a16) plus a v1→v5 fused Triton/Tensor-Core package serving the two workflows that
+**backprop through the frozen decoder** (`dW` never computed; only `dX = dY @ W`; backward+Adam
+is ~60–76% of refine wall). The acceptance metric for every lossy arm is **gradient cosine vs
+FP32** — the axis the fleet's lossy law (per-family retention on deployed-path behavior) does
+not carry, because fleet lossy arms are inference-only. Scope note (not a revision): §1's
+curation exclusion concerns Theta's INPUT population — what the 50k training set contained —
+and stands unchanged; theta-quant quantizes Theta's OWN released checkpoints, a different
+object. The §3 OOD premise (our league PQ2_0/ternary surface vs their dense distribution) is
+untouched, and their quant variants remain compute/VRAM engineering, not a byte-exact codec —
+the fleet digest pins still break under any lossy decode.
+
+**Eight deltas over §1–§7 (each mechanism verified or quoted at the pin):**
+
+1. **TorchAO INT8 collapse = the sharpest published engagement-failure specimen.** Stock eager
+   TorchAO `int8-w8a8` posts the BEST step-0 forward metric of any 3B variant (55.20%, +0.26 pp
+   vs FP32) yet 10 refine steps collapse it to 18.96% and 0/9 latent-opt seeds — eager autograd
+   saved no core activations and propagated no valid `dX` (grad cos 0.885/0.501/0.758 on
+   3B/1B/200M; `decode→refine` VRAM delta **+12–14 MiB**; backward time share **2.3–10.4%**;
+   weight rel-L2 gets WORSE under Adam). The diagnostic canary PAIR (activation-VRAM delta +
+   backward-time share) is the engagement-proof-first law (riir-infer AGENTS; the Issue-1124
+   T1.5 lesson — prove the arm is reached in the posture being measured) with published
+   numbers; the same shape as `drift_guard`'s exact-twin posture sampling. The same checkpoint
+   wrapped with `theta-kernels` (the `linear.py:206` linear family) restores 60.34% and 9/9.
+2. **Two-regime zero-`W^T` adjoint backward (v3; `linear.py:206` `zero_weight_transpose` branch,
+   `v3_ops.py:1381` `fused_int8_adjoint_matmul`).** Fold the per-channel weight scale into the
+   dY-side fused quant (`fused_mul_gate_quant_v3(dy, w_scale=weight_scale)`) and compute
+   `dX = (dY·s_w) @ W_q` via NN-layout adjoint kernels, eliminating the lazily-cached requantized
+   `W_q^T` (~1 byte/param of decoder core; −3.04 GiB @ 3B bs=2). **FP8 IMPROVES** grad cos
+   (0.99978 vs 0.99975 — folding scales into dY beats a cached requantized transpose); **INT8
+   regresses** (0.9886 — fixed linear precision cannot absorb outlier scales in dY), so INT8
+   keeps `W^T` by default (docs). A clean corpus-shaped two-regime law: scale-folding works
+   where the operand dynamic range is float, fails where it is fixed integer. (The FP8 gain is
+   +0.00003 — inside re-run noise, quoted from their docs; the INT8 regression is the half
+   that carries the regime signal.)
+3. **Unpack-once vs never-unpack — a THIRD instance of the fleet's crossover law, published with
+   NVFP4 numbers.** v4 replaces inner-loop W4 dequant with a reusable `~38 MB` `_W4_SCRATCH`
+   INT8 unpack + cached <2 MB frozen scales (1.35–1.58× over v3, −0.7–1.4 GiB); NVFP4 stays
+   compressed at load (2.2 GB VRAM, 1.7–5.5 s vs ~50 s CPU dequant) and decodes the packed
+   NVFP4 byte bit-exactly to its FP16 pair on pre-Blackwell via inline PTX
+   (`v4_ops.py:1661/1673`: bit-exact byte→(f16, f16) via `prmt.b32`+`lop3.b32`+`mul.f16x2`;
+   their 0.999999 cosine is the END-TO-END read vs the exact-FP32-NVFP4 reference, not the
+   decode itself); v5's 1-pass `unpack_nvfp4_to_fp8`
+   (`v5_mlp_gemm.py:30–31`, zero extra VRAM) cuts NVFP4 unpack error 3.0× and recovers +0.27 pp
+   7-net Vision. Fleet parallels measured in-house: the deletion-mask lane's Q2_0 2^16
+   byte-pair LUT (`q2_apply`), CQ3 never-unpack CLOSED-NEGATIVE (falsifier fired, ~4.3× slower),
+   and Batch-409's whole-matrix-unpack gate (R//E ≥ 256) — the published data lands on the same
+   boundary: unpack-once-per-launch into scratch beats per-tile inner-loop dequant; never-unpack
+   loses at these shapes.
+4. **Overflow-proof lossy staging with a stated bound (`fast_ops.py:46`).** SM 8.9
+   FP8→FP16-accum GEMM promotes to FP32 every BK=64 with an exact 2^-8 weight shift
+   (448.0 → 1.75), bounding the worst-case partial at 64×448×1.75 = 50,176 < 65,504 —
+   "mathematically overflow-proof" — and it RAISES grad cos above cuBLASLt `use_fast_accum`.
+   A published instance of the lossy-surface promotion rule (per-family bars stated on
+   deployed-path arithmetic, never aggregate metrics alone).
+5. **Protected non-core precision = the per-family demote mask's construction-side twin
+   (`specs.py:47` `ignored_linears` + `:111` non-core enumeration; `quantize/exporters.py:9`
+   `modules_to_not_convert` kept bf16).** Only core attention/MLP linears go low-bit
+   (97.05%/96.13%/93.12% of 3B/1B/200M); every conditioning, AdaLN, LAPE, sampler and I/O
+   linear stays BF16 — they protect what carries latent geometry (the §1/706 concern), the
+   same shape as `RIIR_PREFILL_F16B_FAMILIES` / the lossy-surface scoping law, on the
+   quantize side instead of the serve side.
+6. **Refinement actively heals quantization error** (docs §3.2): 10 latent steps close 74–87%
+   of the step-0 quant gap (1B-w4a16: −15.53 → −1.95 pp, +20.89 pp; 3B-nvfp4: −1.10 → −0.30 pp;
+   GPT-2 NLL gap +0.39 → +0.03 nats). The quantization-corrected counterpart of §1's
+   refinement — and still the refused class for us (needs THEIR decoder + in-serving GD;
+   §3's cost/OOD rows unchanged).
+7. **Regime split, measured.** Theta windows are M=B×2048 compute-bound (~1120 FLOPs/byte) vs
+   LLM decode M=1 bandwidth-bound; quantized-backward wins scale with M and LOSE at tiny M
+   (200M bs=1: 16.88 → 18.62 ms — per-layer dY-quant launch overhead beats GEMM savings;
+   `bf16+compile` fastest there) while small-M lanes get dedicated non-atomic L2-resident
+   Split-K kernels (521 → 836 GB/s small-M FP8 HBM). The same crossover law the fleet measured
+   on its own small-M lanes, now with an independent published anchor.
+8. **Measurement-honesty trio.** (a) zero-leakage calibration: 128 fixed-seed weight windows
+   from 26 open models across 4 arch families, SHA-256 manifest, hard `check_no_eval_leakage`
+   (`specs.py:130`) vs WSL's eval suite — the grammar-not-answers doctrine embodied in code;
+   (b) gpu-unlock disclosure (GeForce FP32-accum unlock active on all Ampere/Ada benchmarks,
+   outputs bit-identical, speedups over BF16 labeled conservative lower bounds); (c) a
+   blog-alignment audit that caught its OWN harness divergences — wrong ViT-S checkpoint,
+   GPT-2 `state_dict` double-counting the tied `lm_head` (the tied-weights class), 3 vs 10
+   seeds — re-ran aligned and kept the divergent tables disclosed.
+
+**Per-family fusion delta (extends §5; only rows with NEW evidence):**
+
+| family | new evidence | verdict |
+|---|---|---|
+| **riir-infer** | lossy-lane intel: grad-cos acceptance metric + engagement canaries (1), zero-`W^T` two-regime (2), unpack-once crossover corroboration for `deletion_mask`/CQ3 context (3), overflow-proof f16-accum staging vs `prefill_f16b`/`drift_guard` (4), protected-family scope (5) | **lane-intel recorded** — no lane re-opens on this note alone; CQ3's re-open bar stays a CLASS change |
+| **riir-refine** | one measurement-honesty corpus candidate: "a lossy-autograd arm proves engagement by activation-memory delta + backward-time share, never forward-only output" (1) | **annotation only** — no Rust fixture authored this session, no proof path ⇒ ungoat discipline (no batch filed) |
+| rethink / instinct / reflex | §5 rows already verdict not-transferable; nothing here adds a serving/decision surface | unchanged |
+
+**Verdict:** NO new filing. §3's serving-codec refutation and the 706 encoder-fusion refusal
+stand — theta-quant quantizes THEIR dense checkpoints for compute/VRAM, it is not a byte-exact
+codec, and no consumer/cost/profit axis moves. This section is the record of the kernel-tier
+evidence and its lane-intel; the strongest unfiled candidate (delta 1) stays an annotation per
+the ungoat law (no runnable proof path authored ⇒ no graded rule).
