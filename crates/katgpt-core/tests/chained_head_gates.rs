@@ -36,6 +36,9 @@
 #[path = "common/mod.rs"]
 mod common;
 
+#[path = "../../../tests/common/ab_timing.rs"]
+mod ab_timing;
+
 use katgpt_core::chained_head::{
     ChainedHead, ChainedHeadError, ChainedHeadMode, HeadScratch, SplitMix64, MAX_ALPHABET,
     MAX_STAGES, MAX_TABLE_BYTES,
@@ -708,4 +711,228 @@ fn cache_roundtrip_adopts_and_mismatches_refuse() {
         ),
         Err(ChainedHeadError::TableCacheMismatch { .. })
     ));
+}
+
+// ── G2: the pre-registered latency bars (timing cell — #[ignore]d; the i1258
+// pattern). Run at --release on an EXCLUSIVE quiet rig with bench_preflight
+// PROVENANCE wrapping the invocation — the bars are the pre-registered
+// MISS-DEMOTES guess (verdict round 2: the MAC total is equal, so the guess
+// rests on the one wider dispatch, no inter-stage stall, no per-stage
+// allocations):
+//
+//   cargo test -p katgpt-core --release --features chained_head \
+//     --test chained_head_gates g2_ -- --ignored --nocapture
+//
+// Arms: a = the FUSED forward, b = the clone-free STAGED comparator (T2b —
+// the honest baseline), so `ratio b/a` = staged/fused = the SPEEDUP and the
+// bars read directly: decode median >= 1.25, scoring median >= 1.15. A miss
+// FAILS this test loudly — that failure IS the demote evidence (the plan
+// flips to CLOSED NEGATIVE with the numbers; no silent keep). The naive
+// allocating staged reference (the port's original shape — five Vecs per
+// forward) is timed alongside as CONTEXT ONLY, never asserted as the win.
+#[test]
+#[ignore = "timing cell --release on an exclusive quiet rig (see the comment above the test for the invocation)"]
+fn g2_fused_vs_staged_timing_bars() {
+    // ── decode posture: m = 1, the ports' shape K=3/A=256/h=64 ──
+    const DECODE_ROUNDS: usize = 15;
+    const DECODE_ITERS: usize = 200;
+    let fx = Fixture::new(3, 256, 64, 8, 0x644);
+    let head = fx.head();
+    let logits_len = head.logits_len(1);
+    // Shared arm state behind a RefCell — ab_median_ratio runs the (a, b)
+    // chunks strictly sequentially, so the borrow never conflicts; the
+    // per-call borrow cost is noise against a ~10 µs forward.
+    struct DecodeState {
+        scratch: HeadScratch,
+        logits: Vec<f32>,
+        sel: Vec<u16>,
+        sink: u64,
+    }
+    let state = std::cell::RefCell::new(DecodeState {
+        scratch: HeadScratch::new(&head),
+        logits: vec![0.0f32; logits_len],
+        sel: vec![0u16; head.k()],
+        sink: 0,
+    });
+    // 8 data-dependent hidden rows (the harness law: vary the input by the
+    // iteration index so the optimiser cannot hoist the arm out of the loop).
+    let decode_arm = |arm_fused: bool, i: usize| {
+        let st = &mut *state.borrow_mut();
+        let DecodeState {
+            scratch,
+            logits,
+            sel,
+            sink,
+        } = st;
+        let row = i % fx.m;
+        let h = &fx.hidden[row * fx.h..(row + 1) * fx.h];
+        let mut rng = SplitMix64::new(i as u64 | 1);
+        if arm_fused {
+            head.sample_chained_into(h, &mut rng, scratch, logits, sel)
+                .expect("fused decode");
+        } else {
+            head.forward_staged_decode_into(h, &mut rng, scratch, logits, sel)
+                .expect("staged decode");
+        }
+        *sink = sink.wrapping_add(sel[0] as u64 ^ logits[logits_len - 1].to_bits() as u64);
+    };
+    let decode = ab_timing::ab_median_ratio(
+        DECODE_ROUNDS,
+        DECODE_ITERS,
+        10,
+        |i| decode_arm(true, i),
+        |i| decode_arm(false, i),
+    );
+    decode.report("G2 decode m=1 (b = staged T2b, a = fused)");
+    black_box(state.borrow().sink);
+    println!(
+        "   G2 decode BAR: speedup (staged/fused) median {:.4} >= 1.25 ?",
+        decode.median
+    );
+    assert!(
+        decode.median >= 1.25,
+        "G2 decode MISS: fused speedup {:.4} < the pre-registered 1.25 bar — \
+         the primitive DEMOTES (plan 644 demotion path; record the numbers \
+         and close negative, no silent keep)",
+        decode.median
+    );
+
+    // ── scoring posture: m = 32, bar >= 1.15 ──
+    const SCORE_ROUNDS: usize = 15;
+    const SCORE_ITERS: usize = 20;
+    let fx32 = Fixture::new(3, 256, 64, 32, 0x644);
+    let head32 = fx32.head();
+    let l32 = head32.logits_len(fx32.m);
+    struct ScoreState {
+        scratch: HeadScratch,
+        logits: Vec<f32>,
+        sink: u64,
+    }
+    let state32 = std::cell::RefCell::new(ScoreState {
+        scratch: HeadScratch::new(&head32),
+        logits: vec![0.0f32; l32],
+        sink: 0,
+    });
+    // 4 class books (data-dependent inputs per the harness law).
+    let books: Vec<Vec<u16>> = (0..4)
+        .map(|v| {
+            (0..fx32.m * fx32.k)
+                .map(|i| (((i / fx32.k) * 31 + (i % fx32.k) * 7 + v * 13) % fx32.a) as u16)
+                .collect()
+        })
+        .collect();
+    let score_arm = |arm_fused: bool, i: usize| {
+        let st = &mut *state32.borrow_mut();
+        let ScoreState {
+            scratch,
+            logits,
+            sink,
+        } = st;
+        let book = &books[i % books.len()];
+        if arm_fused {
+            head32
+                .forward_scored_into(&fx32.hidden, book, scratch, logits)
+                .expect("fused scored");
+        } else {
+            head32
+                .forward_staged_scored_into(&fx32.hidden, book, scratch, logits)
+                .expect("staged scored");
+        }
+        *sink = sink.wrapping_add(logits[l32 - 1].to_bits() as u64);
+    };
+    let score = ab_timing::ab_median_ratio(
+        SCORE_ROUNDS,
+        SCORE_ITERS,
+        10,
+        |i| score_arm(true, i),
+        |i| score_arm(false, i),
+    );
+    score.report("G2 scoring m=32 (b = staged T2b, a = fused)");
+    black_box(state32.borrow().sink);
+    println!(
+        "   G2 scoring BAR: speedup (staged/fused) median {:.4} >= 1.15 ?",
+        score.median
+    );
+    assert!(
+        score.median >= 1.15,
+        "G2 scoring MISS: fused speedup {:.4} < the pre-registered 1.15 bar — \
+         the primitive DEMOTES (plan 644 demotion path; record the numbers \
+         and close negative, no silent keep)",
+        score.median
+    );
+
+    // ── CONTEXT ONLY: the naive allocating staged reference (the port's
+    // original shape — a hidden clone + per-stage logit Vecs). Never the
+    // win; the gap is disclosed so the T2b baseline's honesty is visible.
+    let hidden0: &[f32] = &fx.hidden[..fx.h];
+    let naive = |i: usize| {
+        // The port's shape: clone the hidden, axpy the embedding, one Vec
+        // per stage head — five allocations per forward.
+        let mut gh: Vec<f32> = hidden0.to_vec();
+        let cls = i % fx.a;
+        let e = &fx.embeddings[0][cls * fx.h..(cls + 1) * fx.h];
+        for (gv, &ev) in gh.iter_mut().zip(e) {
+            *gv += ev;
+        }
+        let mut sink = 0f32;
+        let mut row = gh;
+        for c in 0..3 {
+            let w = &fx.weights[c];
+            let b = &fx.biases[c];
+            let mut lg = vec![0.0f32; fx.a];
+            for ((acc, wrow), &bv) in lg.iter_mut().zip(w.chunks_exact(fx.h)).zip(b) {
+                let mut acc_v = bv;
+                for (wv, &rv) in wrow.iter().zip(&row) {
+                    acc_v += wv * rv;
+                }
+                *acc = acc_v;
+            }
+            for &v in &lg {
+                sink += v;
+            }
+            if c + 1 < 3 {
+                let e2 = &fx.embeddings[c][cls * fx.h..(cls + 1) * fx.h];
+                for (rv, &ev) in row.iter_mut().zip(e2) {
+                    *rv += ev;
+                }
+            }
+            black_box(&lg);
+        }
+        black_box(sink);
+    };
+    // Fixed-iteration Instant chunks, median of 5 (context, not a gate: the
+    // interleaved treatment is reserved for the asserted pair).
+    let mut samples: Vec<f64> = Vec::with_capacity(5);
+    for chunk in 0..5 {
+        let t = std::time::Instant::now();
+        for i in chunk * 100..(chunk + 1) * 100 {
+            naive(i);
+        }
+        samples.push(t.elapsed().as_nanos() as f64 / 100.0);
+    }
+    samples.sort_by(|x, y| x.total_cmp(y));
+    println!(
+        "   G2 CONTEXT (never the win): naive staged reference decode ~{:.0} ns/iter \
+         (the T2b comparator is the honest baseline; the fused-vs-naive gap is \
+         disclosed, not claimed)",
+        samples[2]
+    );
+
+    // ── cache-fit arm: table build amortized vs N forwards, N in {1, 100, 1e4} ──
+    let (wa, ba, ea) = (fx.weight_refs(), fx.bias_refs(), fx.embedding_refs());
+    let build_us = ab_timing::best_of_us(3, 5, || {
+        let built = ChainedHead::try_new(fx.a, fx.h, &wa, &ba, &ea).expect("build");
+        black_box(built.tables_digest());
+        std::time::Duration::ZERO
+    });
+    // Per-forward cost from the interleaved run's own totals (load-invariant).
+    let fused_ns = decode.a_ns_per_iter();
+    println!("   G2 cache-fit: table build ~{build_us:.0} us; fused forward ~{fused_ns:.0} ns");
+    for &n in &[1usize, 100, 10_000] {
+        let total_us = build_us + n as f64 * fused_ns / 1000.0;
+        println!(
+            "   G2 cache-fit N={n}: build+forwards ~{total_us:.0} us (build share {:.1}%)",
+            100.0 * build_us / total_us
+        );
+    }
 }
