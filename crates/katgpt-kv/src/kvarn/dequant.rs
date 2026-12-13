@@ -144,37 +144,48 @@ pub(crate) fn dequant_value_row(v: &KVarNValueRowView<'_>, scratch: &mut [u32], 
             let shifts = [0u32, 2, 4, 6];
             match (v.skip_varn, v.group_size > 0) {
                 (true, true) => {
-                    // Grouped: per-token, per-channel-group scales. `with_config`
-                    // assigns group_size = 4 whenever it is nonzero, so each byte is
-                    // exactly one group, and the old `g = i.min(groups_per_row - 1)`
-                    // is `i` for every full quad (i < kv_dim/4 ≤ kv_dim.div_ceil(4)).
-                    debug_assert_eq!(
-                        v.group_size, 4,
-                        "group_size>0 implies group_size==4 at 2-bit"
-                    );
+                    // Grouped: per-token, per-channel-group scales.
                     let groups_per_row = kv_dim.div_ceil(v.group_size);
                     let row_base = pos_in_tile * groups_per_row;
-                    for (((o, &b), &scale), &zp) in out[..n]
-                        .as_chunks_mut::<4>()
-                        .0
-                        .iter_mut()
-                        .zip(&packed_row[..full_quads])
-                        .zip(&v.rtn_scales[row_base..row_base + full_quads])
-                        .zip(&v.rtn_zp[row_base..row_base + full_quads])
-                    {
-                        o[0] = ((b & 0x03) as f32).mul_add(scale, zp);
-                        o[1] = (((b >> 2) & 0x03) as f32).mul_add(scale, zp);
-                        o[2] = (((b >> 4) & 0x03) as f32).mul_add(scale, zp);
-                        o[3] = (((b >> 6) & 0x03) as f32).mul_add(scale, zp);
-                    }
-                    if n < kv_dim {
-                        // Tail values are all in the last group.
-                        let b = packed_row[full_quads];
-                        let idx = row_base + (groups_per_row - 1);
-                        let scale = v.rtn_scales[idx];
-                        let zp = v.rtn_zp[idx];
-                        for (o, &sh) in out[n..kv_dim].iter_mut().zip(&shifts) {
-                            *o = (((b >> sh) & 0x03) as f32).mul_add(scale, zp);
+                    if v.group_size == 4 {
+                        // Fast path: `with_config` derives group_size = 4 whenever it
+                        // is nonzero at 2-bit, so each byte is exactly one group and
+                        // the old `g = i.min(groups_per_row - 1)` is `i` for every
+                        // full quad (i < kv_dim/4 ≤ kv_dim.div_ceil(4)).
+                        for (((o, &b), &scale), &zp) in out[..n]
+                            .as_chunks_mut::<4>()
+                            .0
+                            .iter_mut()
+                            .zip(&packed_row[..full_quads])
+                            .zip(&v.rtn_scales[row_base..row_base + full_quads])
+                            .zip(&v.rtn_zp[row_base..row_base + full_quads])
+                        {
+                            o[0] = ((b & 0x03) as f32).mul_add(scale, zp);
+                            o[1] = (((b >> 2) & 0x03) as f32).mul_add(scale, zp);
+                            o[2] = (((b >> 4) & 0x03) as f32).mul_add(scale, zp);
+                            o[3] = (((b >> 6) & 0x03) as f32).mul_add(scale, zp);
+                        }
+                        if n < kv_dim {
+                            // Tail values are all in the last group.
+                            let b = packed_row[full_quads];
+                            let idx = row_base + (groups_per_row - 1);
+                            let scale = v.rtn_scales[idx];
+                            let zp = v.rtn_zp[idx];
+                            for (o, &sh) in out[n..kv_dim].iter_mut().zip(&shifts) {
+                                *o = (((b >> sh) & 0x03) as f32).mul_add(scale, zp);
+                            }
+                        }
+                    } else {
+                        // General group width (Issue 1328: the g32/g128 middle
+                        // postures are expressible through `KVarNConfig::group_size`;
+                        // CPU-oracle speed, the serving kernel defines its own
+                        // layout). A group boundary may split a byte, so the scale
+                        // is picked per element.
+                        for (i, o) in out[..kv_dim].iter_mut().enumerate() {
+                            let b = packed_row[i >> 2];
+                            let q = ((b >> ((i & 3) * 2)) & 0x03) as f32;
+                            let gi = row_base + i / v.group_size;
+                            *o = q.mul_add(v.rtn_scales[gi], v.rtn_zp[gi]);
                         }
                     }
                 }

@@ -333,6 +333,51 @@ fn test_i1328_val_b2_ungrouped_outlier_cost_pin() {
     );
 }
 
+/// The V@2-bit group-size CURVE at the census finding 2's named middle postures —
+/// the serving-posture decision table for task 3 (the kernel lane). Bytes/token =
+/// payload 256 + ceil(1024/g) groups × 8 B (f32 scale+zp): g0 264 · g128 320 ·
+/// g32 512 · g4 2304. Physics: per-group absmax ≤ per-row absmax, so accuracy is
+/// monotone as groups shrink — asserted (weak) on the outlier fixture; the measured
+/// values are recorded in riir-infer Issue 1328's task-2 record.
+#[test]
+fn test_i1328_val_b2_group_curve_postures() {
+    let seq = 2 * LEAGUE_TILE;
+    let outlier = fixture_vec(seq, LEAGUE_KV_DIM, 22, true);
+    let plain = fixture_vec(seq, LEAGUE_KV_DIM, 23, false);
+
+    let mut rows: Vec<(usize, usize, f32, f32)> = Vec::new();
+    for (group, bytes) in [(0usize, 264usize), (128, 320), (32, 512), (4, 2304)] {
+        let mut co = KVarNKVCache::with_config(&cfg(LEAGUE_KV_DIM, seq, 2, Some(group)));
+        store_stream(&mut co, 0, &outlier);
+        let (avg_out, _) = stream_cosines(&mut co, &outlier, false);
+        let mut cp = KVarNKVCache::with_config(&cfg(LEAGUE_KV_DIM, seq, 2, Some(group)));
+        store_stream(&mut cp, 0, &plain);
+        let (avg_plain, _) = stream_cosines(&mut cp, &plain, false);
+        eprintln!(
+            "i1328 curve V@2 g={group}: bytes/token {bytes}, outlier avg {avg_out:.6}, plain avg {avg_plain:.6}"
+        );
+        rows.push((group, bytes, avg_out, avg_plain));
+    }
+
+    // Byte math re-derived per row (payload + scales), independent of the table.
+    for &(group, bytes, _, _) in &rows {
+        let scale_groups = if group == 0 {
+            1
+        } else {
+            LEAGUE_KV_DIM.div_ceil(group)
+        };
+        assert_eq!(256 + scale_groups * 8, bytes);
+    }
+
+    // Monotone accuracy as groups shrink (per-group absmax ≤ per-row absmax →
+    // narrower ranges → less error), read off the outlier fixture where the
+    // spread is widest: cos(g4) ≥ cos(g32) ≥ cos(g128) ≥ cos(g0).
+    let cos = |g: usize| rows.iter().find(|r| r.0 == g).unwrap().2;
+    assert!(cos(4) >= cos(32) - 1e-6, "g4 below g32");
+    assert!(cos(32) >= cos(128) - 1e-6, "g32 below g128");
+    assert!(cos(128) >= cos(0) - 1e-6, "g128 below ungrouped");
+}
+
 /// Weak ordering: the finer g4 ranges never widen quantization error within the
 /// same skip-varn machinery (per-group absmax ≤ per-row absmax), so g4 ≥ g0 on the
 /// same fixture. Equality is allowed; inversion is a defect.
