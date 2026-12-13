@@ -6,6 +6,7 @@ GoF bar (p > 1e-3/stage), vacuous Byte/BPE gate replaced, T12 scoped staged-path
 removed. Round 2 applied: pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES (16 MiB, Staged
 fallback), MAC-total-equal correction (round-1 "3× MAC" retracted), clone-free staged comparator
 T2b as G2's honest baseline, G4 enemies = hot-path allocations. Cleared for T1.
+**Claimed:** Pixel-rs@m3, 1797149435, expires 2026-12-15T08:10Z
 
 Consumes: Research 710 (the distillation; per-idea verdicts + homes), Proposal 067 Part C
 (riir-ai-qualified — the byte-patch engine cells; this plan is the katgpt-rs-side primitive the
