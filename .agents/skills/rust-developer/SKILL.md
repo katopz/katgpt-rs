@@ -35,6 +35,23 @@ conflict.
   read-mostly maps.
 - **Atomic ordering:** model what you actually need; don't default to `SeqCst`
   everywhere, but don't claim a weaker ordering unless you can justify it.
+- **Mutex choice in async code (pdiffley 2026-12-10, Research 511 / Plan 483):**
+  default to `std::sync::Mutex` (or `parking_lot`) for shared state in async
+  contexts — NOT for the lock cost (std ~3 ns vs tokio ~18 ns; both negligible
+  per handler) but because the sync guard is `!Send` + lint-covered, so a lock
+  held across an `.await` is a compile/lint error instead of a silent
+  concurrency-serializing hazard. `tokio::sync::Mutex` only where the guard
+  MUST span an await (request coalescing). Neither is right for long or
+  IO-bound sections (a DB connection behind a lock) — use an actor/channel or
+  `spawn_blocking`. Procedure — draw the hard line in CI: add
+  `[lints.clippy] await_holding_lock = "deny"` to Cargo.toml (the lint is
+  warn-by-default in the suspicious group; it covers std + parking_lot sync
+  guards only, never async-aware locks), run `cargo clippy`, and scope each
+  finding's guard so it drops before the await (block-scoped, never an
+  explicit `drop(guard)` — that shape false-positives, clippy #6446). The
+  gate fails while any guard-across-await remains; the `!Send` compile error
+  at `tokio::spawn`/axum `Handler` sites is the incidental backup net, never
+  the guarantee.
 
 ## 4. Performance & Optimization
 
