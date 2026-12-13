@@ -152,15 +152,29 @@ impl fmt::Display for ChainedHeadError {
                 f.write_str("chained_head: degenerate dims (k, a, h must all be ≥ 1)")
             }
             ChainedHeadError::TooManyStages { k, max } => {
-                write!(f, "chained_head: k={k} stages exceeds the fixed staging bound MAX_STAGES={max}")
+                write!(
+                    f,
+                    "chained_head: k={k} stages exceeds the fixed staging bound MAX_STAGES={max}"
+                )
             }
             ChainedHeadError::AlphabetTooLarge { a, max } => {
                 write!(f, "chained_head: alphabet a={a} exceeds MAX_ALPHABET={max}")
             }
-            ChainedHeadError::SliceShape { what, expected, got } => {
-                write!(f, "chained_head: {what} holds {got} floats, expected {expected}")
+            ChainedHeadError::SliceShape {
+                what,
+                expected,
+                got,
+            } => {
+                write!(
+                    f,
+                    "chained_head: {what} holds {got} floats, expected {expected}"
+                )
             }
-            ChainedHeadError::HeadCountMismatch { weights, biases, embeddings_plus_one } => write!(
+            ChainedHeadError::HeadCountMismatch {
+                weights,
+                biases,
+                embeddings_plus_one,
+            } => write!(
                 f,
                 "chained_head: {} weights vs {} biases vs {} embeddings (need k, k, and k−1)",
                 weights, biases, embeddings_plus_one
@@ -181,16 +195,28 @@ impl fmt::Display for ChainedHeadError {
                 hex16(expected),
                 hex16(got)
             ),
-            ChainedHeadError::ClassOutOfRange { stage, class, alphabet } => write!(
+            ChainedHeadError::ClassOutOfRange {
+                stage,
+                class,
+                alphabet,
+            } => write!(
                 f,
                 "chained_head: class {class} for stage {stage} is outside the alphabet [0, {alphabet})"
             ),
-            ChainedHeadError::TargetOutOfRange { row, stage, rows, stages } => write!(
+            ChainedHeadError::TargetOutOfRange {
+                row,
+                stage,
+                rows,
+                stages,
+            } => write!(
                 f,
                 "chained_head: CE target (row {row}, stage {stage}) outside the logits ({rows} rows × {stages} stages)"
             ),
             ChainedHeadError::BufferShape { expected, got } => {
-                write!(f, "chained_head: logits buffer holds {got} floats, expected {expected}")
+                write!(
+                    f,
+                    "chained_head: logits buffer holds {got} floats, expected {expected}"
+                )
             }
         }
     }
