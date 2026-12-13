@@ -188,3 +188,25 @@ legacy_ratchet = 11
 # and the gate collapses renames, so builder x quest-progress never sat as two 364
 # holders at any settled tip - the 4823dc694 measured-during-live-renumber class, second
 # occurrence). Instrument: numbering_gate historical_collisions() = 10 rows.
+
+# ── pair 13 (2026-12-12/13, found by numbering_gate on the plan-391 umbrella lane
+# zed-21d6f84a@m3 — TWO same-number dual allocations in one evening, both from the
+# twelve-hour cross-box window class): .issues/484 — 484_browser_wire_bundle_over_
+# budget_bar_strip_lane_reopens (allocated 13d613b3 20:58Z by the amo optimize-game
+# sweep, PUSHED; keeps the number as sole LIVE holder) × 484_case_binding_conflates_
+# compose_root_with_ending_wait (allocated a7e6120e 02:48Z by the T7 subagent). AND
+# .issues/485 — 485_vibe_quest_play_stall (allocated 643cc394 21:45Z, PUSHED; keeps)
+# × 485_compose_over_non_entry_tree (same a7e6120e). Both sides fetched fresh and ran
+# dual_allocation clean on their own timelines — the twelve-hour window beat the
+# fetch-then-allocate check (the gate's lesson: same-day cross-box allocations of
+# adjacent numbers need the gate run FROM BOTH SIDES before push). Repair (this lane,
+# in-commit citing-site moves): case_binding → 487 (re-spending 487_seal_land_cleanup,
+# allocated 7baff378 08:26Z removed since — caught by the walk, not by the filer) →
+# 489 (the settled home); compose → 488. Both renames RENAME-FOLLOWED, tracked dup 0,
+# citing sites moved (TASKS L94-97, 442 split-ruling line, plan-391 T7 paragraph, 431
+# re-run note); highwater 485→489 rode it (486 zone1 was already past the stale 485).
+# 484 and 485 not reusable below the era boundary (each held two documents across
+# history); 487 also not reusable (the cleanup holder + the transient re-spend).
+# Ratchet UNCHANGED at 11 — both pairs rename-collapse at the settled tips (the gate
+# PASSED: 11 rows, the measured-during-live-renumber 12 corrected in the floors row
+# same commit).
