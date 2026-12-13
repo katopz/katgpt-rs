@@ -2445,7 +2445,7 @@ mod hidden_adjoints_tests {
     #[test]
     fn hidden_adjoints_none_matches_plain_backward_bitwise() {
         let config = toy_config();
-        let weights = KimiK3ModelWeights::random_train_init(&config, 0x463_A1);
+        let weights = KimiK3ModelWeights::random_train_init(&config, 0x463A1);
         let plain = run_backward(&config, &weights, None);
         let (saved, d_logits, runtime) = build_forward(&config, &weights);
         let mut via_chain = KimiK3ModelGradients::zeros_like(&config, &weights);
@@ -2471,7 +2471,7 @@ mod hidden_adjoints_tests {
     #[test]
     fn hidden_adjoints_fold_moves_downstream_and_spares_lm_head() {
         let config = toy_config();
-        let weights = KimiK3ModelWeights::random_train_init(&config, 0x463_B2);
+        let weights = KimiK3ModelWeights::random_train_init(&config, 0x463B2);
         let plain = run_backward(&config, &weights, None);
         let d = config.hidden_size;
         let extra: Vec<Vec<f32>> = (0..6)
