@@ -1,12 +1,24 @@
 # Plan 644 — Fused chained conditional head primitive (the byte-patch output head, fused)
 
-**Status:** FILED — verdict CLOSED AGREE (session fcd94f68, round 3 of 3, cap-round AGREE — the
-AGREE is the verdict of record). Round 1 applied: linearity-decomposition fused form, chi-square
-GoF bar (p > 1e-3/stage), vacuous Byte/BPE gate replaced, T12 scoped staged-path, training arm
-removed. Round 2 applied: pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES (16 MiB, Staged
-fallback), MAC-total-equal correction (round-1 "3× MAC" retracted), clone-free staged comparator
-T2b as G2's honest baseline, G4 enemies = hot-path allocations. Cleared for T1.
-**Claimed:** zed-06578544@m3 (Research 710 continuation), 1797178459, expires 2026-12-15T23:34Z
+**Status:** CLOSED NEGATIVE — Phase 2 G2 MISS-DEMOTES (Bench 1002, 2026-12-13). The pre-registered
+decode bar (fused ≥ 1.25× vs the clone-free staged comparator T2b; m=1, K=3/A=256/h=64) measured
+ratio b/a = **0.7288 / 0.7241** on two preflight-clean m3 windows — fused 21,676 ns/iter vs
+staged 15,693: the STAGED comparator wins by ~27% — and the assert failed loud exactly as
+pre-registered (`chained_head_gates::g2_fused_vs_staged_timing_bars`, PROVENANCE quoted per run
+in the bench record). Mechanism: the NEON 4×16 packed-tile pipeline never amortizes at m=1 plus
+the pair-table gather adds; three plain 256×64 GEMVs with one reused buffer win the regime;
+MAC-equal either way (verdict round 2's own correction). The other gates ran GREEN at
+--release (9 passed / 0 failed: G1 band ≤ 1e-5 on all three shapes, Gumbel chi-square vs the
+exact analytic marginal, decode bit-identity run-twice, CE parity, greedy argmax agreement,
+G4 zero-alloc both postures, bound/validation/cache battery) — the primitive is correct and
+allocation-clean, simply not faster at the posture that mattered. Per the plan's demotion path:
+the `chained_head` feature STAYS opt-in, no promotion, no consumer wiring, and T9–T12 die with
+the plan — riir-ai Issue 1329 rows 1/2 (the port-adoption twins) died with the gate, unclaimed
+(the amo lane held row 1 pending this verdict and stood down on the mail). Phase 1 (T1–T4,
+f626ea032) stays landed: the module + gates are correctness instruments and the demote-evidence
+vehicle. Re-open bar: a CLASS change in the fused kernel (an m=1 scalar dispatch arm, or a
+different decode posture), never a bar retune.
+**Lease closed:** zed-06578544@m3 (Research 710 continuation), 1797178459, expires 2026-12-15T23:34Z — closed 2026-12-13 with the demote; prior holder Pixel-rs@m3 (epoch 1797149435) renewed into this line same day, owner-directed takeover, holder absent from live threads.
 **Status:** Phase 1 (T1–T4) LANDED — f626ea032, 2026-12-13. The `chained_head` module behind
 the opt-in `chained_head` key (grant row rides feature_count_pins.txt, cap 200/300); NEON 4×16
 pre-packed projection + scalar fallback; typed bounds (MAX_STAGES 8 / MAX_ALPHABET 4096 /
@@ -19,11 +31,9 @@ printed per shape) + the chi-square Gumbel GoF bar p > 1e-3/stage vs the EXACT a
 marginal (stage 0 softmax(l0); stage 1 the mixture Σ_r p0(r)·softmax(l1(r))); G4 zero-alloc
 both postures; decode bit-identical run-twice; CE parity; greedy argmax agreement; bound
 fallback + validation + cache-mismatch battery. Clippy -D clean both postures; feature-cap
-docs gate 37/37; numbering gate green. Phase 2 (T5–T8 formal GOAT record at --release with
-bench_preflight PROVENANCE; the ≥1.25× G2 decode bar is the pre-registered MISS-DEMOTES
-guess) is the next act — IN FLIGHT by the continuation lane (owner-directed 2026-12-13;
-the prior Pixel-rs holder session is absent from the live thread list, lease renewed same
-day). Issue 1329 Row 1 stays unclaimed until the G2 result is in.
+docs gate 37/37; numbering gate green. Phase 2 ran 2026-12-13 and MISS-DEMOTED — the top
+Status line carries the verdict (Bench 1002); Issue 1329 Row 1 died with the gate, never
+claimed.
 
 Consumes: Research 710 (the distillation; per-idea verdicts + homes), Proposal 067 Part C
 (riir-ai-qualified — the byte-patch engine cells; this plan is the katgpt-rs-side primitive the
@@ -105,35 +115,22 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 
 ### Phase 2 — GOAT gates (all pre-registered; `--release` at G2; quote bench_preflight PROVENANCE)
 
-- [ ] T5 **G1 exactness**: fused (stacked GEMM + table adds) vs the reference staged math on a
-      synthetic fixture (K=3, A=256, h=64 — the ports' shape; plus K=2/A=64 and K=5/A=128 rows):
-      logits equal within the fp32 reduction-order band (rel ≤ 1e-5). ⚠ Bit-identity is NOT claimed
-      for the fused logits — folding `W·E` into the tables reassociates the sum; bit-identity holds
-      ONLY for the seeded Gumbel draw (fused vs fused, run twice, byte-identical). Gumbel sample
-      distribution: chi-square goodness-of-fit vs the analytic softmax per stage at a fixed seed,
-      pre-registered bar p > 1e-3 per stage (a TV-distance bar is unreachable even for a perfect
-      sampler — expected TV ≈ 6e-3 at A=256, N=1e6).
-- [ ] T6 **G2 latency**: head-phase wall, **fused vs the clone-free staged comparator (T2b)**.
-      Bar **≥ 1.25×** at the decode posture (m=1, h=64) — PRE-REGISTERED GUESS (verdict round 2:
-      the MAC total is EQUAL — 768×h either way — so the guess rests on the one wider
-      sample-independent dispatch, no inter-stage stall, and no per-stage allocations; it demotes
-      on a miss). Second arm: forward-only scoring/eval posture at m=32, bar ≥ 1.15×. ⚠ NO
-      training-posture arm — the backward pass needs `dW = dGᵀ·h_conditioned`, so training keeps
-      the conditioned input; the training arm is out of the modelless mandate. The naive staged
-      reference (allocating form) is timed alongside and printed as context only. Plus the
-      cache-fit arm: table build time amortized (build-once vs N forwards) and counted at
-      N ∈ {1, 100, 10⁴}. MISS → the primitive DEMOTES (feature stays opt-in, verdict recorded,
-      plan closed negative) — ungoat discipline.
-- [ ] T7 **G3 no-regression**: feature-off builds byte-identical (the module is new code, nothing
-      re-routes); the CE instrument vs the reference CE on the fixture: nats equal within the fp32
-      band.
-- [ ] T8 **G4 alloc-free**: counting allocator over the fused forward + sample path: zero hot-path
-      allocations after construction (verdict round 2 — the fused form HAS no clones, so the
-      counted enemies are the hot-path logit/scratch/table-gather allocations: logit rows go to
-      caller-provided buffers, scratch is reused, gathers touch only the prebuilt tables; the
-      table build runs ONCE at construction and is counted there, never inside the hot path).
+- [x] T5 **G1 exactness**: GREEN at `--release` (battery 9/9, 2026-12-13): fused vs staged
+      within the ROW-MAX-normalized 1e-5 band at K=3/A=256/h=64, K=2/A=64, K=5/A=128; decode
+      bit-identity run-twice (fused-vs-fused only, as pre-registered); Gumbel chi-square GoF
+      p > 1e-3/stage vs the exact analytic marginal.
+- [x] T6 **G2 latency**: **MISS — DEMOTES** (Bench 1002, 2026-12-13). Decode m=1: ratio b/a
+      0.7288 / 0.7241 on two preflight-clean m3 windows vs the ≥ 1.25× bar (fused 21,676 ns/iter,
+      staged 15,693 — staged wins ~27%); the assert failed loud per the pre-registration. The
+      scoring arm never ran (decode asserts first). Mechanism: NEON 4×16 tiles unamortized at
+      m=1 + the gather adds; three plain GEMVs win. Feature stays opt-in.
+- [x] T7 **G3 no-regression**: GREEN — the CE instrument vs the reference CE within the fp32
+      band (battery) + feature-off compile clean (`cargo check -p katgpt-core
+      --no-default-features`, 2026-12-13).
+- [x] T8 **G4 alloc-free**: GREEN at `--release` (zero-alloc hot paths, both postures, in the
+      9/9 battery).
 
-### Phase 3 — consumption rows (each gated by the phase-2 verdict)
+### Phase 3 — consumption rows (DIED with the T6 demote, 2026-12-13 — never opened)
 
 - [ ] T9 port-adoption row (pre-freeze contribution): a recorded hand-rolled variant of the same
       fusion (stacked GEMM + conditioning tables) in `pixel-rs`/`pixel-omni-rs` (they cannot dep
