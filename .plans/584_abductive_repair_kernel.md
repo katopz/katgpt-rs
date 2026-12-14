@@ -1,6 +1,6 @@
 # Plan 584: Abductive Repair Kernel — hodge-blame routing + hypothesis repair seam (Research 522 Track A open primitive)
 
-**Status:** OPEN-DEFERRED — Phase 0 not started; no consumer pull (the gating consumer riir-ai Plan 560 CLOSED-NEGATIVE on 2026-09-01: PoC Issue 835 — originally filed as 832, renumbered per push-wins — returned REFUTE at its pre-registered bars, riir-ai [Bench 835](../../riir-ai/.benchmarks/835_abductive_belief_repair_poc.md)). Reopen triggers: an evidence model that survives entity-invisibility (the measured starvation mechanism: window-fault entities freeze out of sight, so the router never sees the rest/motion signature) + a 2D-spatial residual family before the DEC routing law can re-gate; or a new consumer.
+**Status:** GATED-DEFERRED — Phase 0 not started; no consumer pull (the gating consumer riir-ai Plan 560 CLOSED-NEGATIVE on 2026-09-01: PoC Issue 835 — originally filed as 832, renumbered per push-wins — returned REFUTE at its pre-registered bars, riir-ai [Bench 835](../../riir-ai/.benchmarks/835_abductive_belief_repair_poc.md)). Reopen triggers: an evidence model that survives entity-invisibility (the measured starvation mechanism: window-fault entities freeze out of sight, so the router never sees the rest/motion signature) + a 2D-spatial residual family before the DEC routing law can re-gate; or a new consumer.
 
 **Source:** Research 522 (arXiv:2608.27549 Code-as-World) × riir-clippy heal-loop discipline. Generic, no game semantics — the game-side instantiation lives in riir-ai.
 
