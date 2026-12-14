@@ -10,3 +10,18 @@ Supply JSON with a short product `name` and four `views`. Each view has `tab`, `
 For visual iteration regenerate a disposable reference fixture first. Compare all four views at 1280×800 and 390×844 to https://axel-labs.com/prism. Preserve the near-black floor grid, projected translucent lattices, lime flow and rose alternatives, smoked inspector and compact transport. Check selected state across the diagram, inspector and scrubber. Fix shared layout or drawing defects in the template, regenerate both outputs and retest. Keep project facts in data. Never hand-patch generated pages.
 
 For an existing generated guide, recover the input with `node scripts/render.mjs --extract output.html > input.json`. Update the JSON and regenerate. Use concise labels (roughly 10 characters), test real content with font loading blocked, and verify that each tab and step remains reachable.
+
+## Visual regression checks
+
+Use [visual.mjs](scripts/visual.mjs) for changes to the shared design. In a fresh scratch directory, set `skill` to the absolute skill directory and `guide` to the generated HTML path. Install the test dependencies there. Set `CHROMIUM_PATH` to an existing Chromium executable or run `npx playwright install chromium`.
+
+```sh
+npm install --no-audit --no-fund playwright@1.66.0 pngjs@7.0.0
+node "$skill/scripts/visual.mjs" prism reference
+node "$skill/scripts/visual.mjs" "$guide" before reference
+# Regenerate with the same data after refining the template.
+node "$skill/scripts/visual.mjs" "$guide" after reference
+node "$skill/scripts/visual.mjs" "$guide" repeat after 0.001
+```
+
+Each run requires a new output directory. Keep one fixed set of reference PNGs for the session because Prism animates. For offline regression tests, substitute an approved local HTML fixture for `prism`. The checker selects each tab at both sizes, writes viewport captures, and compares RGB channels against matching files. Inspect the 4× amplified differences alongside `report.json`. The optional final argument sets a per-image ceiling on mean absolute channel error (0–255). Chromium varied by up to 0.00030 per frame in repeated desktop captures of unchanged HTML. The sample ceiling accommodates that noise. Zero checks exact RGB equality under identical content, browser and fonts. Different copy, live data and font fallback affect the score. Review geometry, legibility and interactions separately. Never hide content to improve a score.

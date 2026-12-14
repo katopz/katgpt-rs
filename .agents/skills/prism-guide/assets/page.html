@@ -265,8 +265,8 @@
       header {
         flex-wrap: wrap;
         height: auto;
-        padding: 10px;
-        gap: 8px;
+        padding: 10px 12px 16px;
+        gap: 6px;
       }
       nav {
         order: 3;
@@ -284,8 +284,8 @@
         min-height: 0;
       }
       article {
-        height: 76svh;
-        min-height: 540px;
+        height: 68svh;
+        min-height: 480px;
         margin-bottom: 12px;
       }
       .metrics {
@@ -302,6 +302,12 @@
       nav button {
         padding: 8px 3px;
       }
+
+      header .tools {
+        order: 2;
+        width: 100%;
+        justify-content: space-between;
+      }
       header .tools button {
         padding: 6px;
       }
@@ -309,7 +315,7 @@
         font-size: 12px;
       }
       section {
-        margin: 15px 5px auto;
+        margin: 22px 4px auto;
         font-size: 12px;
       }
       .controls {
@@ -318,6 +324,21 @@
       }
       .legend {
         margin-left: 4px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      .legend {
+        font-size: 10px;
+      }
+      footer .row {
+        flex-wrap: wrap;
+        justify-content: space-around;
+      }
+      footer input {
+        order: -1;
+        flex-basis: 100%;
+        height: 13px;
       }
       footer {
         padding: 8px;
@@ -345,6 +366,7 @@
     </div>
     <nav></nav>
     <div class="tools">
+      <button id="jump">Step list ↓</button>
       <button id="help">Guide　?</button
       ><button id="full" aria-label="Fullscreen">⛶</button>
     </div>
@@ -571,28 +593,36 @@
         d = Math.min(devicePixelRatio, 2);
       canvas.width = w * d;
       canvas.height = h * d;
-      const scale = Math.min(w / 900, (h - 300) / 345);
-      c.setTransform(scale * d, 0, 0, scale * d, (w * d) / 2, (h / 2 - 11) * d);
+      const scale = Math.min(w / 900, (h - 270) / 345);
+      c.setTransform(
+        scale * d,
+        0,
+        0,
+        scale * d,
+        (w * d) / 2,
+        (h / 2 - (w < 550 ? 43 : v === 1 ? 8 : 19)) * d,
+      );
       targets = [];
-      const slope = (mode === 1 ? 0 : v === 3 ? 0.14 : 0.19) + angle;
+      const slope =
+        (mode === 1 ? 0 : v === 1 ? 0.12 : v === 3 ? 0.14 : 0.235) + angle;
       for (let i = -40; i <= 40; i++) {
         line(
           [
             [i * 34 - 600, 350],
-            [i * 34 + 600, 60],
+            [i * 34 + 600, 0],
           ],
           white,
-          0.8,
-          0.1,
+          0.7,
+          0.055,
         );
         line(
           [
             [i * 34 + 600, 350],
-            [i * 34 - 600, 60],
+            [i * 34 - 600, 0],
           ],
           white,
-          0.8,
-          0.1,
+          0.7,
+          0.055,
         );
       }
       function label(x, y, text, col, up = true, index = null) {
@@ -628,12 +658,10 @@
         line(face, "#151515", 1, 0.55, true);
         line(face, col, 1, 0.09, true);
         line(face, col, 1, 0.72);
-        line(
-          face.map(([x, y]) => [x + 4, y]),
-          col,
-          1,
-          0.42,
-        );
+        const rim = face.map(([x, y]) => [x + 5, y - 2]);
+        line([face[0], face[1], rim[1], rim[0]], col, 1, 0.48, true);
+        line([face[1], face[2], rim[2], rim[1]], col, 1, 0.18, true);
+        line(rim, col, 1, 0.42);
         for (let j = -9; j <= 9; j++) {
           line([pt(j / 10, -1), pt(j / 10, 1)], col, 0.55, 0.32);
           line([pt(-1, j / 10), pt(1, j / 10)], col, 0.6, 0.4);
@@ -704,10 +732,21 @@
           const x = pos(i),
             Y = y(x),
             active = Math.round((i * (n - 1)) / (count - 1)) === k;
-          const col = active ? green : i % 4 === 3 ? pink : white;
+          const col =
+            active || (v === 1 && i % 3 === 2)
+              ? green
+              : i % 4 === 3
+                ? pink
+                : white;
           if (v === 3) {
             for (let j = 5; j >= 0; j--)
               slab(x, Y + j * 12 - 30, 74, 35, [pink, white, green][i], -0.16);
+          } else if (v === 1 && (i === 0 || i === count - 1)) {
+            // Project adjacent layers as a short stack at either end of the open layer.
+            for (let j = -4; j <= 4; j++) {
+              const offset = j * (mode === 2 ? 14 : 10);
+              slab(x + offset, y(x + offset), 30, 43, j % 4 === 0 ? pink : col);
+            }
           } else if (v === 1 && i === 6) {
             for (let a = -1; a <= 1; a++)
               for (let b = -1; b <= 1; b++)
@@ -723,16 +762,16 @@
               x,
               Y,
               mode === 2 ? 23 : v ? 34 : 59,
-              v ? 48 + 22 * Math.sin(i) : 72,
+              v ? 60 + 10 * Math.sin(i) : 82,
               col,
             );
           if (fibers) {
             const X = i === 0 ? -418 : pos(i - 1);
             for (let j = 0; j < (v === 3 ? 24 : 52); j++) {
               const wave = (t) =>
-                Math.sin(j * 83 + t * 1.54) *
-                Math.cos(t * 3 + j) *
-                (v === 3 ? 38 : 77);
+                Math.sin(j * 83 + t * (0.5 + (j % 5) * 0.19)) *
+                Math.cos(t * 0.41 + j) *
+                (v === 3 ? 38 : v === 1 ? 59 : 89);
               const a = i ? wave(i - 1) : 0,
                 b = wave(i);
               routes.push(() =>
@@ -746,8 +785,8 @@
                     [x, Y + b],
                   ],
                   j % 3 ? green : white,
-                  j % 9 ? 0.65 : 1.7,
-                  j % 9 ? 0.2 : 0.82,
+                  j % 9 ? 0.7 : 1.5,
+                  j % 9 ? 0.26 : 0.86,
                 ),
               );
               if (j % 13 === 0) routes.push(() => glow(x, Y + b, 5, green));
@@ -773,7 +812,7 @@
             up = i % 2 === 0;
           label(
             x,
-            y(x) + (up ? -1 : 1) * (v === 0 ? 91 : 76),
+            y(x) + (up ? -1 : 1) * (v === 0 ? 91 : v === 1 ? 92 : 76),
             name,
             i === k ? green : white,
             up,
@@ -837,6 +876,7 @@
       $("aside").scrollIntoView({ behavior: "smooth" });
       $("#source").focus({ preventScroll: true });
     };
+    $("#jump").onclick = () => $("#steps button[aria-pressed=true]").focus();
     $("#help").onclick = () => $("dialog").showModal();
     $("#closeHelp").onclick = () => $("dialog").close();
     $("#full").onclick = () =>
