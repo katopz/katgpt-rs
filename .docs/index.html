@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Explorer</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap");
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --lime: #9fd27a;
+      --rose: #f2a6c8;
+      --paper: #f3f0ea;
+      --mono: "IBM Plex Mono", monospace;
+      color-scheme: dark;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 40% 52%, #1a1918, #0a0a0a 66%);
+      color: var(--paper);
+      font:
+        14px "Instrument Sans",
+        Arial,
+        sans-serif;
+    }
+    header,
+    footer,
+    .row,
+    nav,
+    .tools,
+    .controls,
+    .metrics {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      height: 65px;
+      padding: 0 2%;
+      justify-content: space-between;
+    }
+    strong {
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    em {
+      font-style: normal;
+      color: var(--lime);
+    }
+    nav,
+    .tools,
+    .metrics,
+    aside,
+    footer,
+    dialog {
+      background: linear-gradient(115deg, #171615, #111010);
+      border: 1px solid #ffffff09;
+      border-radius: 15px;
+      padding: 3px;
+      box-shadow: 0 12px 35px #0005;
+    }
+    nav,
+    .tools {
+      gap: 1px;
+    }
+    button,
+    a {
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 8px 14px;
+      font: inherit;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover,
+    button[aria-pressed="true"] {
+      background: #ffffff19;
+    }
+    .cta {
+      background: var(--paper);
+      color: #111;
+      font-weight: 600;
+      border-radius: 30px;
+    }
+    .cta:hover {
+      background: var(--lime);
+    }
+    main {
+      height: calc(100dvh - 65px);
+      min-height: 680px;
+      display: grid;
+      grid-template-columns: 1fr clamp(310px, 26.5vw, 420px);
+      gap: 14px;
+      padding: 0 12px 12px;
+    }
+    article {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    .metrics,
+    section,
+    .controls,
+    .legend,
+    footer {
+      position: relative;
+    }
+    .metrics {
+      margin: 0 12px;
+      padding: 10px 16px;
+      gap: clamp(20px, 3vw, 60px);
+      width: fit-content;
+      font: 13px var(--mono);
+    }
+    small,
+    .legend {
+      font: 500 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      color: #cac5bb;
+    }
+    small {
+      display: block;
+    }
+    section {
+      margin: 30px 12px auto;
+      color: #c7c2bc;
+      pointer-events: none;
+    }
+    h1 {
+      font-size: clamp(32px, 3vw, 56px);
+      letter-spacing: -0.055em;
+      font-weight: 500;
+      margin: 0 0 6px;
+      color: var(--paper);
+    }
+    .legend {
+      margin: 0 12px 10px;
+      letter-spacing: 0.3px;
+      text-transform: none;
+      font-size: 12px;
+    }
+    .controls {
+      margin: 0 12px 24px;
+    }
+    footer {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 16px;
+      border-radius: 23px;
+    }
+    #steps {
+      display: flex;
+      justify-content: space-around;
+      overflow: auto;
+      font: 13px var(--mono);
+    }
+    #steps button {
+      white-space: nowrap;
+      border-bottom: 2px solid #f2a6c84a;
+    }
+    #steps button[aria-pressed="true"] {
+      background: #9fd27a29;
+      border-color: var(--lime);
+    }
+    input {
+      accent-color: var(--paper);
+      min-width: 40px;
+      flex: 1;
+    }
+    #play {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+    aside {
+      border-radius: 24px;
+      padding: 20px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    h2 {
+      font: 26px var(--mono);
+      letter-spacing: -1px;
+      margin: 6px 0;
+    }
+    #bars,
+    #spine {
+      display: flex;
+      gap: 3px;
+      height: 36px;
+      align-items: center;
+    }
+    #bars i,
+    #spine i {
+      flex: 1;
+      border-radius: 2px;
+    }
+    #matrix {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 2px;
+      width: 46%;
+    }
+    #matrix i {
+      aspect-ratio: 1;
+      border-radius: 1px;
+    }
+    #list {
+      flex: 1;
+      min-width: 0;
+    }
+    #list button {
+      display: block;
+      font: 12px var(--mono);
+      text-align: left;
+      padding: 5px;
+      width: 100%;
+    }
+    p {
+      line-height: 1.55;
+      color: #d6d1c7;
+      margin: 0;
+    }
+    #source {
+      font: 12px var(--mono);
+      overflow-wrap: anywhere;
+      color: var(--lime);
+      padding: 0;
+    }
+    aside > .row:last-child {
+      margin-top: auto;
+      border-top: 1px solid #ffffff15;
+      padding-top: 12px;
+    }
+    dialog {
+      padding: 26px;
+      width: min(92%, 500px);
+    }
+    dialog::backdrop {
+      background: #000b;
+    }
+    @media (max-width: 970px) {
+      header {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 10px;
+        gap: 8px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-around;
+      }
+      button,
+      a {
+        padding: 8px;
+        font-size: 12px;
+      }
+      main {
+        display: block;
+        height: auto;
+        min-height: 0;
+      }
+      article {
+        height: 76svh;
+        min-height: 540px;
+        margin-bottom: 12px;
+      }
+      .metrics {
+        width: 100%;
+        margin: 0;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 8px;
+        font-size: 11px;
+      }
+      small {
+        font-size: 9px;
+      }
+      nav button {
+        padding: 8px 3px;
+      }
+      header .tools button {
+        padding: 6px;
+      }
+      #brand {
+        font-size: 12px;
+      }
+      section {
+        margin: 15px 5px auto;
+        font-size: 12px;
+      }
+      .controls {
+        margin: 0 0 10px;
+        gap: 3px;
+      }
+      .legend {
+        margin-left: 4px;
+      }
+      footer {
+        padding: 8px;
+      }
+      .row {
+        gap: 4px;
+      }
+      #steps {
+        justify-content: start;
+      }
+      #matrix {
+        max-width: 160px;
+      }
+      strong {
+        letter-spacing: 1px;
+      }
+    }
+  </style>
+  <header>
+    <div class="row">
+      <svg width="29" height="24" viewBox="0 0 30 24">
+        <path fill="#fff" d="M0 21 14 2 19 9 10 21Z" />
+        <path fill="#bbb" d="M13 21 22 9 30 21Z" /></svg
+      ><strong id="brand"></strong> / <span>Atlas</span>
+    </div>
+    <nav></nav>
+    <div class="tools">
+      <button id="help">Guide　?</button
+      ><button id="full" aria-label="Fullscreen">⛶</button>
+    </div>
+    <a id="doc" class="cta">Docs ↗</a>
+  </header>
+  <main>
+    <article>
+      <canvas
+        aria-label="Interactive schematic. Drag to rotate or use the step buttons below"
+      ></canvas>
+      <div class="metrics">
+        <small>■ Illustration</small>
+        <div><small>View</small><span id="view"></span></div>
+        <div><small>Step</small><span id="count"></span></div>
+        <div><small>Focus</small><em id="focusName"></em></div>
+      </div>
+      <section>
+        <h1></h1>
+        <span id="sub"></span>
+      </section>
+      <div class="legend">
+        ━━ Structure　　 <span style="color: var(--rose)">━━ Branch</span>　　
+        <em>━━ Active route</em>
+      </div>
+      <div class="controls">
+        <div class="tools" id="angles"></div>
+        <div class="tools">
+          <button id="flow">Fibers</button><button id="labels">Labels</button>
+        </div>
+      </div>
+      <footer>
+        <div id="steps"></div>
+        <div class="row">
+          <button id="prev" aria-label="Previous">|◀</button
+          ><button id="play" class="cta" aria-label="Play or pause">▶</button
+          ><button id="next" aria-label="Next">▶|</button
+          ><input aria-label="Step" type="range" min="0" /><button id="speed">
+            6 s ▾</button
+          ><button id="inspect">Inspect ↗</button>
+        </div>
+      </footer>
+    </article>
+    <aside>
+      <div>
+        <small class="row">Selected step <em id="state"></em></small>
+        <h2 id="selected"></h2>
+        <small>Route profile · schematic</small>
+        <div id="bars"></div>
+      </div>
+      <div>
+        <div class="row">Stage map <em id="stage"></em></div>
+        <div id="spine"></div>
+      </div>
+      <div class="row">Trace <small>Walkthrough</small></div>
+      <div class="row">
+        <div id="matrix"></div>
+        <div id="list"></div>
+      </div>
+      <div class="row">What happens <em>↘</em></div>
+      <p id="detail"></p>
+      <a id="source"></a>
+      <div class="row">
+        Read the chapter<a id="chapter" class="tools">Open docs ↗</a>
+      </div>
+    </aside>
+  </main>
+  <dialog>
+    <h2>Explore the flow</h2>
+    <p>
+      Pick a view, then select a step to follow it through the diagram. Drag
+      horizontally to change perspective. Use ← and → to step through, or press
+      play. The graphics illustrate structure and do not report runtime
+      measurements. Source and chapter links open local files.
+    </p>
+    <button id="closeHelp">Close</button>
+  </dialog>
+  <script id="guide-data" type="application/json">
+    {"name":"katgpt-rs","views":[{"tab":"Backbone","title":"katgpt-rs","sub":"Rust inference  /  GPT-2 style transformer  /  Modelless primitives","doc":"01_orientation/overview.md","steps":[["Prompt","How does a prompt become a new token? In generate_with_prefill, the caller supplies token IDs, frozen weights and a cache. Rust functions handle prediction, memory and sampling without a training loop.","../src/transformer/generators.rs"],["Config","The same code can run different shapes. Config sets the embedding width, layer count and context limit. The slabs here illustrate repeated work. Their number is independent of your model configuration.","../crates/katgpt-types/src/lib.rs"],["Prefill","The reader processes the whole prompt. Each position can attend to every other prompt position. The model saves keys and values so generation can reuse them.","../src/transformer/prefill.rs"],["Sample","The last prompt position yields a score for each vocabulary item. The sampler uses the configured temperature and random state to choose the first new token.","../src/transformer/generators.rs"],["Decode","The writer passes that token and its position to forward_base. Each new token sees only the past and present. The loop respects the context limit and generation budget.","../src/transformer/generators.rs"],["Adapters","The reader and writer can use different LoRA overlays. The switch happens at the boundary between reading and writing. The base weights stay fixed.","../BOUNDARY.md"]]},{"tab":"Layer X-Ray","title":"Inside prefill","sub":"One transformer layer  /  Two passes over the prompt","doc":"01_orientation/architecture.md","steps":[["Embed","For a prompt like “blue sky”, each token starts with a vector that includes position information. In a multilayer model, PrefillContext keeps one hidden vector per position.","../src/transformer/prefill.rs"],["Normalize","The pre-attention path applies RMS normalization twice to match forward_base. Normalization adjusts the scale of each vector before the layer projects it.","../src/transformer/prefill.rs"],["Project","Phase A creates keys and values for every position and prepares queries. Think of a query as a question, a key as a matching cue and a value as the information to retrieve.","../src/transformer/prefill.rs"],["Attend","Phase B compares each query with all prompt keys. In bidirectional prefill, an early token such as “blue” can use the later word “sky” to refine its meaning.","../src/transformer/prefill.rs"],["Mix","The attention output joins the residual stream. A feed-forward network transforms each position separately. With gated_mlp enabled, a learned gate controls which features pass through.","../src/transformer/prefill.rs"],["Readout","Intermediate layers hand their updated vectors to the next layer. At the end, the last prompt position supplies logits for generation.","../src/transformer/prefill.rs"]]},{"tab":"Spec Tree","title":"Speculative decoding","sub":"Candidate paths  /  Simulated and sampling verifiers","doc":"02_inference/speculative_decoding.md","steps":[["Draft","Instead of waiting for a full decode at every position, a drafter proposes continuations. DFlash estimates token distributions at several future positions.","../crates/katgpt-forward/src/dflash.rs"],["Branch","If two next words look plausible, the decision tree can keep both. A priority queue expands promising paths first until the tree budget runs out.","../crates/katgpt-speculative/src/dd_tree/mod.rs"],["Simulate","SimulatedVerifier walks a tree path with an acceptance cap. The green path illustrates tokens kept in one round. Pink branches show alternatives. This simulation cannot establish sampling quality.","../crates/katgpt-forward/src/verifier.rs"],["Verify","LeviathanVerifier takes a separate sampling path. It compares target probability p with draft probability q. For p = 0.3 and q = 0.6, the proposed token has a one-half chance of acceptance.","../crates/katgpt-forward/src/verifier.rs"],["Correct","At the first rejection, the verifier samples a replacement from the positive remainder of target minus draft probability. If every draft token passes, it can emit a bonus token.","../crates/katgpt-forward/src/verifier.rs"]]},{"tab":"Context & KV","title":"Reusing context","sub":"Key and value cache  /  Hybrid OCTOPUS + PlanarQuant","doc":"02_inference/kv_compression.md","steps":[["Cache","Every layer needs past keys and values to interpret the next token. Keeping these vectors avoids projecting the entire history again, but storage grows with context length.","../src/transformer/prefill.rs"],["Pack","The hybrid codec saves the vector length, rotates the normalized coordinates in pairs and groups them into triples. OCTOPUS maps each triple to quantized indices that fit in a packed byte buffer.","../crates/katgpt-quant/src/hybrid_oct_pq/kv_cache.rs"],["Restore","To read a vector, the codec unpacks its indices, rebuilds the triples, reverses the rotation and restores the saved length. Quantization loses detail, so the result approximates the original.","../crates/katgpt-quant/src/hybrid_oct_pq/kv_cache.rs"]]}]}
+  </script>
+  <script>
+    const data = JSON.parse(document.getElementById("guide-data").textContent),
+      $ = (s) => document.querySelector(s),
+      put = (s, t) => ($(s).textContent = t);
+    document.title = data.name + " / Atlas";
+    put("#brand", data.name);
+    let v = 0,
+      k = 0,
+      angle = 0,
+      mode = 0,
+      fibers = true,
+      labels = true,
+      delay = 6,
+      timer;
+    const current = () => data.views[v],
+      rows = () => current().steps;
+    function buttons(sel, items, index, fn) {
+      const el = $(sel);
+      if (el.children.length !== items.length)
+        el.replaceChildren(
+          ...items.map(() => document.createElement("button")),
+        );
+      items.forEach((label, i) => {
+        const b = el.children[i];
+        b.textContent = label;
+        b.ariaPressed = String(i === index);
+        b.onclick = () => fn(i);
+      });
+    }
+    function strip(sel, n, fn) {
+      $(sel).replaceChildren(
+        ...Array.from({ length: n }, (_, i) => {
+          const e = document.createElement("i");
+          e.style.cssText = fn(i);
+          return e;
+        }),
+      );
+    }
+    function show(i) {
+      k = (i + rows().length) % rows().length;
+      const { title, sub, doc } = current(),
+        [name, body, file] = rows()[k];
+      buttons(
+        "nav",
+        data.views.map((x) => x.tab),
+        v,
+        (j) => {
+          v = j;
+          show(0);
+        },
+      );
+      buttons("#angles", ["Iso", "Axial", "Exploded"], mode, (j) => {
+        mode = j;
+        angle = 0;
+        show(k);
+      });
+      for (const id of ["#steps", "#list"])
+        buttons(
+          id,
+          rows().map((x) => x[0]),
+          k,
+          show,
+        );
+      const rail = $("#steps"),
+        b = rail.children[k];
+      rail.scrollLeft +=
+        b.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left +
+        (b.offsetWidth - rail.clientWidth) / 2;
+      for (const [s, t] of Object.entries({
+        h1: title,
+        "#sub": sub,
+        "#view": "0" + (v + 1) + " / 04",
+        "#count": k + 1 + " / " + rows().length,
+        "#focusName": name,
+        "#selected": name,
+        "#state": "STEP 0" + (k + 1),
+        "#stage": current().tab,
+        "#detail": body,
+        "#source": file + " ↗",
+      }))
+        put(s, t);
+      $("#doc").href = $("#chapter").href = doc;
+      $("#source").href = file;
+      $("input").max = rows().length - 1;
+      $("input").value = k;
+      $("#labels").ariaPressed = String(labels);
+      $("#flow").ariaPressed = String(fibers);
+      const f = (k + 0.5) / rows().length;
+      strip(
+        "#bars",
+        64,
+        (i) =>
+          "background:" +
+          (i % 3 ? "#aaca90" : "#e79abc") +
+          ";height:" +
+          (2 + (Math.abs(Math.sin(i * 77)) * 28) / (1 + Math.abs(i - 64 * f))) +
+          "px",
+      );
+      strip(
+        "#spine",
+        40,
+        (i) =>
+          "background:" +
+          (Math.floor((i * rows().length) / 40) === k
+            ? "#9fd27a;height:26px"
+            : (i % 4 ? "#bdb8ae" : "#f2a6c8") + ";height:17px"),
+      );
+      strip(
+        "#matrix",
+        256,
+        (i) =>
+          "background:" +
+          (i % 31 === k * 3 ? "#b2f184;box-shadow:0 0 7px #baff83" : "#475340"),
+      );
+      draw();
+    }
+    const canvas = $("canvas"),
+      c = canvas.getContext("2d"),
+      green = "#baff84",
+      pink = "#f797ba",
+      white = "#eeeae0";
+    function line(points, color, width = 1, alpha = 1, fill = false) {
+      c.globalAlpha = alpha;
+      c.beginPath();
+      points.forEach(([x, y]) => c.lineTo(x, y));
+      c.lineWidth = width;
+      c.strokeStyle = c.fillStyle = color;
+      if (fill) c.fill();
+      else c.stroke();
+    }
+    function glow(x, y, r, col) {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "white");
+      g.addColorStop(0.13, col);
+      g.addColorStop(1, col + "00");
+      c.globalAlpha = 1;
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    let targets = [];
+    function draw() {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight,
+        d = Math.min(devicePixelRatio, 2);
+      canvas.width = w * d;
+      canvas.height = h * d;
+      const scale = Math.min(w / 900, (h - 300) / 345);
+      c.setTransform(scale * d, 0, 0, scale * d, (w * d) / 2, (h / 2 - 11) * d);
+      targets = [];
+      const slope = (mode === 1 ? 0 : v === 3 ? 0.14 : 0.19) + angle;
+      for (let i = -40; i <= 40; i++) {
+        line(
+          [
+            [i * 34 - 600, 350],
+            [i * 34 + 600, 60],
+          ],
+          white,
+          0.8,
+          0.1,
+        );
+        line(
+          [
+            [i * 34 + 600, 350],
+            [i * 34 - 600, 60],
+          ],
+          white,
+          0.8,
+          0.1,
+        );
+      }
+      function label(x, y, text, col, up = true, index = null) {
+        if (!labels) return;
+        c.font = (scale < 0.65 ? 21 : 12) + 'px "IBM Plex Mono",monospace';
+        c.textAlign = "center";
+        const Y = y + (up ? -34 : 40),
+          X = Math.max(
+            -440 + c.measureText(text).width / 2,
+            Math.min(440 - c.measureText(text).width / 2, x),
+          );
+        line(
+          [
+            [x, y],
+            [X, Y + (up ? 7 : -16)],
+          ],
+          col,
+          1,
+          0.45,
+        );
+        c.globalAlpha = 1;
+        c.fillStyle = col;
+        c.fillText(text, X, Y);
+        if (index !== null) targets.push([X, Y, index]);
+      }
+      function slab(x, y, a, b, col, tilt = 0.43) {
+        if (mode === 2 && v === 3) b *= 0.55;
+        const pt = (u, z) => [
+          x + a * u + (v === 3 ? 24 * z : 0),
+          y + a * tilt * u + b * z,
+        ];
+        const face = [pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1), pt(-1, -1)];
+        line(face, "#151515", 1, 0.55, true);
+        line(face, col, 1, 0.09, true);
+        line(face, col, 1, 0.72);
+        line(
+          face.map(([x, y]) => [x + 4, y]),
+          col,
+          1,
+          0.42,
+        );
+        for (let j = -9; j <= 9; j++) {
+          line([pt(j / 10, -1), pt(j / 10, 1)], col, 0.55, 0.32);
+          line([pt(-1, j / 10), pt(1, j / 10)], col, 0.6, 0.4);
+          for (let z = -9; z < 10; z += 2) {
+            let [X, Y] = pt(j / 10, z / 10);
+            c.fillStyle = col;
+            c.globalAlpha = 0.45;
+            c.fillRect(X, Y, 1.6, 1.6);
+          }
+        }
+      }
+      const n = rows().length;
+      const y = (x) => -x * slope;
+      if (v === 2) {
+        for (let j = -30; j <= 30; j++)
+          line(
+            [
+              [-436, y(-360) * 0.36 + j * 2],
+              [-360, y(-360) * 0.36],
+            ],
+            white,
+            0.65,
+            0.35,
+          );
+        for (let i = 0; i <= n; i++) {
+          const x = -360 + (i * 720) / n,
+            Y = y(x) * 0.36;
+          if (i < n) {
+            let end = x + 720 / n;
+            for (let j of i === n - 1 ? [0] : [-1, 0, 1]) {
+              let yy = y(end) * 0.36 + j * (87 + 12 * Math.cos(i * 7));
+              for (let q = fibers ? -4 : 0; q <= (fibers ? 4 : 0); q++)
+                line(
+                  Array.from({ length: 24 }, (_, a) => {
+                    let t = a / 23;
+                    return [
+                      x + t * (end - x),
+                      Y +
+                        (yy - Y) * t * t * (3 - 2 * t) +
+                        q * Math.sin(t * Math.PI) * (mode === 2 ? 5 : 2),
+                    ];
+                  }),
+                  j ? pink : green,
+                  1,
+                  j ? 0.14 : 0.34,
+                );
+              if (j) {
+                glow(end, yy, 8, "#bd465c");
+              }
+            }
+          }
+          glow(x, Y, i === k ? 26 : 11, green);
+          label(
+            x,
+            Y,
+            rows()[i]?.[0] || "Output",
+            i === k ? green : white,
+            false,
+            i < n ? i : null,
+          );
+        }
+      } else {
+        const routes = [];
+        const count = [40, 9, 0, 3][v],
+          span = v === 0 ? 540 : v === 3 ? 640 : 660;
+        const pos = (i) => span * (i / (count - 1) - 0.5);
+        for (let i = 0; i < count; i++) {
+          const x = pos(i),
+            Y = y(x),
+            active = Math.round((i * (n - 1)) / (count - 1)) === k;
+          const col = active ? green : i % 4 === 3 ? pink : white;
+          if (v === 3) {
+            for (let j = 5; j >= 0; j--)
+              slab(x, Y + j * 12 - 30, 74, 35, [pink, white, green][i], -0.16);
+          } else if (v === 1 && i === 6) {
+            for (let a = -1; a <= 1; a++)
+              for (let b = -1; b <= 1; b++)
+                slab(
+                  x + a * 49,
+                  Y + b * 51 - a * 11,
+                  18,
+                  16,
+                  b === 1 ? pink : green,
+                );
+          } else
+            slab(
+              x,
+              Y,
+              mode === 2 ? 23 : v ? 34 : 59,
+              v ? 48 + 22 * Math.sin(i) : 72,
+              col,
+            );
+          if (fibers) {
+            const X = i === 0 ? -418 : pos(i - 1);
+            for (let j = 0; j < (v === 3 ? 24 : 52); j++) {
+              const wave = (t) =>
+                Math.sin(j * 83 + t * 1.54) *
+                Math.cos(t * 3 + j) *
+                (v === 3 ? 38 : 77);
+              const a = i ? wave(i - 1) : 0,
+                b = wave(i);
+              routes.push(() =>
+                line(
+                  [
+                    [X, y(X) + a],
+                    [
+                      (x + X) / 2,
+                      y((x + X) / 2) + (a + b) / 2 + Math.sin(j) * 5,
+                    ],
+                    [x, Y + b],
+                  ],
+                  j % 3 ? green : white,
+                  j % 9 ? 0.65 : 1.7,
+                  j % 9 ? 0.2 : 0.82,
+                ),
+              );
+              if (j % 13 === 0) routes.push(() => glow(x, Y + b, 5, green));
+            }
+          }
+        }
+        routes.forEach((render) => render());
+        if (fibers)
+          for (let j = 0; j < 24; j++)
+            line(
+              [
+                [span / 2, y(span / 2) + Math.sin(j) * 50],
+                [391, y(391)],
+              ],
+              green,
+              1,
+              0.24,
+            );
+        glow(-418, y(-418), 15, green);
+        glow(391, y(391), 15, green);
+        rows().forEach(([name], i) => {
+          const x = (v === 3 ? 640 : 580) * (i / (n - 1) - 0.5),
+            up = i % 2 === 0;
+          label(
+            x,
+            y(x) + (up ? -1 : 1) * (v === 0 ? 91 : 76),
+            name,
+            i === k ? green : white,
+            up,
+            i,
+          );
+        });
+        const focusX = span * (k / (n - 1) - 0.5);
+        glow(focusX, y(focusX), 24, green);
+      }
+    }
+    let start;
+    canvas.onpointerdown = (e) => {
+      start = [e.clientX, angle];
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove = (e) => {
+      if (start) {
+        angle = Math.max(
+          -0.32,
+          Math.min(0.13, start[1] + (e.clientX - start[0]) * 0.002),
+        );
+        draw();
+      }
+    };
+    canvas.onpointerup = (e) => {
+      if (start && Math.abs(start[0] - e.clientX) < 5) {
+        const m = c.getTransform().inverse(),
+          pt = m.transformPoint({
+            x: (e.offsetX * canvas.width) / canvas.clientWidth,
+            y: (e.offsetY * canvas.height) / canvas.clientHeight,
+          });
+        for (const [x, y, i] of targets)
+          if (Math.abs(pt.x - x) < 60 && Math.abs(pt.y - y) < 20) show(i);
+      }
+      start = null;
+    };
+    canvas.onpointercancel = () => (start = null);
+    $("#flow").onclick = () => {
+      fibers = !fibers;
+      show(k);
+    };
+    $("#labels").onclick = () => {
+      labels = !labels;
+      show(k);
+    };
+    $("#next").onclick = () => show(k + 1);
+    $("#prev").onclick = () => show(k - 1);
+    $("input").oninput = (e) => show(+e.target.value);
+    function play(run) {
+      clearInterval(timer);
+      timer = run ? setInterval(() => show(k + 1), delay * 1000) : null;
+      put("#play", run ? "Ⅱ" : "▶");
+    }
+    $("#play").onclick = () => play(!timer);
+    $("#speed").onclick = () => {
+      delay = delay === 6 ? 10 : delay === 10 ? 3 : 6;
+      put("#speed", delay + " s ▾");
+      play(!!timer);
+    };
+    $("#inspect").onclick = () => {
+      $("aside").scrollIntoView({ behavior: "smooth" });
+      $("#source").focus({ preventScroll: true });
+    };
+    $("#help").onclick = () => $("dialog").showModal();
+    $("#closeHelp").onclick = () => $("dialog").close();
+    $("#full").onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen();
+    document.onkeydown = (e) => {
+      if (e.target.matches("input") || $("dialog").open) return;
+      if (e.key === "ArrowRight") show(k + 1);
+      if (e.key === "ArrowLeft") show(k - 1);
+    };
+    new ResizeObserver(draw).observe(canvas);
+    document.fonts.ready.then(draw);
+    show(0);
+  </script>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prism Guide"
+  short_description: "Generate interactive wireframe guides to technical systems"
+  default_prompt: "Use $prism-guide to explain this repository in a single interactive HTML file."
