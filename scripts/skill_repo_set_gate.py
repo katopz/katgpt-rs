@@ -264,7 +264,8 @@ def fenced_blocks(text: str):
     for i, ln in enumerate(lines, 1):
         ch, run = fence_run(ln)
         if start is None:
-            if run:
+            # CommonMark forbids backticks in a backtick fence's info string.
+            if run and (ch != "`" or "`" not in ln.lstrip()[run:]):
                 start, open_ch, open_run, buf = i, ch, run, []
             continue
         # inside: only a bare fence of the SAME family and >= the opening run
@@ -442,6 +443,9 @@ def selftest() -> list[str]:
     eq("backtick block", spans("```", "x", "```"), [(1, 3)])
     eq("backtick unterminated", spans("```", "x"), [(1, -2)])
     eq("info string opener", spans("```rust", "x", "```"), [(1, 3)])
+    eq("inline example before a real fence",
+       spans("  ```` ``` ```` example inside `///`", "```sh", "x", "```"), [(2, 4)])
+    eq("tilde info can contain backticks", spans("~~~ `rust`", "x", "~~~"), [(1, 3)])
     # A closer may not carry an info string (CommonMark); the second ```rust
     # is body, and the block runs to the bare fence on line 5.
     eq("closer with info is not a closer",
