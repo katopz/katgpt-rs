@@ -1,7 +1,8 @@
 # Issue 1272: KVarN fp16 outlier/sink pool — re-open the KV-exemption question at 2–3 bits
 
-**Status:** open — T1 LANDED (2026-12-13, the 2/3-bit RTN arms in the kvq_ab harness; T2–T4 open). Filed from Research 159 §6 delta (2026-12-13, the vLLM RFC #46613 / PR #46812 re-visit); re-aims katgpt-rs Issue 919 T3's closed NO-GO at KVarN's operating point
+**Status:** open — T1+T2 LANDED (T1 2026-12-13 riir-infer 230c3b51c68f; T2 2026-12-14 riir-infer bd077af0f423; T3 the decisive cell run + T4 the falsifier adjudication remain, both league-gated on the Bonsai window). Filed from Research 159 §6 delta (2026-12-13, the vLLM RFC #46613 / PR #46812 re-visit); re-aims katgpt-rs Issue 919 T3's closed NO-GO at KVarN's operating point
 **Claimed:** check-in@amo, 1797178040, expires 2026-12-15T16:07:20+00:00
+**Claim renewal:** check-in@amo, 1797287074, expires 2026-12-16T22:24:34+00:00
 
 ## Premise
 
@@ -62,8 +63,18 @@ That is a legitimate outcome — this issue exists to measure it honestly, not t
       league byte pins (320,264)/(448,392) · varn-off+ungrouped posture pin at BOTH bits through
       the codec views · open-tile raw + closed-tile RTN floor band · width ordering rtn3≥rtn2 ·
       reset/pos contract. Cell-1 note: the gemma bin still compiles unchanged (feature-gated).
-- [ ] Add a sink-row exemption arm (outlier tokens held fp16 — the coverage delta 919 never tested;
+- [x] Add a sink-row exemption arm (outlier tokens held fp16 — the coverage delta 919 never tested;
       distinct from T4's folding) with the seeded-random equal-budget control
+      — **DONE 2026-12-14, riir-infer `bd077af0f423`**: `SinkExemptRtnKvCache` (exempt rows ride a
+      per-(layer, pos) f16 sidecar, the ZEROED row goes to the inner RTN cache — the tile never
+      sees the outlier; disclosed K-side cost: zeroed slot can pull the channel tile zp/min down,
+      min pollution — the falsifier measures the net) + `DiagKvCache::top_rows` row census +
+      the `T3_KV_POOL=1`/`T3_KV_POOL_RAND=1` bin arms (equal-budget by construction, R via
+      `T3_KV_POOL_ROWS`, random stream pinned seed ^ 0x1272) + the `T3_KV_G4=1` skip-VarN+g4
+      incumbent arm (`new_g4_incumbent`, (2304,2304) B/FA-layer-token byte pin) + the
+      PRE-REGISTERED G-P2 falsifier block in the bin (pool@b must beat BOTH g4 AND pool_rand@b
+      on ppl AND MAD, or the second NO-GO vs 919 T3 records; parity = incumbent). Fixture gates
+      11/11 + kvq_ab 6/6 + i1328 6/6; default lib 328/0; clippy -D clean both postures.
 - [ ] GOAT cell on the outlier-dominant fixture: pool arms vs skip-VarN+group4 incumbent AND vs
       random-set control — G1 reconstruction + accumulation ratio (`kvarn/eval.rs` pseudo-decode),
       G2 store/dequant cost (bench 894/903 lanes), G3 no-regression at 4-bit
