@@ -3614,6 +3614,7 @@ crates/  (34 in-tree crates — see Proposal 003 for the full Phase 0–12 histo
   katgpt-hla/          Leaf: HLA substrate (kernel + types) — O(1) inference cache
   katgpt-tokenizer/    Leaf: BPE tokenizer + ConvexTok LP vocabulary optimizer
   katgpt-dec/          Leaf: Discrete Exterior Calculus operators
+  katgpt-assign/       Leaf: spec-driven constrained assignment solver — integer-deterministic, zero-dep (Plan 620)
   katgpt-percepta/     Leaf: Percepta transformer-VM (2D convex hull attention + WASM, zero katgpt deps)
   katgpt-micro-belief/ Leaf: BeliefKernel trait + Attractor/Leaky family + BoMSampler (depends on katgpt-types only)
   katgpt-personality/  Leaf: PersonalityWeightedComposition (Plan 297, depends on katgpt-types only)
@@ -3622,6 +3623,8 @@ crates/  (34 in-tree crates — see Proposal 003 for the full Phase 0–12 histo
   katgpt-validator/    Leaf: PartialParser + SynPruner — two-tier syntax pruner (Phase 11)
   katgpt-proof-cert/   Leaf: Hierarchical GOAT proof certificates (Plan 145, Phase 12 extraction)
   katgpt-deprecated/   Leaf: exiled losers (Phase 3a) — feedback, unit_distance, alien_sampler
+  katgpt-nn/           Leaf: shared NN primitives (conv2d/linear/pool/relu over katgpt-types) — CNN↔transformer unification (Issue 567)
+  katgpt-device-verify/ Leaf: no_std device-side fair-roll + Merkle verification, pinned cross-target vectors (Issue 685, zero katgpt deps)
 
   katgpt-core/         Core: traits, attention primitives, cognitive kernels (consumed by all)
     types.rs            Decoupled structs (Config, Rng, LoraAdapter, DomainLatent, ShardEmbedding, DataGate, ...)

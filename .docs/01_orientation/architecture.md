@@ -1727,9 +1727,9 @@ edit → apply → gate → buffer → optimizer
 | `buffer` | `RejectedEditBuffer` — FIFO ring buffer for negative examples |
 | `optimizer` | `SkillOptimizer` trait, `Benchmark` trait, `ScoredTrajectory` |
 
-## Proof Certificates (`src/proof_cert/`, Plan 145)
+## Proof Certificates (`crates/katgpt-proof-cert/`, Plan 145, Phase 12 extraction)
 
-Hierarchical GOAT proof certificates with dependency chains, topological verification, and blake3 checksum integrity. Feature-gated behind `proof_cert`.
+Hierarchical GOAT proof certificates with dependency chains, topological verification, and blake3 checksum integrity. Feature-gated behind the root `proof_cert` feature (which path-deps this crate and re-exports `katgpt_rs::proof_cert::*` for back-compat). Extracted from the old `src/proof_cert/` per Proposal 003 Phase 12 (2026-07-04).
 
 ```rust
 pub struct ProofCertificate { /* property, evidence, result, checksum */ }
@@ -1745,6 +1745,7 @@ pub enum ProofResult { /* Pass, Fail, Inconclusive */ }
 | `serde_impls` | `load_certificates`, `save_certificates`, `verify_checksum` (blake3) |
 | `macros` | Certificate generation macros |
 | `wasm_certificates` | `generate_wasm_validator_certificates` — WASM certificate generation |
+| `wasm_proof_witness` | (gated `wasm_proof_witness`) `WasmProofWitness` + `generate_wasm_witness_certificates` |
 
 ## CachePrune (`src/cache_prune/`, Plan 140)
 

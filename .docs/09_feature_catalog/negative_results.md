@@ -1195,3 +1195,80 @@ so the gate acts as a lower fixed γ. Kept: the harness
 (`crates/katgpt-hla/tests/novelty_gamma_goat.rs`) and the pinned-order
 surprise fold. Re-open only with a different observation signal, re-gated
 under a fresh pre-registration.
+
+## 50. KVarN ungrouped (per-token-scale) 2-bit V — pre-registered outlier bar FAILED; the group-size curve is the record (riir-infer Issue 1328 T2, katgpt-kv)
+
+**Feature surface:** `KVarNConfig::group_size` (`crates/katgpt-kv`) — the i1328
+task-2 codec bite (katgpt-rs `765a95c64`) added the override (`Some(0)` = the
+ungrouped per-row 2-bit V serving posture); the codec default (group_size 4) is
+unchanged, and every derived default stays byte-identical when `None` (benches
+895/694/894/904 postures byte-identical; 694 3/3 green, 903 skips loud without
+fixture). Retention bars were pre-registered in riir-infer `.issues/1328`
+(claim `c09fc8b4`) BEFORE the first run.
+
+**What measured** (league geometry, kv_dim 1024 / tile 128, fixture 22 planted
+outliers / fixture 23 plain): byte pins exact — K@4 612 B, V@2-ungrouped 264 B,
+V@2-g4 2304 B (the codec default is as heavy as the whole Q8KV stream);
+combined ungrouped 14,016 B vs incumbent 36,864 B = 2.63×. Retention: K@4 varn
+0.9994 PASS; V@2 g4 0.9974 PASS; V@2 ungrouped plain 0.9869 PASS (floor
+class); **V@2 ungrouped outlier 0.9183 — pre-registered ≥0.95 bar FAILED**,
+recorded per the failure clause. Accumulation 0.9957/1.0031 ≤ 1.5 PASS;
+determinism byte-identical PASS.
+
+**The group-size curve** (curve extension `9d176f7e2` — the general-width
+grouped 2-bit V dequant: a group boundary may split a byte; the g4 fast path
+stays verbatim for perf + CPU-oracle identity), same geometry, outlier/plain
+avg cosine:
+
+| group_size | bytes | outlier | plain |
+|---|---|---|---|
+| 0 (ungrouped) | 264 | 0.9183 | 0.9869 |
+| 128 | 320 | 0.9814 | 0.9874 |
+| 32 | 512 | 0.9882 | 0.9890 |
+| 4 (codec default) | 2304 | 0.9974 | 0.9973 |
+
+Perfectly monotone as groups shrink. **g128 is the standout middle posture**:
++56 B over ungrouped recovers 0.918 → 0.981 on outlier-bearing streams at 1/41
+of g4's scale bytes.
+
+**Mechanism:** per-token scales are the wrong shape for per-channel outliers —
+the accuracy bill of the byte trade, population-dependent (the pool lane is
+katgpt-rs Issue 1272).
+
+**Kept:** the override + the general-width dequant path + the measured posture
+table + the monotonicity asserts (corrected mid-flight — the first ordering had
+the comparison backwards; the measured data was monotone).
+
+**Re-open:** a scale shape that prices per-channel outliers (the Issue-1272
+pool-lane class), never a floor retune. Commits `765a95c64` + `9d176f7e2`
+(Session zed-kvarn2@m3).
+
+## 51. Plan 644 chained-head G2 — MISS-DEMOTED (fused loses ~27–32% at the decode posture)
+
+**Feature:** `chained_head` (opt-in, `crates/katgpt-core` — Plan 644 Phase 1's
+fused chained conditional head). The G2 claim: ONE sample-independent stacked
+GEMM beats the clone-free staged comparator (T2b) at the decode posture (m=1)
+by ≥1.25× (the pre-registered MISS-DEMOTES bar).
+
+**What measured:** three windows, two boxes, same direction — 0.7288 / 0.7241
+(two preflight-clean m3 windows, Bench 1002) and **0.6776** (bmo Exclusive
+cross-box confirm, Bench 1003, commit `e64fc68ed`): the fused path ~27–32%
+SLOWER, 15/15 rounds survived, never near the bar. Same-run staging verdicts
+all GREEN (G1 band, Gumbel GoF, G4 zero-alloc, decode bit-identity, CE parity,
+greedy argmax, cache battery) — the primitive is correct and allocation-clean,
+just not faster at the posture that mattered. The scoring arm (m=32) never
+adjudicated — the decode demote fired first; report-only now.
+
+**Mechanism:** at m=1 the 4×16 NEON tile pipeline never amortizes; three narrow
+256×64 GEMVs with one reused conditioned-hidden buffer win the regime (Bench
+1002's mechanism section).
+
+**Consequences:** Plan 644 CLOSED NEGATIVE on its own demotion path — the
+feature stays opt-in, no default promotion, no consumer wiring; riir-ai Issue
+1329 rows 1/2 die with the gate. `e64fc68ed` converted the timing cell's
+asserts to recorded-negative REPORTS naming the re-open lever: a GEMV-shaped
+stacked kernel for m=1 — a CLASS change requiring a NEW pre-registration,
+never a bar retune.
+
+**Records of record:** [`.benchmarks/1002_plan644_chained_head_g2_demote.md`](../../.benchmarks/1002_plan644_chained_head_g2_demote.md)
++ [`.benchmarks/1003_plan644_g2_crossbox_confirm.md`](../../.benchmarks/1003_plan644_g2_crossbox_confirm.md).

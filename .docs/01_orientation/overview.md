@@ -104,7 +104,18 @@ A from-scratch Rust implementation of a GPT-2 style transformer with speculative
 > `memory_soup_lora`, `mux_demux`, `channel_simd` → `katgpt-core`), Phase 11
 > (5 new crates: `katgpt-band`, `katgpt-validator`, `katgpt-sparse`,
 > `katgpt-claim`, `katgpt-ruliology`). All moves preserve `katgpt_rs::*`
-> import paths via root re-export shims.
+> import paths via root re-export shims. Post-snapshot standalone crates
+> (roles from each crate's own manifest + lib docs): `katgpt-proof-cert` —
+> hierarchical GOAT proof certificates (Phase 12 extraction, Plan 145; the
+> root `proof_cert` feature path-deps it and re-exports `katgpt_rs::proof_cert::*`);
+> `katgpt-nn` — shared NN primitives (conv2d/linear/pool/relu over
+> `katgpt-types`) consumed by both the CNN engine (`katgpt-moka-wasm`) and the
+> transformer engine (`katgpt-forward`) (Issue 567); `katgpt-device-verify` —
+> no_std device-side fair-roll + binary-Merkle verification with pinned
+> cross-target vectors, zero katgpt deps (riir-chain Issues 108/109, Issue 685);
+> `katgpt-assign` — spec-driven constrained assignment solver,
+> integer-deterministic, zero-dep (Plan 620; `katgpt-core` re-exports it as
+> `katgpt_core::assign` behind the `assignment` feature).
 
 ```
 crates/
