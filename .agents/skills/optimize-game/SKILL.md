@@ -26,9 +26,10 @@ toon + hand-drawn ink outline, SMAA, cheap compute-based shadows, HDR sun/glows,
 vertex-shader wind on clothes/leaves/ropes, small bundle, continuous benchmarking,
 WebTransport position broadcast.
 
-**Status lives in `seal-sprints/.issues/344_*` (the per-repo checklist); the instrument lane
-lives in `seal-sprints/.issues/343_*` (draw-call census + merged-scenery bench). The skill
-holds the CHECKS, the issues hold the STATUS — never let them fork.**
+The recurring checks live below. Record each sweep in
+`seal-sprints/optimize-game/runlog.md` and update the adjacent `markers.json`.
+The original census and adoption records are in `seal-sprints/HISTORY.md`
+under sprint!343 and sprint!344.
 
 ## Protocol — every run
 
@@ -37,8 +38,8 @@ holds the CHECKS, the issues hold the STATUS — never let them fork.**
    still means: run the cheap censuses (content/vessel changes move frame cost without code
    commits).
 2. **Census with instruments, never vibes.** Run what exists; every number names its
-   instrument. Draw calls / pipeline switches — sprint!343's census lane (until it lands,
-   the MISSING instrument is itself the finding). Frame time / fps — seal-view perf panel,
+   instrument. Draw calls / pipeline switches — the shared canvas
+   census (`SEAL_DRAW_CENSUS=1`, release features `run,draw_census`). Frame time / fps — seal-view perf panel,
    `scripts/browser-smoke.mjs --fps`, `cargo refine --frame-time-report` (riir-shader
    `.frames.json` sidecars). Memory — body_pool RSS signal, vessel/bundle sizes from the
    press + build-wasm output.
@@ -47,7 +48,7 @@ holds the CHECKS, the issues hold the STATUS — never let them fork.**
    `agent-mail rig run <rig> --exclusive --est ...` — NEVER benchmark a BUSY rig, GPU
    exclusivity first. `--release` only. Pre-register bars + falsifiers BEFORE the A/B;
    same-box back-to-back arms; a demoted loser keeps its record (the plan-348 shape).
-4. **Findings land, not float.** Tick `- [x]` rows in sprint!344 with date + evidence ref.
+4. **Findings land, not float.** Record dated evidence in the runlog.
    A concrete work item gets its own sprint issue — numbering law: read `.highwater`,
    bump it in the same commit, run `py ../katgpt-rs/scripts/dual_allocation_gate.py`.
 5. **Markers + runlog.** Set each repo's marker to its HEAD; append one line to
@@ -85,7 +86,7 @@ cheap pass.
   --frame-time-report` — shader sidecars. `kernel_opt` + `shader_perf` (riir-refine
   domains) — WGSL/GPU rule corpora.
 - sprint!343 — the draw-call census + batching bench (this skill's heaviest instrument).
-- sprint!344 — the per-repo adoption checklist (this skill's status surface).
+- sprint!344 — completed adoption sweep. Use the runlog for later measurements.
 
 ## Checklist (grows — fold recurring checks here, one dated line each)
 
@@ -105,6 +106,12 @@ cheap pass.
   MB after quest_drive/grammaturgy + sprint!475 joined the wasm build; row 32's falsifier fired,
   sprint!484 filed). Cheap instrument: warm `./scripts/build-wasm.sh webgpu` + `gzip -9` on
   `seal_view_wasm_bg.wasm`; compare decimal MB vs the pinned bar.
+
+- [x] Browser parity (2026-12-14, sprint!344) — use a stationary manual zone-1
+  press, separate temporary relay registries per pair and an explicit hero.
+  Check both directions of peer drawing and compare shared authority ticks with
+  `scripts/world_dump_parity.py`. A revive crossing can invalidate a later
+  same-zone snapshot. Track fixture repairs in sprint!502.
 
 ## Termination
 
