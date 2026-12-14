@@ -388,8 +388,9 @@
         <span id="sub"></span>
       </section>
       <div class="legend">
-        ━━ Structure　　 <span style="color: var(--rose)">━━ Branch</span>　　
-        <em>━━ Active route</em>
+        <span id="baseKey"></span>　　
+        <span id="branchKey" style="color: var(--rose)"></span>　　
+        <em id="routeKey"></em>
       </div>
       <div class="controls">
         <div class="tools" id="angles"></div>
@@ -517,6 +518,10 @@
         (b.offsetWidth - rail.clientWidth) / 2;
       for (const [s, t] of Object.entries({
         h1: title,
+        "#baseKey": "━━ " + ["Layer", "Projection", "Input", "Packed"][v],
+        "#branchKey": "━━ " + ["Branch", "Side path", "Pruned", "Cache"][v],
+        "#routeKey":
+          "━━ " + ["Active route", "Flow", "Accepted", "Restored"][v],
         "#sub": sub,
         "#view": "0" + (v + 1) + " / 04",
         "#count": k + 1 + " / " + rows().length,
@@ -594,17 +599,20 @@
       canvas.width = w * d;
       canvas.height = h * d;
       const scale = Math.min(w / 900, (h - 270) / 345);
+      // Reserve headroom for the projected depth and room for the bottom labels.
+      const compact = w < 550;
+      const rise = compact ? [55, 57, 43, 41] : [37, 25, 24, 13];
       c.setTransform(
         scale * d,
         0,
         0,
         scale * d,
-        (w * d) / 2,
-        (h / 2 - (w < 550 ? 43 : v === 1 ? 8 : 19)) * d,
+        (w / 2 + (v === 0 ? 12 * scale : 0)) * d,
+        (h / 2 - rise[v]) * d,
       );
       targets = [];
       const slope =
-        (mode === 1 ? 0 : v === 1 ? 0.12 : v === 3 ? 0.14 : 0.235) + angle;
+        (mode === 1 ? 0 : v === 1 ? 0.12 : v === 3 ? 0.15 : 0.235) + angle;
       for (let i = -40; i <= 40; i++) {
         line(
           [
@@ -649,11 +657,7 @@
         if (index !== null) targets.push([X, Y, index]);
       }
       function slab(x, y, a, b, col, tilt = 0.43) {
-        if (mode === 2 && v === 3) b *= 0.55;
-        const pt = (u, z) => [
-          x + a * u + (v === 3 ? 24 * z : 0),
-          y + a * tilt * u + b * z,
-        ];
+        const pt = (u, z) => [x + a * u, y + a * tilt * u + b * z];
         const face = [pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1), pt(-1, -1)];
         line(face, "#151515", 1, 0.55, true);
         line(face, col, 1, 0.09, true);
@@ -662,6 +666,7 @@
         line([face[0], face[1], rim[1], rim[0]], col, 1, 0.48, true);
         line([face[1], face[2], rim[2], rim[1]], col, 1, 0.18, true);
         line(rim, col, 1, 0.42);
+        if (b < 20) return;
         for (let j = -9; j <= 9; j++) {
           line([pt(j / 10, -1), pt(j / 10, 1)], col, 0.55, 0.32);
           line([pt(-1, j / 10), pt(1, j / 10)], col, 0.6, 0.4);
@@ -675,103 +680,301 @@
       }
       const n = rows().length;
       const y = (x) => -x * slope;
+      // Shared projected bundles, with a bright core and quieter outer strands.
+      function bundle(x0, y0, x1, y1, col, spread, weight = 1) {
+        const strands = fibers ? 5 : 0;
+        for (let q = -strands; q <= strands; q++) {
+          const offset = ((q * spread) / 5) * (mode === 2 ? 1.55 : 1);
+          c.beginPath();
+          c.moveTo(x0, y0);
+          c.bezierCurveTo(
+            x0 + (x1 - x0) * 0.42,
+            y0 + offset,
+            x1 - (x1 - x0) * 0.28,
+            y1 + offset,
+            x1,
+            y1,
+          );
+          c.globalAlpha = q === 0 ? 0.85 : 0.17;
+          c.lineWidth = q === 0 ? weight : 0.75;
+          c.strokeStyle = col;
+          c.stroke();
+        }
+      }
+      function ring(x, y, rx, ry, col, alpha = 1) {
+        c.beginPath();
+        c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        c.strokeStyle = col;
+        c.lineWidth = 1;
+        c.globalAlpha = alpha;
+        c.stroke();
+      }
       if (v === 2) {
-        for (let j = -30; j <= 30; j++)
+        // One accepted edge followed by a rejected subtree. The labels select
+        // walkthrough stages, independent of the number of candidate nodes.
+        const left = compact ? -320 : -286,
+          span = compact ? 642 : 620,
+          dx = span / (n - 1);
+        const axis = (x) => -1 - x * (angle * 0.4 + (mode === 1 ? 0 : 0.012));
+        const origin = axis(left);
+        for (let i = 0; i < 5; i++)
+          ring(-403 + 7 * i, origin, 8, 68 - i * 4, white, 0.7);
+        if (fibers)
+          for (let i = 0; i < 48; i++) {
+            const a = (i * Math.PI) / 24;
+            line(
+              [
+                [-403 + 8 * Math.cos(a), origin + 68 * Math.sin(a)],
+                [left, origin],
+              ],
+              white,
+              0.8,
+              0.42,
+            );
+          }
+        let parents = [origin];
+        rows().forEach(([name], i) => {
+          const x = left + dx * i,
+            center = axis(x);
+          const levels =
+            i < 2
+              ? [0]
+              : i === 2
+                ? [-74, 60, 119]
+                : i % 2
+                  ? [-142, -81, 56, 114]
+                  : [-86, 48, 109];
+          const points = levels.map((z) => z + center);
           line(
             [
-              [-436, y(-360) * 0.36 + j * 2],
-              [-360, y(-360) * 0.36],
+              [x, -154],
+              [x, 151],
             ],
-            white,
-            0.65,
-            0.35,
+            i === k ? green : white,
+            1,
+            i === k ? 0.45 : 0.16,
           );
-        for (let i = 0; i <= n; i++) {
-          const x = -360 + (i * 720) / n,
-            Y = y(x) * 0.36;
-          if (i < n) {
-            let end = x + 720 / n;
-            for (let j of i === n - 1 ? [0] : [-1, 0, 1]) {
-              let yy = y(end) * 0.36 + j * (87 + 12 * Math.cos(i * 7));
-              for (let q = fibers ? -4 : 0; q <= (fibers ? 4 : 0); q++)
+          if (i) {
+            points.forEach((Y, j) => {
+              const parent = i <= 2 ? 0 : i % 2 ? 1 : [2, 3, 1][j];
+              bundle(
+                x - dx,
+                parents[parent],
+                x,
+                Y,
+                i === 1 ? green : "#ce5b75",
+                i === 1 ? 18 : 11,
+              );
+            });
+          }
+          for (const Y of points) {
+            if (i < 2) {
+              glow(x, Y, 20, green);
+              ring(x, Y, 8, 8, white);
+              ring(x, Y, 12, 12, green, 0.65);
+            } else {
+              line(
+                [
+                  [x - 7, Y - 7],
+                  [x + 7, Y - 7],
+                  [x + 7, Y + 7],
+                  [x - 7, Y + 7],
+                  [x - 7, Y - 7],
+                ],
+                pink,
+                1,
+                0.63,
+              );
+              for (const s of [-1, 1])
                 line(
-                  Array.from({ length: 24 }, (_, a) => {
-                    let t = a / 23;
-                    return [
-                      x + t * (end - x),
-                      Y +
-                        (yy - Y) * t * t * (3 - 2 * t) +
-                        q * Math.sin(t * Math.PI) * (mode === 2 ? 5 : 2),
-                    ];
-                  }),
-                  j ? pink : green,
-                  1,
-                  j ? 0.14 : 0.34,
+                  [
+                    [x - 6, Y + s * 6],
+                    [x + 6, Y - s * 6],
+                  ],
+                  pink,
+                  1.5,
                 );
-              if (j) {
-                glow(end, yy, 8, "#bd465c");
-              }
             }
           }
-          glow(x, Y, i === k ? 26 : 11, green);
+          if (labels && (!compact || n <= 5 || i === k))
+            label(x, 122, name, i === k ? green : white, false, i);
+          parents = points;
+        });
+      } else if (v === 3) {
+        // Three physical groups, independent of how many steps explain them.
+        const centers = [-280, 0, 275];
+        const height = (x) => y(x) - 17;
+        for (let i = 1; i < 3; i++) {
+          const a = centers[i - 1],
+            b = centers[i];
+          if (fibers)
+            for (let j = -6; j <= 6; j++) {
+              const X = a + 78,
+                Y = height(a) + j * 5;
+              const end = b - (i === 1 ? 82 : 45),
+                Z = height(b) + j * (i === 1 ? 6 : 2);
+              line(
+                [
+                  [X, Y],
+                  [(X + end) / 2, (Y + Z) / 2 - 5],
+                  [end, Z],
+                ],
+                i === 1 ? white : green,
+                0.9,
+                0.38,
+              );
+              glow(
+                X + (end - X) * (0.5 + 0.36 * Math.sin(j * 34)),
+                (Y + Z) / 2 - 5,
+                3,
+                i === 1 ? white : green,
+              );
+            }
+        }
+        centers.forEach((x, i) => {
+          const Y = height(x),
+            col = [pink, white, green][i];
+          const layers = [6, 3, 4][i],
+            pitch = [12, 17, 4][i] * (mode === 2 ? 1.65 : 1);
+          if (i === 1)
+            for (let j = 0; j < 6; j++)
+              ring(x, Y, 108 + j * 3, 50 + j * 3, j % 2 ? white : green, 0.45);
+          for (let j = layers - 1; j >= 0; j--) {
+            const z = Y + (j - (layers - 1) / 2) * pitch;
+            c.save();
+            c.translate(x, z);
+            c.transform(1, -0.14, 0.58, 1, 0, 0);
+            const a = i === 2 ? 44 : 80,
+              b = i === 2 ? 29 : 44;
+            c.beginPath();
+            c.roundRect(-a, -b, 2 * a, 2 * b, 7);
+            c.globalAlpha = 0.24;
+            c.fillStyle = i === 2 ? "#446430" : "#322530";
+            c.fill();
+            c.strokeStyle = col;
+            c.globalAlpha = 0.76;
+            c.lineWidth = 1;
+            c.stroke();
+            if (i !== 2) {
+              for (let h = -3; h <= 3; h++) {
+                line(
+                  [
+                    [-a, h * 10],
+                    [a, h * 10],
+                  ],
+                  col,
+                  0.6,
+                  0.26,
+                );
+                for (let m = -3; m <= 3; m++) {
+                  if (!h)
+                    line(
+                      [
+                        [m * 19, -b],
+                        [m * 19, b],
+                      ],
+                      col,
+                      0.6,
+                      0.32,
+                    );
+                  glow(m * 19, h * 10, j === 0 ? 4 : 3.1, col);
+                }
+              }
+            }
+            c.restore();
+          }
+          if (i === 2) {
+            bundle(x - 55, Y + 8, x, Y, green, 22);
+            glow(x, Y, 16, green);
+          }
+        });
+        rows().forEach(([name], i) => {
+          const x = centers[0] + ((centers[2] - centers[0]) * i) / (n - 1);
+          const up = i % 2 === 0;
           label(
             x,
-            Y,
-            rows()[i]?.[0] || "Output",
+            height(x) + (up ? -1 : 1) * (Math.abs(x) > 220 ? 88 : 75),
+            name,
             i === k ? green : white,
-            false,
-            i < n ? i : null,
+            up,
+            i,
           );
-        }
+          if (i === k) glow(x, height(x), 15, green);
+        });
       } else {
         const routes = [];
-        const count = [40, 9, 0, 3][v],
-          span = v === 0 ? 540 : v === 3 ? 640 : 660;
-        const pos = (i) => span * (i / (count - 1) - 0.5);
+        const stations = [-350, -256, -211, -152, -82, 38, 145, 225, 332];
+        if (compact && v === 1) c.scale(1.04, 1.22);
+        const count = v === 0 ? 40 : stations.length;
+        const pos = (i) =>
+          v === 0 ? 490 * (i / (count - 1) - 0.5) - 20 : stations[i];
         for (let i = 0; i < count; i++) {
           const x = pos(i),
             Y = y(x),
             active = Math.round((i * (n - 1)) / (count - 1)) === k;
           const col =
-            active || (v === 1 && i % 3 === 2)
+            (v === 0 && active) || (v === 1 && i === 2)
               ? green
-              : i % 4 === 3
+              : v === 0 && i % 4 === 3
                 ? pink
                 : white;
-          if (v === 3) {
-            for (let j = 5; j >= 0; j--)
-              slab(x, Y + j * 12 - 30, 74, 35, [pink, white, green][i], -0.16);
-          } else if (v === 1 && (i === 0 || i === count - 1)) {
+          if (v === 1 && (i === 0 || i === count - 1)) {
             // Project adjacent layers as a short stack at either end of the open layer.
             for (let j = -4; j <= 4; j++) {
               const offset = j * (mode === 2 ? 14 : 10);
               slab(x + offset, y(x + offset), 30, 43, j % 4 === 0 ? pink : col);
             }
-          } else if (v === 1 && i === 6) {
-            for (let a = -1; a <= 1; a++)
-              for (let b = -1; b <= 1; b++)
-                slab(
-                  x + a * 49,
-                  Y + b * 51 - a * 11,
-                  18,
-                  16,
-                  b === 1 ? pink : green,
+          } else if (v === 1 && (i === 1 || i === 2)) {
+            for (let row = -1.5; row <= 1.5; row++)
+              for (let depth = 0; depth < 4; depth++)
+                slab(x + depth * 4, Y + row * 38 - depth, 18, 12, col);
+          } else if (v === 1 && i === 3) {
+            if (fibers)
+              for (let j = 0; j < 40; j++)
+                line(
+                  Array.from({ length: 48 }, (_, t) => [
+                    x + Math.sin(t * 0.26 + j * 0.06) * 13 + j * 0.65,
+                    Y - 70 + t * 3,
+                  ]),
+                  white,
+                  0.9,
+                  0.53,
                 );
+          } else if (v === 1 && i === 5) {
+            slab(x - 54, Y + 9, 18, 39, green);
+            slab(x, Y, 28, 72, white);
+          } else if (v === 1 && i === 6) {
+            for (let row = 0; row < 5; row++)
+              for (let a = -1; a <= 1; a++) {
+                if (row === 4 && a !== 0) continue;
+                const u = x + 48 * a,
+                  z = Y + row * 39 - 73 - a * 8;
+                for (let depth = 0; depth < 4; depth++)
+                  slab(
+                    u + depth * 3,
+                    z - depth * 1.2,
+                    13,
+                    11,
+                    row === 4 ? pink : green,
+                  );
+                if (fibers && a === 0)
+                  bundle(pos(5), y(pos(5)), u, z, row === 4 ? pink : green, 8);
+              }
           } else
             slab(
               x,
               Y,
-              mode === 2 ? 23 : v ? 34 : 59,
-              v ? 60 + 10 * Math.sin(i) : 82,
+              mode === 2 ? 23 : v ? 28 : 50,
+              v ? 60 + 10 * Math.sin(i) : 85,
               col,
             );
-          if (fibers) {
-            const X = i === 0 ? -418 : pos(i - 1);
-            for (let j = 0; j < (v === 3 ? 24 : 52); j++) {
+          if (fibers && (v === 0 || i > 0)) {
+            const X = i === 0 ? -385 : pos(i - 1);
+            for (let j = 0; j < (v === 1 ? 36 : 72); j++) {
               const wave = (t) =>
                 Math.sin(j * 83 + t * (0.5 + (j % 5) * 0.19)) *
                 Math.cos(t * 0.41 + j) *
-                (v === 3 ? 38 : v === 1 ? 59 : 89);
+                (v === 1 ? 59 : 89);
               const a = i ? wave(i - 1) : 0,
                 b = wave(i);
               routes.push(() =>
@@ -794,32 +997,57 @@
           }
         }
         routes.forEach((render) => render());
+        const exit = v === 0 ? 300 : 391;
         if (fibers)
           for (let j = 0; j < 24; j++)
             line(
               [
-                [span / 2, y(span / 2) + Math.sin(j) * 50],
-                [391, y(391)],
+                [pos(count - 1), y(pos(count - 1)) + Math.sin(j) * 50],
+                [exit, y(exit)],
               ],
               green,
               1,
               0.24,
             );
-        glow(-418, y(-418), 15, green);
-        glow(391, y(391), 15, green);
+        glow(-385, y(-385), 10, green);
+        glow(exit, y(exit), 11, green);
+        if (v === 0) {
+          slab(-320, y(-320), 36, 64, green);
+          for (let j = 0; j < 3; j++) {
+            const x = exit + j * 38;
+            for (const sign of [-1, 1]) {
+              const Y = y(x) + sign * j * 19;
+              line(
+                [
+                  [x, Y],
+                  [x + 38, y(x + 38) + sign * (j + 1) * 19],
+                ],
+                sign < 0 ? green : pink,
+                1,
+                0.8,
+              );
+              glow(
+                x + 38,
+                y(x + 38) + sign * (j + 1) * 19,
+                5,
+                sign < 0 ? green : pink,
+              );
+            }
+          }
+        }
         rows().forEach(([name], i) => {
-          const x = (v === 3 ? 640 : 580) * (i / (n - 1) - 0.5),
+          const x = (v === 1 ? 660 : 580) * (i / (n - 1) - 0.5),
             up = i % 2 === 0;
           label(
             x,
-            y(x) + (up ? -1 : 1) * (v === 0 ? 91 : v === 1 ? 92 : 76),
+            y(x) + (up ? -1 : 1) * (v === 0 ? 91 : 92),
             name,
             i === k ? green : white,
             up,
             i,
           );
         });
-        const focusX = span * (k / (n - 1) - 0.5);
+        const focusX = pos(Math.round((k * (count - 1)) / (n - 1)));
         glow(focusX, y(focusX), 24, green);
       }
     }

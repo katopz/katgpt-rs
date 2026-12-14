@@ -104,6 +104,7 @@ try {
         }
         row.mae = sum / (width * height * 3);
         row.changedPixels = changed;
+        row.diagramOverlap = diagramOverlap(a, b);
         writeFileSync(join(out, "diff-" + name), PNG.sync.write(diff));
         if (limit !== undefined && row.mae > +limit) process.exitCode = 1;
       }
@@ -123,4 +124,31 @@ try {
   );
 } finally {
   await browser.close();
+}
+// Compare luminous structure at a coarser scale than individual animated fibers.
+// Fixed crops exclude headings, controls and inspector at our two viewport sizes.
+function diagramOverlap(a, b) {
+  const [left, top, right, bottom, tile] =
+    a.width === 1280 ? [12, 218, 912, 578, 20] : [10, 275, 380, 525, 10];
+  let intersection = 0,
+    union = 0;
+  for (let y = top; y < bottom; y += tile)
+    for (let x = left; x < right; x += tile) {
+      const energy = ({ data, width }) => {
+        let sum = 0;
+        for (let j = y; j < y + tile; j++)
+          for (let i = x; i < x + tile; i++) {
+            const p = 4 * (j * width + i);
+            // Discard the dim floor grid and the background gradient.
+            sum += Math.max(0, (data[p] + data[p + 1] + data[p + 2]) / 3 - 36);
+          }
+        return sum;
+      };
+      const u = energy(a),
+        v = energy(b);
+      intersection += Math.min(u, v);
+      union += Math.max(u, v);
+    }
+  if (!union) throw Error("Empty diagram comparison");
+  return intersection / union;
 }
