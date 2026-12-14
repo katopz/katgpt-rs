@@ -210,3 +210,18 @@ legacy_ratchet = 11
 # Ratchet UNCHANGED at 11 — both pairs rename-collapse at the settled tips (the gate
 # PASSED: 11 rows, the measured-during-live-renumber 12 corrected in the floors row
 # same commit).
+
+# ── pair 14 (2026-12-14, found by numbering_gate on the m3 post-sprint!508/510
+# housekeeping lane zed-d62a328a@m3 — the SAME-DAY DUAL allocation class, the 126/484
+# family's 14th member): .issues/508 — 508_bmo_content_cannot_reproject_no_import_
+# manifest (LIVE on disk, the bmo-content lane's ticket) × 508_staging_catalog_behind_
+# working_reproject_refuses (filed + CLOSED + REMOVED the same day, 4083da22 — the
+# catalog-heal lane; its record is the 2026-12-14 HISTORY row). Two lanes allocated
+# 508 from the same counter view within the day. The live holder keeps the number
+# (the 250 precedent: a live holder beside a removed one ratchets AT MEASURED, never
+# renumbers — the ticket's TASKS row and sweep citations name 508); the removed one
+# is git history + HISTORY.md. 508 not reusable below the era boundary. Re-pinned
+# UP to the measured 12 by the lane that tripped the wall (the 12-14 close lane
+# skipped its own re-pin — the 389 precedent). Instrument: numbering_gate
+# historical_collisions() = 12 rows at HEAD bf0ca567, identical at the parent tip.
+legacy_ratchet = 12
