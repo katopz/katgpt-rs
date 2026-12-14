@@ -61,6 +61,13 @@ when you actually run something.
 - Why it is correctness, not just speed (Bench 139 Part A): a SHARED target dir
   defeats even a git-worktree split — the gate read want-A-got-B false red, 4/4
   reproduced. The isolation law is load-bearing.
+- **The isolation dir's PATH matters for worktrees** (sprint!470, 2026-12-14): a
+  verify worktree placed IN `/tmp` resolves no sibling path-deps (`../riir-neuron-db`
+  does not exist beside `/tmp`) — `cargo metadata --locked` fails with an artb-class
+  manifest error that reads EXACTLY like a stale-lock rot. Two false-101 reads cost
+  a re-diagnosis cycle before the beside-the-clones placement verified the landing
+  green. A scratch WORKTREE sits beside the clones (`/Users/kat/git/.<name>-wt`);
+  only pure TARGET dirs belong in /tmp. Same law as the bench cells' venue rule.
 
 ## Profile discipline (build-hygiene owns the gate; obey it here)
 
