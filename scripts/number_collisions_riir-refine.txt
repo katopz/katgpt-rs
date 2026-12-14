@@ -40,4 +40,14 @@ legacy_ratchet = 10
 # (the fix commit's own message says so); this re-pin is the discipline's
 # growth-red remedy, not this lane's allocation (the batch landed zero
 # numbered docs).
-legacy_ratchet = 11
+# Re-pinned UP 11 -> 12 at the Batch-521 landing (riir-refine e09f30ed-era,
+# 2026-12-14): the twelfth is .issues/279 — 279_b499_metal_cell_tracked_unblock
+# (b30884f2, the B499 landing, the Metal-cell tracked unblock issue) x
+# 279_i274_reopen_shape_free_rescoring (5ac99080, the i274 boss-WO re-open
+# prereg, filed ~02:21Z the same day without a fetch; removed f9778da8 when
+# the bench-184 re-open arm closed KILL-BAR-NEGATIVE, its content folded as
+# the landing row — zero lost, the file's own commit message names the
+# closure). Same blind re-file class as 245/232: the allocators did not
+# fetch between the first 279 and the second. The growth-red is the only
+# witness (both holders removed).
+legacy_ratchet = 12
