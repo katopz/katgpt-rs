@@ -61,7 +61,15 @@ for m ≥ 4. Analysis says that closes the gap to ~parity (1.0–1.1×) but like
 1.25× — the fused form has no algorithmic advantage at m=1 decode (equal MACs, both NEON dot
 loops; the staged path's cond-copy/axpy overhead is smaller than the fused path's gather+bias
 adds). The genuinely unmeasured posture is m=32 scoring, where the tiles DO engage (groups=8).
-Adjudication of re-open-now vs demotion-stands: delegated verdict requested same session.
+Adjudication of re-open-now vs demotion-stands: delegated verdict session `34a36959` round 1
+AGREE — the re-open RAN (see [Bench 1006](1006_plan644_reopen_round_split_verdict.md)): the
+asm check REFUTED the without-NEON reading here too (the old remainder loop was ALREADY
+auto-vectorized register-resident broadcast-FMA — LLVM contracted the 16-wide axpy), the
+explicit GEMV arm landed anyway as the pinned-contract form (−39% decode cost, bit-identity
+gate added), and the final split verdict is: decode demote FINAL (1.12 post-fix vs the 1.25
+bar — both arms vectorized, no algorithmic edge at m=1), scoring m=32 GOAT-PASS at
+3.85×/4.02× vs the ≥ 1.15 bar (first-ever measurement of that arm) → scoring-only rescue
+lane opened.
 
 ## Consequences (executed same session)
 

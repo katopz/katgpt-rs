@@ -1,29 +1,48 @@
 # Plan 644 — Fused chained conditional head primitive (the byte-patch output head, fused)
 
-**Status:** CLOSED NEGATIVE — Phase 2 G2 MISS-DEMOTES (Bench 1002, 2026-12-13). The pre-registered
-decode bar (fused ≥ 1.25× vs the clone-free staged comparator T2b; m=1, K=3/A=256/h=64) measured
-ratio b/a = **0.7288 / 0.7241** on two preflight-clean m3 windows — fused 21,676 ns/iter vs
-staged 15,693: the STAGED comparator wins by ~27% — and the assert failed loud exactly as
-pre-registered (`chained_head_gates::g2_fused_vs_staged_timing_bars`, PROVENANCE quoted per run
-in the bench record). Mechanism (CORRECTED 2026-12-13 — the original "tiles unamortized" read
-was wrong): at m=1 `nt_packed_neon`'s `groups = m / 4` is 0 — the explicit NEON tile path never
-executes and the row runs the scalar remainder loop, while the staged comparator's `dot_row` is
-explicit NEON — the MISS measured fused-without-NEON vs staged-with-NEON, so the ≥1.25× guess
-was never tested at its own posture; the m=1 NEON GEMV arm (the recorded re-open bar) is the
-obvious completion, with an honest estimate of ~parity (1.0–1.1×) and the m=32 scoring posture
-genuinely unmeasured (tiles DO engage there). MAC-equal either way (verdict round 2's own
-correction). The other gates ran GREEN at
---release (9 passed / 0 failed: G1 band ≤ 1e-5 on all three shapes, Gumbel chi-square vs the
-exact analytic marginal, decode bit-identity run-twice, CE parity, greedy argmax agreement,
-G4 zero-alloc both postures, bound/validation/cache battery) — the primitive is correct and
-allocation-clean, simply not faster at the posture that mattered. Per the plan's demotion path:
-the `chained_head` feature STAYS opt-in, no promotion, no consumer wiring, and T9–T12 die with
-the plan — riir-ai Issue 1329 rows 1/2 (the port-adoption twins) died with the gate, unclaimed
-(the amo lane held row 1 pending this verdict and stood down on the mail). Phase 1 (T1–T4,
-f626ea032) stays landed: the module + gates are correctness instruments and the demote-evidence
-vehicle. Re-open bar: a CLASS change in the fused kernel (an m=1 scalar dispatch arm, or a
-different decode posture), never a bar retune.
-**Lease closed:** zed-06578544@m3 (Research 710 continuation), 1797178459, expires 2026-12-15T23:34Z — closed 2026-12-13 with the demote; prior holder Pixel-rs@m3 (epoch 1797149435) renewed into this line same day, owner-directed takeover, holder absent from live threads.
+**Status:** SPLIT VERDICT LANDED 2026-12-15 — decode CLOSED NEGATIVE final, scoring GOAT-PASS
+→ the scoring-only rescue lane OPENS (Bench 1006; delegated verdict session `34a36959` r1
+AGREE executed in full: asm check → GEMV arm → gates → G2 ×2).
+
+- **Decode (m=1) — demote FINAL, on a sound record at last.** The asm check proved the
+  original miss was never a missing-NEON story (the old scalar remainder loop was
+  auto-vectorized register-resident broadcast-FMA — refuting BOTH the c92ce4beb
+  "fused-without-NEON" wording AND the verdict round's aliasing suspicion). The explicit GEMV
+  arm still landed (same machine shape made explicit + the per-lane ascending-kk FMA chain as
+  a pinned contract): fused decode cost dropped 21,676 → 13,297 ns/iter (−39%) and the ratio
+  flipped sign 0.73 → 1.1168 / 1.1142 — but the ≥ 1.25 bar MISSES reproducibly. Mechanism of
+  record: **both arms vectorized; equal MACs; the fused path pays more elementwise work
+  (zero-fill + bias + gathers) than staged's conditioning; no algorithmic edge at m=1** (the
+  naive allocating reference sits at 13.5 µs — all three forms within ~11%). The miss ladder:
+  0.73/0.73 m3 + 0.68 bmo pre-fix, 1.12 m3 post-fix — the bar was never reached in any form.
+- **Scoring (m=32) — GOAT-PASS, first-ever measurement of the arm.** 3.8493 (3.7440..4.0452)
+  / 4.0151 (3.8892..4.0891) vs the ≥ 1.15 bar — fused 34.6 µs vs staged 133.4 µs per 32-row
+  forward (tiles engage, groups=8; one stacked GEMM replaces K conditioned GEMVs). The
+  restructured cell runs the scoring arm unconditionally, so this number exists.
+- **Rescue lane opened:** T9 re-scoped to scoring/eval postures ONLY (the decode gate line
+  dies; the ports' decode path stays staged); riir-ai Issue 1329 row 1 resurrects scoped to
+  the ports' scoring path, claimable. The `chained_head` feature stays opt-in; no decode
+  promotion; the scoring promotion claim belongs to the rescue lane's cells at the consumers'
+  real shapes. Battery at --release: 10 passed / 0 failed (the new
+  `g1_remainder_arm_matches_tile_rows_bit_identically` gate green on both shapes incl. a
+  nb=0/partial-tail fixture); clippy -D clean; refine dry 0 oracle-anchored findings; the
+  optimize-rust checklist walked (#7/#8/#2) — Bench 1006 §Discipline ledger.
+**Lease closed:** zed-06578544@m3 (Research 710 continuation), 1797351539, expires 2026-12-17T16:19Z — closed 2026-12-15 with the split verdict landed (decode demote + scoring rescue lane filed); the rescue execution is claimable by any lane, the 1329-row-1 homework holder (zed-987f9a46@amo) notified.
+
+**History:** verdict CLOSED AGREE (session fcd94f68 r3) → Phase 1 (T1–T4) landed `f626ea032`
+(the `chained_head` module + 9/9 hermetic battery; NEON 4×16 pre-packed projection + scalar
+fallback; typed bounds MAX_STAGES 8 / MAX_ALPHABET 4096 / MAX_TABLE_BYTES 16 MiB → typed
+Staged fallback; T2b clone-free staged comparator; T3 Gumbel-max SplitMix64 strict->
+first-index; T4 CE instrument; BLAKE3 freeze/thaw cache; feature-cap grant row, cap 200/300)
+→ Phase 2 G2 MISS-DEMOTES ×2 on preflight-clean m3 windows (Bench 1002, `e13fe2234`; ratio
+0.7288 / 0.7241 vs ≥ 1.25) → cross-box confirm bmo 0.6776 (Bench 1003, `e64fc68ed`) →
+mechanism correction `c92ce4beb` (the m=1 arm never engaged the explicit NEON path;
+`cargo refine` verified 0 oracle-anchored clippy findings; optimize-rust checklist disclosed
+as not-walked) → re-open under verdict `34a36959` (asm check + explicit GEMV arm + re-run)
+→ this split verdict (Bench 1006, `1006_plan644_reopen_round_split_verdict.md`). Prior
+leases: Pixel-rs@m3 (epoch 1797149435, the Phase-1 holder, absent from live threads) →
+zed-06578544@m3 epoch 1797178459 (the demote round) → zed-06578544@m3 epoch 1797351539
+(this round).
 **Status:** Phase 1 (T1–T4) LANDED — f626ea032, 2026-12-13. The `chained_head` module behind
 the opt-in `chained_head` key (grant row rides feature_count_pins.txt, cap 200/300); NEON 4×16
 pre-packed projection + scalar fallback; typed bounds (MAX_STAGES 8 / MAX_ALPHABET 4096 /
@@ -135,16 +154,21 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 - [x] T8 **G4 alloc-free**: GREEN at `--release` (zero-alloc hot paths, both postures, in the
       9/9 battery).
 
-### Phase 3 — consumption rows (DIED with the T6 demote, 2026-12-13 — never opened)
+### Phase 3 — consumption rows (re-scoped by the split verdict, 2026-12-15: scoring postures only)
 
-- [ ] T9 port-adoption row (pre-freeze contribution): a recorded hand-rolled variant of the same
-      fusion (stacked GEMM + conditioning tables) in `pixel-rs`/`pixel-omni-rs` (they cannot dep
-      katgpt-core — zero-dep ports; the technique ports, not the code). Gate (verdict round 1 —
-      the Byte/BPE gate was VACUOUS, they are `Kind::Token` and never touch the chained head):
-      **RGB-mode** held-out logits within the 1e-5 band vs the staged reference + greedy argmax
-      agreement rate pinned on the eval set with near-tie flips counted and disclosed; a separate
-      G3 line asserts Token kinds untouched. Head-phase ≥ 1.25× re-measured at the port's real
-      shapes. Record: riir-ai issue 1329 row 1.
+- [ ] T9 port-adoption row (re-opened, SCORING-SCOPED — Bench 1006): a recorded hand-rolled
+      variant of the same fusion (stacked GEMM + conditioning tables) in
+      `pixel-rs`/`pixel-omni-rs` for their SCORING/EVAL path (teacher-forced forwards,
+      batch ≥ 4 rows — the posture where the fused form measured 3.85×/4.02× vs the ≥ 1.15
+      bar at katgpt-core's shape). The ports' DECODE path stays staged — the decode gate line
+      ("head-phase ≥ 1.25× at the decode posture") is DEAD and must not be re-registered.
+      They cannot dep katgpt-core — zero-dep ports; the technique ports, not the code. Gate:
+      **RGB-mode** held-out logits within the 1e-5 band vs the staged reference at the port's
+      scoring shapes + greedy argmax agreement rate pinned on the eval set with near-tie flips
+      counted and disclosed; a separate G3 line asserts Token kinds untouched; head-phase
+      ≥ 1.15× vs the clone-free staged comparator AT THE SCORING POSTURE (release,
+      bench_preflight PROVENANCE quoted); determinism ×2. Record: riir-ai issue 1329 row 1
+      (resurrected scoring-scoped).
 - [ ] T10 ANE/Metal lever note: the fused head is the first "fewer, bigger calls" step toward the
       resident posture (Proposal 067 C7, riir-ai-qualified). NOT a task — a pointer; the whole-block
       ANE program is the 10M-stack re-arm and stays unmeasured until that posture exists.

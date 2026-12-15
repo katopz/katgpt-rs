@@ -40,8 +40,8 @@ mod common;
 mod ab_timing;
 
 use katgpt_core::chained_head::{
-    ChainedHead, ChainedHeadError, ChainedHeadMode, HeadScratch, MAX_ALPHABET, MAX_STAGES,
-    MAX_TABLE_BYTES, SplitMix64,
+    ChainedHead, ChainedHeadError, ChainedHeadMode, HeadScratch, SplitMix64, MAX_ALPHABET,
+    MAX_STAGES, MAX_TABLE_BYTES,
 };
 use std::hint::black_box;
 
@@ -216,6 +216,65 @@ fn g1_fused_matches_staged_on_the_three_shapes() {
             max_abs_diff / row_scale.max(1e-6)
         );
         assert_row_band(&fused, &staged, &format!("K={k} A={a} h={h} scored logits"));
+    }
+}
+
+// ── G1 (verdict session 34a36959 r1): the packed register-resident GEMV
+// remainder arm (the m % 4 rows of `nt_packed_neon`) must be BIT-IDENTICAL
+// to the tile path per row — the same row computed alone (m=1, the arm)
+// equals the same row inside a tile batch byte for byte (one per-lane
+// ascending-kk FMA chain, two dispatch shapes). The second fixture runs a
+// shape with nb = 0 AND a partial tail (nw < 8) so the arm's tail half is
+// exercised against the tile's tail half, not just the full 16-blocks.
+#[test]
+fn g1_remainder_arm_matches_tile_rows_bit_identically() {
+    for &(k, a, h, seed) in &[
+        (3usize, 256usize, 64usize, 0x644_u64), // the ports' shape: nb=48, tails=0
+        (2, 12, 4, 0x647),                      // nb=0, tails=2 (nw=8, nw=4): the arm's tail half
+    ] {
+        let fx = Fixture::new(k, a, h, 8, seed);
+        let head = fx.head();
+        assert_eq!(
+            head.mode(),
+            ChainedHeadMode::Fused,
+            "fixture shapes must fuse"
+        );
+        let mut scratch = HeadScratch::new(&head);
+        let row_len = head.k() * head.a();
+        // Each row alone → the remainder arm (m=1 → groups = 0).
+        let mut singles = Vec::with_capacity(5);
+        let mut single = vec![0.0f32; row_len];
+        for r in 0..5 {
+            head.project_unconditioned_into(
+                &fx.hidden[r * fx.h..(r + 1) * fx.h],
+                &mut scratch,
+                &mut single,
+            )
+            .expect("m=1 remainder arm");
+            singles.push(single.clone());
+        }
+        // m=4 → every row through the tile path; m=5 → rows 0-3 tile + row 4
+        // through the arm (the mixed batch).
+        let mut batch4 = vec![0.0f32; head.logits_len(4)];
+        head.project_unconditioned_into(&fx.hidden[..4 * fx.h], &mut scratch, &mut batch4)
+            .expect("m=4 tile batch");
+        let mut batch5 = vec![0.0f32; head.logits_len(5)];
+        head.project_unconditioned_into(&fx.hidden[..5 * fx.h], &mut scratch, &mut batch5)
+            .expect("m=5 mixed batch");
+        for r in 0..4 {
+            assert_eq!(
+                singles[r],
+                &batch4[r * row_len..(r + 1) * row_len],
+                "k={k} a={a} h={h} row {r}: the remainder arm diverges from the tile path"
+            );
+        }
+        for r in 0..5 {
+            assert_eq!(
+                singles[r],
+                &batch5[r * row_len..(r + 1) * row_len],
+                "k={k} a={a} h={h} row {r}: the mixed batch diverges (tile rows 0-3, arm row 4)"
+            );
+        }
     }
 }
 
@@ -658,11 +717,10 @@ fn cache_roundtrip_adopts_and_mismatches_refuse() {
     adopted
         .forward_scored_into(&fx.hidden, &classes, &mut s2, &mut l2)
         .expect("adopted head");
-    assert!(
-        l1.iter()
-            .zip(&l2)
-            .all(|(&x, &y)| x.to_bits() == y.to_bits())
-    );
+    assert!(l1
+        .iter()
+        .zip(&l2)
+        .all(|(&x, &y)| x.to_bits() == y.to_bits()));
 
     // Wrong-shape cache refuses.
     let mut short = cached.clone();
@@ -714,27 +772,32 @@ fn cache_roundtrip_adopts_and_mismatches_refuse() {
     ));
 }
 
-// ── G2 timing cell (#[ignore]d; the i1258 pattern) — the DEMOTE INSTRUMENT
-// for plan 644's CLOSED NEGATIVE (Benches 1002 + 1003). Run at --release on
-// an EXCLUSIVE quiet rig with bench_preflight PROVENANCE wrapping the
-// invocation:
+// ── G2 timing cell (#[ignore]d; the i1258 pattern) — the RE-OPEN instrument
+// for plan 644 (delegated verdict session 34a36959-df26-4798-bcee-561793634c3b,
+// round 1 AGREE, 2026-12-15). Run at --release on an EXCLUSIVE quiet rig with
+// bench_preflight PROVENANCE wrapping the invocation:
 //
 //   cargo test -p katgpt-core --release --features chained_head \
 //     --test chained_head_gates g2_ -- --ignored --nocapture
 //
 // Arms: a = the FUSED forward, b = the clone-free STAGED comparator (T2b —
-// the honest baseline), so `ratio b/a` = staged/fused = the SPEEDUP. The
-// pre-registered bars (decode m=1 >= 1.25, scoring m=32 >= 1.15) were
-// MEASURED-MISSED (decode 0.7288/0.7241 on m3, 0.6776 on bmo — cross-box
-// confirmed) and the plan DEMOTED; the bars are records now, not asserts —
-// this cell reports the measured speedups against them. A re-open (the
-// named CLASS-change lever: a GEMV-shaped stacked kernel for the m=1 fused
-// projection) re-registers a NEW bar here via a NEW pre-registration, never
-// a retune. The naive allocating staged reference (the port's original
-// shape — five Vecs per forward) is timed alongside as CONTEXT ONLY, never
-// asserted as the win.
+// the honest baseline), so `ratio b/a` = staged/fused = the SPEEDUP.
+//
+// History: the pre-registered bars (decode m=1 >= 1.25, scoring m=32 >=
+// 1.15) MISSED on the Phase-1 arm — decode 0.7288/0.7241 on m3 (Bench 1002)
+// and 0.6776 on bmo Exclusive (Bench 1003) — and the plan demoted; the
+// asserts were dropped and this cell reported only. Root cause found by the
+// owner-challenge re-read: at m=1 `groups = m / 4` = 0, so the fused arm
+// never ran the NEON tile path AT ALL (the row fell to the scalar remainder
+// loop) — the miss compared fused-without-NEON vs staged-with-NEON. The
+// verdict re-opened the plan on the CLASS-change lever this comment named:
+// the packed register-resident GEMV remainder arm is now landed in
+// `nt_packed_neon`, and the SAME bars are re-enforced as asserts below (a
+// class change re-registers the bars; it never retunes them). The naive
+// allocating staged reference (the port's original shape — five Vecs per
+// forward) is timed alongside as CONTEXT ONLY, never asserted as the win.
 #[test]
-#[ignore = "demote instrument for the CLOSED plan 644 (Benches 1002+1003) --release on an exclusive quiet rig"]
+#[ignore = "re-open instrument for plan 644 verdict 34a36959 --release on an exclusive quiet rig"]
 fn g2_fused_vs_staged_timing_bars() {
     // ── decode posture: m = 1, the ports' shape K=3/A=256/h=64 ──
     const DECODE_ROUNDS: usize = 15;
@@ -788,21 +851,6 @@ fn g2_fused_vs_staged_timing_bars() {
     );
     decode.report("G2 decode m=1 (b = staged T2b, a = fused)");
     black_box(state.borrow().sink);
-    // MEASURED-NEGATIVE (plan 644 CLOSED NEGATIVE — Benches 1002 + 1003):
-    // the pre-registered decode bar (>= 1.25) MISSED at 0.7288/0.7241 (m3,
-    // two windows) and 0.6776 (bmo Exclusive, rounds 0.5973..0.8089) — the
-    // primitive DEMOTED, the plan is closed, and the bar is no longer
-    // enforced. This cell stays as the demote instrument: it MEASURES and
-    // reports against the closed bars, so any future re-open (the named
-    // CLASS-change lever: a GEMV-shaped stacked kernel for the m=1 fused
-    // projection) re-registers a NEW bar here before any promotion talk.
-    // Never re-enforce the closed bar silently, never retune it.
-    println!(
-        "   G2 decode RECORD (plan 644 CLOSED NEGATIVE, Benches 1002+1003): \
-         speedup median {:.4} vs the closed >= 1.25 bar — re-open needs a \
-         new pre-registration, never a retune",
-        decode.median
-    );
 
     // ── scoring posture: m = 32, bar >= 1.15 ──
     const SCORE_ROUNDS: usize = 15;
@@ -856,14 +904,6 @@ fn g2_fused_vs_staged_timing_bars() {
     );
     score.report("G2 scoring m=32 (b = staged T2b, a = fused)");
     black_box(state32.borrow().sink);
-    // The scoring arm's bar (>= 1.15) never adjudicated — the decode demote
-    // fired first in the verdict run and the plan closed. Report-only, same
-    // discipline as the decode record above.
-    println!(
-        "   G2 scoring RECORD (never adjudicated — the decode demote closed the plan): \
-         speedup median {:.4} vs the never-enforced >= 1.15 bar",
-        score.median
-    );
 
     // ── CONTEXT ONLY: the naive allocating staged reference (the port's
     // original shape — a hidden clone + per-stage logit Vecs). Never the
@@ -940,4 +980,23 @@ fn g2_fused_vs_staged_timing_bars() {
             100.0 * build_us / total_us
         );
     }
+
+    // ── the bars — asserted AFTER every cell ran (verdict session 34a36959
+    // r1: the m=32 scoring cell must produce its numbers even on a decode
+    // miss). Re-enforced UNCHANGED on the landed class change; a miss here
+    // demotes again, no silent keep. ──
+    assert!(
+        decode.median >= 1.25,
+        "G2 decode MISS: fused speedup {:.4} < the pre-registered 1.25 bar — \
+         the primitive DEMOTES (plan 644 demotion path; record the numbers \
+         and close negative, no silent keep)",
+        decode.median
+    );
+    assert!(
+        score.median >= 1.15,
+        "G2 scoring MISS: fused speedup {:.4} < the pre-registered 1.15 bar — \
+         the primitive DEMOTES (plan 644 demotion path; record the numbers \
+         and close negative, no silent keep)",
+        score.median
+    );
 }

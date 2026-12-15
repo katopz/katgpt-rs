@@ -1105,17 +1105,32 @@ fn nt_packed_neon(
             n0 += 8;
         }
     }
-    // Scalar row remainder (m % 4) — the same ascending-kk order over the
-    // packed layout as the tile path.
+    // Row remainder (m % 4 — covers m=1..3): the packed register-resident
+    // GEMV arm (verdict session 34a36959 r1). Per 16-block, FOUR f32x4
+    // accumulators held in registers across the whole kk loop; per kk,
+    // broadcast a[kk] and vfmaq against the contiguous packed stream; ONE
+    // store per block. The old scalar loop read-modify-wrote `orow` inside
+    // the kk loop — LLVM cannot prove `orow`/`packed` disjoint, so the
+    // accumulator round-tripped memory 64× per block. This arm has NO store
+    // inside the kk loop, so the accumulators stay in registers. Same
+    // per-lane ascending-kk FMA chain as the tile path above: a row is
+    // bit-identical whether it goes through a tile group or this arm.
     for mi in groups * 4..m {
         let arow = &a[mi * h..(mi + 1) * h];
         let orow = &mut out[mi * n..(mi + 1) * n];
         for j in 0..nb {
-            for kk in 0..h {
-                let av = arow[kk];
-                let prow = &packed[(j * h + kk) * 16..(j * h + kk) * 16 + 16];
-                for (cv, &wv) in orow[j * 16..j * 16 + 16].iter_mut().zip(prow) {
-                    *cv += av * wv;
+            unsafe {
+                let mut acc = [vdupq_n_f32(0.0); 4];
+                for (kk, &a_kk) in arow.iter().enumerate() {
+                    let av = vdupq_n_f32(a_kk);
+                    let bp = packed.as_ptr().add((j * h + kk) * 16);
+                    for (q, acc_q) in acc.iter_mut().enumerate() {
+                        *acc_q = vfmaq_f32(*acc_q, av, vld1q_f32(bp.add(q * 4)));
+                    }
+                }
+                let dst = orow.as_mut_ptr().add(j * 16);
+                for (q, &acc_q) in acc.iter().enumerate() {
+                    vst1q_f32(dst.add(q * 4), acc_q);
                 }
             }
         }
@@ -1123,11 +1138,23 @@ fn nt_packed_neon(
         for jt in 0..tails {
             let nw = 8.min(n - n0);
             let base = tail_base(nb, jt, h);
-            for kk in 0..h {
-                let av = arow[kk];
-                let prow = &packed[base + kk * 8..base + kk * 8 + 8];
-                for (cv, &wv) in orow[n0..n0 + nw].iter_mut().zip(&prow[..nw]) {
-                    *cv += av * wv;
+            unsafe {
+                let mut acc = [vdupq_n_f32(0.0); 2];
+                for (kk, &a_kk) in arow.iter().enumerate() {
+                    let av = vdupq_n_f32(a_kk);
+                    let tp = packed.as_ptr().add(base + kk * 8);
+                    acc[0] = vfmaq_f32(acc[0], av, vld1q_f32(tp));
+                    acc[1] = vfmaq_f32(acc[1], av, vld1q_f32(tp.add(4)));
+                }
+                let dst = orow.as_mut_ptr().add(n0);
+                if nw == 8 {
+                    vst1q_f32(dst, acc[0]);
+                    vst1q_f32(dst.add(4), acc[1]);
+                } else {
+                    let mut t = [0.0f32; 8];
+                    vst1q_f32(t.as_mut_ptr(), acc[0]);
+                    vst1q_f32(t.as_mut_ptr().add(4), acc[1]);
+                    orow[n0..n0 + nw].copy_from_slice(&t[..nw]);
                 }
             }
             n0 += 8;
