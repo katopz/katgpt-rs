@@ -939,6 +939,10 @@ required-features = ["diagnostics"]
 name = "i1258_linear_cka_g4_g2"
 required-features = ["diagnostics"]
 
+[[test]]
+name = "i1273_excitation"
+required-features = ["diagnostics"]
+
 # Plan 644 — the fused chained conditional head's hermetic gate battery
 # (G1 exactness band fused-vs-staged on the three shapes + the pre-registered
 # chi-square Gumbel GoF bar, G4 zero-alloc both postures, decode run-twice

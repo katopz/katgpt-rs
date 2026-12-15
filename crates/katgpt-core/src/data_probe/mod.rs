@@ -123,6 +123,10 @@ pub mod gaussianity;
 #[cfg(feature = "svd_cca")]
 pub mod cca;
 
+/// Excitation census on raw and centered rows (Research 712).
+#[cfg(feature = "diagnostics")]
+pub mod excitation;
+
 /// Linear CKA (Kornblith) between centred relation Grams — the feature-space
 /// cross-covariance form, O(n·d²), never materializing n×n (Issue 1258 poc
 /// substrate; consumers riir-train Issue 729, riir-infer Issue 1270). Carries
@@ -224,5 +228,7 @@ pub use cca::{CcaReport, CcaScratch, MAX_K, svcca_into};
 
 // ── Re-exports (linear_cka items, keyless diagnostics umbrella) ──
 
+#[cfg(feature = "diagnostics")]
+pub use excitation::{Excitation, ExcitationScratch, excitation_census};
 #[cfg(feature = "diagnostics")]
 pub use linear_cka::{LinearCka, LinearCkaScratch, linear_cka_into};
