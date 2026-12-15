@@ -56,6 +56,13 @@ every depth measured.
 - **G-K1 k4v2 FAIL** (i1328's pre-registered bar): Δppl(k4v2) = +0.0896 vs bar ≤ 0.0803 — the
   challenger's accuracy bill exceeds the bound (G-K0/K2/K3 PASS). Routed to the i1328 lane —
   not this issue's verdict.
+- **Addendum 2026-12-15 (i1328 lane's adjudication, riir-infer `4f9dc6f5`)**: the arm this cell
+  exercised is the backend DEFAULT k4v2 posture — V@2 UNGROUPED (census finding 2), NOT the
+  task-2b grouped g128 variant (env-armed `T3_KV_K4V2_G128=1`, not set here). The exact +0.0896
+  match is the known Bench-1334 ungrouped FAIL reproducing CROSS-BOX (amo Bench 1334 + bmo
+  bench 1004 — two-box evidence); the g128 grouped posture itself PASSES all its bars
+  (riir-infer Bench 1335, G-K1 +0.0225). The FAIL attribution here is the ungrouped posture
+  only; the i1328 issue carries the corroboration row.
 - Measured-vs-random ROW overlap 0/32 (and channel overlap 0/32) — the census-selected outliers
   and the seeded-random picks shared nothing, and it did not matter: neither lane beat the
   incumbent.
