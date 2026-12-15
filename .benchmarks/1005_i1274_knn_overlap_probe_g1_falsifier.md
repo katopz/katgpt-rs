@@ -1,6 +1,6 @@
 # Bench 1005 — Issue 1274 kNN-overlap probe: G1 fixtures + T3 binding falsifier (PASS)
 
-**Status:** PASS — G1 fixtures 6/6, G4 zero-alloc, T3 binding falsifier PASS ×3 seeds (+3-seed report-only sweep, worst margin 0.205 ≥ bar 0.05 ×4). The probe is NOT redundant against per-item Procrustes residual on the unconstructed fixture — the consumer lane (T5) is pull-gated as written.
+**Status:** PASS — G1 fixtures 6/6, G4 zero-alloc, T3 binding falsifier PASS ×3 seeds (+2-seed report-only sweep, worst margin 0.205 ≥ bar 0.05 ×4). The probe is NOT redundant against per-item Procrustes residual on the unconstructed fixture — the consumer lane (T5) is pull-gated as written.
 
 ## What ran
 
@@ -69,3 +69,13 @@ the module is measurement-grade `diagnostics`-umbrella, never a serving forward.
 Landing: T1–T4 `[x]`; module `crates/katgpt-core/src/data_probe/knn_overlap.rs`;
 gates `tests/i1274_knn_overlap_gates.rs` (required-features `diagnostics`, no
 `#![cfg]` — the green-zero rule).
+
+## Null correction (Issue 1275, `3a9a3239b`)
+
+The eligible population has n−1 rows. This changes the chance and z-score
+outputs, leaving the overlap fractions used in the AUC comparison intact.
+For n=5 and k=2 the six equally likely pairs give fractions 0, ½, ½, ½, ½, 1.
+Their mean is ½ and population variance is 1/12. Identical spaces therefore
+score √15 on the independent-row reference scale. Full neighborhoods give
+zero variance, including the two-row case. Eight unit and four integration
+tests passed using an isolated build of the module and its original gates.

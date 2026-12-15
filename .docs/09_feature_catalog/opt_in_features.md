@@ -3,6 +3,25 @@
 > These features are proven and tested but opt-in (not in default feature set).
 > See main README for the default GOAT stack. Each feature is behind a feature flag.
 
+## Per-item neighborhood alignment
+
+Enable `diagnostics` and call `katgpt_core::data_probe::knn_overlap_into`
+to see which items retain the same neighbors across two representations.
+Supply aligned row-major matrices. Their widths can differ. Choose
+`1 ≤ k < n` and reserve `KnnOverlapScratch::with_capacity(n, k)` once.
+Smaller calls may reuse it. Larger calls return `ScratchTooSmall`.
+
+Each row scores the fraction of its cosine top-k neighbors shared by both
+spaces. The report gives the mean and a chance baseline of `k/(n−1)`
+because the query itself is excluded. If all other rows are selected, both
+overlap and chance equal one and the z-score is zero. The z-score assumes
+independent rows and should be treated as an approximate reference.
+
+[Bench 1005](../../.benchmarks/1005_i1274_knn_overlap_probe_g1_falsifier.md)
+compares local corruption detection with a fitted Procrustes residual.
+The result applies to synthetic data. Real checkpoint drift remains unmeasured.
+Probe implementation `df3fa44a6`, null and scratch correction `3a9a3239b`.
+
 ## Representation spread and transmission
 
 Use `katgpt_core::data_probe::excitation_census` under `diagnostics`
