@@ -178,3 +178,13 @@ little-endian order. Controls and subsets overlap.
   consumer configuration, not production telemetry. Pairwise absolute
   differences between tails are invariant to a common shift. The low raw
   value cannot establish a deficit for this selector.
+
+### Consumer tier
+
+riir-refine `1f425659` exposes the paired readout under `batch_excitation`
+using the graph input rows already present. Two real domain scores
+reproduced the table to six decimals. The console bytes outside those
+two optional lines were identical with the feature off and on. The
+readout stays report-only. No ψ-v2 intake filter, suite admission change
+or selector reweighting was supported by the measurements. No active
+arm needed demotion.
