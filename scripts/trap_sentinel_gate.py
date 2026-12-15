@@ -81,6 +81,11 @@ PINNED_SENTINELLED = {
     # sentinel shape (verified: gate/skip/abort arms + the guarded --scan
     # capture under -e).
     "scripts/deny_gate.sh",
+    # 2026-12-15 — the prism-guide rebuild (guide_inference wasm + the
+    # renderer node steps). Landed sentinel-less in 42a8ae012; the
+    # trap-sentinel gate reded it EXPOSED at the i1274 lane's docs-gate
+    # run and the full_gate.sh sentinel shape was applied.
+    "scripts/build-guide.sh",
 }
 POPULATION_FLOOR = 2  # a FLOOR: the classifier going blind must RED, not pass
 

@@ -4,7 +4,22 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d "${TMPDIR:-/tmp}/kat-guide.XXXXXXXX")
-trap 'rm -rf "$work"' EXIT
+# The completion sentinel (the full_gate pattern): on macOS bash 3.2 a
+# `set -u` abort or an eval syntax error enters the EXIT trap with $? already
+# 0, so a cleanup whose last command succeeds would make the abort exit 0 —
+# a premature death must never read as a pass.
+BUILD_GUIDE_COMPLETED=0
+cleanup() {
+    st=$?
+    rm -rf "$work"
+    if [ "$BUILD_GUIDE_COMPLETED" != "1" ] && [ "$st" = "0" ]; then
+        echo "✗ build-guide ABORTED mid-run while reporting success — it did not reach" >&2
+        echo "  its own last line, so it verified NOTHING past the error above." >&2
+        exit 1
+    fi
+    exit "$st"
+}
+trap cleanup EXIT
 export CARGO_TARGET_DIR="$work/build" RUSTFLAGS="-C target-feature=+simd128"
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_DEV_OPT_LEVEL=s CARGO_PROFILE_DEV_PANIC=abort
 target=wasm32-unknown-unknown
@@ -40,3 +55,4 @@ data.inference = {
 fs.writeFileSync(file, JSON.stringify(data));
 JS
 node "$renderer" "$work/data.json" .docs/index.html
+BUILD_GUIDE_COMPLETED=1  # the last line — see the sentinel note above
