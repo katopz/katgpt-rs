@@ -29,3 +29,9 @@ Each run requires a new output directory. Keep one fixed set of reference PNGs f
 Use `diagramOverlap` to separate diagram placement from differences in copy and chrome. The checker sums brightness above the floor in square tiles across the diagram region, then divides the sum of per-tile minima by the sum of maxima. A value of 1 means the two energy maps agree. Different shapes can produce the same tile sums. Pair this measure with whole-frame error and inspect the images. The crops are specific to the two viewports and may include long labels or subtitles.
 
 The four drawings are schematic. The tree shows an accepted prefix followed by pruned alternatives. The storage diagram groups the walkthrough into input, packed state and restored output. Keep step labels short and check that the visual metaphor fits the actual process.
+
+## Motion
+
+Default to visible motion on load. Follow the drawn routes between step changes, with a separate light layer so the wireframe stays cached. Play and Pause control both flow and step progression. Respect reduced motion by starting paused and keeping signals still even during explicit step playback. Keep the guide's reading pace independent of the reference's token rate.
+
+Static captures use reduced motion. For local guides the same checker also reloads with normal motion, samples the diagram twice within a single step on each tab and checks pause and resume. A changing step label alone cannot satisfy that test.

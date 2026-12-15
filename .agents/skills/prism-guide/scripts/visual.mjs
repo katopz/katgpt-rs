@@ -116,6 +116,8 @@ try {
         row.changedPixels ?? "",
       );
     }
+    if (!live) await checkPlayback(page, tabs, width);
+    if (errors.length) throw Error(errors.join("\n"));
     await page.close();
   }
   writeFileSync(
@@ -151,4 +153,56 @@ function diagramOverlap(a, b) {
     }
   if (!union) throw Error("Empty diagram comparison");
   return intersection / union;
+}
+
+// A still image can match perfectly even when playback is broken. Sample the
+// rendered scene away from text and controls before the selected step changes.
+async function checkPlayback(page, tabs, width) {
+  const clip =
+    width === 1280
+      ? { x: 18, y: 255, width: 880, height: 295 }
+      : { x: 15, y: 308, width: 360, height: 170 };
+  const sample = async () => {
+    const a = PNG.sync.read(await page.screenshot({ clip }));
+    await page.waitForTimeout(280);
+    const b = PNG.sync.read(await page.screenshot({ clip }));
+    let pixels = 0;
+    for (let j = 0; j < a.data.length; j += 4) {
+      if (
+        Math.abs(a.data[j] - b.data[j]) +
+          Math.abs(a.data[j + 1] - b.data[j + 1]) +
+          Math.abs(a.data[j + 2] - b.data[j + 2]) >
+        60
+      )
+        pixels++;
+    }
+    return pixels;
+  };
+  await tabs.first().click();
+  if (await sample()) throw Error("Motion during reduced-motion startup");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  const play = page.locator("#play");
+  for (let i = 0; i < 4; i++) {
+    await tabs.nth(i).click();
+    await page.mouse.move(0, 0);
+    const step = await page.locator("input").inputValue();
+    const pixels = await sample();
+    if (pixels < 40 || step !== (await page.locator("input").inputValue()))
+      throw Error("Missing within-step animation on tab " + i);
+    await play.click();
+    await page.mouse.move(0, 0);
+    if (await sample()) throw Error("Motion after pause on tab " + i);
+    await play.click();
+    if ((await sample()) < 40) throw Error("Resume failed on tab " + i);
+    console.log(width, "tab", i, "moving pixels", pixels, "pause/resume OK");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(
+    () => document.querySelector("#play").ariaLabel === "Play",
+    null,
+    { timeout: 3000 },
+  );
+  if (await sample()) throw Error("Motion after enabling reduced motion");
 }

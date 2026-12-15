@@ -114,6 +114,21 @@
       touch-action: pan-y;
       cursor: grab;
     }
+    #pulses {
+      pointer-events: none;
+    }
+    #sweep {
+      height: 2px;
+      background: var(--lime);
+      transform-origin: left;
+      transform: scaleX(0);
+      box-shadow: 0 0 8px #9fd27a77;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #sweep {
+        visibility: hidden;
+      }
+    }
     .metrics,
     section,
     .controls,
@@ -376,7 +391,8 @@
     <article>
       <canvas
         aria-label="Interactive schematic. Drag to rotate or use the step buttons below"
-      ></canvas>
+      ></canvas
+      ><canvas id="pulses" aria-hidden="true"></canvas>
       <div class="metrics">
         <small>■ Illustration</small>
         <div><small>View</small><span id="view"></span></div>
@@ -416,6 +432,7 @@
         <h2 id="selected"></h2>
         <small>Route profile · schematic</small>
         <div id="bars"></div>
+        <div id="sweep"></div>
       </div>
       <div>
         <div class="row">Stage map <em id="stage"></em></div>
@@ -438,9 +455,11 @@
     <h2>Explore the flow</h2>
     <p>
       Pick a view, then select a step to follow it through the diagram. Drag
-      horizontally to change perspective. Use ← and → to step through, or press
-      play. The graphics illustrate structure and do not report runtime
-      measurements. Source and chapter links open local files.
+      horizontally to change perspective. Use ← and → to step through, or use
+      Play and Pause to control the moving signals and walkthrough. Reduced
+      motion starts paused and keeps the signals still. The graphics illustrate
+      structure and do not report runtime measurements. Source and chapter links
+      open local files.
     </p>
     <button id="closeHelp">Close</button>
   </dialog>
@@ -459,8 +478,7 @@
       mode = 0,
       fibers = true,
       labels = true,
-      delay = 6,
-      timer;
+      delay = 6;
     const current = () => data.views[v],
       rows = () => current().steps;
     function buttons(sel, items, index, fn) {
@@ -486,6 +504,7 @@
       );
     }
     function show(i) {
+      elapsed = 0;
       k = (i + rows().length) % rows().length;
       const { title, sub, doc } = current(),
         [name, body, file] = rows()[k];
@@ -592,12 +611,118 @@
       c.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
     let targets = [];
+    // Keep the expensive lattice on the base canvas. Only redraw light on each frame.
+    const overlay = $("#pulses"),
+      light = overlay.getContext("2d");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const streams = [];
+    const sprites = new Map();
+    function sprite(color) {
+      if (!sprites.has(color)) {
+        const tile = document.createElement("canvas");
+        tile.width = tile.height = 48;
+        const g = tile.getContext("2d"),
+          halo = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+        halo.addColorStop(0, "white");
+        halo.addColorStop(0.15, "white");
+        halo.addColorStop(0.24, color);
+        halo.addColorStop(0.55, color + "54");
+        halo.addColorStop(1, color + "00");
+        g.fillStyle = halo;
+        g.fillRect(0, 0, 48, 48);
+        sprites.set(color, tile);
+      }
+      return sprites.get(color);
+    }
+    function stream(points, color, rate) {
+      const id = streams.length;
+      streams.push({
+        points,
+        spot: sprite(color),
+        offset: id * 0.61803399,
+        rate: rate * (1 + (id % 5) * 0.09),
+      });
+    }
+    let seconds = 0,
+      elapsed = 0,
+      last = null,
+      playing = false,
+      frameId;
+    const sweep = $("#sweep");
+    function paintFlow() {
+      light.resetTransform();
+      light.clearRect(0, 0, overlay.width, overlay.height);
+      if (motion.matches) return;
+      sweep.style.transform = "scaleX(" + elapsed / delay + ")";
+      if (!fibers) return;
+      light.setTransform(c.getTransform());
+      light.globalCompositeOperation = "lighter";
+      const radius = canvas.clientWidth < 550 ? 16 : 11;
+      for (const { points, spot, offset, rate } of streams) {
+        for (let tail = 0; tail < 5; tail++) {
+          const u =
+            ((seconds * rate + offset + 1 - tail * 0.012) % 1) *
+            (points.length - 1);
+          const i = Math.floor(u),
+            f = u - i,
+            a = points[i],
+            b = points[i + 1];
+          const r = radius * (1 - tail * 0.15);
+          light.globalAlpha = tail === 0 ? 1 : 0.46 / tail;
+          light.drawImage(
+            spot,
+            a[0] + (b[0] - a[0]) * f - r,
+            a[1] + (b[1] - a[1]) * f - r,
+            r * 2,
+            r * 2,
+          );
+        }
+      }
+    }
+    function frame(now) {
+      // Media queries can change before Chromium delivers the change event.
+      if (motion.matches && !manualReducedPlayback) {
+        play(false);
+        paintFlow();
+        return;
+      }
+      const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+      last = now;
+      seconds += dt;
+      elapsed += dt;
+      if (elapsed >= delay) show(k + 1);
+      else paintFlow();
+      frameId = requestAnimationFrame(frame);
+    }
+    function schedule() {
+      cancelAnimationFrame(frameId);
+      last = null;
+      if (playing && !document.hidden && !$("dialog").open)
+        frameId = requestAnimationFrame(frame);
+    }
+    let manualReducedPlayback = false;
+    function play(run) {
+      manualReducedPlayback = run && motion.matches;
+      playing = run;
+      put("#play", run ? "Ⅱ" : "▶");
+      $("#play").ariaLabel = run ? "Pause" : "Play";
+      schedule();
+    }
+    document.addEventListener("visibilitychange", schedule);
+    motion.addEventListener("change", () => {
+      if (motion.matches) play(false);
+      paintFlow();
+    });
+
     function draw() {
+      streams.length = 0;
       const w = canvas.clientWidth,
         h = canvas.clientHeight,
         d = Math.min(devicePixelRatio, 2);
       canvas.width = w * d;
       canvas.height = h * d;
+      overlay.width = canvas.width;
+      overlay.height = canvas.height;
       const scale = Math.min(w / 900, (h - 270) / 345);
       // Reserve headroom for the projected depth and room for the bottom labels.
       const compact = w < 550;
@@ -682,6 +807,23 @@
       const y = (x) => -x * slope;
       // Shared projected bundles, with a bright core and quieter outer strands.
       function bundle(x0, y0, x1, y1, col, spread, weight = 1) {
+        if (fibers) {
+          // Sample the central cubic once, using the same controls as the painted bundle.
+          stream(
+            Array.from({ length: 25 }, (_, i) => {
+              const t = i / 24,
+                u = 1 - t;
+              return [
+                x0 +
+                  (x1 - x0) *
+                    (3 * u * u * t * 0.42 + 3 * u * t * t * 0.72 + t * t * t),
+                y0 + (y1 - y0) * t * t * (3 - 2 * t),
+              ];
+            }),
+            col,
+            0.63,
+          );
+        }
         const strands = fibers ? 5 : 0;
         for (let q = -strands; q <= strands; q++) {
           const offset = ((q * spread) / 5) * (mode === 2 ? 1.55 : 1);
@@ -813,16 +955,14 @@
                 Y = height(a) + j * 5;
               const end = b - (i === 1 ? 82 : 45),
                 Z = height(b) + j * (i === 1 ? 6 : 2);
-              line(
-                [
-                  [X, Y],
-                  [(X + end) / 2, (Y + Z) / 2 - 5],
-                  [end, Z],
-                ],
-                i === 1 ? white : green,
-                0.9,
-                0.38,
-              );
+              const path = [
+                [X, Y],
+                [(X + end) / 2, (Y + Z) / 2 - 5],
+                [end, Z],
+              ];
+              const color = i === 1 ? white : green;
+              line(path, color, 0.9, 0.38);
+              if (j % 2 === 0) stream(path, color, 0.57);
               glow(
                 X + (end - X) * (0.5 + 0.36 * Math.sin(j * 34)),
                 (Y + Z) / 2 - 5,
@@ -902,7 +1042,8 @@
           if (i === k) glow(x, height(x), 15, green);
         });
       } else {
-        const routes = [];
+        const routes = [],
+          lanes = [];
         const stations = [-350, -256, -211, -152, -82, 38, 145, 225, 332];
         if (compact && v === 1) c.scale(1.04, 1.22);
         const count = v === 0 ? 40 : stations.length;
@@ -977,21 +1118,20 @@
                 (v === 1 ? 59 : 89);
               const a = i ? wave(i - 1) : 0,
                 b = wave(i);
+              const path = [
+                [X, y(X) + a],
+                [(x + X) / 2, y((x + X) / 2) + (a + b) / 2 + Math.sin(j) * 5],
+                [x, Y + b],
+              ];
+              const color = j % 3 ? green : white;
               routes.push(() =>
-                line(
-                  [
-                    [X, y(X) + a],
-                    [
-                      (x + X) / 2,
-                      y((x + X) / 2) + (a + b) / 2 + Math.sin(j) * 5,
-                    ],
-                    [x, Y + b],
-                  ],
-                  j % 3 ? green : white,
-                  j % 9 ? 0.7 : 1.5,
-                  j % 9 ? 0.26 : 0.86,
-                ),
+                line(path, color, j % 9 ? 0.7 : 1.5, j % 9 ? 0.26 : 0.86),
               );
+              if (j % 2 === 0) {
+                const lane = (lanes[j] ??= [path[0]]);
+                lane.push(path[1], path[2]);
+                if (i === count - 1) stream(lane, color, v === 0 ? 0.22 : 0.31);
+              }
               if (j % 13 === 0) routes.push(() => glow(x, Y + b, 5, green));
             }
           }
@@ -1050,6 +1190,7 @@
         const focusX = pos(Math.round((k * (count - 1)) / (n - 1)));
         glow(focusX, y(focusX), 24, green);
       }
+      paintFlow();
     }
     let start;
     canvas.onpointerdown = (e) => {
@@ -1089,23 +1230,24 @@
     $("#next").onclick = () => show(k + 1);
     $("#prev").onclick = () => show(k - 1);
     $("input").oninput = (e) => show(+e.target.value);
-    function play(run) {
-      clearInterval(timer);
-      timer = run ? setInterval(() => show(k + 1), delay * 1000) : null;
-      put("#play", run ? "Ⅱ" : "▶");
-    }
-    $("#play").onclick = () => play(!timer);
+    $("#play").onclick = () => play(!playing);
     $("#speed").onclick = () => {
       delay = delay === 6 ? 10 : delay === 10 ? 3 : 6;
       put("#speed", delay + " s ▾");
-      play(!!timer);
+      elapsed = 0;
+      paintFlow();
     };
     $("#inspect").onclick = () => {
+      play(false);
       $("aside").scrollIntoView({ behavior: "smooth" });
       $("#source").focus({ preventScroll: true });
     };
     $("#jump").onclick = () => $("#steps button[aria-pressed=true]").focus();
-    $("#help").onclick = () => $("dialog").showModal();
+    $("#help").onclick = () => {
+      $("dialog").showModal();
+      schedule();
+    };
+    $("dialog").onclose = schedule;
     $("#closeHelp").onclick = () => $("dialog").close();
     $("#full").onclick = () =>
       document.fullscreenElement
@@ -1119,5 +1261,6 @@
     new ResizeObserver(draw).observe(canvas);
     document.fonts.ready.then(draw);
     show(0);
+    play(!motion.matches);
   </script>
 </html>
