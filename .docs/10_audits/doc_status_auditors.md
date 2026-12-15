@@ -1,6 +1,6 @@
 # Doc-Status Auditors — Feature-Gate vs Doc-Label Drift
 
-Status: **living** (last re-verified clean 2026-07-18, Issue 180 session 16)
+Status: **living** (katgpt-rs checked 2026-12-15, 90 labels and 370 manifest comments matched, one crate-scoped claim skipped)
 Origin: `Issue 180` (now removed per noise-reduction rule)
 Design record of the 2026-09-01 rewrite (dialect tokenizer, `(package, feature)` reachability closure, `on by transitive default`, sibling cadence): [`sibling_doc_drift_auditors.md`](sibling_doc_drift_auditors.md) (Issue 702, closed + removed)
 
@@ -18,14 +18,24 @@ in sync with what `cargo` actually compiles. Both surface the same drift class
 ## Usage
 
 ```bash
-python3 scripts/bench_doc_audit.py /git          # .md docs across all 8 repos
-python3 scripts/cargo_comment_audit.py /git      # Cargo.toml inline comments
-
-# Or scope to a single repo:
-python3 scripts/bench_doc_audit.py /git/katgpt-rs
+# Run from the repository root.
+python3 scripts/bench_doc_audit.py .
+python3 scripts/cargo_comment_audit.py .
 ```
 
-Exit code 0 = clean, 1 = mismatches found.
+Both commands accept a workspace directory for a wider audit. Exit 0 means
+the checked claims matched. Exit 1 indicates mismatches. Treat exit 2 as an
+incomplete audit. Check skipped claims separately.
+
+## Markdown fence checks
+
+Run `python3 scripts/markdown_fence_gate.py` when a document appears to
+leave a code block open. The shared [scanner](../../scripts/skill_repo_set_gate.py)
+rejects a backtick opener when its info string contains a backtick. This
+keeps inline examples from swallowing the next real block. Tilde fences
+still accept backticks in the info string. Commit `d3ebb0f42` added both
+regression cases. The scanner also feeds the repository list and issue
+citation checks.
 
 ## Run-after-promotion discipline
 
