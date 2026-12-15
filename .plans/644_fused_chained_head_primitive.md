@@ -2,7 +2,12 @@
 
 **Status:** SPLIT VERDICT LANDED 2026-12-15 — decode CLOSED NEGATIVE final, scoring GOAT-PASS
 → the scoring-only rescue lane OPENS (Bench 1006; delegated verdict session `34a36959` r1
-AGREE executed in full: asm check → GEMV arm → gates → G2 ×2).
+AGREE executed in full: asm check → GEMV arm → gates → G2 ×2). T9 rescoped by riir-ai
+1329's 2026-12-15 re-homing amendment: post-C2-freeze the port-side hand-rolled shape is
+retired — the fused head lands in the C4 runtime crate `riir-infer-bytepatch` (riir-infer
+Issue 1330), port-side cells measurement-only.
+
+**Claimed:** distillation@m3, 1797354794, expires 2026-12-17T17:26:34Z
 
 - **Decode (m=1) — demote FINAL, on a sound record at last.** The asm check proved the
   original miss was never a missing-NEON story (the old scalar remainder loop was
