@@ -107,4 +107,74 @@ Issue 1273 implemented excitation and the paired centered control in
 `a679217cf`. The four synthetic and allocation checks passed at
 `diagnostics,svd_cca`. Seven existing SVCCA G1 tests passed at
 `svd_cca` alone. The synthetic hinge only tests the one-sided response.
-Real incidence and any consumer promotion remain open.
+Consumer promotion remains open.
+
+## Paired incidence census (Issue 1273 T6, 2026-12-15)
+
+**Verdict.** Both uncentered rule-retrieval corpora show a substantial
+shared component. Centering raises excitation from 0.393 to 0.815 for
+kernel rules and from 0.396 to 0.815 for Rust performance rules. This
+qualifies refine for a follow-up quality comparison. These measurements
+do not establish that removing the mean improves retrieval. No consumer
+demand or healthy-score cutoff was pre-registered, so there is no binary
+incidence rate, adaptive threshold or promotion decision.
+
+Two independent executions of the temporary Rust readers reproduced
+the same scores and matrix digests. Each row below uses
+`excitation_census` at `eb34a2479`, γ = 1 and ε = 1e-12, with no zero rows.
+The last column is the BLAKE3 prefix over the row-major f32 values in
+little-endian order. Controls and subsets overlap.
+
+| Population | Rows | Width | Raw | Centered | Matrix |
+|---|---:|---:|---:|---:|---|
+| `psi-all` | 268 | 64 | 0.438474 | 0.708175 | `f82dce3ec408a0e5` |
+| `kernel-hash` | 1245 | 8 | 0.393097 | 0.815025 | `56d20e3aa4993390` |
+| `perf-hash` | 680 | 8 | 0.395604 | 0.815302 | `e1bf9d1ae5525f1a` |
+| `perf-matched` | 145 | 8 | 0.413608 | 0.820304 | `ed5f38846c239158` |
+| `perf-psi` | 145 | 64 | 0.389789 | 0.709670 | `5409882c5de2d3e2` |
+| `ag_news-Count` | 19800 | 8 | 0.931415 | 0.997148 | `ad8e7cd19b662ade` |
+| `emotion-Count` | 15800 | 8 | 0.927955 | 0.989679 | `694482b704805153` |
+| `sst5-Count` | 8344 | 8 | 0.961111 | 0.994105 | `de3ece22f1b294ce` |
+| `massive_intent_en-Count` | 11314 | 8 | 0.970239 | 0.988424 | `d8b1d968edc0d534` |
+| `banking77-Presence` | 9793 | 8 | 0.948195 | 0.986102 | `28e4ec67ded8648c` |
+| `banking77-Count` | 9793 | 8 | 0.939163 | 0.981223 | `9fb658b993fe0e2c` |
+| `xnli_en-Count` | 19800 | 8 | 0.947794 | 0.990647 | `11ab1bb05c11705e` |
+| `prompt_injections-Count` | 446 | 8 | 0.970642 | 0.990584 | `253d83a62a151414` |
+| `typed_decisions-Count` | 1100 | 8 | 0.933761 | 0.973008 | `18323f9bda8c6aa0` |
+| `centroids` | 8 | 8 | 0.530730 | 0.800263 | `106bb663a73e5cb0` |
+| `D3-eligible-common-tail` | 48 | 8 | 0.031218 | 0.455483 | `cb63123adeed8a73` |
+
+### Reading and reproducing the populations
+
+- **Rules.** On the isolated riir-refine commit `ddb7e8b02`, iterate
+  `KernelOptDomain::build_corpus()` and `RustPerfDomain::build_corpus()` in
+  returned order. Use `ModellessEmbedder.embed(entry.buggy_code())`.
+  The shipped graph compares raw unit rows by dot product. Join
+  `embedded_tables().rules()` by rule id and multiply each ψ vector by the
+  reciprocal of its f32 L2 norm as in `trained_domain_report`. The frozen
+  table contains 268 valid rows in artifact order. The shipped
+  `trained_report_all(1, 5, tables)` independently confirmed coverage of
+  **0/1245** kernel entries and **145/680** performance entries. There is
+  no kernel ψ score. `perf-matched` uses the same 145 entries as
+  `perf-psi`. Never treat missing directions as zero vectors.
+- **Suite folds.** riir-instinct `5bb447308` and riir-reflex `f7aaefc4f`.
+  On the eight arsenal suites in table order, use `prepare_seat` with
+  `.raw/datasets_t20k` and pass each train document individually to
+  `corpus_centroid_with(winner_bridge(suite).convention, ...)`. Across
+  86,397 documents, within-suite raw scores range from 0.928 to 0.971.
+  The fold has signed buckets even for nonnegative count bags.
+  Banking77 uses Presence, with Count shown separately as a control.
+  SST5 retains the pinned corpus warning of one cross-split and two
+  train-internal duplicates. The `centroids` row uses the eight full
+  train folds, unit-normalized in f32 as in the hoard check. That check
+  consumes suite directions, so a within-suite score alone cannot justify
+  changing it.
+- **Conjecturer.** riir-ai `a33dfa80d`, Plan 646 D3
+  `cgsp_diffusion_div_batch_ab` selector arm, first NPC, seed
+  `0x0646_00A4`. At cycle 960 (epoch 60) retain admitted solve rates in
+  candidate order including repeats, then take the newest eight in
+  reverse chronological order per ascending pool slot. All 48 slots
+  had eight observations. This is a deterministic replay of the civ
+  consumer configuration, not production telemetry. Pairwise absolute
+  differences between tails are invariant to a common shift. The low raw
+  value cannot establish a deficit for this selector.
