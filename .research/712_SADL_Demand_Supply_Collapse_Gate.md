@@ -188,3 +188,23 @@ two optional lines were identical with the feature off and on. The
 readout stays report-only. No ψ-v2 intake filter, suite admission change
 or selector reweighting was supported by the measurements. No active
 arm needed demotion.
+
+### Paired-read cost (Issue 1273 G2, 2026-12-15)
+
+The paired raw/centered read prices as O(N·d²) covariance plus the
+symmetric eigendecomposition over the shared `SymmetricEigScratch`
+substrate (f64 folds, zero-alloc after `ExcitationScratch::with_capacity`).
+Release cell on exclusive amo at `a679217cf`, ignored test `census_cost`
+over seeded-random N=256 rows with equal-work call budgets, job
+`01a277ff-fcb6-7910-9a56-e795b89b4100`: **d=8 → 20,447 ns/call** (256
+calls), **d=64 → 794,265 ns/call** (16 calls). Report-only by
+pre-registration — no promotion threshold; this records the readout's
+cost, it gates nothing. PROVENANCE: power=AC Power load=3.67
+swap=3348.25M canary=skipped powermode=0(auto) ane=ok (swap and the
+skipped canary are disclosed warns, not failures).
+
+Issue 1273 closes with this cell. Revisit triggers, folded from the
+issue's git history: ψ-v2 intake gating needs a matched-coverage retrain
+plus a quality comparison; an instinct within-suite trigger needs a
+measured admission error; a riir-ai selector variant needs a
+translation-sensitive consumer.
