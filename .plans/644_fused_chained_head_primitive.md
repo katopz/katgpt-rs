@@ -161,19 +161,7 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 
 ### Phase 3 — consumption rows (re-scoped by the split verdict, 2026-12-15: scoring postures only)
 
-- [ ] T9 port-adoption row (re-opened, SCORING-SCOPED — Bench 1006): a recorded hand-rolled
-      variant of the same fusion (stacked GEMM + conditioning tables) in
-      `pixel-rs`/`pixel-omni-rs` for their SCORING/EVAL path (teacher-forced forwards,
-      batch ≥ 4 rows — the posture where the fused form measured 3.85×/4.02× vs the ≥ 1.15
-      bar at katgpt-core's shape). The ports' DECODE path stays staged — the decode gate line
-      ("head-phase ≥ 1.25× at the decode posture") is DEAD and must not be re-registered.
-      They cannot dep katgpt-core — zero-dep ports; the technique ports, not the code. Gate:
-      **RGB-mode** held-out logits within the 1e-5 band vs the staged reference at the port's
-      scoring shapes + greedy argmax agreement rate pinned on the eval set with near-tie flips
-      counted and disclosed; a separate G3 line asserts Token kinds untouched; head-phase
-      ≥ 1.15× vs the clone-free staged comparator AT THE SCORING POSTURE (release,
-      bench_preflight PROVENANCE quoted); determinism ×2. Record: riir-ai issue 1329 row 1
-      (resurrected scoring-scoped).
+- [-] T9 port-adoption row (re-opened, SCORING-SCOPED — Bench 1006): **EXECUTED 2026-12-15 under the 1329 re-homing — the code landed in `riir-infer-bytepatch` `chained_head` (riir-infer `2aea8818`; the C4 runtime crate, the lawful post-freeze home; port-side hand-rolled shape retired)**. Correctness legs GREEN: forced-picks band ≤ 1e-5 row-max-normalized at 4 scoring shapes (measured 2.4–5.4e-7), 0 pick flips after the picker fix (near-tie-disclosure discipline), omni greedy posture green, Token untouched, determinism ×2 + THREADS neutrality, digest round-trip; whole-crate battery + frozen-port parity goldens bit-exact; zero-dep fence intact; clippy -D clean (riir-infer bench 1342). G2: session-pack cell on m3 PROVISIONAL (contender present, PROVENANCE quoted) — mid-band m=64–128 at 1.26–1.62× vs ≥1.15, m=32 0.891 load-suspect, m=256 1.02; **the exclusive bmo cell (job 01a27af8) adjudicates — addendum owed in bench 1342 before any promotion talk**. Record: riir-ai issue 1329 row 1 (resurrected scoring-scoped).
 - [ ] T10 ANE/Metal lever note: the fused head is the first "fewer, bigger calls" step toward the
       resident posture (Proposal 067 C7, riir-ai-qualified). NOT a task — a pointer; the whole-block
       ANE program is the 10M-stack re-arm and stays unmeasured until that posture exists.
