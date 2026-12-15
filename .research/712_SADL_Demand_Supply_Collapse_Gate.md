@@ -99,3 +99,12 @@ Headline + class searches this session: JEPA collapse regularization landscape �
 - arXiv:2611.21596 (paper, HTML full text read 2026-12-15) · github.com/zju3dv/SADL (code, not cloned — math-only distill)
 - In-repo: `crates/katgpt-core/src/data_probe/geometry.rs` · `.../sink_classify.rs` · `.../linear_cka.rs` · `.../cca.rs` (Issue 684 SVCCA); `riir-instinct/src/arsenal_ops.rs`; `riir-refine/src/collapse_monitor.rs` + `domains/batch_diversity`; `riir-ai/crates/riir-engine/src/cgsp_runtime/diffusion_conjecturer.rs`; `riir-infer` `lattice_census.rs`
 - Prior art read: LeJEPA (2511.08544), λ-JEPA (2609.35288), Seq-VCR (2411.02344), MCR² (2006.08558), VICReg (2105.04906), DirectCLR (ICLR 2022), Guillotine (TMLR 2023), ICLR-24 adaptive rank-regularization
+
+## Measurement implementation (2026-12-15)
+
+Issue 1273 implemented excitation and the paired centered control in
+`eb34a2479`, then added the all-mode CCA transmission readout in
+`a679217cf`. The four synthetic and allocation checks passed at
+`diagnostics,svd_cca`. Seven existing SVCCA G1 tests passed at
+`svd_cca` alone. The synthetic hinge only tests the one-sided response.
+Real incidence and any consumer promotion remain open.

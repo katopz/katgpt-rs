@@ -3,6 +3,30 @@
 > These features are proven and tested but opt-in (not in default feature set).
 > See main README for the default GOAT stack. Each feature is behind a feature flag.
 
+## Representation spread and transmission
+
+Use `katgpt_core::data_probe::excitation_census` under `diagnostics`
+(`eb34a2479`) to check how much variation a batch carries. Supply flat
+row-major f32 samples, the feature width, a positive gain, a positive energy
+floor and an `ExcitationScratch` reserved for that width. The raw and
+centered readings share one covariance spectrum. A low raw score with a
+high centered score means that a common offset consumes much of the raw
+energy. Check whether the consumer centers its inputs before treating this
+as a deficit.
+
+Enable `svd_cca` alongside `diagnostics` for
+`data_probe::cca::transmission_census` (`a679217cf`). Pass two aligned
+batches, their common row count, a positive gain and relative ridge, and
+a `CcaScratch`. It measures the association across every attainable mode,
+including missing modes in the denominator. With four features on both
+sides and at least five samples, an association confined to two modes
+scores at most 0.5. Even perfect isotropic copies score below one because
+of the ridge.
+
+Both scores are local, report-only diagnostics. No consumer threshold
+has been calibrated. Run the analytic and allocation tests together with
+`cargo test -p katgpt-core --no-default-features --features diagnostics,svd_cca --test i1273_excitation`.
+
 ## Folded member flags — plan 635 tiers 1+2 (2026-11-28/29)
 
 Plan 635's cap work folded 95 member feature rows into their family
