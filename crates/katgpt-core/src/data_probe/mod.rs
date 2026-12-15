@@ -18,6 +18,7 @@
 //! - `gaussianity`      — Sketched projection-normality probe (Issue 681) — gated `gaussianity_probe`
 //! - [`cca`]              — SVCCA SVD-denoised CCA subspace similarity (Issue 684) — gated `svd_cca`
 //! - [`linear_cka`]       — centred-Gram linear CKA, feature-space form + shape-degeneracy flag (Issue 1258) — keyless `diagnostics` umbrella
+//! - [`knn_overlap`]      — instance-level mutual-kNN-overlap alignment probe (Issue 1274) — keyless `diagnostics` umbrella
 //!
 //! # Always-on vs feature-gated split
 //!
@@ -136,6 +137,16 @@ pub mod excitation;
 #[cfg(feature = "diagnostics")]
 pub mod linear_cka;
 
+/// Instance-level map-free kNN-overlap alignment probe (Issue 1274,
+/// Research 713 — arXiv:2610.39302): per-item mutual overlap of cosine
+/// top-k neighbor sets across two spaces + the hypergeometric chance
+/// null. The decision-level readout beside `linear_cka` (structure) and
+/// the canon Procrustes fit (global residual) — it names WHICH items
+/// moved. KEYLESS member of the `diagnostics` umbrella (no new feature
+/// key); measurement-grade, never a serving forward.
+#[cfg(feature = "diagnostics")]
+pub mod knn_overlap;
+
 /// kNN differential-entropy estimator (Kozachenko–Leonenko) — the
 /// uncertainty/entropy axis beside the dispersion proxies above; the P2
 /// imbalance-collapse monitor's channel A (Issue 708, Research 437).
@@ -230,5 +241,7 @@ pub use cca::{CcaReport, CcaScratch, MAX_K, svcca_into};
 
 #[cfg(feature = "diagnostics")]
 pub use excitation::{Excitation, ExcitationScratch, excitation_census};
+#[cfg(feature = "diagnostics")]
+pub use knn_overlap::{KnnOverlapError, KnnOverlapReport, KnnOverlapScratch, knn_overlap_into};
 #[cfg(feature = "diagnostics")]
 pub use linear_cka::{LinearCka, LinearCkaScratch, linear_cka_into};

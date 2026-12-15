@@ -4162,3 +4162,11 @@ required-features = ["diagnostics"]
 [[test]]
 name = "i643_compose_screen_chain_fixture"
 required-features = ["diagnostics"]
+
+# Issue 1274 — the kNN-overlap probe's G4 zero-alloc gate + the T3
+# binding falsifier (probe AUC vs per-item Procrustes residual AUC on an
+# unconstructed fixture; required-features, never #![cfg] — the
+# green-zero rule).
+[[test]]
+name = "i1274_knn_overlap_gates"
+required-features = ["diagnostics"]
