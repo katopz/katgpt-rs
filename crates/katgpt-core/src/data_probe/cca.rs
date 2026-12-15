@@ -339,8 +339,8 @@ pub fn svcca_into(
 
     // Denoise + reduce each side. k == 0 encodes "degenerate side" (the
     // energy screens inside use the !is_finite() || < floor guard form).
-    let kx = prep_side(x, dx, n, var_keep, s, true);
-    let ky = prep_side(y, dy, n, var_keep, s, false);
+    let kx = prep_side(x, dx, n, Projection::Denoise(var_keep), s, true);
+    let ky = prep_side(y, dy, n, Projection::Denoise(var_keep), s, false);
     if kx == 0 || ky == 0 {
         return zero_report(kx, ky, true);
     }
@@ -412,27 +412,9 @@ pub fn svcca_into(
         }
     }
 
-    // M = B·Bᵀ (symmetric PSD, eigenvalues = ρ²).
-    for (i, bi) in s.b_mat.chunks_exact(ky).enumerate().take(kx) {
-        for j in i..kx {
-            let v = simd_dot_f32(bi, &s.b_mat[j * ky..(j + 1) * ky], ky);
-            s.m_f64[i * kx + j] = v as f64;
-            s.m_f64[j * kx + i] = v as f64;
-        }
-    }
-    if !energy_ok_f64(&s.m_f64[..kx * kx], kx) {
+    if !solve_spectrum(kx, ky, s) {
         return zero_report(kx, ky, true);
     }
-
-    // Final eigenproblem on the B-form matrix.
-    symmetric_eig(
-        &mut s.ev_raw[..kx],
-        &mut s.rho_evecs[..kx * kx],
-        &s.m_f64[..kx * kx],
-        &mut s.eig_scratch,
-        kx,
-        EIG_MAX_ITERS,
-    );
     s.rho_vals[..kx].copy_from_slice(&s.ev_raw[..kx]);
     s.rho_vals[..kx].sort_by(|a, b| b.total_cmp(a));
 
@@ -461,6 +443,86 @@ pub fn svcca_into(
         ky,
         degenerate,
     }
+}
+
+fn solve_spectrum(kx: usize, ky: usize, s: &mut CcaScratch) -> bool {
+    // M = B·Bᵀ (symmetric PSD, eigenvalues = ρ²).
+    for (i, bi) in s.b_mat.chunks_exact(ky).enumerate().take(kx) {
+        for j in i..kx {
+            let v = simd_dot_f32(bi, &s.b_mat[j * ky..(j + 1) * ky], ky);
+            s.m_f64[i * kx + j] = v as f64;
+            s.m_f64[j * kx + i] = v as f64;
+        }
+    }
+    if !energy_ok_f64(&s.m_f64[..kx * kx], kx) {
+        return false;
+    }
+
+    // Final eigenproblem on the B-form matrix.
+    symmetric_eig(
+        &mut s.ev_raw[..kx],
+        &mut s.rho_evecs[..kx * kx],
+        &s.m_f64[..kx * kx],
+        &mut s.eig_scratch,
+        kx,
+        EIG_MAX_ITERS,
+    );
+    true
+}
+
+#[derive(Clone, Copy)]
+enum Projection {
+    Denoise(f32),
+    #[cfg(feature = "diagnostics")]
+    WhitenAll(f64),
+}
+
+/// Research 712 transmission census over all min(dx,dy,n−1) attainable modes.
+/// Uses the same sample covariance convention as SVCCA. Each side adds
+/// `ridge * max(trace / d, ENERGY_FLOOR)` to its eigenvalues before whitening.
+/// The relative scale cancels the covariance divisor above the floor. A
+/// zero-energy side returns zero. Local diagnostic only (f32 projections).
+#[cfg(feature = "diagnostics")]
+pub fn transmission_census(
+    x: &[f32],
+    y: &[f32],
+    n: usize,
+    gamma: f64,
+    ridge: f64,
+    s: &mut CcaScratch,
+) -> f64 {
+    assert!(n > 0 && x.len().is_multiple_of(n) && y.len().is_multiple_of(n));
+    let (dx, dy) = (x.len() / n, y.len() / n);
+    assert!(dx > 0 && dy > 0 && dx <= MAX_K && dy <= MAX_K);
+    assert!(dx * dx <= s.cxx.len() && dy * dy <= s.cyy.len());
+    assert!(x.len() <= s.xt.len() && y.len() <= s.yt.len());
+    assert!(gamma.is_finite() && gamma > 0. && ridge.is_finite() && ridge > 0.);
+    assert!(x.iter().chain(y).all(|v| v.is_finite()));
+    let projection = Projection::WhitenAll(ridge);
+    if n < 2
+        || prep_side(x, dx, n, projection, s, true) == 0
+        || prep_side(y, dy, n, projection, s, false) == 0
+    {
+        return 0.;
+    }
+    // Retain every eigenvector. The resulting rows already carry the
+    // inverse square root, so B is just their cross-covariance.
+    for (i, a) in s.xr.chunks_exact(n).take(dx).enumerate() {
+        for (j, b) in s.yr.chunks_exact(n).take(dy).enumerate() {
+            s.b_mat[i * dy + j] = simd_dot_f32(a, b, n) / (n - 1) as f32;
+        }
+    }
+    if !solve_spectrum(dx, dy, s) {
+        return 0.;
+    }
+    let modes = dx.min(dy).min(n - 1);
+    let values = &mut s.ev_raw[..dx];
+    values.sort_unstable_by(|a, b| b.total_cmp(a));
+    let sum = values[..modes]
+        .iter()
+        .map(|v| (gamma * v.clamp(0., 1.)).ln_1p())
+        .sum::<f64>();
+    (sum / (modes as f64 * gamma.ln_1p())).clamp(0., 1.)
 }
 
 /// Zeroed report for the degenerate paths — finite everywhere by
@@ -497,7 +559,7 @@ fn energy_ok_f64(buf: &[f64], k: usize) -> bool {
 }
 
 /// Center one side into feature-major layout, covariance + f64 eig, select
-/// the numerical rank at `var_keep` energy, and project the retained
+/// the requested subspace, and project the retained
 /// eigenvectors into the reduced features. Returns `k` (0 = degenerate).
 ///
 /// Writes `s.xt`/`s.cxx`/`s.xr` for `x_side`, `s.yt`/`s.cyy`/`s.yr`
@@ -506,7 +568,7 @@ fn prep_side(
     data: &[f32],
     d: usize,
     n: usize,
-    var_keep: f32,
+    projection: Projection,
     s: &mut CcaScratch,
     x_side: bool,
 ) -> usize {
@@ -559,13 +621,23 @@ fn prep_side(
     for (i, slot) in idx.iter_mut().enumerate() {
         *slot = i;
     }
-    idx.sort_by(|&a, &b| ev[b].total_cmp(&ev[a]));
-    let sigma = &mut s.sigma_buf[..d];
-    for (slot, &i) in sigma.iter_mut().zip(idx.iter()) {
-        *slot = (ev[i].max(0.0) as f32).sqrt();
-    }
-    let k = numerical_rank(sigma, var_keep);
+    let (k, offset) = match projection {
+        Projection::Denoise(var_keep) => {
+            idx.sort_by(|&a, &b| ev[b].total_cmp(&ev[a]));
+            let sigma = &mut s.sigma_buf[..d];
+            for (slot, &i) in sigma.iter_mut().zip(idx.iter()) {
+                *slot = (ev[i].max(0.0) as f32).sqrt();
+            }
+            let k = numerical_rank(sigma, var_keep);
 
+            (k, None::<f64>)
+        }
+        #[cfg(feature = "diagnostics")]
+        Projection::WhitenAll(ridge) => {
+            let scale = ev.iter().sum::<f64>() / d as f64;
+            (d, Some(ridge * scale.max(ENERGY_FLOOR as f64)))
+        }
+    };
     // Project the retained eigenvectors (rows of the reduced features).
     let red = if x_side { &mut s.xr } else { &mut s.yr };
     for (a, row) in red.chunks_exact_mut(n).enumerate().take(k) {
@@ -575,6 +647,12 @@ fn prep_side(
             let coef = s.evec_raw[r * d + src_col] as f32;
             for (dst, &v) in row.iter_mut().zip(src.iter()) {
                 *dst += coef * v;
+            }
+        }
+        if let Some(ridge) = offset {
+            let inv = (ev[src_col].max(0.) + ridge).sqrt().recip() as f32;
+            for value in row {
+                *value *= inv;
             }
         }
     }
@@ -983,7 +1061,7 @@ mod tests {
 
         // Direct internal pin: prep_side's row 0 must be the projection onto
         // ±q1 (cos θ, sin θ).
-        let k = prep_side(&x, d, n, 0.99, &mut s, true);
+        let k = prep_side(&x, d, n, Projection::Denoise(0.99), &mut s, true);
         assert_eq!(k, 2);
         let mut xtc = [vec![0.0f32; n], vec![0.0f32; n]];
         for (j, col) in xtc.iter_mut().enumerate() {

@@ -92,3 +92,53 @@ fn allocation_free_after_capacity() {
     near(report.raw, 1.);
     assert_eq!(allocs, 0);
 }
+
+#[cfg(feature = "svd_cca")]
+#[test]
+fn transmission_counts_missing_modes() {
+    use katgpt_core::data_probe::cca::{CcaScratch, transmission_census};
+    let mut s = CcaScratch::with_capacity(4, 4, 8);
+    let x = basis(4, 4, 0.);
+    let mut score = |x: &[f32], y: &[f32]| transmission_census(x, y, 8, 1., 0.25, &mut s);
+    let (got, allocs) = alloc_delta(|| score(&x, &x));
+    assert_eq!(allocs, 0);
+    let expected = (1f64 + 1. / 1.25f64.powi(2)).ln() / 2f64.ln();
+    assert!((got - expected).abs() < 1e-6 && got < 1.);
+    let a = basis(4, 2, 0.);
+    let mut b = a.clone();
+    b.rotate_left(16);
+    assert_eq!(score(&a, &b), 0.);
+    let half = score(&a, &a);
+    assert!(half > 0. && half <= 0.5);
+}
+
+/// Report-only cost per paired raw/centered read. No promotion threshold.
+#[test]
+#[ignore = "exclusive release run after bench_preflight"]
+fn census_cost() {
+    if cfg!(debug_assertions) {
+        panic!("run with --release");
+    }
+    for (d, calls) in [(8, 256), (64, 16)] {
+        let mut state = 1273_u32;
+        let rows: Vec<_> = (0..256 * d)
+            .map(|_| {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                (state as i32) as f32 / i32::MAX as f32
+            })
+            .collect();
+        let mut s = ExcitationScratch::with_capacity(d);
+        let mut run = || black_box(excitation_census(black_box(&rows), d, 1., 1e-12, &mut s));
+        assert!(run().raw > 0.);
+        let start = std::time::Instant::now();
+        for _ in 0..calls {
+            run();
+        }
+        let elapsed = start.elapsed().as_nanos();
+        assert!(elapsed > 0);
+        println!(
+            "excitation N=256 d={d} calls={calls} mean_ns={}",
+            elapsed / calls
+        );
+    }
+}
