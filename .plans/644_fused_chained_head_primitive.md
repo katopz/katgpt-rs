@@ -5,9 +5,14 @@
 AGREE executed in full: asm check → GEMV arm → gates → G2 ×2). T9 rescoped by riir-ai
 1329's 2026-12-15 re-homing amendment: post-C2-freeze the port-side hand-rolled shape is
 retired — the fused head lands in the C4 runtime crate `riir-infer-bytepatch` (riir-infer
-Issue 1330), port-side cells measurement-only.
+Issue 1330), port-side cells measurement-only. **T9 EXECUTED + G2 MISSED at the pinned
+m=32 shape on BOTH boxes (m3 0.891 / amo 0.927 vs ≥ 1.15 — riir-infer bench 1342) →
+the scoring promotion DEMOTED per this plan's law; the module stays opt-in-additive
+(correctness green, zero runtime path); the m=64–128 mid-band (6/6 cells ≥ 1.15
+two-box) recorded as the named re-scope candidate — a NEW pre-registration, never a
+retune.**
 
-**Claimed:** distillation@m3, 1797354794, expires 2026-12-17T17:26:34Z
+**Lease closed:** distillation@m3, 1797354794, expires 2026-12-17T17:26:34Z — closed 2026-12-15 with T9 executed end-to-end and the G2 verdict recorded (riir-infer bench 1342; the decode line stays DEAD; the re-scope candidate is claimable by any lane via a fresh pre-registration).
 
 - **Decode (m=1) — demote FINAL, on a sound record at last.** The asm check proved the
   original miss was never a missing-NEON story (the old scalar remainder loop was
@@ -161,7 +166,7 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 
 ### Phase 3 — consumption rows (re-scoped by the split verdict, 2026-12-15: scoring postures only)
 
-- [-] T9 port-adoption row (re-opened, SCORING-SCOPED — Bench 1006): **EXECUTED 2026-12-15 under the 1329 re-homing — the code landed in `riir-infer-bytepatch` `chained_head` (riir-infer `2aea8818`; the C4 runtime crate, the lawful post-freeze home; port-side hand-rolled shape retired)**. Correctness legs GREEN: forced-picks band ≤ 1e-5 row-max-normalized at 4 scoring shapes (measured 2.4–5.4e-7), 0 pick flips after the picker fix (near-tie-disclosure discipline), omni greedy posture green, Token untouched, determinism ×2 + THREADS neutrality, digest round-trip; whole-crate battery + frozen-port parity goldens bit-exact; zero-dep fence intact; clippy -D clean (riir-infer bench 1342). G2: session-pack cell on m3 PROVISIONAL (contender present, PROVENANCE quoted) — mid-band m=64–128 at 1.26–1.62× vs ≥1.15, m=32 0.891 load-suspect, m=256 1.02; **the exclusive bmo cell (job 01a27af8) adjudicates — addendum owed in bench 1342 before any promotion talk**. Record: riir-ai issue 1329 row 1 (resurrected scoring-scoped).
+- [-] T9 port-adoption row (re-opened, SCORING-SCOPED — Bench 1006): **EXECUTED 2026-12-15 under the 1329 re-homing — the code landed in `riir-infer-bytepatch` `chained_head` (riir-infer `2aea8818`; the C4 runtime crate, the lawful post-freeze home; port-side hand-rolled shape retired)**. Correctness legs GREEN: forced-picks band ≤ 1e-5 row-max-normalized at 4 scoring shapes (measured 2.4–5.4e-7), 0 pick flips after the picker fix (near-tie-disclosure discipline), omni greedy posture green, Token untouched, determinism ×2 + THREADS neutrality, digest round-trip; whole-crate battery + frozen-port parity goldens bit-exact; zero-dep fence intact; clippy -D clean (riir-infer bench 1342). **G2 VERDICT: MISSED at the pinned m=32 shape on BOTH boxes (m3 0.891 load-disclosed / amo 0.927 quiet PROVENANCE-quoted vs ≥ 1.15) → promotion DEMOTED per this plan's law; the module stays opt-in-additive, decode stays DEAD; the m=64–128 mid-band (6/6 cells ≥ 1.15 two-box, mechanism = the wide dispatch amortizing past the small-m materialization tax) recorded as the named re-scope candidate — claimable only via a NEW pre-registration.** Record: riir-ai issue 1329 row 1 + riir-infer bench 1342.
 - [ ] T10 ANE/Metal lever note: the fused head is the first "fewer, bigger calls" step toward the
       resident posture (Proposal 067 C7, riir-ai-qualified). NOT a task — a pointer; the whole-block
       ANE program is the 10M-stack re-arm and stays unmeasured until that posture exists.
