@@ -88,7 +88,7 @@ katgpt-rs in-scope: generic modelless probe (data_probe) + corpus-law distillati
 
 - **This note** — `katgpt-rs/.research/713_PRH_Good_Views_Pair_Free_Rotation.md`.
 - **`katgpt-rs/.issues/1274_prh_knn_overlap_alignment_probe.md`** — the instance-level map-free kNN-overlap probe; proof path: G1 known-answer fixtures (rotated copies → overlap 1; permuted spaces → chance; noise ladder → monotone decline), G4 zero-alloc, and the falsifier framed AGAINST the per-item Procrustes residual + a decision-level arm (the honest instance-level incumbent — see Issue 1274 T3).
-- **`reflex/.issues/140_prh_views_corpus_ab_experiment.md`** — the view-augmented-corpus experiment; proof path = the corpus-ab V5 gate itself (equal-size arms, echo gates, one frozen read); falsifier = no quality gain at equal size → file the negative, corpus stays flat. Filed same session, **one commit per repo; both hashes cited here once landed**.
+- **`reflex/.issues/140_prh_views_corpus_ab_experiment.md`** — the view-augmented-corpus experiment; proof path = the corpus-ab V5 gate itself (equal-size arms, echo gates, one frozen read); falsifier = no quality gain at equal size → file the negative, corpus stays flat. Filed same session — one commit per repo; **landed: katgpt-rs `e8d539bbf` + riir-reflex `772ffaaa`**.
 - **Standing warning (carried into both issues):** the paper's good-view corpus was LLaVA-contaminated through its captions and its HPs were tuned only for the good-view arm — our experiment must hold the tuning budget equal across arms and disclose twin-generator provenance, or the result is uninterpretable.
 
 ## 4. References
