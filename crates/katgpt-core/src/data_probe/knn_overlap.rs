@@ -16,19 +16,20 @@
 //! `i`, the mutual overlap `|kNN_A(i) ∩ kNN_B(i)| / k` of its cosine
 //! top-k neighbor sets under two spaces `A` (`n × d_a`) and `B` (`n ×
 //! d_b`, same `n` items in the same row order, arbitrary dims), then
-//! summarizes: mean overlap, the chance baseline `k/n`, and a z-score of
+//! summarizes: mean overlap, the chance baseline `k/(n−1)`, and a z-score of
 //! the mean against the hypergeometric random-neighbor null.
 //!
 //! # Null model (the z-score)
 //!
 //! Under the null that `B`'s neighbor sets are random k-subsets
 //! (independent of `A`'s), each item's overlap count is
-//! `Hypergeometric(N = n, K = k, draws = k)`:
+//! `Hypergeometric(N = n − 1, K = k, draws = k)`:
 //!
-//! - mean count `k²/n`, i.e. per-neighbor chance `k/n` (the reported
+//! - mean count `k²/(n−1)`, i.e. per-neighbor chance `k/(n−1)` (the reported
 //!   `chance`);
-//! - count variance `k·(k/n)·(1 − k/n)·(n − k)/(n − 1)`.
+//! - count variance `k·(k/(n−1))·(1 − k/(n−1))·(n − 1 − k)/(n − 2)`.
 //!
+//! When every eligible neighbor is selected the variance and z-score are zero.
 //! `z_vs_chance = (mean_overlap − chance) / sqrt(var_frac / n)` with
 //! `var_frac` the null variance of the per-item FRACTION (count variance
 //! over `k²`). Neighbor sets across items are not strictly independent —
@@ -56,7 +57,7 @@
 //! # Cost
 //!
 //! `O(n²·(d_a + d_b))` similarity work (pairwise, like any kNN probe) +
-//! `O(n·k·log k)`-class bounded selection (`k` is small; the walk is a
+//! `O(n²·k)` worst-case bounded selection (`k` is small; the walk is a
 //! linear insert into a k-slot buffer). Measurement-grade: never a
 //! serving forward, no sync-crossing claim — the per-item vector and
 //! summary are local reads.
@@ -69,7 +70,7 @@
 pub struct KnnOverlapReport {
     /// Mean over items of `|kNN_A(i) ∩ kNN_B(i)| / k` — ∈ [0, 1].
     pub mean_overlap: f64,
-    /// The hypergeometric per-neighbor chance baseline `k / n`.
+    /// The hypergeometric per-neighbor chance baseline `k / (n − 1)`.
     pub chance: f64,
     /// `(mean_overlap − chance) / sqrt(var_frac / n)` against the
     /// hypergeometric random-neighbor null (independence-approximate —
@@ -177,9 +178,10 @@ pub enum KnnOverlapError {
     /// An input length does not match `n × d`.
     ShapeMismatch { expected: usize, got: usize },
     /// `k == 0` (an empty neighbor set carries no overlap evidence) or
-    /// `k >= n` (the neighborhood would span the whole item set and the
-    /// null's `n − 1` denominator collapses).
+    /// `k >= n` (only n − 1 other rows are eligible).
     BadK { n: usize, k: usize },
+    /// The reserved number of rows or neighbors is too small.
+    ScratchTooSmall { n: usize, k: usize },
 }
 
 /// Mutual kNN-overlap between two spaces over the same `n` items.
@@ -238,8 +240,11 @@ pub fn knn_overlap_into(
         return Err(KnnOverlapError::ShapeMismatch { expected: n, got });
     }
 
-    row_norms_into(a, d_a, &mut scratch.norms_a);
-    row_norms_into(b, d_b, &mut scratch.norms_b);
+    if n > scratch.norms_a.len() || k > scratch.top.idx.len() {
+        return Err(KnnOverlapError::ScratchTooSmall { n, k });
+    }
+    row_norms_into(a, d_a, &mut scratch.norms_a[..n]);
+    row_norms_into(b, d_b, &mut scratch.norms_b[..n]);
 
     // Neighbor sets per side. The selection walk is the strict
     // first-index rule (see `TopK`): ascending j, join only when the set
@@ -248,7 +253,7 @@ pub fn knn_overlap_into(
     select_side(
         a,
         d_a,
-        &scratch.norms_a,
+        &scratch.norms_a[..n],
         k,
         &mut scratch.top,
         &mut scratch.knn_a,
@@ -256,7 +261,7 @@ pub fn knn_overlap_into(
     select_side(
         b,
         d_b,
-        &scratch.norms_b,
+        &scratch.norms_b[..n],
         k,
         &mut scratch.top,
         &mut scratch.knn_b,
@@ -265,7 +270,7 @@ pub fn knn_overlap_into(
     // Intersection by epoch stamping: one O(n) zero fill per call, then
     // per item the A-side members are stamped with the item's epoch and
     // the B-side members counted against it — no per-item clear.
-    scratch.stamps.fill(0u32);
+    scratch.stamps[..n].fill(0u32);
     let mut count_sum = 0.0_f64;
     for i in 0..n {
         let epoch = (i as u32) + 1;
@@ -288,11 +293,15 @@ pub fn knn_overlap_into(
     }
 
     let mean_overlap = count_sum / (n as f64 * k as f64);
-    let chance = k as f64 / n as f64;
-    // Hypergeometric null on the per-item count: K = k successes in a
-    // population of n, k draws. n ≥ 2 is guaranteed by `k >= 1, k < n`.
-    let p = chance;
-    let var_count = (k as f64) * p * (1.0 - p) * ((n - k) as f64) / ((n - 1) as f64);
+    // Each query excludes itself. All n queries still contribute to the mean.
+    let eligible = n - 1;
+    let chance = k as f64 / eligible as f64;
+    let var_count = if k == eligible {
+        // Includes n=2, where the finite-population correction would be 0/0.
+        0.0
+    } else {
+        k as f64 * chance * (1.0 - chance) * (eligible - k) as f64 / (eligible - 1) as f64
+    };
     let var_frac = var_count / (k as f64 * k as f64);
     let se_mean = (var_frac / n as f64).sqrt();
     let z = if se_mean > 0.0 {
@@ -421,6 +430,39 @@ mod tests {
         (report, per_item)
     }
 
+    #[test]
+    fn self_exclusion_sets_the_null_population() {
+        for n in [2, 5] {
+            let a = unit_rows(n, 3, 17);
+            let (report, _) = probe(&a, 3, &a, 3, n, n - 1);
+            assert_eq!(report.chance, 1.0);
+            assert_eq!(report.z_vs_chance, 0.0);
+        }
+        // Two of four eligible rows. Enumerating the six pairs gives
+        // overlap fractions 0, 1/2, 1/2, 1/2, 1/2, 1 (variance 1/12).
+        let a = unit_rows(5, 3, 17);
+        let (report, _) = probe(&a, 3, &a, 3, 5, 2);
+        assert_eq!(report.chance, 0.5);
+        assert!((report.z_vs_chance - 15.0_f64.sqrt()).abs() < 1e-12);
+    }
+
+    #[test]
+    fn scratch_capacity_is_an_upper_bound() {
+        let a = unit_rows(5, 3, 17);
+        let (expected, _) = probe(&a, 3, &a, 3, 5, 2);
+        let mut report = expected;
+        for (rows, neighbors) in [(4, 2), (5, 1)] {
+            let mut small = KnnOverlapScratch::with_capacity(rows, neighbors);
+            assert_eq!(
+                knn_overlap_into(&a, 3, &a, 3, 5, 2, &mut small, &mut report, None),
+                Err(KnnOverlapError::ScratchTooSmall { n: 5, k: 2 })
+            );
+        }
+        let mut large = KnnOverlapScratch::with_capacity(8, 4);
+        knn_overlap_into(&a, 3, &a, 3, 5, 2, &mut large, &mut report, None).unwrap();
+        assert_eq!(report, expected);
+    }
+
     /// T2.1 — identical matrices: every item keeps all k neighbors.
     #[test]
     fn identical_matrices_read_full_overlap() {
@@ -467,7 +509,7 @@ mod tests {
 
     /// T2.3 — row-permuted identity: the same rows under a fixed-point-free
     /// permutation land at chance (the pairing is destroyed, the values
-    /// are not — the k/n floor arm).
+    /// are not — the k/(n−1) floor arm).
     #[test]
     fn row_permutation_reads_chance() {
         let n = 128usize;
@@ -522,7 +564,7 @@ mod tests {
             "independent spaces sit at the null (z = {})",
             report.z_vs_chance
         );
-        assert_eq!(report.chance, k as f64 / n as f64);
+        assert_eq!(report.chance, k as f64 / (n - 1) as f64);
     }
 
     /// T2.5 — planted partial-corruption ladder: mean overlap declines
