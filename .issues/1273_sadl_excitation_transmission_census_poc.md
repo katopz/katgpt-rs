@@ -1,6 +1,6 @@
 # Issue 1273: POC — SADL excitation/transmission census + demand-supply gate law
-
-**Status:** Open — POC/proof task (Research 712, arXiv:2611.21596); unclaimed — next idle lane or the refine ψ-v2 retrain lane may claim it. Route suggestion: katgpt-core `data_probe` first (report-only), consumers second.
+**Status:** In progress — Research 712 report-only census, T1–T5. T6 incidence required before consumer gates.
+**Claimed:** codex-1273@m3, 1797309243, expires 2026-12-17T04:34:03+00:00
 
 **Source:** `katgpt-rs/.research/712_SADL_Demand_Supply_Collapse_Gate.md` — SADL (Supply And Demand Loss), arXiv:2611.21596. The demand-supply gate law: read demand from the consumer's own detached state, supply = min(excitation, transmission), correct/flag only while k < q, strength ∝ deficit.
 
