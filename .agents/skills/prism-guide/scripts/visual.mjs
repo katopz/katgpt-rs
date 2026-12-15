@@ -43,6 +43,14 @@ try {
     await tabs.first().waitFor();
     if ((await tabs.count()) !== 4) throw Error("Expected four tabs");
     await page.evaluate(() => document.fonts.ready);
+    const inference =
+      !live &&
+      (await page.evaluate(
+        () =>
+          !!JSON.parse(document.querySelector("#guide-data").textContent)
+            .inference,
+      ));
+    if (inference) await page.waitForSelector("#features i", { timeout: 5000 });
     if (live) {
       await page.waitForTimeout(1200);
       const pause = page.getByRole("button", { name: /^pause/i });
@@ -117,6 +125,7 @@ try {
       );
     }
     if (!live) await checkPlayback(page, tabs, width);
+    if (inference) await checkInference(page);
     if (errors.length) throw Error(errors.join("\n"));
     await page.close();
   }
@@ -215,9 +224,12 @@ async function checkPlayback(page, tabs, width) {
     await tabs.nth(i).click();
     await page.mouse.move(0, 0);
     await settled();
-    const step = await page.locator("input").inputValue();
+    const step = await page.locator("footer input").inputValue();
     const pixels = await sample();
-    if (pixels < 40 || step !== (await page.locator("input").inputValue()))
+    if (
+      pixels < 40 ||
+      step !== (await page.locator("footer input").inputValue())
+    )
       throw Error("Missing within-step animation on tab " + i);
     await play.click();
     await page.mouse.move(0, 0);
@@ -234,4 +246,73 @@ async function checkPlayback(page, tabs, width) {
   );
   await tabs.first().click();
   if (await sample()) throw Error("Motion after enabling reduced motion");
+}
+
+async function checkInference(page) {
+  await page.click("#jump");
+  const prompt = page.locator("#prompt");
+  const words = await page.evaluate(() =>
+    JSON.parse(document.querySelector("#guide-data").textContent)
+      .inference.corpus.toLowerCase()
+      .match(/[\p{L}\p{N}_]+/gu),
+  );
+  const counts = new Map();
+  for (const w of words) counts.set(w, (counts.get(w) || 0) + 1);
+  const long = words.find(
+    (w, i) => counts.get(w) === 1 && Array.from(words[i + 1] || "").length > 3,
+  );
+  const word = long ?? words[0];
+  await prompt.fill(word);
+  const first = page.locator("#candidates button").first();
+  const next = await first.locator("span").textContent();
+  const ok = await page.evaluate(
+    ([word, next]) => {
+      const words = JSON.parse(
+        document.querySelector("#guide-data").textContent,
+      )
+        .inference.corpus.toLowerCase()
+        .match(/[\p{L}\p{N}_]+/gu);
+      const successors = words.slice(1).filter((_, i) => words[i] === word);
+      const expected =
+        successors.filter((w) => w === next).length / successors.length;
+      return (
+        Math.abs(document.querySelector("#candidates meter").value - expected) <
+          1e-6 &&
+        document.querySelectorAll("#features i").length === 64 &&
+        Number.isFinite(
+          parseFloat(document.querySelector("#forecast").textContent),
+        ) &&
+        parseInt(document.querySelector("#budget").textContent) > 0
+      );
+    },
+    [word, next],
+  );
+  if (!ok) throw Error("Invalid local prediction");
+  await first.click();
+  if ((await page.locator("#token").textContent()) !== next)
+    throw Error("Candidate did not advance context");
+  await prompt.fill(word);
+  await page.selectOption("#cap", "3");
+  if (
+    long &&
+    (parseInt(await page.locator("#budget").textContent()) !== 0 ||
+      !(await first.isDisabled()))
+  )
+    throw Error("Length rule did not prune the sole successor");
+  await prompt.fill("unknownwordfixturexyz");
+  if (
+    (await page.locator("#candidates button").count()) ||
+    parseInt(await page.locator("#budget").textContent()) !== 0
+  )
+    throw Error("Stale prediction for unknown word");
+  await page.click("#replay");
+  const initial = await page.locator("#context").textContent();
+  await page.waitForFunction(
+    (initial) => document.querySelector("#context").textContent !== initial,
+    initial,
+    { timeout: 5000 },
+  );
+  console.log(
+    "Local WASM inference, candidate selection, unknown word and replay passed",
+  );
 }

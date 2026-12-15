@@ -30,6 +30,44 @@ if (input === "--extract") {
       if (!/^[\w./-]+$/.test(path) || path.startsWith("/"))
         throw Error("Use relative file links");
   }
+  if (data.inference) {
+    const { corpus, module, source } = data.inference;
+    const count =
+      typeof corpus === "string" &&
+      corpus.toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.length;
+    if (
+      !count ||
+      count < 10 ||
+      count > 8192 ||
+      !source ||
+      !/^[\w./-]+$/.test(source) ||
+      source.startsWith("/")
+    )
+      throw Error("Expected 10–8192 words and a relative adapter source path");
+    const bytes = Buffer.from(module, "base64");
+    if (bytes.toString("base64") !== module)
+      throw Error("Expected canonical base64");
+    const wasm = new WebAssembly.Module(bytes);
+    const names = new Set(
+      WebAssembly.Module.exports(wasm)
+        .filter((e) => e.kind === "function")
+        .map((e) => e.name),
+    );
+    if (
+      WebAssembly.Module.imports(wasm).length ||
+      [
+        "reset",
+        "add_word",
+        "fit",
+        "infer",
+        "candidate",
+        "probability",
+        "feature",
+        "nodes",
+      ].some((name) => !names.has(name))
+    )
+      throw Error("Expected a self-contained guide inference adapter");
+  }
   const page = readFileSync(
     new URL("../assets/page.html", import.meta.url),
     "utf8",

@@ -37,3 +37,15 @@ Default to visible motion on load. Follow the drawn routes between step changes,
 Static captures use reduced motion. For local guides the same checker also reloads with normal motion, samples the diagram twice within a single step on each tab and checks pause and resume. A changing step label alone cannot satisfy that test.
 
 Tab changes animate independently of playback. The selected tab glides for 540 ms, Backbone and Layer X-Ray open or close the stack over 620 ms, and the other views enter over 450 ms. Reduced motion switches immediately. Verify transitions while paused so moving signals cannot mask an instant cut. The checker also interrupts a transition with rapid clicks and checks that the last selection settles.
+
+Backbone and Layer X-Ray refer to the reference tabs. Apply their transition to the first two project views regardless of the project labels.
+
+## Local inference
+
+Use the project name without a Prism logo. Choose views from the project's actual algorithms, including alternatives, opt-in paths and failed gates. Name the measured configuration and link its evidence. Avoid implying that independent techniques execute in series.
+
+Omit `inference` for a schematic guide. To enable the optional word predictor, supply `inference.corpus` (10–8192 words), `inference.source` (relative Rust adapter link) and `inference.module` (trusted, import-free WASM encoded as base64). Build it from reviewed source. Keep the binary inside the generated HTML so it works from disk. For katgpt-rs, run `scripts/build-guide.sh` at the repository root after regenerating the lessons. It extracts the lessons, adds the overview's current capabilities, compiles `scripts/guide_inference.rs` with SIMD128 and regenerates the page.
+
+Use the adapter's scalar interface. Call reset, add_word with dense IDs and Unicode character counts, then fit. Pass infer the final ID, length limit and eight lengths newest first. It returns a KARC length estimate. Read feature indices 0–63, candidate ranks 0–3 (negative means absent), probability by ID and nodes at depths 0–3. Keep corpus replay separate from free input. Explain the in-sample fit, top-eight truncation, length rule and lack of neural verification. Never label schematic values as live measurements.
+
+The visual checker also exercises a real prediction against corpus counts, candidate selection, unknown words and replay on both viewports. Test a restrictive word limit with a known long successor and check that it changes the draft.
