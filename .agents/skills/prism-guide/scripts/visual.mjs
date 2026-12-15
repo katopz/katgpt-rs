@@ -184,9 +184,37 @@ async function checkPlayback(page, tabs, width) {
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
   const play = page.locator("#play");
+  // Exercise navigation without pulses, so playback cannot mask a hard cut.
+  await play.click();
+  const settled = () =>
+    page.waitForFunction(
+      () =>
+        document.querySelectorAll("article canvas").length === 2 &&
+        !document.getAnimations().length,
+      null,
+      { timeout: 4000 },
+    );
+  for (const i of [1, 0, 2, 3, 0]) {
+    await tabs.nth(i).click();
+    await page.mouse.move(0, 0);
+    const moving = await sample();
+    await settled();
+    if (moving < 40 || (await sample()))
+      throw Error("Missing or unsettled tab transition to " + i);
+    console.log(width, "transition to", i, moving, "moving pixels");
+  }
+  await tabs.evaluateAll((buttons) => {
+    for (const i of [2, 1, 3, 0]) buttons[i].click();
+  });
+  await settled();
+  if ((await tabs.first().getAttribute("aria-pressed")) !== "true")
+    throw Error("Interrupted navigation lost the last selection");
+  await play.click();
+
   for (let i = 0; i < 4; i++) {
     await tabs.nth(i).click();
     await page.mouse.move(0, 0);
+    await settled();
     const step = await page.locator("input").inputValue();
     const pixels = await sample();
     if (pixels < 40 || step !== (await page.locator("input").inputValue()))
@@ -204,5 +232,6 @@ async function checkPlayback(page, tabs, width) {
     null,
     { timeout: 3000 },
   );
+  await tabs.first().click();
   if (await sample()) throw Error("Motion after enabling reduced motion");
 }

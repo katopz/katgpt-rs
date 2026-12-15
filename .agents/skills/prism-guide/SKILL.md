@@ -35,3 +35,5 @@ The four drawings are schematic. The tree shows an accepted prefix followed by p
 Default to visible motion on load. Follow the drawn routes between step changes, with a separate light layer so the wireframe stays cached. Play and Pause control both flow and step progression. Respect reduced motion by starting paused and keeping signals still even during explicit step playback. Keep the guide's reading pace independent of the reference's token rate.
 
 Static captures use reduced motion. For local guides the same checker also reloads with normal motion, samples the diagram twice within a single step on each tab and checks pause and resume. A changing step label alone cannot satisfy that test.
+
+Tab changes animate independently of playback. The selected tab glides for 540 ms, Backbone and Layer X-Ray open or close the stack over 620 ms, and the other views enter over 450 ms. Reduced motion switches immediately. Verify transitions while paused so moving signals cannot mask an instant cut. The checker also interrupts a transition with rapid clicks and checks that the last selection settles.
