@@ -164,12 +164,12 @@ katgpt-rs:203
 katgpt-core:2060
 katgpt-core:2074:decision_wire
 katgpt-core:2074:compression_drafter
-katgpt-core:2076:rate_control
-katgpt-core:2079:pool_admission
-katgpt-core:2097:usage_rate_eviction
+katgpt-core:2076:estimators
+katgpt-core:2079:compute_control
+katgpt-core:2097:estimators
 katgpt-core:2085:distance_abstain
 katgpt-core:2074:template_decode
-katgpt-core:2161:runetrace
+katgpt-core:2161:formats_weights
 katgpt-core:2158:escalation_guard
 katgpt-core:2788:estimators
 katgpt-dec:249:pca_global
@@ -188,7 +188,7 @@ katgpt-core:4:memory_store_falsification_gate:distance_abstain
 katgpt-core:1:compression_drafter_alloc_gate:compression_drafter
 katgpt-core:1:state_option_scoring_alloc_check:distance_abstain
 katgpt-core:1:state_option_head_alloc_check:distance_abstain
-katgpt-core:4:softmax_fix_spec_match:fixed_log_softmax
+katgpt-core:4:softmax_fix_spec_match:diagnostics
 "
 
 canary=0
