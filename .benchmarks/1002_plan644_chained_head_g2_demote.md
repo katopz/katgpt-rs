@@ -43,17 +43,25 @@ K=3/A=256/h=64, K=2/A=64, K=5/A=128), Gumbel chi-square GoF vs the exact analyti
 zero-alloc both postures, bound fallback + validation + cache-mismatch battery. The primitive
 is CORRECT and allocation-clean — it is simply not FASTER at the posture that mattered.
 
-## Mechanism (why the guess missed)
+## Mechanism (why the guess missed — CORRECTED 2026-12-13, same session)
 
-The fused form is ONE sample-independent stacked GEMM ((K·A)×h = 768×64 through the NEON 4×16
-packed-tile kernel) + per-stage pair-table gather adds; the staged comparator is three plain
-256×64 GEMVs (`dot_row` over h=64) with ONE reused conditioned-hidden buffer. MAC total is
-equal (verdict round 2's own correction). At m=1 the tile machinery never amortizes: the 4×16
-NEON tile pipeline is built for ≥4-row samples, so a single-row forward pays the packing/ag
-scratch and tile-loop overhead without the width win, and the gather adds
-(`add_table_row` × 2–3 tables × A=256) sit on top. Three narrow GEMVs with a reused buffer win
-the regime. The "one wider dispatch, no inter-stage stall, no per-stage allocations" premises
-were all true — none of them is worth ≥25% at m=1 on this silicon.
+⚠ The original line here ("the tile machinery never amortizes at m=1") was WRONG — found by
+re-reading the kernel after the owner challenged the ditch: `nt_packed_neon` computes
+`groups = m / 4`, and at the barred decode posture m=1 that is **0** — the explicit NEON 4×16
+tile path NEVER EXECUTES. The single row falls through to the scalar row-remainder loop
+(chained_head.rs ~L1110, per-block `*cv += av * wv` over the packed layout; compiler
+auto-vectorization of that loop unverified). The staged comparator's `dot_row` IS explicit
+NEON (4-lane `vfmaq` chains). So the G2 MISS measured **fused-without-NEON vs
+staged-with-NEON** — the fused arm never ran the hardware the primitive is named for, and the
+≥1.25× guess was never actually tested at its own posture.
+
+The honest fix shape (the plan's own recorded re-open bar): an m=1 NEON GEMV arm — `dot_row`
+over the raw stacked weights (the kernel already exists in the module) dispatched on m, tiles
+for m ≥ 4. Analysis says that closes the gap to ~parity (1.0–1.1×) but likely still misses
+1.25× — the fused form has no algorithmic advantage at m=1 decode (equal MACs, both NEON dot
+loops; the staged path's cond-copy/axpy overhead is smaller than the fused path's gather+bias
+adds). The genuinely unmeasured posture is m=32 scoring, where the tiles DO engage (groups=8).
+Adjudication of re-open-now vs demotion-stands: delegated verdict requested same session.
 
 ## Consequences (executed same session)
 
@@ -74,6 +82,7 @@ were all true — none of them is worth ≥25% at m=1 on this silicon.
   load-symmetric and the two runs agree within 0.7 pp.
 - The canary arm was SKIPPED (the sgemm_shape_timing example not built) — disclosed in both
   PROVENANCE lines; the load gate carried the verdict.
-- One box (m3, M-series laptop), one posture (m=1 decode). The m=32 scoring posture is
-  UNMEASURED — the demotion does not claim fused loses everywhere; it claims the primitive
-  failed ITS pre-registered bar, which is the only claim the plan licensed.
+- The demotion's stated mechanism was corrected same-session (the m=1 arm never engaged the
+  explicit NEON path — see the corrected Mechanism section); the measured numbers and the
+  verdict (bar missed ×2) stand unchanged. Re-open-now vs demotion-stands adjudication:
+  delegated verdict requested 2026-12-13.

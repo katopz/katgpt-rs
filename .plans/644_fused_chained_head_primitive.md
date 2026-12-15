@@ -5,9 +5,14 @@ decode bar (fused ≥ 1.25× vs the clone-free staged comparator T2b; m=1, K=3/A
 ratio b/a = **0.7288 / 0.7241** on two preflight-clean m3 windows — fused 21,676 ns/iter vs
 staged 15,693: the STAGED comparator wins by ~27% — and the assert failed loud exactly as
 pre-registered (`chained_head_gates::g2_fused_vs_staged_timing_bars`, PROVENANCE quoted per run
-in the bench record). Mechanism: the NEON 4×16 packed-tile pipeline never amortizes at m=1 plus
-the pair-table gather adds; three plain 256×64 GEMVs with one reused buffer win the regime;
-MAC-equal either way (verdict round 2's own correction). The other gates ran GREEN at
+in the bench record). Mechanism (CORRECTED 2026-12-13 — the original "tiles unamortized" read
+was wrong): at m=1 `nt_packed_neon`'s `groups = m / 4` is 0 — the explicit NEON tile path never
+executes and the row runs the scalar remainder loop, while the staged comparator's `dot_row` is
+explicit NEON — the MISS measured fused-without-NEON vs staged-with-NEON, so the ≥1.25× guess
+was never tested at its own posture; the m=1 NEON GEMV arm (the recorded re-open bar) is the
+obvious completion, with an honest estimate of ~parity (1.0–1.1×) and the m=32 scoring posture
+genuinely unmeasured (tiles DO engage there). MAC-equal either way (verdict round 2's own
+correction). The other gates ran GREEN at
 --release (9 passed / 0 failed: G1 band ≤ 1e-5 on all three shapes, Gumbel chi-square vs the
 exact analytic marginal, decode bit-identity run-twice, CE parity, greedy argmax agreement,
 G4 zero-alloc both postures, bound/validation/cache battery) — the primitive is correct and
