@@ -145,3 +145,5 @@ theorem action_bridge_ranking_preserved
 ## TL;DR
 
 User's question revealed a real gap: we have ~40 empirical FV gates, zero machine-checked proofs. This note proposes the cheapest open primitive to close it — a 5-line Lean 4 monotonicity proof for `ActionBridge::select_action`, gated by a spec-match Rust test. Sets the pattern for Tier 1 (LatCal round-trip, riir-chain) and Tier 2 (ShardIndex atomicity, riir-neuron-db). Public math, MIT-tier primitive, strengthens the moat by establishing the toolchain. **Not Super-GOAT — GOAT infrastructure.**
+
+> **PASS-Redirects (synthesis):** Feng et al. [arXiv:2612.22330 "Efficient Multi-modal Verification of Distributed Protocols" — InVeil, verse-lab.org/InVeil] — the agentic protocol-verification complement to this note's which-prover gap (abstraction-round-trip refinement inference; SMT premise selection with machine-proved frame goals; Lean/LTL liveness mode; 92/95 TLAPS-Bench + violations found in published PBFT/Tenderbake models). Distill verdict + the fleet FV-culture lane map: riir-refine `.research/536` (private).
