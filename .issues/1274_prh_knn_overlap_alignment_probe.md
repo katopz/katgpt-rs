@@ -1,6 +1,7 @@
 # Issue 1274: POC — instance-level map-free kNN-overlap alignment probe (PRH readout)
 
-**Status:** Open — POC/proof task (Research 713, arXiv:2610.39302); unclaimed — katgpt-core `data_probe` first, drift/canon consumers second.
+**Status:** In progress — T1–T4 this lease (probe + G1 fixtures + binding falsifier + G4); T5 pull-gated (consumer); T6 conditional on T3's verdict.
+**Claimed:** zed-b10c226b@amo, 1797317580, expires 2026-12-17T07:00:00+00:00
 
 **Source:** `katgpt-rs/.research/713_PRH_Good_Views_Pair_Free_Rotation.md`. The paper's alignment metric is **mutual kNN overlap** (fraction of an item's k nearest neighbors under space A that are also neighbors under space B; no map fitted; chance = k/N). In-stack gap: `linear_cka` (geometry-level), `procrustes_residual` (fit-after-rotation, canon Bench 562), `alignment_census::d_Proc` (checkpoint spectrum-level) all measure *structure*; none measures *which items keep which neighbors across two spaces* — the readout that names what a space swap changes at the DECISION level.
 
