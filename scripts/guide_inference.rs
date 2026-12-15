@@ -162,3 +162,76 @@ pub extern "C" fn candidate(rank: usize) -> i32 {
 pub extern "C" fn probability(id: u32) -> f32 {
     read(|e| e.table.probability(e.current, id))
 }
+
+// Frozen policy/value network. Keep scratch and weights across board resets.
+// Compile the existing kernels directly to omit wasm-bindgen JS imports.
+#[path = "../crates/katgpt-moka-wasm/src/board.rs"]
+pub mod board;
+#[path = "../crates/katgpt-moka-wasm/src/moka.rs"]
+pub mod moka;
+use board::{AREA, Board, Cell, SIZE};
+use moka::{INPUT_ELEMENT_COUNT, MokaScratch, MokaWeights, POLICY_MOVES};
+struct Policy {
+    weights: MokaWeights,
+    scratch: MokaScratch,
+    board: Board,
+    history: Vec<Option<(usize, usize)>>,
+    logits: [f32; POLICY_MOVES],
+}
+thread_local! {
+    static POLICY: RefCell<Policy> = RefCell::new(Policy{
+        weights:MokaWeights::load(), scratch:MokaScratch::new(),
+        board:Board::new(),history:Vec::new(),logits:[0.;POLICY_MOVES],
+    });
+}
+
+// -1 starts a new position. Index AREA is pass. Illegal actions leave the board intact.
+#[unsafe(no_mangle)]
+pub extern "C" fn go_play(action: i32) -> f32 {
+    POLICY.with_borrow_mut(|p| {
+        if action == -1 {
+            p.board = Board::new();
+            p.history.clear();
+        } else {
+            let i = action as usize;
+            if p.board.is_game_over() || i > AREA {
+                return f32::NAN;
+            }
+            if i == AREA {
+                p.board.pass();
+                p.history.push(None);
+            } else {
+                if !p.board.is_legal(i) {
+                    return f32::NAN;
+                }
+                p.board.play(i);
+                p.history.push(Some((i / SIZE, i % SIZE)));
+            }
+        }
+        let mut input = [0.; INPUT_ELEMENT_COUNT];
+        moka::encode_features_into(&p.board, &p.history, &mut input);
+        let (logits, value) = moka::forward_with_scratch(&p.weights, &input, &mut p.scratch);
+        p.logits = logits;
+        value
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn go_stone(i: usize) -> i32 {
+    POLICY.with_borrow(|p| match p.board.cells.get(i) {
+        Some(Cell::Black) => 1,
+        Some(Cell::White) => 2,
+        _ => 0,
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn go_logit(i: usize) -> f32 {
+    POLICY.with_borrow(|p| {
+        if !p.board.is_game_over() && (i == AREA || (i < AREA && p.board.is_legal(i))) {
+            p.logits[i]
+        } else {
+            f32::NAN
+        }
+    })
+}

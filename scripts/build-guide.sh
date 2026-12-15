@@ -10,11 +10,13 @@ export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_DEV_OPT_LEVEL=s CARGO_PROFILE_DEV
 target=wasm32-unknown-unknown
 lib="$CARGO_TARGET_DIR/$target/debug"
 cargo build --locked -j3 --target "$target" --lib \
+  -p katgpt-moka-wasm \
   -p katgpt-core -p katgpt-types -p katgpt-speculative --features katgpt-speculative/bigram_markov
 rustc --edition 2024 --crate-type cdylib --target "$target" \
   -C opt-level=s -C panic=abort -C strip=symbols -C target-feature=+simd128 \
   -L "dependency=$CARGO_TARGET_DIR/debug/deps" -L "dependency=$lib/deps" \
   --extern "katgpt_core=$lib/libkatgpt_core.rlib" --extern "katgpt_types=$lib/libkatgpt_types.rlib" \
+  -L "crate=$lib/deps" --extern serde --extern serde_json --extern katgpt_nn \
   --extern "katgpt_speculative=$lib/libkatgpt_speculative.rlib" \
   scripts/guide_inference.rs -o "$work/guide.wasm"
 renderer=.agents/skills/prism-guide/scripts/render.mjs
@@ -32,6 +34,8 @@ data.inference = {
   module: fs.readFileSync(dir + "/guide.wasm").toString("base64"),
   corpus: [...lessons, section[1].replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ")].join(" "),
   source: "../scripts/guide_inference.rs",
+  moka: {source:"../crates/katgpt-moka-wasm/src/moka.rs",
+    notice:fs.readFileSync("crates/katgpt-pruners/assets/moka/NOTICE.md","utf8") },
 };
 fs.writeFileSync(file, JSON.stringify(data));
 JS

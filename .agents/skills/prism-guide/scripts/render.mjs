@@ -44,6 +44,16 @@ if (input === "--extract") {
       source.startsWith("/")
     )
       throw Error("Expected 10–8192 words and a relative adapter source path");
+    const model = data.inference.moka;
+    if (
+      model &&
+      (typeof model.source !== "string" ||
+        !/^[\w./-]+$/.test(model.source) ||
+        model.source.startsWith("/") ||
+        typeof model.notice !== "string" ||
+        !model.notice.includes("Copyright"))
+    )
+      throw Error("Expected a relative network source and Moka license");
     const bytes = Buffer.from(module, "base64");
     if (bytes.toString("base64") !== module)
       throw Error("Expected canonical base64");
@@ -56,6 +66,7 @@ if (input === "--extract") {
     if (
       WebAssembly.Module.imports(wasm).length ||
       [
+        ...(model ? ["go_play", "go_logit", "go_stone"] : []),
         "reset",
         "add_word",
         "fit",

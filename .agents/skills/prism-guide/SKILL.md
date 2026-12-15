@@ -49,3 +49,9 @@ Omit `inference` for a schematic guide. To enable the optional word predictor, s
 Use the adapter's scalar interface. Call reset, add_word with dense IDs and Unicode character counts, then fit. Pass infer the final ID, length limit and eight lengths newest first. It returns a KARC length estimate. Read feature indices 0–63, candidate ranks 0–3 (negative means absent), probability by ID and nodes at depths 0–3. Keep corpus replay separate from free input. Explain the in-sample fit, top-eight truncation, length rule and lack of neural verification. Never label schematic values as live measurements.
 
 The visual checker also exercises a real prediction against corpus counts, candidate selection, unknown words and replay on both viewports. Test a restrictive word limit with a known long successor and check that it changes the draft.
+
+### Frozen neural policy
+
+For a project that ships the Moka v1 Go implementation, set `inference.moka` to an object with a relative `source` link and the complete vendored `notice`. The katgpt-rs build script supplies both. Keep this optional for other guides. Show the neural board first, with a switch to the independent word forecast. Preserve board state when switching. The map ranks legal logits including pass. Display the raw value head separately. Never attribute Go scores to word generation.
+
+Use go_play(-1) for reset, 0–80 for board points and 81 for pass. Read go_stone for occupancy and go_logit for legal scores. Nonfinite scores are unavailable. Check the frozen opening, a move, two passes, reset and switching back to the word panel on both screens.

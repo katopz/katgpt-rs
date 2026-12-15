@@ -519,6 +519,62 @@
     aside > * {
       flex-shrink: 0;
     }
+    #models button {
+      flex: 1;
+    }
+    #models button[aria-pressed="true"],
+    #live #best {
+      background: #baff8421;
+      color: var(--lime);
+    }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      margin: 10px 0;
+    }
+    #live #board button {
+      padding: 0;
+      aspect-ratio: 1;
+      border-radius: 5px;
+      position: relative;
+    }
+    #board button:enabled:hover,
+    #board button.top {
+      outline: 1px solid var(--lime);
+    }
+    #board button:disabled {
+      opacity: 1;
+    }
+    #board button.stone::before {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      background: var(--stone);
+      box-shadow:
+        0 0 0 1px #ffffff4a,
+        inset -3px -4px 6px #0004;
+    }
+    #live #ranks button {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 42px auto 55px;
+      align-items: center;
+      text-align: right;
+      margin: 2px 0;
+      border: 0;
+    }
+    #ranks i {
+      height: 4px;
+      background: var(--lime);
+      border-radius: 4px;
+    }
+    #notice {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 11px var(--mono);
+    }
   </style>
   <header>
     <div class="row"><strong id="brand"></strong> / <span>Atlas</span></div>
@@ -571,65 +627,108 @@
     </article>
     <aside>
       <div id="live" hidden>
-        <small class="row"
-          >Local inference <em id="status">Loading WASM</em></small
-        >
-        <div class="row">
-          <h2 id="token"></h2>
-          <small id="wordId"></small>
+        <div id="models" hidden>
+          <div class="row">
+            <button id="wordsMode">Word forecast</button
+            ><button id="goMode">Neural Go</button>
+          </div>
         </div>
-        <div id="context"></div>
-        <div class="row">
-          <input
-            type="text"
-            id="prompt"
-            placeholder="Try a word or phrase"
-            maxlength="160"
-            aria-label="Word context"
-          /><button id="replay">Replay</button>
+        <div id="neural" hidden>
+          <small class="row">Moka v1 <em>WASM · 105,353 params</em></small>
+          <div class="row"><span id="turn"></span><em id="value"></em></div>
+          <div
+            id="board"
+            role="group"
+            aria-label="Go board, select a legal point"
+          ></div>
+          <div class="row">
+            <button id="best">Play top</button><button id="pass">Pass</button
+            ><button id="restart">Reset</button>
+          </div>
+          <small class="row">Legal moves <span>Policy logit</span></small>
+          <div id="ranks"></div>
+          <details>
+            <summary>How to read this board</summary>
+            <p>
+              Pick a point or play the top move. Brighter green means a higher
+              score among legal moves. The ring marks the top board move when it
+              outranks pass. Two passes end the game.
+            </p>
+            <p>
+              Rust encodes 12 input planes for the frozen Moka network. One
+              forward pass produces 81 point scores, a pass score and a value
+              from −1 to +1. Scores are raw logits. Value is a model estimate,
+              not a win percentage. This is a separate Go model with no tree
+              search.
+            </p>
+            <a id="networkSource">Forward pass ↗</a>
+            <details>
+              <summary>Model license</summary>
+              <pre id="notice"></pre>
+            </details>
+          </details>
         </div>
-        <small class="row">Next word <span>Bigram probability</span></small>
-        <div id="candidates"></div>
-        <div class="row">KARC <em id="forecast"></em></div>
-        <small class="row">Chebyshev features <span>8 × 8</span></small>
-        <div
-          id="features"
-          title="Eight word lengths, newest first. Pink indicates a negative feature."
-        ></div>
-        <div class="row">DDTree <em id="budget"></em></div>
-        <label class="row"
-          >Max word length
-          <select id="cap">
-            <option value="0">Any</option>
-            <option>3</option>
-            <option>5</option>
-            <option>8</option>
-            <option>12</option>
-          </select></label
-        >
-        <div id="depths"></div>
-        <details>
-          <summary id="method">How it works</summary>
-          <p>
-            Rust runs locally in WebAssembly. The embedded corpus supplies
-            observations. Lowercase words receive IDs on first appearance.
-            Replay reads the corpus in order. Type a context or choose a
-            prediction to explore another path.
-          </p>
-          <p>
-            The opt-in Markov head ranks up to eight successors by observed
-            frequency. The panel shows the first four before pruning. The length
-            rule rejects long words during four-level DDTree expansion. Bars
-            show admitted nodes by depth.
-          </p>
-          <p>
-            KARC uses eight word lengths capped at 24 characters and a
-            closed-form ridge fit to estimate the next length. Short inputs use
-            the preceding replay context. This in-sample demo has no neural
-            target verifier.
-          </p>
-          <a id="adapter">Rust adapter ↗</a>
-        </details>
+        <div id="wordPanel">
+          <small class="row"
+            >Local inference <em id="status">Loading WASM</em></small
+          >
+          <div class="row">
+            <h2 id="token"></h2>
+            <small id="wordId"></small>
+          </div>
+          <div id="context"></div>
+          <div class="row">
+            <input
+              type="text"
+              id="prompt"
+              placeholder="Try a word or phrase"
+              maxlength="160"
+              aria-label="Word context"
+            /><button id="replay">Replay</button>
+          </div>
+          <small class="row">Next word <span>Bigram probability</span></small>
+          <div id="candidates"></div>
+          <div class="row">KARC <em id="forecast"></em></div>
+          <small class="row">Chebyshev features <span>8 × 8</span></small>
+          <div
+            id="features"
+            title="Eight word lengths, newest first. Pink indicates a negative feature."
+          ></div>
+          <div class="row">DDTree <em id="budget"></em></div>
+          <label class="row"
+            >Max word length
+            <select id="cap">
+              <option value="0">Any</option>
+              <option>3</option>
+              <option>5</option>
+              <option>8</option>
+              <option>12</option>
+            </select></label
+          >
+          <div id="depths"></div>
+          <details>
+            <summary id="method">How it works</summary>
+            <p>
+              Rust runs locally in WebAssembly. The embedded corpus supplies
+              observations. Lowercase words receive IDs on first appearance.
+              Replay reads the corpus in order. Type a context or choose a
+              prediction to explore another path.
+            </p>
+            <p>
+              The opt-in Markov head ranks up to eight successors by observed
+              frequency. The panel shows the first four before pruning. The length
+              rule rejects long words during four-level DDTree expansion. Bars
+              show admitted nodes by depth.
+            </p>
+            <p>
+              KARC uses eight word lengths capped at 24 characters and a
+              closed-form ridge fit to estimate the next length. Short inputs use
+              the preceding replay context. This in-sample demo has no neural
+              target verifier.
+            </p>
+            <a id="adapter">Rust adapter ↗</a>
+          </details>
+        </div>
       </div>
       <div id="schematic">
         <div>
@@ -1576,6 +1675,7 @@
     $("#jump").onclick = () => {
       if (!data.inference) return $("#steps button[aria-pressed=true]").focus();
       $("#live").scrollIntoView({ block: "start" });
+      if ($("#wordPanel").hidden) return $("#best").focus({ preventScroll: true });
       $("#prompt").focus({ preventScroll: true });
     };
     $("#help").onclick = () => {
@@ -1595,6 +1695,94 @@
     };
     // Optional, local Rust adapter. The lesson and the inference cursor are independent.
     let traceTick = () => {};
+    function setupGo(api, model) {
+      const board = $("#board"),
+        modes = $("#models"),
+        panel = $("#neural");
+      const coord = (i) =>
+        i === 81 ? "Pass" : "ABCDEFGHJ"[i % 9] + (9 - Math.floor(i / 9));
+      let moves = 0,
+        initialized = false;
+      const cells = Array.from({ length: 81 }, (_, i) => {
+        const b = document.createElement("button");
+        b.onclick = () => move(i);
+        board.append(b);
+        return b;
+      });
+      function move(action) {
+        const value = api.go_play(action);
+        if (!Number.isFinite(value)) return;
+        moves = action === -1 ? 0 : moves + 1;
+        const scores = Array.from({ length: 82 }, (_, i) => api.go_logit(i));
+        const legal = scores
+          .map((_, i) => i)
+          .filter((i) => Number.isFinite(scores[i]))
+          .sort((a, b) => scores[b] - scores[a]);
+        const best = legal[0],
+          high = scores[best],
+          low = scores[legal.at(-1)];
+        const strength = (i) =>
+          high === low ? 1 : (scores[i] - low) / (high - low);
+        cells.forEach((b, i) => {
+          const stone = api.go_stone(i);
+          b.disabled = !Number.isFinite(scores[i]);
+          b.className = stone ? "stone" : i === best ? "top" : "";
+          b.style.setProperty("--stone", stone === 1 ? "#121210" : "#f3ece2");
+          b.style.background = b.disabled
+            ? "#ffffff12"
+            : "rgba(175,224,126," + (0.09 + 0.81 * strength(i) ** 3) + ")";
+          b.title =
+            coord(i) +
+            " · " +
+            (stone
+              ? ["", "Black", "White"][stone]
+              : b.disabled
+                ? "Unavailable"
+                : scores[i].toFixed(3));
+          b.setAttribute("aria-label", b.title);
+        });
+        put(
+          "#turn",
+          legal.length
+            ? (moves % 2 ? "White" : "Black") + " to play"
+            : "Game over",
+        );
+        put(
+          "#value",
+          legal.length ? "Value " + value.toFixed(3) : "Two passes",
+        );
+        $("#best").disabled = $("#pass").disabled = !legal.length;
+        $("#best").onclick = () => move(best);
+        $("#ranks").replaceChildren(
+          ...legal.slice(0, 4).map((i) => {
+            const b = document.createElement("button"),
+              bar = document.createElement("i");
+            bar.style.width = 100 * strength(i) + "%";
+            b.append(coord(i), bar, scores[i].toFixed(3));
+            b.onclick = () => move(i);
+            return b;
+          }),
+        );
+      }
+      $("#pass").onclick = () => move(81);
+      $("#restart").onclick = () => move(-1);
+      put("#notice", model.notice);
+      $("#networkSource").href = model.source;
+      function select(go) {
+        if (go && !initialized) {
+          move(-1);
+          initialized = true;
+        }
+        panel.hidden = !go;
+        $("#wordPanel").hidden = go;
+        $("#goMode").ariaPressed = String(go);
+        $("#wordsMode").ariaPressed = String(!go);
+      }
+      $("#goMode").onclick = () => select(true);
+      $("#wordsMode").onclick = () => select(false);
+      modes.hidden = false;
+      select(true);
+    }
     async function enableInference() {
       if (!data.inference) return;
       $("#live").hidden = false;
@@ -1695,6 +1883,7 @@
       };
       traceTick = (dt) => {
         if (custom) return;
+        if ($("#wordPanel").hidden) return;
         acc += dt;
         if (acc < 1.2) return;
         acc -= 1.2;
@@ -1703,6 +1892,7 @@
       };
       put("#method", "Method · " + sequence.length + " words");
       predict();
+      if (data.inference.moka) setupGo(api, data.inference.moka);
     }
 
     enableInference().catch((error) => {

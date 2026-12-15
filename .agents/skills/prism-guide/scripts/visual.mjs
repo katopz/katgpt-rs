@@ -50,7 +50,11 @@ try {
           !!JSON.parse(document.querySelector("#guide-data").textContent)
             .inference,
       ));
-    if (inference) await page.waitForSelector("#features i", { timeout: 5000 });
+    if (inference && (await page.evaluate(() => !!data.inference.moka))) {
+      await page.waitForSelector("#board button.top", { timeout: 5000 });
+    } else {
+      if (inference) await page.waitForSelector("#features i", { timeout: 5000 });
+    }
     if (live) {
       await page.waitForTimeout(1200);
       const pause = page.getByRole("button", { name: /^pause/i });
@@ -250,6 +254,38 @@ async function checkPlayback(page, tabs, width) {
 
 async function checkInference(page) {
   await page.click("#jump");
+  if (await page.locator("#models").isVisible()) {
+    const board = page.locator("#board button"),
+      center = board.nth(40);
+    const value = () => page.locator("#value").textContent();
+    if (
+      (await board.count()) !== 81 ||
+      (await value()) !== "Value -0.229" ||
+      (await center.getAttribute("title")) !== "E5 · 1.559"
+    )
+      throw Error("Moka opening mismatch");
+    await center.click();
+    if (!(await center.isDisabled()) || (await value()) !== "Value -0.201")
+      throw Error("Moka move mismatch");
+    await page.click("#wordsMode");
+    await page.click("#goMode");
+    if (!(await center.isDisabled())) throw Error("Lost position on switch");
+    await page.click("#best");
+    if ((await page.locator("#board .stone").count()) !== 2)
+      throw Error("Top move failed");
+    await page.click("#pass");
+    await page.click("#pass");
+    if (
+      !(await page.locator("#best").isDisabled()) ||
+      (await page.locator("#ranks button").count())
+    )
+      throw Error("Game did not end");
+    await page.click("#restart");
+    if ((await value()) !== "Value -0.229" || (await center.isDisabled()))
+      throw Error("Moka reset failed");
+    await page.click("#wordsMode");
+    console.log("Moka opening, move, switch, policy, passes and reset passed");
+  }
   const prompt = page.locator("#prompt");
   const words = await page.evaluate(() =>
     JSON.parse(document.querySelector("#guide-data").textContent)
