@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-16
 **Status:** Open — poc/proof, first consumer identified (riir-train Plan 763's gates)
+**Claimed:** zed-1c9427ba@amo, 1797399015, expires 2026-12-18T05:30:00Z
 **Source:** katgpt-rs/.research/714 (Mechanistic Shaping, arXiv:2611.07071 §1.4–1.5 — the five-level monitorability hierarchy, the product-code theorem, the degradation law)
 **Routed:** riir-train Plan 763 Phase 2 (T2.1 `shaping_monitor.rs` is the training-side invocation; every Plan-763 cell's F-MON falsifier invokes this audit); the linear-instrument caveat rows (`readout-screen`) land with the first audit run. No lease held at filing — implementer = any claiming lane; the route is stated per the filing-is-not-routing law.
 
