@@ -69,6 +69,14 @@ canon_mask = ["canon"]
 # (Proposal 010 self-assesses HIGHLY SPECULATIVE); setup-time only.
 canon_source_features = ["dep:syn"]
 
+# Issue 1276 T1 — the PATTERN arm of the pattern⇄filter direction-fit
+# contract (`pattern_direction_into`, the DoM fit; the filter arm +
+# consistency gate land with T2). Standalone: pure core slice arithmetic,
+# no new deps, does NOT imply `canon`. Opt-in leaf — no default-path
+# consumer until riir-train Plan 763 arms (the grammaturgy descent_repair
+# precedent: GOAT PASS but opt-in until a consumer lands).
+canon_pattern_fit = []
+
 # Forwards katgpt-core's alloc_tracking (Issue 741 convention, same shape as
 # katgpt-forward's row): compiles katgpt-core's `alloc` module in RELEASE so
 # the G4 alloc-check test binary (source_adapter_alloc_check) can be read in

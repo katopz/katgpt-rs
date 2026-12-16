@@ -43,6 +43,7 @@
 //! | `canon_subspace` (P1) | [`SubspaceAdapter`] (cross-arch joint-SVD) | opt-in |
 //! | `canon_mask` (P4) | [`MaskAdapter`] (lottery-ticket application) | opt-in |
 //! | `canon_source_features` (Issue 867 P1+P2) | [`source_features`] AST histogram extractor + [`SourceFeatureAdapter`] ridge-fit steering adapter | opt-in |
+//! | `canon_pattern_fit` (Issue 1276 T1) | [`pattern_fit`] pattern⇄filter direction-fit contract — the PATTERN arm (`pattern_direction_into` DoM fit; filter arm + consistency gate land with T2) | opt-in |
 //!
 //! ## The P1 result (Bench 423, G5 GO)
 //!
@@ -144,3 +145,15 @@ pub mod source_adapter;
 pub use source_adapter::{
     SourceAdapterFit, SourceFeatureAdapter, fit_linear_adapter, fit_source_adapter,
 };
+
+/// Issue 1276 — Pattern⇄Filter direction-fit contract: the PATTERN arm
+/// (`d_pat ∝ μ⁺ − μ⁻`, the forward/specification model the mechanistic-shaping
+/// paper proves shaping must write with — a filter silently used as a
+/// specification is an unmeasured defect class). The filter arm + the
+/// consistency gate land with T2. Opt-in leaf — no default-path consumer
+/// until riir-train Plan 763 arms; unarmed builds compile the lane to
+/// nothing (G3).
+#[cfg(feature = "canon_pattern_fit")]
+pub mod pattern_fit;
+#[cfg(feature = "canon_pattern_fit")]
+pub use pattern_fit::{PatternDirectionFit, pattern_direction_into};

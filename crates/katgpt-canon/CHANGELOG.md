@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Issue 1276 T1 — `pattern_fit::pattern_direction_into`: DoM pattern-direction
+  fit from paired activation sets (ordered-f64 means, f64 normalized direction
+  into the caller buffer, zero-alloc; feature `canon_pattern_fit`, opt-in leaf)
+
 ## [0.1.0](https://github.com/katopz/katgpt-rs/releases/tag/katgpt-canon-v0.1.0) - 2026-07-31
 
 ### Added
