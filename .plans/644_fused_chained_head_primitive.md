@@ -167,13 +167,13 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 ### Phase 3 — consumption rows (re-scoped by the split verdict, 2026-12-15: scoring postures only)
 
 - [-] T9 port-adoption row (re-opened, SCORING-SCOPED — Bench 1006): **EXECUTED 2026-12-15 under the 1329 re-homing — the code landed in `riir-infer-bytepatch` `chained_head` (riir-infer `2aea8818`; the C4 runtime crate, the lawful post-freeze home; port-side hand-rolled shape retired)**. Correctness legs GREEN: forced-picks band ≤ 1e-5 row-max-normalized at 4 scoring shapes (measured 2.4–5.4e-7), 0 pick flips after the picker fix (near-tie-disclosure discipline), omni greedy posture green, Token untouched, determinism ×2 + THREADS neutrality, digest round-trip; whole-crate battery + frozen-port parity goldens bit-exact; zero-dep fence intact; clippy -D clean (riir-infer bench 1342). **G2 VERDICT: MISSED at the pinned m=32 shape on BOTH boxes (m3 0.891 load-disclosed / amo 0.927 quiet PROVENANCE-quoted vs ≥ 1.15) → promotion DEMOTED per this plan's law; the module stays opt-in-additive, decode stays DEAD; the m=64–128 mid-band (6/6 cells ≥ 1.15 two-box, mechanism = the wide dispatch amortizing past the small-m materialization tax) recorded as the named re-scope candidate — claimable only via a NEW pre-registration.** Record: riir-ai issue 1329 row 1 + riir-infer bench 1342.
-- [ ] T10 ANE/Metal lever note: the fused head is the first "fewer, bigger calls" step toward the
+- [-] T10 ANE/Metal lever note: the fused head is the first "fewer, bigger calls" step toward the
       resident posture (Proposal 067 C7, riir-ai-qualified). NOT a task — a pointer; the whole-block
       ANE program is the 10M-stack re-arm and stays unmeasured until that posture exists.
-- [ ] T11 engine consumption (DEFERRED — `- [-]`): when Proposal 067 C4 opens the riir-infer runtime
+- [-] T11 engine consumption (DEFERRED): when Proposal 067 C4 opens the riir-infer runtime
       issue, the engine consumes this primitive (or the port's hand-rolled twin) — never a fork;
       katgpt-core stays the substrate home.
-- [ ] T12 depthwise-before-head arm (OPTIONAL, from Research 710 idea-3 absorption — verdict
+- [-] T12 depthwise-before-head arm (OPTIONAL, from Research 710 idea-3 absorption — verdict
       round 1 note: a position-mixing depthwise pass breaks the per-position linearity the table
       form relies on, so this arm exists ONLY on the staged path, OR the stacked GEMM consumes the
       ALREADY-MIXED hidden as its input — never inside the table form). Gate: G1 band unchanged;
