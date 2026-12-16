@@ -1,6 +1,6 @@
 # Research 710 — Pixel RGB byte-stream kernel fusion: the byte-patch engine optimization roadmap
 
-**Status:** DISTILLED — Gain verdict (primitive plan `644_fused_chained_head_primitive.md` + riir-ai issue 1329 filed same session). Verdict session fcd94f68 CLOSED AGREE round 3 of 3 (cap-round AGREE — the verdict of record): round 1 applied (linearity-decomposition fused form, chi-square GoF bar, vacuous Byte/BPE gate replaced, T12 scoped staged-path, training arm removed); round 2 applied (pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES bound, MAC-total-equal correction, clone-free staged comparator T2b as G2's honest baseline). Cleared: plan 644 T1; issue 1329 Row 1 gates on plan 644's G2 result.
+**Status:** DISTILLED — Gain verdict (primitive plan `644_fused_chained_head_primitive.md` + riir-ai issue 1329 filed same session). Verdict session fcd94f68 CLOSED AGREE round 3 of 3 (cap-round AGREE — the verdict of record): round 1 applied (linearity-decomposition fused form, chi-square GoF bar, vacuous Byte/BPE gate replaced, T12 scoped staged-path, training arm removed); round 2 applied (pair-indexed K(K−1)/2 tables + typed MAX_TABLE_BYTES bound, MAC-total-equal correction, clone-free staged comparator T2b as G2's honest baseline). Cleared: plan 644 T1; issue 1329 Row 1 gates on plan 644's G2 result. **+ Recall point below (2026-12-15 addendum, verdict session 27d84f44 REVISE applied): the post-distillation ledger — what the pixel lane actually shipped, its two landed consumers, and the prod answer — the section to read when asked "what do we get from pixel".**
 
 ## TL;DR
 
@@ -262,3 +262,74 @@ transfer to the 10M stack either direction. The K(K−1)/2 conditioning tables a
 weight-derived cache — on memory-tight targets (wasm32, esp32-class, named in Proposal 067 C.3 as
 plausible) the table cost may dominate the dispatch win; the typed MAX_TABLE_BYTES bound falls
 back to the clone-free staged mode, which is the honest floor the fused form must beat.
+
+## Post-distillation ledger — the recall point (2026-12-15, verdict session 27d84f44 REVISE applied)
+
+The owner asked "what do we actually gain from pixel in prod (seal/rethink/etc.)" — the first
+answering ledger said ZERO prod consumers and the owner recalled a verb-inference/typo benefit;
+the code audit proved the owner right and the first ledger wrong, then the verdict session
+corrected the corrected ledger. This section is THE recall point — read it before re-answering.
+
+### The shipped ledger
+
+- **Substrate (landed)**: `riir-infer-bytepatch` runtime crate (zero-dep, bit-parity goldens
+  vs the frozen ports committed; landed `11ed3a3d`) + `riir-train-bytepatch` trainer
+  (deterministic mints verified cross-box — the Bench-1322 recovery proof) + the public
+  reference ports `pixel-rs`/`pixel-omni-rs` (upstream-credited incl. pixel-rs PR #4) + C2
+  freeze banners (ports code-frozen, measurement-only carve).
+- **Consumer 1 — `vibe_fallback` (riir-games-mmorpg command lane, Issue 1330 C.4 cell 1,
+  opt-in)**: byte-patch `PixelModel` verb classifier over raw vibe-line bytes (no tokenizer —
+  typo/OOV-tolerant BY DESIGN; the minted corpus carries paraphrase/typo/THAI variants).
+  Mode gate + sigmoid(margin) floor; a served pick synthesizes `"<verb> <text>"` and re-parses
+  through the STANDARD grammar (names the verb, never a target). Gates: riir-ai Bench 1318
+  ALL PASS — zero wrong-verb picks, 294/300 (98% coverage vs bar ≥280; the one true error
+  abstained via the mode gate), median 247.8 µs (<1 ms bar, 4× under), flag-off
+  byte-identical; **G4 is a CENSUS (103 allocs/pick — the runtime forward's scratch), not a
+  pass** — matters only if the vibe path ever runs per-tick instead of per-utterance (the T5
+  scratch-buffer variant is the named fix).
+- **Consumer 2 — `quest_realizer` (riir-games-quest quest_grammar, Issue 1331 C6 cell 2,
+  opt-in)**: the byte-patch GENERATOR tier (quest-frame surface realization). Landed with the
+  same demote-to-template shape; **R2 re-gate MISS of record** (Bench 1322: slot-free phrasing
+  variety 32 vs the >66-frames bar — one canonical phrasing per family), R4 fallback PASS,
+  ~2.1 ms/realize (cold-tier only) — the template path stays the effective default until a
+  regate passes. Positive of record: bit-identical cross-box mint recovery.
+- **Negatives of record**: device arms lose at 150k (Metal 1.95×, ANE 8.4× — Bench 1315);
+  depthwise stem quality-neutral (Bench 1317); chained-head decode demoted FINAL (Bench
+  1006: 1.12 vs the 1.25 bar, both arms vectorized, no m=1 edge).
+- **NOT prod — the verdict's key correction**: no product crate turns either cell on. The
+  sweep was a grep over manifests + `*.rs` across the workspace (consumers found only in
+  riir-games-mmorpg, riir-games-quest, riir-infer-bytepatch, pixel-omni-rs + the
+  `.seal-lane-*` mirrors): seal-remake turns on `command_lane` but NEVER `vibe_fallback`; no
+  product manifest deps `riir-games-quest`; zero references in rethink/reflex/refine/chain.
+  **Both cells are landed-and-gated but shipped in NO product build** — the env-pair arm does
+  nothing on today's seal binaries.
+- **Unbuilt candidate classes (not consumers — named for the next ask)**: free-text NPC
+  dialogue / chat-intent classification (cell-1 shape, different labels); typo-tolerant
+  search over item/creature/zone names (editor/HUD); refine's L4 local-generate fallback;
+  rethink's local think leg.
+
+### The author answer (forwardable)
+
+"Verb inference for command lines is the first consumer — a byte-level classifier reading raw
+text (typo/OOV-tolerant by design), landed and gated (294/300 picked, zero wrong verbs, 4×
+under the latency bar) **but not yet shipped in any product build**; a second tier (quest
+surface realization) is landed with a recorded quality miss; the runtime + trainer are landed
+substrate; prod wiring starts with a seal-view feature forward of the tier."
+
+### Remaining acts, in order (the verdict's ordering)
+
+1. **The seal-view feature forward** of `riir-games-mmorpg/vibe_fallback` (next to
+   `vibe_escalate`) + then the artifact env pair on a boot — the REAL prod step.
+2. **The miss-collector** (cell-1 T1's deferred half) — retrain on the REAL HUD miss
+   distribution, never on the synthetic corpus's.
+3. **Cell-2 regate** on phrasing variety (the R2 miss).
+4. **The T5 scratch-buffer forward** (the G4 census → zero) — only when a per-tick consumer
+   posture needs it.
+5. **The chained-head re-scope candidate**: plan 644 T9's consumer-shape G2 MISSED at the
+   pinned m=32 shape two-box (`e497f4a0c`, riir-infer bench 1342; decode line stays DEAD);
+   the m=64–128 mid-band (6/6 cells ≥ 1.15 two-box) is the named re-scope candidate, claimable
+   via a fresh pre-registration — a mid-band re-scope candidate, NOT a GOAT-PASS awaiting
+   consumer.
+
+Back-pointer: Proposal 067 Part C carries a one-line reference here (the ledger lives HERE,
+never copied — two copies drift).
