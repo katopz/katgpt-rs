@@ -1330,6 +1330,14 @@ pub mod loop_acceptance_census;
 
 pub mod loop_alignment_probe;
 
+/// Issue 1277 — the shaping-monitorability audit (the L1→L4 refit ladder +
+/// the degree-2 companion arm over activation captures × fitted probes;
+/// Research 714 §1.4–1.5). Report-only, offline; riir-train Plan 763's
+/// `shaping_monitor.rs` is its training-side invocation. Unarmed builds
+/// compile the lane to nothing (G3).
+#[cfg(feature = "shaping_monitor")]
+pub mod shaping_monitor;
+
 #[cfg(feature = "diagnostics")]
 pub mod regime_probe;
 #[cfg(feature = "diagnostics")]

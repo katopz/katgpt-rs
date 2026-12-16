@@ -137,6 +137,14 @@ statrs = "0.17"
 # centroids naturally. Opt-in; the batch fn is untouched.
 emeans_poc = []
 
+# shaping_monitor (Issue 1277, from Research 714 / arXiv:2611.07071 §1.4–1.5):
+# the shaping-monitorability audit — the L1→L4 refit ladder + the degree-2
+# companion arm over activation captures × fitted probes. Report-only,
+# offline, zero new deps (consumes linalg's f64 Cholesky + the shared auroc).
+# Opt-in leaf — no default-path consumer until riir-train Plan 763 T2.1 arms
+# (the pattern_fit precedent); unarmed builds compile the lane to nothing.
+shaping_monitor = []
+
 # lthash (Issue 807, 2026-09-16): incremental homomorphic multiset hash
 # (lattice hash) — LtHash [u16; N] (default N=1024, wrapping add mod 2^16;
 # the Bellare–Micciancio MSet-Add construction as instantiated by eprint
@@ -942,6 +950,15 @@ required-features = ["diagnostics"]
 [[test]]
 name = "i1273_excitation"
 required-features = ["diagnostics"]
+
+# Issue 1277 — the shaping-monitorability audit's hermetic gate battery
+# (the m(a,b) blind-spot fixture, the L2 rebuild-recovery fixture, the
+# growth-classifier pins, the typed-refusal battery, the T5 mapping
+# totality). required-features protects the reader; the file carries no
+# #![cfg] (the green-zero rule).
+[[test]]
+name = "i1277_shaping_monitor_gates"
+required-features = ["shaping_monitor"]
 
 # Plan 644 — the fused chained conditional head's hermetic gate battery
 # (G1 exactness band fused-vs-staged on the three shapes + the pre-registered
