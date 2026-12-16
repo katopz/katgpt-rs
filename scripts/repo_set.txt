@@ -12,6 +12,7 @@ mmorpg-remake
 reflex-site
 riir-ai
 riir-auth
+riir-builder
 riir-chain
 riir-dao
 riir-dapps
@@ -29,10 +30,11 @@ riir-music
 riir-neuron-db
 riir-react
 riir-refab
-riir-reframe
 riir-refine
 riir-reflex
 riir-reflexer
+riir-reframe
+riir-repack
 riir-rethink
 riir-shader
 riir-train

@@ -947,7 +947,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > **Repo count:** the **product/distillation set is 7** — `katgpt-rs` (public) +
 > `riir-ai`, `riir-chain`, `riir-neuron-db`, `riir-train`, `riir-game-sdk`,
 > `riir-dapps` (private). That is NOT the repo total: the
-> workspace is **36 repos**, all of which carry a root `BOUNDARY.md`
+> workspace is **38 repos**, all of which carry a root `BOUNDARY.md`
 > (add `riir-mmorpg-examples`, `riir-refine`, `riir-viewbridge`, `riir-auth`,
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
@@ -955,7 +955,12 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > `riir-instinct`, `riir-rethink`, `seal-std`, `riir-refab`, `riir-ledger`,
 > `seal-render`, `seal-game-editor`, `zed`, `riir-grams` (the gram-family
 > generic home, riir-ai Proposal 061), `seal-sprints` (the fleet's
-> sprint-tracking repo), `riir-reframe` (native media-reframe engine — SR/video/depth,
+> sprint-tracking repo), `riir-builder` (the planner lib + PLAN wire — the closure/
+> selection core over the gate-scope pipeline, minted from seal-sprints
+> tools/planner 2026-12-16, seal-sprints plan 383 T4.0a; zero sibling path deps),
+> `riir-repack` (the cargo-repack product — slot/lane/gate/plan/deliver verbs,
+> minted same day, plan 383 T4.0b; one-way deps riir-builder +
+> riir-deployer-through-its-façade-only), `riir-reframe` (native media-reframe engine — SR/video/depth,
 > registered 2026-11-22, riir-ai Proposal 063 T7.2), `riir-react` (the re-family
 > desktop body — sense/decide/act + the react-motor human-parity leaf, registered
 > 2026-12-04, riir-react Proposal 001 T0.2), `riir-music` (the generic
