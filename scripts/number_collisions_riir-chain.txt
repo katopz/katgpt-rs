@@ -12,4 +12,15 @@
 # A NEW legacy collision here breaches this ratchet and reds the gate —
 # the commit that grows the count re-pins UP with the reason, per the
 # legacy_ratchet discipline.
-legacy_ratchet = 5
+#
+# 2026-12-16 re-pin UP 5 -> 6 (zed-a1bfe780@m3, riir-chain f61cb483): the
+# issue-195 pilot filing (f61cb483, the Research-541 verdict lane) allocated
+# .issues/195 over the RETIRED hole 195_escrow_multi_create_payer_owner_unchecked
+# (removed 8cf53584 2026-12-15, fold recorded in riir-chain HISTORY.md:365) —
+# the filer read .highwater = 195 as allocatable instead of 195 + 1. Adjudicated
+# KEEP-ON-195 by citation weight: the pilot issue is the live holder with the
+# Research-541 verdict + the claimed pilot work (afdaac07) pointing at it; the
+# removed escrow record stays recoverable via its HISTORY row + git --follow.
+# The pilot issue's own tail carries the incident note; re-pin here is the
+# growth-side half of that same record.
+legacy_ratchet = 6
