@@ -500,6 +500,11 @@ paired scan overhead fell from 33.69% to 11.65%. **The 10% ceiling still
 failed.** This tests deterministic recovery only. No BytePatch gain or
 production promotion follows.
 
+The offline follow-up (riir-refine `f3a41a8a2`) reused each span’s syntax
+tree for ranking and structural checks. It preserved the full ranked
+output on all 3,548 spans and all 45 additions. An unrelated build
+overlapped the timing run, so the 10% cost gate remains open.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
