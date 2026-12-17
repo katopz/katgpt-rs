@@ -3,6 +3,27 @@
 > These features are proven and tested but opt-in (not in default feature set).
 > See main README for the default GOAT stack. Each feature is behind a feature flag.
 
+## Pattern and filter consistency
+
+Enable `canon_pattern_fit` in `katgpt-canon`. Use `pattern_direction_into`
+to estimate a unit direction from the difference between two class means.
+The returned fit records the original norm and `FitKind::Pattern`. Its
+`filter_consistency` starts at `None`. The other anchors, `OlsFilter` and
+`Pca`, identify how a direction was fitted.
+
+To check a detector against a reference concept, pass its filter and an
+explicit reference direction Δ to `pattern_filter_consistency_into`.
+For a held-out comparison, keep Δ fixed across splits. The function returns
+the cosine between Δ and the filter transformed by the within-class
+covariance. It uses two ordered passes over the rows and O(d) caller scratch.
+Non-finite inputs and zero-length comparison vectors return `None`.
+Invalid shapes panic.
+
+The synthetic clean and confounded fixtures use separate acceptance bars.
+Calibrate on consumer data before adopting a cutoff. See
+[Research 714](../../.research/714_Mechanistic_Shaping_Internal_Representation_Training.md)
+for the proof record.
+
 ## Per-item neighborhood alignment
 
 Enable `diagnostics` and call `katgpt_core::data_probe::knn_overlap_into`

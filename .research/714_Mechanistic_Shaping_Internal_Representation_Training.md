@@ -132,7 +132,7 @@ The monitorability audit (1277) is a *measurement protocol over checkpoints* —
 **Per-track separation (no cascade):**
 
 - **Track c (training recipes — reliance/expression penalties, BLOCK-EM blocking): GAIN → riir-train Plan 763.** Not Super-GOAT: the technique's novelty belongs to the paper; our value is consumption with proof paths. GOAT-gated per recipe (bars pre-registered in the plan; every gate carries the monitorability falsifier and the echo/refuse premise guard).
-- **Track a (modelless measurement half): GAIN → katgpt-rs Issues 1276 + 1277** (the note is the durable distillation; the issues carry the proof paths).
+- **Track a (modelless measurement half): GAIN → katgpt-rs Issues 1276 + 1277** (the note is the durable distillation; the verification records below track the proof paths).
 
 **§1.5 novelty gate (track a) — pinned claim first:**
 
@@ -159,3 +159,17 @@ The monitorability audit (1277) is a *measurement protocol over checkpoints* —
 - Closest internal cousins: Research 287 (claim ladder — composes with 1277), Research 301 / Plan 320 (probe bank — first audited instrument), Research 267 (detect-vs-predict — the FPCG framing this paper's pattern/filter split generalizes), Research 144 / Plan 162 (inference steering — the shipped partial cousin), Research 684 (neuron census — the selection machinery + the T4 selection-validity caution).
 - Workspace cites verified live this session: `riir-rethink/.benchmarks/089_esc_paraphrase_shadow_read/`, `riir-infer/src/target_geometry_ablation.rs`, `riir-infer/src/bin/readout-screen.rs`, `katgpt-rs/crates/katgpt-pruners/src/future_probe.rs`, `katgpt-rs/crates/katgpt-core/src/pruners/indicator_probe_bank.rs`, `riir-train/crates/riir-train-gpu/src/{gzero_loop,loss_grpo,loss_dpo,tether_grpo,delta_filter,artifact_freeze,arena_constraints,activation_tap}.rs`.
 - Upstream lineage (from the paper): RLFR / Features-as-Rewards (arXiv:2602.10067), Libon et al. "training against probes without losing monitorability" (arXiv preprint 2026), Bergen et al. "Anatomy of post-training" + "Monitoring and discovering reward hacking" (2026), persona vectors arXiv:2507.21509 (already cited in Research 684), Blank et al. delta-learning sycophancy, LEACE, INLP. None previously distilled workspace-side — this note is the family's first.
+
+## Issue 1276 verification
+
+The difference-of-means fit landed in `2208932b7`. Commit `7b4db419a`
+added the fit anchors and streamed within-class consistency score.
+The synthetic round trip agreed with one within 1e-12. The clean fixture
+cleared 0.95 and the confounded fixture has cosine `4/√85 ≈ 0.434` against a 0.50
+ceiling. These fixtures test alignment under controlled conditions.
+They do not establish the cause of low alignment on real data.
+
+The amo run recorded 13 library passes and one allocation test covering both
+operations. Clippy passed with the feature on and off. The unarmed build
+excluded the feature tests. The leaf stays opt-in pending evaluation in
+riir-train Plan 763 T0.4.

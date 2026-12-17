@@ -1,3 +1,8 @@
+# 2026-12-17 — Issue 1276 closed
+
+Pattern fitting landed in `2208932b7`, consistency scoring and fit metadata in
+`7b4db419a`. Research 714 records the checks. The closed issue is available
+at `9b36ce664`.
 
 # 2026-12-15 — Issue 1273 CLOSED — SADL excitation/transmission census POC complete; G2 cost recorded, no gate promoted
 

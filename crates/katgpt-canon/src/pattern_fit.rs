@@ -800,7 +800,7 @@ mod tests {
     /// along `e₀` only (Δ_conf ∝ e₀); the true pattern Δ is the T4b
     /// direction (orthogonal spread). Pre-registered refusal bars (fixed
     /// before the run): `cos ≤ 0.5` AND strictly below the 0.95 clean bar.
-    /// Measured expectation: `cos = Δ[0]/‖Δ‖ ≈ 0.40` (e₀ ⊥ the rest).
+    /// For Δ = (4, 8, 2, 1)/16, the cosine with e₀ is 4/√85 ≈ 0.434.
     #[test]
     fn t4c_contaminated_filter_refused() {
         const DIM: usize = 4;
@@ -836,6 +836,11 @@ mod tests {
             },
         )
         .expect("contaminated fixture must score");
+        let expected = 4.0 / 85.0_f64.sqrt();
+        assert!(
+            (cos - expected).abs() <= 1e-12,
+            "contaminated cos {cos} differs from the analytic value {expected}"
+        );
         assert!(
             cos <= 0.5,
             "contaminated cos {cos} above the pre-registered 0.5 refusal bar"
