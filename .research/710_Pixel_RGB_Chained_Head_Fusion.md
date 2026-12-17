@@ -344,6 +344,25 @@ by the existing matcher at a fixed review budget. It counts new sites separately
 from ranking improvements and compares against character n-grams and normalized
 AST fingerprints. Existing repair checks remain authoritative.
 
+**Incumbent baseline, 2026-12-17.** The riir-refine Clippy replay at
+`01266e791` (amo job `01a28330-5fa0-7d80-a319-7cade73e66e1`, label census
+`23580d871`) found an eligible rule in the top five for 450 of 1,066 spans
+(42.2%). Of the 616 misses, 317 already had a match below fifth place and
+299 had none in the retained pool. Only those 299 are candidates for new
+coverage under this metric. Their repairability remains unverified. The
+group containing doc_markdown reached 296/518 versus 154/548 elsewhere.
+No BytePatch model ran. These figures measure the existing matcher alone.
+
+**Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
+found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
+fixtures. On 25 independently labeled composites, structural reranking
+reduced top-one misses from four to one. That improvement is already in
+the baseline. Issue 289 requires fewer held-out misses at both ranks one
+and five against the incumbent and best qualifying simple control, with
+no lost verified hits or new clean false positives. The
+[Bench 018](../../riir-refine/.benchmarks/018_plan005_latent_suggest_goat.md)
+preallocated-vector control guards against promoting already optimized code.
+
 **Verdict pending.** Before removing the issue, publish the outcome here even
 if negative or inconclusive. Replace the issue link with durable benchmark and
 commit references, measured deltas, limitations and the decision.
