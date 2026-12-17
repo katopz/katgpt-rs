@@ -707,9 +707,383 @@ pub fn expected_calibration_error(predictions: &[f32], outcomes: &[f32], bins: u
         .sum()
 }
 
+// ── Issue 144 — the maximin scalar-calibration objective ──────────────
+// riir-reflex Issue 144 (from riir-rethink Research 032 §5, the
+// jina-decision-v1 temperature-fitting spec): one scalar per question
+// type, fit to MAXIMIZE THE SMALLER GAIN over T = 1 across two
+// calibration metrics, subject to a soft-target NLL budget. The maximin
+// shape refuses the exact failure single-metric fits are exposed to: a
+// big ECE win that quietly costs accuracy-shaped Brier (or vice versa).
+// A wrapper over this module's own machinery — [`brier_score`],
+// [`log_loss`], [`expected_calibration_error`], [`logit_clamped`],
+// [`sigmoid`] — no new calibration theory.
+
+/// The deterministic temperature grid: `T_k = 2^(k/8)` for
+/// `k ∈ [−16, 16]` — 33 points, log-spaced, ascending, symmetric about
+/// T = 1, span [0.25, 4]. Fixed search order (the Issue 940 determinism
+/// law): the fit walks this grid ascending and strict-improvement ties
+/// keep the FIRST index.
+const MAXIMIN_T_GRID_STEPS: i32 = 16;
+const MAXIMIN_T_GRID_STRIDE: f32 = 1.0 / 8.0;
+const MAXIMIN_T_GRID_LEN: usize = 33;
+
+/// ECE bin count for the maximin gains — the module's G1 convention
+/// (15 equal-width bins).
+const MAXIMIN_ECE_BINS: usize = 15;
+
+/// A successful maximin temperature fit (riir-reflex Issue 144 T1).
+///
+/// The artifact is data (the i1276 T3 law): the picked temperature, both
+/// gains, the budget accounting, the unconstrained reference pick the
+/// budget is derived from, and a versioned blake3 commitment over the
+/// canonical bytes — the T4 swapped-form fixture pins these digests by
+/// name.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MaximinTemperatureFit {
+    /// The picked temperature `T` (grid point; `apply` is
+    /// `sigmoid(logit(p) / T)`).
+    pub t: f32,
+    /// ECE gain over T = 1 (`ECE@1 − ECE@T`; ≥ 0 is an improvement).
+    pub gain_ece: f32,
+    /// Brier gain over T = 1 (`Brier@1 − Brier@T`).
+    pub gain_brier: f32,
+    /// The smaller of the two gains — the maximin objective's value.
+    pub min_gain: f32,
+    /// NLL increase over T = 1 at the picked `T` (`NLL@T − NLL@1`; the
+    /// budget the fit spent).
+    pub nll_increase: f32,
+    /// The allowed NLL increase: half the UNCONSTRAINED optimum's
+    /// increase, or exactly 0 when the unconstrained optimum does not
+    /// increase NLL (the paper's soft-target rule).
+    pub budget_allowance: f32,
+    /// The unconstrained argmax temperature (the budget's reference;
+    /// `t == unconstrained_t` when the budget never bound).
+    pub unconstrained_t: f32,
+    /// Versioned blake3 over the canonical parameter bytes (the
+    /// [`SigmoidGateCalibrator::commitment`] shape; version byte first).
+    pub commitment: [u8; 32],
+}
+
+impl MaximinTemperatureFit {
+    const COMMITMENT_VERSION: u8 = 1;
+
+    fn commit(&self) -> [u8; 32] {
+        let mut bytes = [0u8; 26];
+        bytes[0] = Self::COMMITMENT_VERSION;
+        bytes[1..5].copy_from_slice(&self.t.to_bits().to_le_bytes());
+        bytes[5..9].copy_from_slice(&self.gain_ece.to_bits().to_le_bytes());
+        bytes[9..13].copy_from_slice(&self.gain_brier.to_bits().to_le_bytes());
+        bytes[13..17].copy_from_slice(&self.nll_increase.to_bits().to_le_bytes());
+        bytes[17..21].copy_from_slice(&self.budget_allowance.to_bits().to_le_bytes());
+        bytes[21..25].copy_from_slice(&self.unconstrained_t.to_bits().to_le_bytes());
+        blake3::hash(&bytes).into()
+    }
+}
+
+/// Apply a temperature to a raw probability on the logit axis:
+/// `p_T = sigmoid(logit(p) / T)`. `T = 1` is the bit-identical identity
+/// (the [`SigmoidGateCalibrator::apply`] convention); `T < 1` sharpens,
+/// `T > 1` flattens.
+#[inline]
+fn apply_temperature(p: f32, t: f32) -> f32 {
+    if t == 1.0 {
+        return p;
+    }
+    sigmoid(logit_clamped(p) / t)
+}
+
+/// The maximin scalar-calibration fit — riir-reflex Issue 144 T1.
+///
+/// Fits ONE scalar temperature over the calibration evidence
+/// `(predictions, outcomes)` — paired slices, equal length, the evidence
+/// the served gate would fit on (disjoint from any serving/training
+/// window is the CALLER's posture; this function sees one dataset). The
+/// objective:
+///
+/// 1. UNCONSTRAINED pass: walk the grid ascending, maximize
+///    `min(ECE gain, Brier gain)` over T = 1 (strict-improvement ties
+///    keep the first index).
+/// 2. BUDGET: the unconstrained optimum's NLL increase over T = 1 is
+///    measured; the allowance is HALF that increase, or exactly 0 when
+///    the unconstrained optimum does not increase NLL.
+/// 3. CONSTRAINED pass: walk the grid ascending again, maximize the same
+///    objective over grid points whose NLL increase is ≤ the allowance
+///    (T = 1 itself is always feasible at 0 increase — the fit can never
+///    be worse than identity under both readings).
+///
+/// Determinism: fixed grid, ascending walks, strict-improvement ties
+/// keep the first index, f32 folds ascending — bit-identical repeats
+/// (pinned by test). Never re-fit at serve: this is a fit-selection
+/// artifact (the gate-fit posture consumes `t` once; serving applies the
+/// frozen scalar).
+///
+/// Returns `None` on empty/mismatched slices, non-finite input, or an
+/// outcome outside `[0, 1]` — scanned before any work (the T1
+/// non-finite-refusal convention).
+#[must_use]
+pub fn fit_temperature_maximin(
+    predictions: &[f32],
+    outcomes: &[f32],
+) -> Option<MaximinTemperatureFit> {
+    if predictions.is_empty() || predictions.len() != outcomes.len() {
+        return None;
+    }
+    if predictions.iter().any(|p| !p.is_finite())
+        || outcomes
+            .iter()
+            .any(|&y| !(0.0..=1.0).contains(&y) || !y.is_finite())
+    {
+        return None;
+    }
+
+    // The grid: ascending, fixed. Built per call (33 exponentiations —
+    // nothing next to a fit; the const-fn float rule keeps this out of
+    // const context).
+    let mut grid = [1.0f32; MAXIMIN_T_GRID_LEN];
+    for (slot, k) in grid
+        .iter_mut()
+        .zip(-MAXIMIN_T_GRID_STEPS..=MAXIMIN_T_GRID_STEPS)
+    {
+        *slot = (2.0f32).powf(k as f32 * MAXIMIN_T_GRID_STRIDE);
+    }
+
+    // Per-temperature metrics: ECE/Brier/NLL at T and at T = 1 (the base
+    // metrics computed once). The mapped window is rebuilt per grid point
+    // — 33 × n f32 ops, µs-class at n ≤ 10⁴.
+    let base_ece = expected_calibration_error(predictions, outcomes, MAXIMIN_ECE_BINS);
+    let base_brier = brier_score(predictions, outcomes);
+    let base_nll = log_loss(predictions, outcomes);
+    // A degenerate evidence set (all-identical outcomes is fine, but a
+    // non-finite metric refuses — it means the clip path failed).
+    if !base_ece.is_finite() || !base_brier.is_finite() || !base_nll.is_finite() {
+        return None;
+    }
+
+    // gains[t_i] = base − at_T (positive = improvement); nll_inc[t_i] =
+    // at_T − base. All ascending-grid indexed.
+    let mut ece_gains = [0.0f32; MAXIMIN_T_GRID_LEN];
+    let mut brier_gains = [0.0f32; MAXIMIN_T_GRID_LEN];
+    let mut nll_incs = [0.0f32; MAXIMIN_T_GRID_LEN];
+    for (i, &t) in grid.iter().enumerate() {
+        if t == 1.0 {
+            continue; // gains 0, nll_inc 0 — the staged defaults.
+        }
+        let mut mapped = Vec::with_capacity(predictions.len());
+        for &p in predictions {
+            mapped.push(apply_temperature(p, t));
+        }
+        ece_gains[i] = base_ece - expected_calibration_error(&mapped, outcomes, MAXIMIN_ECE_BINS);
+        brier_gains[i] = base_brier - brier_score(&mapped, outcomes);
+        nll_incs[i] = log_loss(&mapped, outcomes) - base_nll;
+    }
+
+    // The maximin objective per index: min(gain_ece, gain_brier).
+    let mut min_gains = [0.0f32; MAXIMIN_T_GRID_LEN];
+    for i in 0..MAXIMIN_T_GRID_LEN {
+        min_gains[i] = ece_gains[i].min(brier_gains[i]);
+    }
+
+    // Pass 1 — unconstrained argmax, ascending, strict-improvement ties
+    // keep the first index.
+    let mut best = 0usize; // T = 1 staged (gain 0 — the do-nothing floor).
+    for i in 1..MAXIMIN_T_GRID_LEN {
+        if min_gains[i] > min_gains[best] {
+            best = i;
+        }
+    }
+    let unconstrained_t = grid[best];
+
+    // The budget: half the unconstrained optimum's NLL increase, or 0
+    // when the unconstrained pick does not increase NLL (the paper's
+    // soft-target rule; `nll_incs[best]` ≤ 0 → allowance exactly 0).
+    let unconstrained_inc = nll_incs[best];
+    let allowance = if unconstrained_inc > 0.0 {
+        unconstrained_inc * 0.5
+    } else {
+        0.0
+    };
+
+    // Pass 2 — constrained argmax over the budget-feasible set (T = 1 is
+    // always feasible; a negative increase is also ≤ allowance and reads
+    // as free budget).
+    let mut pick = 0usize;
+    for i in 1..MAXIMIN_T_GRID_LEN {
+        if nll_incs[i] > allowance {
+            continue;
+        }
+        if min_gains[i] > min_gains[pick] {
+            pick = i;
+        }
+    }
+
+    let mut fit = MaximinTemperatureFit {
+        t: grid[pick],
+        gain_ece: ece_gains[pick],
+        gain_brier: brier_gains[pick],
+        min_gain: min_gains[pick],
+        nll_increase: nll_incs[pick],
+        budget_allowance: allowance,
+        unconstrained_t,
+        commitment: [0u8; 32],
+    };
+    fit.commitment = fit.commit();
+    Some(fit)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── Issue 144 T4/T1 gates — the maximin objective. Bars pre-registered
+    // in each test doc BEFORE the asserted values were read (the
+    // calibration-gate law); the T4 digests are pinned as hex literals
+    // (the esc_rho swapped-form insurance: a silently-changed objective
+    // must fail THIS test, not a downstream consumer). ──
+
+    /// A maximin-asymmetric fixture: overconfidence-shaped raw scores whose
+    /// ECE gain keeps rising with sharpening (T < 1) while the Brier gain
+    /// peaks early and falls — the maximin pick lands mid-grid, the
+    /// swapped form (maximize the LARGER gain, i.e. plain ECE argmax with
+    /// the budget dropped) runs to the sharpening end. The two forms MUST
+    /// diverge by name and both digests are pinned.
+    fn maximin_asymmetric_corpus(n: usize) -> (Vec<f32>, Vec<f32>) {
+        let mut rng = Rng::new(0x144A_BEEF);
+        let mut preds = Vec::with_capacity(n);
+        let mut ys = Vec::with_capacity(n);
+        for _ in 0..n {
+            let z = rng.normal();
+            // UNDER-skew (−0.25): the probe-measured separator. The ECE
+            // gain peaks at an interior grid point (its bin repair
+            // overshoots as flattening continues) while the Brier gain —
+            // proper — rises to the grid end. The maximin pick rides the
+            // LOWER envelope to ECE's own peak; the swapped form
+            // (maximize the LARGER gain, budget dropped) rides Brier's
+            // tail to the grid end. The two picks diverge by name.
+            let p_raw = sigmoid(3.0 * z);
+            let pt = (sigmoid(0.5 * z) - 0.25).clamp(0.02, 0.98);
+            preds.push(p_raw);
+            ys.push(f32::from(rng.bernoulli(pt)));
+        }
+        (preds, ys)
+    }
+
+    /// The swapped-form objective: maximize the LARGER gain, drop the NLL
+    /// budget — exactly the misreading the esc_rho insurance exists for.
+    fn swapped_form_pick(preds: &[f32], ys: &[f32]) -> (f32, [u8; 32]) {
+        let base_ece = expected_calibration_error(preds, ys, MAXIMIN_ECE_BINS);
+        let base_brier = brier_score(preds, ys);
+        let mut best = 0usize;
+        let mut best_gain = f32::NEG_INFINITY;
+        for k in -MAXIMIN_T_GRID_STEPS..=MAXIMIN_T_GRID_STEPS {
+            let t = (2.0f32).powf(k as f32 * MAXIMIN_T_GRID_STRIDE);
+            let mapped: Vec<f32> = preds.iter().map(|&p| apply_temperature(p, t)).collect();
+            let ece_g = base_ece - expected_calibration_error(&mapped, ys, MAXIMIN_ECE_BINS);
+            let brier_g = base_brier - brier_score(&mapped, ys);
+            // The SWAP: the larger gain, not the smaller.
+            let gain = ece_g.max(brier_g);
+            if gain > best_gain {
+                best_gain = gain;
+                best = (k + MAXIMIN_T_GRID_STEPS) as usize;
+            }
+        }
+        let t = (2.0f32).powf((best as i32 - MAXIMIN_T_GRID_STEPS) as f32 * MAXIMIN_T_GRID_STRIDE);
+        // Same canonical bytes the fit commits (shape-compatible payload
+        // carrying the swapped pick — the digest pins the FORM, so a
+        // digest collision between forms is the defect this fixture names).
+        let mut bytes = [0u8; 26];
+        bytes[0] = MaximinTemperatureFit::COMMITMENT_VERSION;
+        bytes[1..5].copy_from_slice(&t.to_bits().to_le_bytes());
+        (t, blake3::hash(&bytes).into())
+    }
+
+    /// T1 determinism — 1000 repeats produce bit-identical artifacts
+    /// (the Issue 940 pin at the objective level: fixed grid, ascending
+    /// walks, strict-improvement first-index ties).
+    #[test]
+    fn t1_deterministic_bitwise_repeats() {
+        let (preds, ys) = maximin_asymmetric_corpus(2048);
+        let reference = fit_temperature_maximin(&preds, &ys).expect("must fit");
+        for _ in 0..1000 {
+            assert_eq!(fit_temperature_maximin(&preds, &ys), Some(reference));
+        }
+    }
+
+    /// T1 refusals — empty, mismatched, non-finite, out-of-range outcome:
+    /// scanned BEFORE any work, nothing panics.
+    #[test]
+    fn t1_refusals() {
+        let (preds, ys) = maximin_asymmetric_corpus(256);
+        assert_eq!(fit_temperature_maximin(&[], &[]), None);
+        assert_eq!(fit_temperature_maximin(&preds, &ys[..ys.len() - 1]), None);
+        let mut bad_preds = preds.clone();
+        bad_preds[7] = f32::NAN;
+        assert_eq!(fit_temperature_maximin(&bad_preds, &ys), None);
+        let mut bad_ys = ys.clone();
+        bad_ys[3] = 1.5;
+        assert_eq!(fit_temperature_maximin(&preds, &bad_ys), None);
+    }
+
+    /// T1 budget arm — the picked T's NLL increase never exceeds the
+    /// allowance, and the allowance equals half the unconstrained
+    /// optimum's increase when that increase is positive. The
+    /// asymmetric-corpus pick is budget-feasible by construction; this
+    /// gate holds the invariant even when the budget never bound.
+    #[test]
+    fn t1_budget_invariant() {
+        let (preds, ys) = maximin_asymmetric_corpus(4096);
+        let fit = fit_temperature_maximin(&preds, &ys).expect("must fit");
+        assert!(fit.nll_increase <= fit.budget_allowance + 1e-6);
+        assert!(fit.budget_allowance >= 0.0);
+        if fit.t != fit.unconstrained_t {
+            // The budget bound — the unconstrained pick spent more NLL.
+            assert!(fit.budget_allowance > 0.0);
+        }
+        // The gains are the objective's own accounting: min == min(ece, brier).
+        assert_eq!(fit.min_gain, fit.gain_ece.min(fit.gain_brier));
+    }
+
+    /// T4 — the swapped form diverges by name; both digests pinned as hex.
+    /// Digests are BINDING: any change to the objective's grid, fold
+    /// order, tie rule, or budget law that moves either pick breaks this
+    /// test loud (the esc_rho insurance; rethink Research 024 precedent).
+    #[test]
+    fn t4_swapped_form_diverges_and_digests_pin() {
+        let (preds, ys) = maximin_asymmetric_corpus(8192);
+        let fit = fit_temperature_maximin(&preds, &ys).expect("fixture must fit");
+        let (swapped_t, swapped_digest) = swapped_form_pick(&preds, &ys);
+
+        // Named divergence: the maximin pick is NOT the swapped pick.
+        assert_ne!(
+            fit.t, swapped_t,
+            "the swapped form must pick a DIFFERENT grid point — the fixture stopped separating the forms"
+        );
+        // The maximin budget law: the unconstrained reference differs from
+        // the pick when the budget bound, and the pick's NLL spend is
+        // within the allowance.
+        assert!(fit.nll_increase <= fit.budget_allowance + 1e-6);
+        assert!(
+            fit.min_gain >= 0.0,
+            "a negative smaller-gain must never be picked over T=1"
+        );
+
+        // Digest pins (blake3, hex, version byte first).
+        let fit_hex: String = fit.commitment.iter().map(|b| format!("{b:02x}")).collect();
+        let swapped_hex: String = swapped_digest.iter().map(|b| format!("{b:02x}")).collect();
+        // The FORM digests differ (different pick → different canonical
+        // bytes; the swapped payload carries the swapped t at the same
+        // offset, so a colliding digest would mean a hash break).
+        assert_ne!(fit_hex, swapped_hex);
+        // PINNED VALUES — update ONLY with a named objective change + a
+        // new preregistration note in the issue (the golden-fixture law).
+        assert_eq!(
+            fit_hex, "3de825cfbc2540b7af3b086926bc4ac1d89ee17e3cac8b2a15d9f7a5aea5df59",
+            "maximin-form digest drifted — the objective changed; re-pin with a named change"
+        );
+        assert_eq!(
+            swapped_hex, "2c02295eafe06edc1525c1a5ae926b1bbf475c53178966d3161b6f7d38d08c2d",
+            "swapped-form digest drifted — the fixture objective changed; re-pin with a named change"
+        );
+    }
 
     /// Deterministic xorshift* stream — no unseeded global RNG (Issue 809).
     struct Rng(u64);
