@@ -333,3 +333,17 @@ substrate; prod wiring starts with a seal-view feature forward of the tier."
 
 Back-pointer: Proposal 067 Part C carries a one-line reference here (the ledger lives HERE,
 never copied — two copies drift).
+
+## riir-refine follow-up — fuzzy Rust rule recovery (2026-12-17)
+
+[riir-refine Issue 289](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md)
+(filed in riir-refine `0e8d96ec1`) adapts the conditional classifier from
+[riir-rethink Issue 073](../../riir-rethink/.issues/073_bytepatch_esc_veto.md).
+The offline experiment asks whether bytes recover verified rule matches missed
+by the existing matcher at a fixed review budget. It counts new sites separately
+from ranking improvements and compares against character n-grams and normalized
+AST fingerprints. Existing repair checks remain authoritative.
+
+**Verdict pending.** Before removing the issue, publish the outcome here even
+if negative or inconclusive. Replace the issue link with durable benchmark and
+commit references, measured deltas, limitations and the decision.
