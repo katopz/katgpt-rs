@@ -444,6 +444,16 @@ In seal-std use_self displaced a valid match_same_arms rule. The proposer
 only merges adjacent arms, so its silence cannot rule out nonadjacent
 matches. No BytePatch model participated.
 
+**Item and match regression passed** (riir-refine `f323b0ca6`).
+Abstaining on conditional items and protecting match-family suggestions
+removed both observed failures on the same five repositories. All 45
+additions had a matching Clippy label. No labeled rule was displaced.
+Against the original matcher, top-five misses fell from 199 to 157
+(21.1%) and top-one misses from 261 to 241 (7.7%). Compared with the
+failed variant, the stricter guards cost three top-five rescues and
+17 top-one rescues. Keep this comparison diagnostic. The guards were
+selected after inspecting these cases and changed together.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
