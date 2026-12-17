@@ -390,6 +390,7 @@ branch lines corrected to the table's develop row).
 
 | Date | Scope | Verdict | Record (primary fix commits) |
 |---|---|---|---|
+| 2026-12-17 | Boundary 1151 on amo | All 35 katgpt-rs packages named in the book, 1694 tracked Rust files under src and crates/*/src, zero explicit binaries. Feature counts passed. No code delta since 3f8142a0b. riir-refine manual_find review recorded in 8da0c342. |
 | 2026-12-17 | boundary-1150th pairing (m3, zed-47cb6ea9@m3, epoch 1797500873): the pass's records self-land — the HISTORY B548–551 compact wave row IS the doc surface for the post-547 landings (riir-refine `526335890`, pushed) and the 12-17 delta-sweep staging row rides `.distill/001` (`f75b5530c`, pushed); the 1147th's compact-wave precedent extended to the new batches; numbering gate riir-refine PASS first-hand (1283 files, 0 stale allocators, claim lint clean ×533); 0 book surface otherwise owed (corpus+records pass); trip checked post-append | pairing recorded; wave row + sweep staged | riir-refine 526335890 + f75b5530c + katgpt-rs (this row, this commit) |
 | 2026-12-17 | 1149th · amo · katgpt-rs and riir-refine | Maximin covered in 3f8142a0b. Clippy sorting guards documented. | riir-refine 7c1bafab, Research 545. |
 | 2026-12-17 | 1148th · katgpt-rs and Zed | 35 root workspace packages covered, 37 documentation checks passed on host | Zed `bab7eebb50` maps 266 packages and 18 explicit binaries. Issue 1278 receipt `a3ff1dff8` moved to the audit index. |
