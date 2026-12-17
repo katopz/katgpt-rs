@@ -1,6 +1,7 @@
 # Issue 1278 — agent-mail `rig run --worktree` staging probe is POSIX-shell; Windows PowerShell 5.1 refuses it, so every worktree-pinned booking from a POSIX client to a Windows rig dies BEFORE queueing
 
 **Status:** OPEN — filed 2026-12-16 (zed-b9c3fde6@amo, the riir-train i720 R4 re-book lane). Four client-side booking failures root-caused to the exact site; two working shapes verified on the same box the same hour. Home: `zed/crates/agent_mail` (path+file install `/Users/katopz/.cargo/.crates.toml`; the fix lands there, then a rebuild on every rig that submits Windows jobs).
+**Claimed:** zed-5677e893@m3, 1797475843, expires 2026-12-19T02:50:43+00:00
 
 ## The failure (site-verified in source)
 
