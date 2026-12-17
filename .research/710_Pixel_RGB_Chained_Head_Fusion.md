@@ -405,6 +405,15 @@ Two riir-builder methods lost missing_errors_doc at every depth when
 use_self replaced it. The documentation proposer checks free functions
 and skips methods. Its silence does not justify removing a valid rule.
 
+**Protected regression** (riir-refine `90e7a6fa1`). Preserving both
+documentation-section rules restored the two missing_errors_doc hits.
+On the same 180 positives, top-one misses fell from 121 to 97 and
+top-five misses from 94 to 69. Protecting those rules cost one top-one
+rescue compared with the preceding variant. All 35 insertions had a
+matching label and no individual labeled rule was lost at any measured
+depth. These seven repositories informed the change. The frozen version
+requires fresh validation before any promotion decision.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
