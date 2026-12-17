@@ -434,6 +434,16 @@ label-matched additions. Top-one and top-five misses stayed at 245 and
 audit repair on known cases. The earlier holdout failure stands. Keep the
 control offline pending fresh validation and semantic and cost checks.
 
+**Coverage-aware holdout failed** (riir-refine `fe38b3715`). On 399
+positives among 3,434 spans from five fresh sources, top-one misses fell
+from 261 to 224 and top-five misses from 199 to 154. The respective
+repository-bootstrap lower bounds on recall gain were +1.99 and +3.98
+percentage points. Refuse promotion. In riir-dao an inline feature gate
+left a doc_markdown suggestion unconfirmed inside a compiled file.
+In seal-std use_self displaced a valid match_same_arms rule. The proposer
+only merges adjacent arms, so its silence cannot rule out nonadjacent
+matches. No BytePatch model participated.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
