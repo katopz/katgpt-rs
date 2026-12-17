@@ -363,6 +363,17 @@ This concentration warrants a deterministic two-rule control. Gold labels
 were available to the probe, so these are potential recoveries. No additional
 site has yet been independently verified or attributed to BytePatch.
 
+**Two-rule control** (riir-refine `0deea6353`, 2026-12-17).
+Probing missing doc_markdown and use_self rules and inserting structural
+matches at fixed depth cut top-one misses from 791 to 663 (16.2%),
+top-three from 705 to 569 (19.3%), top-five from 616 to 484 (21.4%)
+and pool misses from 299 to 197 (34.1%). No previously successful span
+lost all its matching labels at any measured depth. Of 132 top-five
+rescues, 96 came from spans labeled doc_markdown. This is exploratory
+because the same 1,066 spans informed rule selection. It establishes a
+simple comparator for BytePatch. Independent validation must also check
+new suggestions on clean code before promotion.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
