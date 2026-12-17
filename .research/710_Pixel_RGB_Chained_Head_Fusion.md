@@ -472,6 +472,14 @@ no labeled rule was lost at the measured depths. Prefer this comparator
 for further testing. Syntax alone cannot certify typed equivalence,
 and the replay does not establish generalization or BytePatch gain.
 
+**Frozen transfer failed** (riir-refine `a1254ef39`, amo `d5c50b60`).
+On 11 fresh positives both guards reduced top-one misses from 8 to 7
+and top-five from 6 to 5. The same riir-repack span accounts for both
+gains. Eight of 27 repository resamples omitted repack, giving a zero
+fifth percentile at each depth. Three labeled build-script spans lacked
+compilation evidence. Treat expanded dep-info coverage as regression
+testing only. Promotion remains withheld and BytePatch is unmeasured.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
