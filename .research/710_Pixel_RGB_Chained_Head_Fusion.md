@@ -485,6 +485,13 @@ Reading Cargo build-script dep-info restored all three missing labels.
 The offline replay left 21 viewbridge spans unverified. Miss counts and
 the zero lower bound were unchanged. The frozen transfer failure stands.
 
+**Lazy syntax guard** (riir-refine `6fff2b6a7`, amo `ff690ad6`).
+Checking match_same_arms only when an eligible insertion reached its
+slot cut guard calls from 2,189 to 20 (99.09% fewer). The five-source
+release replay preserved every slot decision across 3,548 spans with
+45 additions. This count includes duplicates. Full ranked output parity
+and the 10% scan overhead ceiling require separate checks.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
