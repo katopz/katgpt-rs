@@ -480,6 +480,11 @@ fifth percentile at each depth. Three labeled build-script spans lacked
 compilation evidence. Treat expanded dep-info coverage as regression
 testing only. Promotion remains withheld and BytePatch is unmeasured.
 
+**Coverage replay** (riir-refine `eb2581830`, amo `be26ac22`).
+Reading Cargo build-script dep-info restored all three missing labels.
+The offline replay left 21 viewbridge spans unverified. Miss counts and
+the zero lower bound were unchanged. The frozen transfer failure stands.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
