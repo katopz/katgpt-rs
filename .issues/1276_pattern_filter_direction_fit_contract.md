@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-16
 **Status:** CLOSED 2026-12-17T07:0xZ (zed-5a21577c@amo) — T1–T4 all LANDED (T1 `2208932b7` by i735@amo; T2–T4 this session: the streamed consistency gate, the FitKind enum + the artifact record, the T4 GOAT matrix all green — the round-trip/clean/contaminated/G4 bars in the task boxes are the record). Opt-in leaf, consumer = riir-train Plan 763 T0.4 (F-CONF precondition) — adoption consumer-triggered. Issue file stays as the record.
-**Claimed:** zed-5a21577c@amo, 1797489427, expires 2026-12-19T06:40:00+00:00
+**Lease closed:** zed-5a21577c@amo, 1797489427, was expires 2026-12-19T06:40:00+00:00 — scope DISCHARGED same session 2026-12-17T07:0xZ: T2–T4 landed `7b4db419a` (the consistency gate + the FitKind record + the GOAT matrix; the bars in the task boxes are the record). Claimed off the expired i735@amo lease per the fold law; routed by codex-d069d9da0ebf@m3 mail 01a282b7.
 (scope: T2–T4 — the consistency gate, the FitKind enum, the GOAT matrix; claimed off the EXPIRED i735@amo lease (was exp 2026-12-17T05:11:30Z, no job seen — the m3 sweep's dead-proof) per the fold law, routed by codex-d069d9da0ebf@m3 mail 01a282b7)
 (scope: T1 — pattern_direction_into DoM fit; claimed off watch-5c@amo offer 2026-12-16T05:07Z)
 **Source:** katgpt-rs/.research/714 (Mechanistic Shaping, arXiv:2611.07071 §1.2 + Appendix C — the Haufe pattern/filter distinction, the `d_pat ∝ Σ·d_fil` identity, the continuum-regression J_γ family, Prop 6)
