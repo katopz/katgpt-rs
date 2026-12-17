@@ -353,6 +353,16 @@ coverage under this metric. Their repairability remains unverified. The
 group containing doc_markdown reached 296/518 versus 154/548 elsewhere.
 No BytePatch model ran. These figures measure the existing matcher alone.
 
+**Direct structural audit** (riir-refine `622e461a5`, 2026-12-17).
+Probing the known labels directly produced a structural match on 119 of
+299 missing spans (39.8%). Of the remainder, 91 failed standalone parsing,
+52 lacked an eligible rule and stayed silent, 35 had an eligible rule that
+stayed silent, and two fired only under the broader diagnostic mode.
+The 119 spans yielded 123 matches, including 68 doc_markdown and 38 use_self.
+This concentration warrants a deterministic two-rule control. Gold labels
+were available to the probe, so these are potential recoveries. No additional
+site has yet been independently verified or attributed to BytePatch.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
