@@ -414,6 +414,16 @@ matching label and no individual labeled rule was lost at any measured
 depth. These seven repositories informed the change. The frozen version
 requires fresh validation before any promotion decision.
 
+**Frozen protected holdout failed** (riir-refine `0b7a561ab`). Across
+five new repositories, 398 of 3,788 spans carried an eligible label.
+Top-one misses fell from 280 to 245 and top-five misses from 220 to 184.
+The one-sided 95% lower bounds on recall gain were +6.42 and +7.93
+percentage points, respectively. No individual gold rule was lost.
+However, 11 of 61 additions lacked Clippy confirmation on ten chunks
+in feature-gated files. The scan must verify compilation coverage before
+interpreting silence as a clean negative. Withhold promotion. These
+five sources now serve as regression cases for the coverage check.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
