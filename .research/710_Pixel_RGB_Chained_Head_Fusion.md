@@ -397,6 +397,14 @@ that lint crate-wide. Two affected modules were also disabled. The scan
 cannot resolve their correctness. Track individual displaced labels and
 lint coverage in future comparisons. BytePatch remains unmeasured.
 
+**Policy-aware replacement** (riir-refine `aeec2b7df`). On the seven
+reused repositories the resolver suppressed all five unconfirmed insertions.
+Replacing a single unconfirmed candidate in place reduced top-one misses
+from 121 to 96 and top-five misses from 94 to 69. Reject this variant.
+Two riir-builder methods lost missing_errors_doc at every depth when
+use_self replaced it. The documentation proposer checks free functions
+and skips methods. Its silence does not justify removing a valid rule.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
