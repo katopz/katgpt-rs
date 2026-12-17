@@ -4174,6 +4174,15 @@ Platt-smoothed targets, bit-identical under replay.
   cal windows are committed replay fixtures — replay reproduces the
   measured reflex fits exactly.
 
+For a frozen scalar temperature, `fit_temperature_maximin` (commit
+`2ff3e4bde`) searches 33 temperatures from 0.25 to 4. It maximizes the
+smaller improvement in 15-bin expected calibration error and Brier score
+relative to `T = 1`. A second pass limits any increase in negative
+log-likelihood to half the first winner's increase, or zero if that winner
+already improved or matched the baseline. The identity temperature remains
+feasible. Ties keep the lowest temperature. Fit on labeled calibration data
+and apply the chosen temperature unchanged to held-out predictions.
+
 Consumers (riir-ai Issue 964, in order): **CLR verifier — LANDED as
 `clr_calibration` (§114, Bench 807)**; **ActionBridge — LANDED as
 `bridge::calibrated::CalibratedActionBridge` (rides this feature, no new
