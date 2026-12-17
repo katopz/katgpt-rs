@@ -20,9 +20,10 @@
 //!
 //! The two coincide only for isotropic Σ, and shaping/erasure quality
 //! degrades as the fitted direction moves off the pattern. A filter silently
-//! used as a specification is an unmeasured defect class — the T2
-//! consistency gate (`pattern_filter_consistency`, `cos(Σ·d_fil, Δ)`, not
-//! yet landed) scores a fitted filter against this pattern; riir-train Plan
+//! specification is an unmeasured defect class — the T2
+//! consistency gate ([`pattern_filter_consistency_into`],
+//! `cos(Σ·d_fil, Δ)`) scores a fitted filter against this pattern, and the
+//! T3 [`FitKind`] enum rides every artifact as data; riir-train Plan
 //! 763 T0.4 consumes the fit contract as its F-CONF precondition.
 //!
 //! # The construction
@@ -72,12 +73,65 @@
 
 /// A successful pattern fit: the normalized direction (written into the
 /// caller's buffer) plus the pre-normalization separation scale.
+///
+/// Issue 1276 T3: the artifact also records WHICH kind of direction it is
+/// ([`FitKind`]) and, once a paired filter has been scored against the
+/// pattern ([`pattern_filter_consistency_into`]), that consistency number —
+/// the detection-vs-specification intent becomes data instead of a
+/// convention.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PatternDirectionFit {
+    /// Which anchor of the J_γ continuum produced this artifact. The DoM
+    /// fit of this module is always [`FitKind::Pattern`]; callers fitting
+    /// ridge/OLS filters or PCA axes stamp their own kinds on their own
+    /// records (the enum is the shared vocabulary).
+    pub kind: FitKind,
     /// `‖μ⁺ − μ⁻‖` before normalization. Zero is refused by the fit — a
     /// zero Δ carries no direction. Scale-covariant: an exact power-of-two
     /// scaling of the inputs scales these bits exactly (pinned by test).
     pub norm: f64,
+    /// `cos(Σ_w·d_fil, Δ)` for the paired filter, once scored (T2). `None`
+    /// until a caller runs the consistency gate and stamps it — the fit
+    /// itself has no filter to score, so the honest pre-gate value is
+    /// absence, never a zero.
+    pub filter_consistency: Option<f64>,
+}
+
+/// Which anchor of the J_γ continuum (Research 714 App. C, Prop 6) a fitted
+/// direction came from — Issue 1276 T3.
+///
+/// The three closed-form anchors pin the ends and the midpoint of the
+/// family; the continuous-γ optimum is an OFFLINE census tool and is
+/// deliberately not built here (no γ-sweep serving surface — the issue's
+/// own law). The kind rides every fit artifact so a detection direction
+/// (filter) can never silently pose as a specification (pattern).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum FitKind {
+    /// γ = 0: the OLS/ridge filter — `d ∝ Σ_w⁻¹Δ` (up to the ridge
+    /// tikhonov shift). Maximum DETECTION sensitivity; the wrong shape to
+    /// specify with off isotropic Σ.
+    OlsFilter = 0,
+    /// γ = 1: the pattern — `d ∝ Δ = μ⁺ − μ⁻` (the difference-of-means
+    /// anchor this module fits). Where the concept is WRITTEN;
+    /// noise-independent.
+    Pattern = 1,
+    /// γ = ∞: the PCA anchor — the dominant within-group principal axis.
+    /// The σ-scaled limit of the family; records an unsupervised variance
+    /// direction that carries no class contrast at all.
+    Pca = 2,
+}
+
+impl FitKind {
+    /// The anchor's γ exponent, for census tooling and records.
+    #[must_use]
+    pub fn anchor_gamma(self) -> f64 {
+        match self {
+            Self::OlsFilter => 0.0,
+            Self::Pattern => 1.0,
+            Self::Pca => f64::INFINITY,
+        }
+    }
 }
 
 /// Fit the pattern direction from paired activation sets — Issue 1276 T1.
@@ -191,7 +245,178 @@ pub fn pattern_direction_into(
     for value in out.iter_mut() {
         *value /= norm;
     }
-    Some(PatternDirectionFit { norm })
+    Some(PatternDirectionFit {
+        kind: FitKind::Pattern,
+        norm,
+        filter_consistency: None,
+    })
+}
+
+/// Caller-owned scratch for [`pattern_filter_consistency_into`] — the
+/// three `dim`-long f64 buffers the gate writes through (the two class
+/// means it recomputes, and the `Σ_w·d_fil` product accumulator). A
+/// borrow-bundle, not a buffer owner: zero allocation by construction
+/// (the G4 gate pins both surfaces), and one argument instead of three.
+pub struct FilterConsistencyScratch<'a> {
+    /// The positive-class mean, recomputed each call (inspectable after).
+    pub means_pos: &'a mut [f64],
+    /// The negative-class mean, recomputed each call (inspectable after).
+    pub means_neg: &'a mut [f64],
+    /// The `Σ_w·d_fil` accumulator (reset each call; it holds the mapped
+    /// filter afterwards — inspectable, the documented contract).
+    pub y: &'a mut [f64],
+}
+
+/// Score a fitted filter against the written pattern — Issue 1276 T2: the
+/// consistency gate `cos(Σ_w·d_fil, Δ)`.
+///
+/// A filter that fits the concept-as-written satisfies `Σ_w·d_fil ≈ Δ` (the
+/// filter is the Σ⁻¹-rotated detection shape, so the covariance maps it
+/// back onto the pattern); a contaminated/confounded fit lands the product
+/// off Δ and the cosine drops. The number is the acceptance datum — the
+/// pre-registered bars live in the T4 matrix (`clean ≥ 0.95`, round-trip
+/// `≥ 1 − 1e-9`, contaminated below the clean bar).
+///
+/// # The construction (streamed, no Gram)
+///
+/// The paper's framing takes the activation Gram; the leaf streams instead
+/// (same math, O(n·d) time, O(d) space — a d×d Gram at d = 4096 is a
+/// 128 MiB artifact the leaf never materializes):
+///
+/// 1. Two ordered passes over the class rows (Issue 940 pin — every
+///    accumulator sees ascending-row additions, `+=` only): pass 1
+///    accumulates the raw class sums and divides once per class; pass 2
+///    accumulates `s·(x − μ_c)` with `s = (x − μ_c)·d_fil` into the
+///    product accumulator `y` — that stream IS `Σ_w·d_fil` (the 1/n
+///    covariance scale cancels in the cosine and is dropped).
+/// 2. `cos(y, delta)` folds once per coordinate, ascending.
+///
+/// `delta` is explicit (the caller's pattern direction — usually the
+/// [`pattern_direction_into`] `out`, or the canonical concept direction
+/// when scoring a fit from a DIFFERENT split, which is exactly the T4c
+/// contaminated-probe shape). The class means are recomputed here into the
+/// caller's scratch so the gate does not require T1 artifacts to still be
+/// in scope.
+///
+/// Returns `None` on non-finite input (scanned before any write — every
+/// buffer is left untouched), zero `‖y‖` (the filter sits in Σ's null
+/// space — nothing to map back), or zero `‖delta‖` (no pattern to compare
+/// against). Shape/arity violations panic (the T1 convention).
+///
+/// # Panics
+///
+/// Panics if `dim == 0`, either class empty or not `dim`-multiple, or any
+/// scratch buffer not `dim` long, or `filter` / `delta` not `dim` long.
+#[must_use]
+pub fn pattern_filter_consistency_into(
+    pos: &[f32],
+    neg: &[f32],
+    dim: usize,
+    filter: &[f64],
+    delta: &[f64],
+    scratch: FilterConsistencyScratch<'_>,
+) -> Option<f64> {
+    let means_pos = scratch.means_pos;
+    let means_neg = scratch.means_neg;
+    let y_scratch = scratch.y;
+    assert!(dim > 0, "pattern_filter_consistency_into: dim must be > 0");
+    assert_eq!(
+        pos.len() % dim,
+        0,
+        "pattern_filter_consistency_into: pos.len() ({}) is not a multiple of dim ({dim})",
+        pos.len()
+    );
+    assert_eq!(
+        neg.len() % dim,
+        0,
+        "pattern_filter_consistency_into: neg.len() ({}) is not a multiple of dim ({dim})",
+        neg.len()
+    );
+    let n_pos = pos.len() / dim;
+    let n_neg = neg.len() / dim;
+    assert!(
+        n_pos > 0 && n_neg > 0,
+        "pattern_filter_consistency_into: both classes need ≥ 1 row (got \
+         n_pos={n_pos}, n_neg={n_neg})"
+    );
+    for (name, buf) in [
+        ("filter", filter.len()),
+        ("delta", delta.len()),
+        ("means_pos", means_pos.len()),
+        ("means_neg", means_neg.len()),
+        ("y_scratch", y_scratch.len()),
+    ] {
+        assert_eq!(
+            buf, dim,
+            "pattern_filter_consistency_into: {name}.len() ({buf}) != dim ({dim})"
+        );
+    }
+    if pos.iter().any(|&v| !v.is_finite())
+        || neg.iter().any(|&v| !v.is_finite())
+        || filter.iter().any(|&v| !v.is_finite())
+        || delta.iter().any(|&v| !v.is_finite())
+    {
+        return None;
+    }
+
+    // Pass 1 — raw class sums (ascending rows), one division per class.
+    means_pos.fill(0.0);
+    means_neg.fill(0.0);
+    for row in pos.chunks_exact(dim) {
+        for (accumulator, &value) in means_pos.iter_mut().zip(row) {
+            *accumulator += f64::from(value);
+        }
+    }
+    for row in neg.chunks_exact(dim) {
+        for (accumulator, &value) in means_neg.iter_mut().zip(row) {
+            *accumulator += f64::from(value);
+        }
+    }
+    let n_pos_f64 = n_pos as f64;
+    let n_neg_f64 = n_neg as f64;
+    for mean in means_pos.iter_mut() {
+        *mean /= n_pos_f64;
+    }
+    for mean in means_neg.iter_mut() {
+        *mean /= n_neg_f64;
+    }
+
+    // Pass 2 — the centered-product stream Σ_w·d_fil (ascending rows;
+    // y reset once, then `+=` per row — the pinned order). The 1/n
+    // covariance normalization is dropped: it cancels inside the cosine.
+    y_scratch.fill(0.0);
+    for (rows, means) in [
+        (pos.chunks_exact(dim), &*means_pos),
+        (neg.chunks_exact(dim), &*means_neg),
+    ] {
+        for row in rows {
+            // s = (x − μ_c)·d_fil: one dot per row, ascending coordinates.
+            let mut s = 0.0;
+            for ((&value, &mean), &weight) in row.iter().zip(means.iter()).zip(filter.iter()) {
+                s += (f64::from(value) - mean) * weight;
+            }
+            // y += s·(x − μ_c): ascending coordinates per row.
+            for ((accumulator, &value), &mean) in y_scratch.iter_mut().zip(row).zip(means) {
+                *accumulator += s * (f64::from(value) - mean);
+            }
+        }
+    }
+
+    // cos(y, delta) — one ascending index walk, `+=` only (Issue 940).
+    let mut dot = 0.0;
+    let mut y_sq = 0.0;
+    let mut d_sq = 0.0;
+    for index in 0..dim {
+        let y_value = y_scratch[index];
+        let d_value = delta[index];
+        dot += y_value * d_value;
+        y_sq += y_value * y_value;
+        d_sq += d_value * d_value;
+    }
+    if y_sq == 0.0 || d_sq == 0.0 || !y_sq.is_finite() || !d_sq.is_finite() {
+        return None;
+    }
+    Some(dot / (y_sq.sqrt() * d_sq.sqrt()))
 }
 
 #[cfg(test)]
@@ -447,5 +672,209 @@ mod tests {
 
         assert_eq!(out_scaled, direction_a);
         assert_eq!(fit_b.norm, fit_a.norm * 2.0);
+    }
+
+    // ── Issue 1276 T4 matrix (the GOAT gates; bars pre-registered here,
+    //    cited to the issue, BEFORE any run — the calibration-gate law). ──
+
+    /// The exact round-trip fixture shared by T4b/T4c: 4 axes, per class
+    /// 4 deviation PAIRS `±σ_k·e_k` about the class mean. The within-group
+    /// sample covariance is EXACTLY diagonal `diag(σ_k²)` (proportional),
+    /// the class means are exact, and `Σ⁻¹Δ` has the closed form
+    /// `d_fil[k] = Δ[k]/σ_k²` — no linear solve in the test. Power-of-two
+    /// σ keeps every division exact in f64. Fixed arrays — the crate is
+    /// no_std at this posture (the T1 test convention); the `2·DIM·DIM`
+    /// row count is 32.
+    fn class_rows_exact4(mean: &[f64; 4]) -> [f32; 32] {
+        let mut rows = [0.0f32; 32];
+        let mut write = 0;
+        for k in 0..4 {
+            // σ_k = 2^(k+1) → σ_k² = 4^(k+1), exact f64 powers of two.
+            let sigma = (2.0f64).powi((k + 1) as i32);
+            for sign in [1.0f64, -1.0] {
+                for (axis, &m) in mean.iter().enumerate() {
+                    let value = if axis == k { m + sign * sigma } else { m };
+                    rows[write] = value as f32;
+                    write += 1;
+                }
+            }
+        }
+        rows
+    }
+
+    /// T4b — round-trip `cos(Σ·(Σ⁻¹Δ), Δ) ≈ 1` on synthetic Σ.
+    /// Pre-registered bar (issue text "≈ 1", tightened to the measured
+    /// f64 roundoff bound before the run): `|cos − 1| ≤ 1e-12` — the
+    /// only inexactness is two sqrt roundings in the denominator
+    /// (√(16S)·√S vs 4S), ~2 ulp at f64. Construction exact (the
+    /// `±σ_k·e_k` pair fixture above).
+    #[test]
+    fn t4b_round_trip_cosine_exact_on_synthetic_sigma() {
+        const DIM: usize = 4;
+        // Δ dyadic, non-axis-aligned: every coordinate non-zero.
+        let delta = [0.25f64, 0.5, 0.125, 0.0625];
+        // Class means split along Δ: μ± = ±Δ/2 (dyadic, exact).
+        let mut mean_pos = [0.0f64; DIM];
+        let mut mean_neg = [0.0f64; DIM];
+        for k in 0..DIM {
+            mean_pos[k] = delta[k] / 2.0;
+            mean_neg[k] = -delta[k] / 2.0;
+        }
+        let pos = class_rows_exact4(&mean_pos);
+        let neg = class_rows_exact4(&mean_neg);
+
+        // Closed-form OLS filter on the exact diagonal Σ: d[k] = Δ[k]/σ_k²,
+        // σ_k² = 4^(k+1) — exact f64 divisions.
+        let mut filter = [0.0f64; DIM];
+        for k in 0..DIM {
+            filter[k] = delta[k] / 4.0f64.powi((k + 1) as i32);
+        }
+
+        let mut means_pos = [0.0f64; DIM];
+        let mut means_neg = [0.0f64; DIM];
+        let mut y = [0.0f64; DIM];
+        let cos = pattern_filter_consistency_into(
+            &pos,
+            &neg,
+            DIM,
+            &filter,
+            &delta,
+            FilterConsistencyScratch {
+                means_pos: &mut means_pos,
+                means_neg: &mut means_neg,
+                y: &mut y,
+            },
+        )
+        .expect("round-trip fixture must score");
+        assert!(
+            (cos - 1.0).abs() <= 1e-12,
+            "round-trip cos {cos} off 1.0 past the pre-registered 1e-12 bar"
+        );
+    }
+
+    /// T4c CLEAN arm — a filter fit on the concept-as-written split scores
+    /// ≥ 0.95 (the issue's clean bar). Same exact construction as T4b with
+    /// the split's own Δ: the gate maps the filter back onto the pattern.
+    #[test]
+    fn t4c_clean_filter_scores_above_bar() {
+        const DIM: usize = 4;
+        let delta = [0.25f64, 0.5, 0.125, 0.0625];
+        let mut mean_pos = [0.0f64; DIM];
+        let mut mean_neg = [0.0f64; DIM];
+        for k in 0..DIM {
+            mean_pos[k] = delta[k] / 2.0;
+            mean_neg[k] = -delta[k] / 2.0;
+        }
+        let pos = class_rows_exact4(&mean_pos);
+        let neg = class_rows_exact4(&mean_neg);
+
+        let mut filter = [0.0f64; DIM];
+        for k in 0..DIM {
+            filter[k] = delta[k] / 4.0f64.powi((k + 1) as i32);
+        }
+
+        let mut means_pos = [0.0f64; DIM];
+        let mut means_neg = [0.0f64; DIM];
+        let mut y = [0.0f64; DIM];
+        let cos = pattern_filter_consistency_into(
+            &pos,
+            &neg,
+            DIM,
+            &filter,
+            &delta,
+            FilterConsistencyScratch {
+                means_pos: &mut means_pos,
+                means_neg: &mut means_neg,
+                y: &mut y,
+            },
+        )
+        .expect("clean fixture must score");
+        assert!(
+            cos >= 0.95,
+            "clean cos {cos} below the pre-registered 0.95 bar"
+        );
+    }
+
+    /// T4c CONTAMINATED arm — a filter fit on a CONFOUNDED split fails the
+    /// bar against the true pattern. The confound split's classes differ
+    /// along `e₀` only (Δ_conf ∝ e₀); the true pattern Δ is the T4b
+    /// direction (orthogonal spread). Pre-registered refusal bars (fixed
+    /// before the run): `cos ≤ 0.5` AND strictly below the 0.95 clean bar.
+    /// Measured expectation: `cos = Δ[0]/‖Δ‖ ≈ 0.40` (e₀ ⊥ the rest).
+    #[test]
+    fn t4c_contaminated_filter_refused() {
+        const DIM: usize = 4;
+        // The TRUE written pattern (what the consumer wants specified).
+        let true_delta = [0.25f64, 0.5, 0.125, 0.0625];
+        // The confounded split: classes differ along e₀ ONLY; same
+        // anisotropic noise construction (σ_k = 2^(k+1)).
+        let mut confound_pos_mean = [0.0f64; DIM];
+        let mut confound_neg_mean = [0.0f64; DIM];
+        confound_pos_mean[0] = 2.0;
+        confound_neg_mean[0] = -2.0;
+        let pos = class_rows_exact4(&confound_pos_mean);
+        let neg = class_rows_exact4(&confound_neg_mean);
+
+        // The filter a confounded fit produces: Σ⁻¹Δ_conf ∝ e₀
+        // (component 0 only — the closed form on the diagonal Σ).
+        let mut filter = [0.0f64; DIM];
+        filter[0] = 1.0 / 4.0f64.powi(1);
+
+        let mut means_pos = [0.0f64; DIM];
+        let mut means_neg = [0.0f64; DIM];
+        let mut y = [0.0f64; DIM];
+        let cos = pattern_filter_consistency_into(
+            &pos,
+            &neg,
+            DIM,
+            &filter,
+            &true_delta,
+            FilterConsistencyScratch {
+                means_pos: &mut means_pos,
+                means_neg: &mut means_neg,
+                y: &mut y,
+            },
+        )
+        .expect("contaminated fixture must score");
+        assert!(
+            cos <= 0.5,
+            "contaminated cos {cos} above the pre-registered 0.5 refusal bar"
+        );
+        assert!(
+            cos < 0.95,
+            "contaminated cos {cos} must sit strictly below the clean bar"
+        );
+    }
+
+    /// T3 — the FitKind anchors carry their γ closed forms and the T1
+    /// artifact stamps `Pattern` with an absent consistency until a
+    /// paired filter is scored (never a zero).
+    #[test]
+    fn t3_fitkind_anchors_and_artifact_record() {
+        assert_eq!(FitKind::OlsFilter.anchor_gamma(), 0.0);
+        assert_eq!(FitKind::Pattern.anchor_gamma(), 1.0);
+        assert_eq!(FitKind::Pca.anchor_gamma(), f64::INFINITY);
+        assert_ne!(FitKind::Pattern, FitKind::OlsFilter);
+        assert_ne!(FitKind::Pattern, FitKind::Pca);
+        // repr(u8) discriminants pinned (the wire-stability convention).
+        assert_eq!(FitKind::OlsFilter as u8, 0);
+        assert_eq!(FitKind::Pattern as u8, 1);
+        assert_eq!(FitKind::Pca as u8, 2);
+
+        const DIM: usize = 2;
+        let mut means_pos = [0.0f64; DIM];
+        let mut means_neg = [0.0f64; DIM];
+        let mut out = [0.0f64; DIM];
+        let fit = pattern_direction_into(
+            &[1.0f32, 0.5, 1.0, 0.5],
+            &[0.0f32, 0.0, 0.0, 0.0],
+            DIM,
+            &mut means_pos,
+            &mut means_neg,
+            &mut out,
+        )
+        .expect("fixture must fit");
+        assert_eq!(fit.kind, FitKind::Pattern);
+        assert_eq!(fit.filter_consistency, None);
     }
 }

@@ -43,7 +43,7 @@
 //! | `canon_subspace` (P1) | [`SubspaceAdapter`] (cross-arch joint-SVD) | opt-in |
 //! | `canon_mask` (P4) | [`MaskAdapter`] (lottery-ticket application) | opt-in |
 //! | `canon_source_features` (Issue 867 P1+P2) | [`source_features`] AST histogram extractor + [`SourceFeatureAdapter`] ridge-fit steering adapter | opt-in |
-//! | `canon_pattern_fit` (Issue 1276 T1) | [`pattern_fit`] pattern⇄filter direction-fit contract — the PATTERN arm (`pattern_direction_into` DoM fit; filter arm + consistency gate land with T2) | opt-in |
+//! | `canon_pattern_fit` (Issue 1276 T1–T3) | [`pattern_fit`] pattern⇄filter direction-fit contract — the PATTERN arm (`pattern_direction_into` DoM fit), the T2 consistency gate (`pattern_filter_consistency_into`, `cos(Σ·d_fil, Δ)`), the T3 `FitKind` anchor enum riding every artifact | opt-in |
 //!
 //! ## The P1 result (Bench 423, G5 GO)
 //!
@@ -156,4 +156,6 @@ pub use source_adapter::{
 #[cfg(feature = "canon_pattern_fit")]
 pub mod pattern_fit;
 #[cfg(feature = "canon_pattern_fit")]
-pub use pattern_fit::{PatternDirectionFit, pattern_direction_into};
+pub use pattern_fit::{
+    FitKind, PatternDirectionFit, pattern_direction_into, pattern_filter_consistency_into,
+};

@@ -125,3 +125,14 @@ required-features = ["canon_source_features"]
 [[test]]
 name = "source_adapter_alloc_check"
 required-features = ["canon_source_features"]
+
+# ─── Issue 1276 T4d G4 — pattern-fit apply-path zero-alloc gate (the T1
+# `pattern_direction_into` + the T2 `pattern_filter_consistency_into`;
+# caller-owned scratch only). Separate binary so the counting allocator is
+# binary-unique (the source_adapter_alloc_check convention); the file's own
+# #![cfg] gates the feature, the required-features row keeps plain
+# `cargo test` off the green-zero; run it at DEV profile:
+#   cargo test -p katgpt-canon --features canon_pattern_fit --test pattern_fit_alloc_check
+[[test]]
+name = "pattern_fit_alloc_check"
+required-features = ["canon_pattern_fit"]
