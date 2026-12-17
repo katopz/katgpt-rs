@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-16
 **Status:** Open — poc/proof, consumer identified
-**Claimed:** i735@amo, 1797397890, expires 2026-12-17T05:11:30Z
+**Claimed:** zed-5a21577c@amo, 1797489427, expires 2026-12-19T06:40:00+00:00
+(scope: T2–T4 — the consistency gate, the FitKind enum, the GOAT matrix; claimed off the EXPIRED i735@amo lease (was exp 2026-12-17T05:11:30Z, no job seen — the m3 sweep's dead-proof) per the fold law, routed by codex-d069d9da0ebf@m3 mail 01a282b7)
 (scope: T1 — pattern_direction_into DoM fit; claimed off watch-5c@amo offer 2026-12-16T05:07Z)
 **Source:** katgpt-rs/.research/714 (Mechanistic Shaping, arXiv:2611.07071 §1.2 + Appendix C — the Haufe pattern/filter distinction, the `d_pat ∝ Σ·d_fil` identity, the continuum-regression J_γ family, Prop 6)
 **Routed:** katgpt-rs Issue 1277 (the audit's L2 arm consumes this fit machinery); riir-train Plan 763 T0.4/T1.x (direction mining; the 1276 consistency gate is Plan 763's F-CONF precondition). No lease held at filing — implementer = any claiming lane; the route is stated per the filing-is-not-routing law.
