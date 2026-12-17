@@ -424,6 +424,16 @@ in feature-gated files. The scan must verify compilation coverage before
 interpreting silence as a clean negative. Withhold promotion. These
 five sources now serve as regression cases for the coverage check.
 
+**Paired coverage regression passed** (riir-refine `b691258aa`).
+Reading compiler dep-info from both debug/deps and debug/examples restored
+all 60 labeled spans missed by the first coverage check, including one
+builder parity span. Across the five reused sources, the file-coverage
+check blocked exactly the 11 unconfirmed additions and retained all 50
+label-matched additions. Top-one and top-five misses stayed at 245 and
+184, respectively, with zero displaced labeled rules. This validates the
+audit repair on known cases. The earlier holdout failure stands. Keep the
+control offline pending fresh validation and semantic and cost checks.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
