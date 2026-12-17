@@ -489,8 +489,10 @@ the zero lower bound were unchanged. The frozen transfer failure stands.
 Checking match_same_arms only when an eligible insertion reached its
 slot cut guard calls from 2,189 to 20 (99.09% fewer). The five-source
 release replay preserved every slot decision across 3,548 spans with
-45 additions. This count includes duplicates. Full ranked output parity
-and the 10% scan overhead ceiling require separate checks.
+45 additions. This count includes duplicates. The follow-up (riir-refine
+`e0ca0a149`, amo `214d05a9`) matched the complete ranked rule order,
+score bits and instantiation flags. A Zed alert disqualified timing.
+The 10% scan overhead ceiling remains unverified.
 
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
