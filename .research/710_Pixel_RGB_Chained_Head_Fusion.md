@@ -374,6 +374,17 @@ because the same 1,066 spans informed rule selection. It establishes a
 simple comparator for BytePatch. Independent validation must also check
 new suggestions on clean code before promotion.
 
+**Independent two-rule pilot** (riir-refine `2b01ae607`, 2026-12-17).
+Among 27 positive spans from two new repositories, top-one misses fell
+from 19 to 10 and top-five misses from 15 to 7. All rescues came from
+riir-builder. The five positives in riir-ledger saw no change. No span
+lost a hit at either depth. All 12 insertions matched a Clippy label
+within the span, and none occurred on 122 spans without attributed
+findings. This checks suggestions only. The 95% lower bound on miss
+reduction is zero when resampling repositories because one of four
+ordered pairs contains only riir-ledger. Keep the control for comparison.
+The pilot does not clear the promotion gate or measure BytePatch.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
