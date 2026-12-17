@@ -454,6 +454,14 @@ failed variant, the stricter guards cost three top-five rescues and
 17 top-one rescues. Keep this comparison diagnostic. The guards were
 selected after inspecting these cases and changed together.
 
+**Paired guard attribution** (riir-refine `e58315f0c`). Comparing
+all four combinations on identical spans traced 15 of 17 lost top-one
+rescues to protecting match_same_arms, including 12 in seal-std and
+three in riir-react. The conditional-item guard accounted for the other
+two and all three lost top-five rescues. The losses did not overlap.
+Each guard prevented a distinct observed failure. A narrower match
+check is the priority for top-one recovery.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
