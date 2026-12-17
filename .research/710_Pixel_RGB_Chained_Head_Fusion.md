@@ -385,6 +385,18 @@ reduction is zero when resampling repositories because one of four
 ordered pairs contains only riir-ledger. Keep the control for comparison.
 The pilot does not clear the promotion gate or measure BytePatch.
 
+**Five additional repositories** (riir-refine `38ff1164c`, 2026-12-17).
+On 153 positives among 1,884 fresh spans, the fixed two-rule control cut
+top-one misses from 102 to 83 and top-five misses from 79 to 62. Across
+all 3,125 ordered repository resamples the one-sided 95% lower bounds on
+recall gain were +9.87 and +7.69 percentage points respectively. **Do not
+promote.** One valid top-one rule in riir-shader displaced another, invisible
+to any-label recall. The sole riir-auth positive lost its top-three hit.
+All five unconfirmed insertions were doc_markdown in riir-auth, which allows
+that lint crate-wide. Two affected modules were also disabled. The scan
+cannot resolve their correctness. Track individual displaced labels and
+lint coverage in future comparisons. BytePatch remains unmeasured.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
