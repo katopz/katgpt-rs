@@ -492,7 +492,13 @@ release replay preserved every slot decision across 3,548 spans with
 45 additions. This count includes duplicates. The follow-up (riir-refine
 `e0ca0a149`, amo `214d05a9`) matched the complete ranked rule order,
 score bits and instantiation flags. A Zed alert disqualified timing.
-The 10% scan overhead ceiling remains unverified.
+A subsequent isolated release run (amo `a3eb663e`, riir-refine
+`dd40c6040`, timing provenance in the issue) deferred file policy until
+a structurally matching candidate needed it. File parses fell from 337
+to 27 with identical ranked outputs. Across 12 balanced rounds, median
+paired scan overhead fell from 33.69% to 11.65%. **The 10% ceiling still
+failed.** This tests deterministic recovery only. No BytePatch gain or
+production promotion follows.
 
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
