@@ -462,6 +462,16 @@ two and all three lost top-five rescues. The losses did not overlap.
 Each guard prevented a distinct observed failure. A narrower match
 check is the priority for top-one recovery.
 
+**Paired syntax-tree replay** (riir-refine `2e318d1ae`). For
+match_same_arms the narrower guard protected equal arm bodies anywhere
+in a match, opaque macros and parse failures. On the 399 reused positives
+it retained all 20 broad-guard top-one rescues and added 14, cutting
+misses from 261 to 227 (13.0%). Top-five misses stayed at 157 versus
+199 originally (21.1% reduction). All 45 additions matched a label and
+no labeled rule was lost at the measured depths. Prefer this comparator
+for further testing. Syntax alone cannot certify typed equivalence,
+and the replay does not establish generalization or BytePatch gain.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
