@@ -225,3 +225,19 @@ legacy_ratchet = 11
 # skipped its own re-pin — the 389 precedent). Instrument: numbering_gate
 # historical_collisions() = 12 rows at HEAD bf0ca567, identical at the parent tip.
 legacy_ratchet = 12
+
+# ── pair 15 (2026-12-17, found by numbering_gate on the m3 plan-264 WP3-sge lane
+# zed-0aba3e26@m3 during the sprint!530 handoff wrap — the SAME-DAY DUAL allocation
+# class, the 126/484/508 family's 15th member): .issues/542 — 542_fishing_walks_die_
+# at_order_gates (LIVE on disk, the fishing order-gates ticket; the holder lane
+# zed-07de0233@m3 runs census v13 on amo against it; GOLF row 60 + plan 531 + issue
+# 540 all cite it) × 542_rig_run_est_loss_placeholder_starvation (filed 09:49+0700
+# b0cf3903, CLOSED + REMOVED 11:49+0700 530616a3 — refiled VERBATIM to zed issue 144
+# by zed-9c7f1f5d@m3: the fault lives in agent-mail's rig-run referee, nothing in
+# the issue touches a seal repo; its commit already declares "the seal-sprints
+# number 542 is spent, never reused"). Two lanes allocated 542 from the same
+# counter view within the day; the refile lane's own commit is the 542-not-reusable
+# record. The live holder keeps the number (the 508/250 precedent); the removed one
+# lives in the zed repo now. 542 not reusable below the era boundary. Re-pinned UP
+# to the measured 13 by the lane that tripped the wall (the 508 precedent).
+legacy_ratchet = 13
