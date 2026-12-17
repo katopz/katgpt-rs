@@ -4,6 +4,16 @@
 > decision. These are historical records, not living API docs — kept here so the
 > reasoning behind a refactor or rubric stays traceable.
 
+## Cross-platform worktree verification
+
+Issue 1278 closed with Zed `89215ae99b1`. The remote worktree probe selects
+the target shell and preserves the same success, missing and completion markers
+on POSIX and Windows PowerShell 5.1. The live POSIX-to-Windows test
+(`a3ff1dff8`, job `01a281f9`) queued successfully, staged a worktree and read
+its fixture from the payload. The executor needs a program as its first
+argument. Use a command interpreter for shell builtins. Staging looks under
+the remote account’s home Git directory, so confirm the repo exists there.
+
 ## Docs
 
 | Doc | Role |
