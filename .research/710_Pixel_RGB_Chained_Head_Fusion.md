@@ -637,6 +637,15 @@ choices. The apparent new documentation warning was the same warning
 imara-diff tests pass before and after editing. The semicolon edit
 cleared no diagnostic, so it remains an unmatched suggestion.
 
+**Numeric insertion replay** (riir-refine `7aa8cacb5`, amo 06e59f24).
+Adding unreadable_literal sixth without consulting labels during ranking
+reduced top-one misses from 183 to 170 and top-five misses from 152
+to 138. All rescues at those depths matched verified edit spans across
+four projects. No verified hit was lost. Four additional suggestions
+lacked matching diagnostics, bringing the total to five. The original
+three exclusions remain. This is a discovery-set result. The sixth
+rule needs independent validation and its own cost measurement.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
