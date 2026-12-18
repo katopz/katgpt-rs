@@ -241,3 +241,13 @@ identity. Keep raw storage and use borrowed views.
   per reduction step. The 2×2 layout adds operand shuffles. This is
   a teacher-forced scoring result only. See riir-infer Bench 1346
   (`.benchmarks/1346_bytepatch_neon_tiles.md` and adjacent raw CSV).
+
+## Reuse the NT pack across RGB scores (2026-12-18)
+
+- [x] riir-infer Issue 1343 landed in `d2bb9a6f`, closed in `f22ee1cc`.
+  Bench 1347 keeps the 4×16 tile and packs its weights once per frozen
+  model. Prepared scoring won 48/48 pairs in each repeated-use case
+  on M3 Max. Paired time fell 16–19% at 32 rows and 5–8% at 192 rows.
+  Cold build plus one call was a tie. The additional weight copy costs
+  192 KiB at width 64. Keep this AArch64 path opt-in under
+  `projection_probe`. No token classifier or decode change.
