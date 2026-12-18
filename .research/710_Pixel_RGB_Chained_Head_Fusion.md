@@ -505,8 +505,14 @@ tree for ranking and structural checks. It preserved the full ranked
 output on all 3,548 spans and all 45 additions. The clean replication
 (amo e03df757, riir-refine `ac58f55ba`) **passed the two-rule 10% ceiling**.
 Across 12 balanced release rounds, median overhead was 11.70% for
-deferred policy and 3.37% for shared syntax trees. The five-rule scan
-with package resolution and any learned classifier require separate timing.
+deferred policy and 3.37% for shared syntax trees. The expanded scan
+used a different matcher revision and package policy.
+
+**Five-rule cost gate failed** (amo 55d7c07c, riir-refine `c3dff3c2c`).
+With version checks included, median overhead was 67.17% with reparsing
+and 59.10% with shared syntax trees. Both variants agreed on 3,548
+rankings and seven additions. All 12 shared rounds exceeded 10%.
+Keep expanded recovery offline.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
@@ -560,7 +566,7 @@ all-target tests passed before and after. Even given the correct labels,
 the existing proposers produced no eligible edit for the remaining
 145 top-five misses. The extra rules were selected on these examples.
 BytePatch remains unmeasured. Reopen fitting when independent spans
-show enough actionable misses beyond this baseline. Its full cost is open.
+show enough actionable misses beyond this baseline.
 
 **Trait recovery rejected** (riir-refine `cf525cb03`). Of 145 remaining
 top-five misses, 118 involved use_self in trait impls. A method-body
