@@ -557,6 +557,16 @@ two-rule control came from `uninlined_format_args` in the `roxmltree`
 examples. Only the `ast` example also improved at depth five. This
 distinguishes missing candidates here from the historical rank 2–3 cases.
 
+**Ten-source follow-up failed the quality gate** (riir-refine
+`411f74e02`, amo 48739ba1). Two all-target scans were incomplete.
+A third source had no positive spans and two unmatched `use_self`
+suggestions. Across eight completed scans, top-five misses were 405
+for the incumbent, 388 for two rules and 380 for five rules. Even with
+the correct labels, only two residual spans had a proposed edit and
+a free slot at both depths. These were `string_lit_as_bytes` in ec4rs
+and `unreadable_literal` in libbz2-rs-sys. This is insufficient support
+for training. Keep this cohort separate from the six-crate replay.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
