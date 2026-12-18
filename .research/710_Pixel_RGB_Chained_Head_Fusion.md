@@ -606,7 +606,16 @@ the impl type had a direct lifetime argument. It kept return-type
 evidence. Only the two unmatched utf8_iter spans changed, both back to
 the incumbent. The other 2,161 rankings were identical. No verified
 hits were lost. The regression reused both cohorts, including the known
-coverage gaps. Earlier timings exclude this guard.
+coverage gaps.
+
+**Guarded cost passed** (riir-refine `2a5b0c6d9`, amo 739bf7cf).
+The deterministic five-rule control added 4.64% median time by default
+and 7.20% with MSRV 1.58 versus the incumbent. All 24 paired rounds
+cleared the 10% ceiling, with a worst case of 7.83%. Both recovery arms
+agreed on 3,548 rankings per scenario, including 7 and 47 additions
+respectively. [Timing and host conditions](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#guarded-release-result)
+cover the lifetime guard. Independent quality evidence remains insufficient
+for promotion. BytePatch training stayed stopped.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
