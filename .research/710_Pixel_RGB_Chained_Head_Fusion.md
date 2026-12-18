@@ -625,8 +625,13 @@ The scored subset passed paired support at both depths with zero lost
 hits or displaced verified rules. Three projects lacked all-target
 coverage and imara-diff had one unmatched semicolon suggestion.
 All 13 remaining top-one opportunities identified with oracle labels
-were `unreadable_literal`, nine in bitstream-io. Verify those edits
-before attributing any gain to another rule or training BytePatch.
+were `unreadable_literal`, nine in bitstream-io. The edit audit
+(riir-refine `d5f504c18`, amo b95f863b) verified all 14 oracle-selected
+numeric spans at top five, including those 13. The existing proposer
+cleared 54 distinct Clippy sites across four projects with zero new
+sites and the same 272 tests passing before and after. A ranking replay
+must establish how many it can select without labels. The combined
+audit remains open for fontdb and imara-diff.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
