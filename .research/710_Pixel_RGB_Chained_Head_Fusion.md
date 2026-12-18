@@ -532,8 +532,14 @@ on amo. Overhead is relative to the incumbent scan.
 The original and optimized five-rule scans agreed on all 3,548 rankings
 in each scenario. Empty eligibility lets the optimized scan skip dependency
 traversal. The process-checked repeat supersedes provisional run 5e85fe76.
-Candidate additions still need independent labels to establish fewer misses
-at ranks one and five. BytePatch remains untrained.
+
+**Six-crate transfer** (amo 81a8b4d8, riir-refine `5abaa7ef8`). On 55
+Clippy-positive spans, the incumbent, two-rule and five-rule scans missed
+34, 32 and 30 at rank one and 25, 23 and 22 at depth five. The five-rule
+scan lost no verified hits. Only `roxmltree` improved over two rules.
+The one-sided 95% lower bound on miss reduction was zero against both
+comparators at both depths. Keep recovery offline. These gains came from
+deterministic rules. BytePatch remains untrained.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
