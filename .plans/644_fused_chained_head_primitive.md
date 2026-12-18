@@ -191,3 +191,15 @@ allocations. The ≥1.25× G2 bar is a PRE-REGISTERED GUESS on those grounds wit
 
 G2 miss → feature stays opt-in + the verdict line in this plan flips to CLOSED NEGATIVE with the
 measured numbers + the fixture name; T9–T12 die with it. No silent keep.
+
+## 2026-12-18 scoring follow-up
+
+- [x] riir-infer Issue 1340 (claim `aa140edd`, runtime `005aaf62`) adds
+  opt-in ordered blue fusion and a separate token classifier readout.
+  The m3 debug suite passed 83 tests, including bitwise comparison with the
+  incumbent on seeded fixtures. Borrowed 3, 4 and 16-byte views retain
+  record tails without converting stored data.
+- [ ] Evaluate the exclusive amo run `01a28751-16c3-7a43-855e-b33d9724e0e5`
+  for paired release ratios and parity. The token test uses synthetic
+  48-position inputs. Require consumer replay before serving changes.
+  Decode remains unchanged.
