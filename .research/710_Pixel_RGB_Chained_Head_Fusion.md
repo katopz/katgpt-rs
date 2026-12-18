@@ -514,6 +514,13 @@ and 59.10% with shared syntax trees. Both variants agreed on 3,548
 rankings and seven additions. All 12 shared rounds exceeded 10%.
 Keep expanded recovery offline.
 
+**Ordered batch rematch** (amo 391bee22, riir-refine `88b9fccca`).
+Batching version checks cut paired runtime by 25.59% against the unbatched
+five-rule scan. Median overhead against the incumbent was **18.78%**.
+All 12 rounds exceeded the 10% ceiling. Rankings agreed on 3,548 spans
+with seven additions. Both version lists were empty, so the cost of
+processing eligible files remains unmeasured.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
