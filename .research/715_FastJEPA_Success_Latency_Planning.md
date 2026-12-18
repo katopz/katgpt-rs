@@ -102,12 +102,12 @@ The training loop is genuinely gradient-descent (no modelless decomposition of t
 ### Frozen PointMass replay
 
 [riir-ai Bench 1323](../../riir-ai/.benchmarks/1323_fastjepa_retained_planning.md)
-(`a499b6f7a`, record `912192560`) passes F1 in debug. At masses
+(`a499b6f7a`, record `912192560`) passes F1 in debug and release. At masses
 0.4, 0.7, 1.5 and 2.5 the retained planner succeeded on 425, 600,
 600 and 600 of 600 paired episodes respectively. Random search
 succeeded on 262, 402, 358 and 221. The proposal alone matched every
 retained success and failure. F1b clears the −1 pp noninferiority
 margin (approximate lower bound −0.64 pp per mass) with no observed
-gain from refinement. F2 remains open until the isolated wall-time
-comparison. The 32 versus 128 model calls count only the linear
-prediction step.
+gain from refinement. F2 failed in release. Direct scoring used 32 versus 128
+model calls but won only 2/24 timing pairs (median direct/random
+1.03223). Keep the control. riir-ai Issue 1350 closed in `f9322ca22`.
