@@ -567,6 +567,16 @@ a free slot at both depths. These were `string_lit_as_bytes` in ec4rs
 and `unreadable_literal` in libbz2-rs-sys. This is insufficient support
 for training. Keep this cohort separate from the six-crate replay.
 
+**Residual edit check** (riir-refine `817a27a53`, amo c33334a2).
+In a separate ten-source audit, eight scans completed. Supplying the
+correct labels after ranking exposed two actionable spans among 380
+top-five misses. The proposals cleared three string literal warnings
+in ec4rs and one numeric literal warning in libbz2-rs-sys. Two unmatched
+`use_self` suggestions in utf8_iter cleared none. All 40 tests in these
+three crates passed before and after. The crc benchmark required nightly
+and the ktx2 example lacked its input asset. Both remain unscored.
+Training stays paused for insufficient support.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
