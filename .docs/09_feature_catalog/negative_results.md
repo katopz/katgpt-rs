@@ -1265,6 +1265,19 @@ single-thread and 10/24 three-thread pairs. Keep the original scoring
 epilogue. The assembly and scoring evidence supersede the early theory
 that changing the storage shape alone would unlock SIMD.
 
+Repeated scoring has a separate opt-in improvement. Reusing one packed
+weight copy per frozen model won 48/48 pairs per repeated-use case on M3
+Max. Building the pack for one call tied. At width 64 the extra copy
+costs 192 KiB. See [riir-infer Bench 1347](../../../riir-infer/.benchmarks/1347_rgb_pack.md)
+and riir-infer commit `d2bb9a6f`.
+
+[Research 710](../../.research/710_Pixel_RGB_Chained_Head_Fusion.md)
+tested a different question in `b2bedf452` and `5f2ae593f`. Charging
+each harmed replay byte when choosing 64 bias rows reduced old-text harm
+and sacrificed some new-text gain in all ten comparisons. The experiment
+used a frozen trigram on Rust and research notes. Pixel quality and
+latency remain unmeasured for that overlay.
+
 A separate token classifier needed only one output position. Projecting
 that row while retaining every vocabulary score preserved all 76,800
 held-out logits. See the plan for the synthetic paired test and trained
