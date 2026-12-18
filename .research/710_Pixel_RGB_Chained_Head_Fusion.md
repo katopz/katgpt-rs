@@ -514,6 +514,16 @@ edits matched the original outputs for 258 vector lengths and 4,128 packed
 inputs in debug and optimized builds. These controls measure the structural
 matcher. BytePatch gain and uncontaminated shared-AST timing remain open.
 
+**Minimum Rust version affects recovery** (riir-refine `6f93a0f62`).
+In a library-only diagnostic, regex-syntax 0.8.12 top-one misses fell
+35 → 25 and top-five misses 32 → 20. Both guards tied. Two unsupported
+`use_self` suggestions in unicode-normalization 0.1.25 exposed a policy
+gap. Changing only the declared Rust version from 1.36 to 1.37 in a copy
+changed Clippy from zero to six diagnostics across the two blocks.
+Filtering by package version removed both additions on replay. All-target
+coverage failed, so this remains a regression case. Keep the original
+package policy when labeling, ranking and evaluating BytePatch.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
