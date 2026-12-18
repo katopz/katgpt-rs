@@ -541,6 +541,14 @@ The one-sided 95% lower bound on miss reduction was zero against both
 comparators at both depths. Keep recovery offline. These gains came from
 deterministic rules. BytePatch remains untrained.
 
+**Where the gains came from** (riir-refine `3524293d1`, amo 469f880d).
+For each of the five rescued spans, the recovered rule was absent from
+the retained pool. Reranking that pool alone could never surface it.
+Three spans gained `use_self`. Both incremental top-one gains over the
+two-rule control came from `uninlined_format_args` in the `roxmltree`
+examples. Only the `ast` example also improved at depth five. This
+distinguishes missing candidates here from the historical rank 2–3 cases.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
