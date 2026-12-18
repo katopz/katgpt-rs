@@ -646,6 +646,15 @@ lacked matching diagnostics, bringing the total to five. The original
 three exclusions remain. This is a discovery-set result. The sixth
 rule needs independent validation and its own cost measurement.
 
+**Guarded replay** (riir-refine `87d22d35a`, amo c92ef027). Checking
+every proposed edit removed all five unmatched suggestions. On 14 scored
+projects the incumbent, guarded five and guarded six missed 208/183/170
+at rank one and 181/152/138 at rank five. No verified rule was displaced.
+The gains over five came from four projects. Three incomplete builds
+failed the full gate. The [24-project freeze](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#independent-six-rule-transfer-freeze--2026-12-18-gmt7)
+precedes the independent replay (amo 557a248f). The 10% cost check still
+applies separately to six.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
