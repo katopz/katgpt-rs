@@ -1,6 +1,7 @@
 # Issue 1279 — recirculation IT-recalibration joint cell (arXiv:2608.17981 v3 reopen falsifier)
 
 **Status:** OPEN — unclaimed (filed 2026-12-18; Research 492 v3-delta update)
+**Claimed:** katgpt-rs-cc@amo, 1797569472, expires 2026-12-20T04:51:12Z
 
 Paper v3 (2026-09-28) carries what the Bench 668 negative (2026-08-19) predates: the IT benefit
 is posture-mediated — 3–20× larger than PT **after confidence recalibration** (Haller
