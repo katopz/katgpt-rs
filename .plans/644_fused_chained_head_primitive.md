@@ -213,8 +213,8 @@ The opt-in vibe consumer now selects the token readout in riir-ai
 - [x] Confirm consumer release gates on isolated amo job `01a28755-7e7e-7413-8ed0-fee776b57d50`.
   Shared compilation overlapped `01a28754-5a39-7ac2-bc0f-8488d044c448`. Exclude its timings.
 
-riir-infer Issue 1340 closed in . The isolated release replay
-passed 5/5 with riir-infer  and riir-ai .
+riir-infer Issue 1340 closed in `e238cb25`. The isolated release replay
+passed 5/5 with riir-infer `005aaf62` and riir-ai `f7cd7578c`.
 Zed activity ended by 04:18:51 UTC. Preflight passed before the 0.31 s
 test run ending at 04:20:31 UTC. The first job stopped at preflight.
 
