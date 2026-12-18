@@ -518,16 +518,17 @@ Keep expanded recovery offline.
 Batching version checks cut paired runtime by 25.59% against the unbatched
 five-rule scan. Median overhead against the incumbent was **18.78%**.
 All 12 rounds exceeded the 10% ceiling. Rankings agreed on 3,548 spans
-with seven additions. Both version lists were empty, so the cost of
-processing eligible files remains unmeasured.
+with seven additions. Both version lists were empty in this run.
 
-**Overlapped policy resolution** (amo 5e85fe76, riir-refine `2c2f7bf25`).
-Starting version checks alongside ranking and skipping dependency scans
-when no package qualifies brought median overhead to **4.89%**. All 12
-rounds cleared 10% with identical rankings and seven additions. Both
-eligibility lists were empty. The pre-timing snapshot showed Zed at
-94.5% CPU despite no scheduler alert. Treat this as provisional pending
-a repeat and a separate test with eligible files.
+**Overlapping version checks with ranking** (riir-refine `e26b6cca1`).
+With Clippy MSRV temporarily set to 1.58.0, both rules admitted the same
+315 files (amo b6b4c895). Median overhead was **7.13%** against the
+incumbent. All 12 rounds stayed below 10% (6.17–8.71%). The original
+and optimized five-rule scans agreed on all 3,548 rankings and 47
+candidate additions. Whether those additions reduce misses on independent
+code remains open. With no eligible files, the optimized scan also skips
+dependency traversal. Its **4.89%** overhead (amo 5e85fe76, seven additions)
+is provisional because Zed used 94.5% CPU just before timing.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
