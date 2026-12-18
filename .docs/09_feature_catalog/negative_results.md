@@ -1275,8 +1275,11 @@ and riir-infer commit `d2bb9a6f`.
 tested a different question in `b2bedf452` and `5f2ae593f`. Charging
 each harmed replay byte when choosing 64 bias rows reduced old-text harm
 and sacrificed some new-text gain in all ten comparisons. The experiment
-used a frozen trigram on Rust and research notes. Pixel quality and
-latency remain unmeasured for that overlay.
+used a frozen trigram on Rust and research notes. [Bench 1008](../../.benchmarks/1008_pixel_omni_rows.md)
+then tested a frozen Pixel Omni demo. A static correction lowered
+teacher-forced loss. The 64-row budget held every observed key and the
+retention selector tied the simpler controls. Warm scoring time was
+inconclusive. The 10M generator still needs its own test.
 
 A separate token classifier needed only one output position. Projecting
 that row while retaining every vocabulary score preserved all 76,800

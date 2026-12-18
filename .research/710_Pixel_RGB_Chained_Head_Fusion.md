@@ -860,3 +860,15 @@ old domain in aggregate. The additive trigram prior can reward repeated
 text across files. This diagnostic establishes neither per-family safety
 nor Pixel quality, throughput or a reason to change defaults. The T3
 comparison remains necessary.
+
+### Frozen Pixel Omni diagnostic, 2026-12-18
+
+[Bench 1008](../.benchmarks/1008_pixel_omni_rows.md) tested the actual
+three-channel UTF-8 demo checkpoint. Only ten keys occurred. All fit in
+the 64-row budget, so the full static table and every selector tied.
+Mixed loss fell from 0.008959 to 0.007193 bits per symbol including EOS.
+The bare model already answered all 128 final prompts correctly. Even
+when each mixed condition was tested alone and some old symbols lost
+probability, charging for replay harm changed none of the eight selected
+sets. No promotion. The separate 10M single-output comparison still
+requires the T3 checkpoint and benchmark.
