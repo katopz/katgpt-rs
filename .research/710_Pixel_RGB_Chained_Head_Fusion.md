@@ -539,6 +539,16 @@ addition disappeared and all 12 symphonia-core additions survived.
 The 35-fixture score reports matched apart from timestamps. Only one
 of three reused sources improved over incumbent, so transfer remains open.
 
+**Nine-source transfer** (riir-refine freeze `049bd168c`, record
+`0d892e9d3`). Across 535 spans with 40 positives, top-one misses fell
+34 → 31 and top-five 26 → 23. Both structural guards recovered the same
+three absent use_self candidates in data-encoding, objc2-encode and pastey.
+Applying the proposed edits in copies removed three distinct Clippy sites
+without new diagnostics. Before and after, 46 all-target tests and 154
+doctests passed, one doctest ignored. The frozen support gate failed
+because imgref had no positives. The more complex guard showed no
+incremental gain on these sources. BytePatch remains unmeasured.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
