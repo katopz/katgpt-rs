@@ -100,7 +100,7 @@ Rust source. They record transfer limits only.
 | refine · `EvolveRecorder` | Frequent edit sequences can suggest a repair. Only verified outcomes establish success. |
 | rethink · `escalation` | Escalation events and next-token frequencies are different observations. No policy change follows. |
 | instinct · `EscalateSpec` | A declarative rule can express a threshold. It supplies no observations for a fit. |
-| reflex · `Lz4FlexDrafter`, `SigmoidGateCalibrator` | A suffix score would need held-out calibration against existing option scores and abstention. |
+| reflex · `Lz4FlexDrafter`, `SigmoidGateCalibrator` | A suffix score would need held-out calibration against existing option scores and abstention. ANSWERED NEGATIVE 2026-12-19 (riir-reflex `18ced26f`, bench 215, issue 146): the cal-split-fitted correction moved banking77 −6.60pp (LB95 −11.58pp, flips +31/−64), the negative-edit rejection law fired, the held-out family slice also declined — question retired. |
 | Game runtime · `engram_bridge` | A repeated action sequence can suggest a next action. It cannot establish a physical event or replace exact state. |
 
 ### Stationary-surface check
