@@ -2,9 +2,9 @@
 
 > **Source:** [The Emergent Symbolic Structure of Artificial Neural Networks](https://arxiv.org/abs/2608.29530) — R. Thomas McCoy, Paul Soulos, Tal Linzen, Paul Smolensky. arXiv:2608.29530v1 [cs.CL], 30 Aug 2026. 59 pp.
 > **Date:** 2026-09-02
-> **Status:** Active — **Gain** verdict; PoC issue 707 filed (`tpr` binding algebra + validation harness)
+> **Status:** Gain · Issue 707 closed in `1f7a96d47` · opt-in · source audit 2026-12-18 (generic subagent review).
 > **Related Research:** 299 (Clifford geometric product — multiplicative binding, sibling family), 495 (spectral pencil affine gate — rank-1 direction-gate sibling), 144 (functional emotions linear representations — the concept-direction framing TPR generalizes with roles), 257 (functional attention transport operator), 324 (trajectory geometry of transformer layers — layer-profile diagnostics), 103 (state distribution view), 389/491/382/505 (steering corpus — additive-only, the delta target); riir-ai 010 (KG × HLA × Role Transport — closest shipped cousin), 123 (latent functor runtime guide), 158 (per-NPC committed personality blend — the surgery application surface), 156 (Clifford wedge emotional complementarity), 141 (KG triple typology)
-> **Related Plans:** 319 (geometric product latent interaction); riir-ai 151 (KG role transport); **707 (this — PoC, filed same day)**; riir-clippy **62** (F5 consumer — TPR × healer corpus: structured retrieval axis + withheld-pair OOD bench)
+> **Related Plans:** 319 (geometric product latent interaction); riir-ai 151 (KG role transport); Issue 707 (closed); riir-clippy **62** (F5 consumer — TPR × healer corpus: structured retrieval axis + withheld-pair OOD bench)
 > **Classification:** Public
 
 ---
@@ -13,7 +13,21 @@
 
 McCoy et al. show that the vector representations of MLPs, GRUs, Transformers, and 7 LLMs (incl. GPT-OSS-20b) are closely approximated by **linearly-transformed Tensor Product Representations**: `E = W(Σᵢ fᵢ ⊗ rᵢ) + b` — filler embeddings bound to role embeddings via tensor products, summed, affine-transformed. The approximations are causally load-bearing: **constituent surgery** (`e' = e − TPR(r:f_old) + TPR(r:f_new)`) edits LLM behavior as intended (0.903 avg across 31 intervention types), DISCOVER generalizes to withheld role-filler pairs (systematic binding, not atomic memorization), and — the sleeper result — downstream decoders read **better from the idealized TPR approximation than from the true noisy encodings** (0.71 → 0.96 on GPT-OSS middle layer).
 
-**Distilled for katgpt-rs (modelless, inference-time):** the entire payload is algebra, not optimization. The DISCOVER fit is multilinear least squares ⇒ **ridge-ALS closed form** (4 block solves, monotone-certifiable, no autodiff). What ships: `tpr_bind` / `tpr_unbind` (with a computable coherence-error bound feeding a sigmoid gate) / `surgery_delta` (one skinny GEMV + axpy) / `core_project` (Eckart–Young-optimal structural denoise) / the **BoW-null structure router** / the **role-scheme BIC diagnostic** / the three-part **binding-validation harness** (fit residual, surgery causality, withheld-pair OOD vs the atomic-dictionary null). All frozen-artifact (BLAKE3-committed, freeze/thaw-compatible), zero-alloc on the hot path, latent-only (sync boundary untouched).
+**What transfers.** For a fixed role and frozen affine map, subtracting the old binding and adding the new one simplifies to `W_r(f_new − f_old)`. The bias cancels. Whether the target network responds as intended requires a separate intervention test.
+
+### Source audit · 2026-12-18
+
+[DISCOVER](https://github.com/tommccoy1/discover/tree/2950868dfc924110b8942c44dca11990cfb35815) @ `2950868dfc924110b8942c44dca11990cfb35815` (MIT). See the [training loop](https://github.com/tommccoy1/discover/blob/2950868dfc924110b8942c44dca11990cfb35815/training.py#L50-L132) and Appendix L, Eq. 4.
+
+| Question | Authors | Local evidence |
+|---|---|---|
+| How is the probe fitted? | Adam minimizes encoding MSE with optional penalties. | [Ridge ALS](../crates/katgpt-core/src/tpr/als.rs) solves for the affine map and cores, then updates fillers and learned roles against a core-space surrogate. A sweep can increase error. The solver records proposals, rejects increases beyond tolerance and restores the best accepted iterate before optional pruning. |
+| Which coordinates shrink? | Sum column norms across vocabulary entries with separate filler and role coefficients. | `L21::ReweightedMm` reweights filler dimensions only. Learned roles receive ordinary ridge. Orthogonal roles stay fixed. |
+| What generalizes? | The authors tune the penalty on validation pairs and test other withheld pairs. | [Bench 698](../.benchmarks/698_tpr_binding_algebra_goat.md) passes planted G8 with `L21::Off`. Its consumer ledger separates 8/8 new compositions of known bindings from 0/2 unseen bindings. The repair benchmark measured a 0.0 percentage point advantage over the atomic null. |
+
+**Decision.** Keep the frozen algebra opt-in. The planted result establishes neither optimizer parity nor a benefit from regularization. A future learned-role probe needs crossed data with each marginal seen and distinct validation and test pairs. Compare no penalty, filler only and both tables against the same atomic null. Report pair coverage and accuracy separately from reconstruction error. Probe fitting alone gives no basis for changing base-model training.
+
+The inventory and proposals below describe the original investigation. This audit and Bench 698 supersede the original fit assumptions and task status.
 
 **Verdict: Gain** (not Super-GOAT — Q1 fails: TPR/DISCOVER/surgery are published prior art; the fusion and the runtime primitive family are the contribution). PoC shipped as `katgpt_core::tpr` behind opt-in `tpr` — Issue 707 closed + removed 2026-09-03 (`1f7a96d4` landing; GOAT ALL PASS, consumer ledger and deferred rows in `.benchmarks/698_tpr_binding_algebra_goat.md`).
 
@@ -41,8 +55,8 @@ Per §3.5: every row marked (coverage: analog exists / partial / none) received 
 | 1 | TPR bind `W(f⊗r)` | partial — Clifford wedge (R299) is pairwise interaction, not role composition; role transport (riir-ai 010) conditions attention keys | `tpr_bind`: per-role pre-sliced `W_r` GEMV. **Signal diff vs R010:** role transport applies an operator to attention keys `k_j = W_k·R_{s(j)}·x_j` at attention time; bind composes STATE vectors. Different surface, both alive. | Issue 707 T1 |
 | 2 | Unbinding + error bound | none — no role-filler readout anywhere | `f̂ᵢ = M·r̂ᵢ` exact under orthonormal roles; bound `‖Δf‖ ≤ μ(m−1)·max‖fⱼ‖` with `μ = max|⟨r̂ᵢ,r̂ⱼ⟩|` computable offline → principled sigmoid gate input | Issue 707 T2 |
 | 3 | Constituent surgery | none — steering corpus (491/389/382/505) is additive-only; **signal diff:** additive steering cannot express role MOVES (`−W_{r1}f + W_{r2}f` crosses two role slices) | `surgery_delta` = one skinny GEMV + axpy, closed form | Issue 707 T3 |
-| 4 | Structural denoise readout | partial family — hodge_decompose/spectral projections; **signal diff:** projection onto the FITTED role-filler affine manifold, Eckart–Young-optimal for fitted W, with a residual certificate | `core_project`: `ê = W·C⁻¹Wᵀ(e−b)+b`, 2 GEMVs + triangular solve | Issue 707 T4 |
-| 5 | DISCOVER fit | none (no decomposition of our own state corpora into role-filler form) | **ridge-ALS**: 4 closed-form blocks (W·b / cores / fillers / roles), monotone-certifiable; L2,1 via prune+exact-refit (recommended) or reweighted-ridge MM | Issue 707 T5 |
+| 4 | Structural denoise readout | partial family — hodge_decompose/spectral projections; **signal diff:** ridge reconstruction in the fitted affine span | `core_project`: `ê = W·C⁻¹Wᵀ(e−b)+b`, 2 GEMVs + triangular solve | Issue 707 T4 |
+| 5 | DISCOVER fit | none (no decomposition of our own state corpora into role-filler form) | **ridge-ALS**: 4 closed-form blocks (W·b / cores / fillers / roles), monitor objective increases; L2,1 via prune+exact-refit (recommended) or reweighted-ridge MM | Issue 707 T5 |
 | 6 | Three-part validation harness | partial — Dirichlet energy (riir-ai 264) measures alignment, not binding systematicity; no withheld-pair OOD test exists for any of our latent primitives | fit-residual gate / planted-TPR positive control + intervention battery / withheld-pair OOD vs atomic-dictionary null | Issue 707 T6 |
 | 7 | BoW-null structure router | none — we have no closed-form test of "does this state family carry binding structure" | fit m=1 shared-role ALS; residual ratio `r_bow/r_full < 1+ε` ⇒ skip structured machinery | Issue 707 T7 |
 | 8 | Role-scheme BIC diagnostic | none | `score(S) = N·log(RSS_S/N) + p_S·log N`; argmin = frozen structure label stamped in the artifact | Issue 707 T7 |
@@ -95,7 +109,7 @@ Per §3.5: every row marked (coverage: analog exists / partial / none) received 
 
 ## 5. Three-track adversarial panel (merged)
 
-**No-GD advocate (feasible, high confidence):** 13-item inventory, all closed-form. Ridge-ALS with 4 block solves; `W,b` block shares one cached Cholesky; filler/role blocks embarrassingly parallel; monotone certificate (`obj_new ≤ obj_prev + ε`) that GD cannot cheaply provide; deterministic HOSVD/QR init. L2,1 three GD-free routes — reweighted-ridge MM (monotone), proximal soft-threshold, **prune + exact refit (recommended: exact zeros ⇒ sparser GEMV, same dead-dim identification)**. Honest caveat recorded: ALS reaches the same fixed-point *class*, not the same point — mitigated by the monotone certificate + residual gate + the fact that the paper's claims are downstream-validated (surgery causality, OOD pairs), which is exactly what the gates measure. Runtime cost at entity dims (64–768-D, k≤16 roles): sub-µs surgery, trivial ALS offline.
+**No-GD advocate.** Block solves permit offline fitting without autodiff. The proposal also considered pruning, proximal shrinkage and reweighted ridge. The source audit above limits the claim to the implemented surrogate.
 
 **Model-based advocate (4 of 5 recipe items consumable):** (1) **OOD withheld-pair eval protocol FIRST** — near-zero cost, and the honest admission it forces: every trained artifact we own (edge_lora, hypernet, drafters, qwen38 heads) is evaluated in-distribution only; the paper predicts the default outcome is atomic memorization, and the protocol converts that prediction into our measurement. (2) L2,1 on LoRA A/B matrices (learned sparsity complementing the structural `active-index-grad-scatter`), hypernet adapter emitters, and a small KG-embedding run for `riir-neuron-db` (the cleanest role-filler fit in the stack: (s,p,o) *is* a binding). (3) TPR surrogates as interpretability microscopes — first target riir-clippy drafter (minutes on CPU/Metal), the Bench-694 markov-head wrong-contract question as a concrete hook; Bonsai-27B explicitly out of budget by default. (4) Role-scheme design as architecture prior — conditional on the grammar drafter ever hitting an OOD wall. (5) Anti-memorization curriculum. Kill-switches pre-registered: if current artifacts already generalize at ceiling, items 2–5 demote.
 
@@ -105,7 +119,7 @@ Per §3.5: every row marked (coverage: analog exists / partial / none) received 
 
 ## 6. GOAT gate sketch (for issue 707)
 
-- **G1:** planted-TPR micro-model — unbind cosine ≥ 0.999, surgery bit-additive, ALS monotone certificate, double-run bit-identical artifact.
+- **G1:** planted-TPR micro-model — unbind cosine ≥ 0.999, surgery bit-additive, `fit_objective == min(ssr_per_sweep)` on the fixture (Bench 698 observed an uphill sweep), double-run bit-identical artifact.
 - **G2:** surgery p99 sub-µs at entity dims; projection ≤ 2× dot-product floor; ALS wall-clock ≤ the GD baseline it replaces.
 - **G3:** default feature set untouched (`tpr` opt-in, kill-switch); existing readouts bit-identical with the feature off.
 - **G4:** zero steady-state allocs on bind/unbind/surgery/project (tracking allocator, exact counts).
