@@ -1252,8 +1252,14 @@ decode step the original implementation lost on both m3 and bmo.
 then found both paths already vectorized. A revised matrix-vector kernel
 won by 11–12%, below the required 25%. Decode stays staged.
 
-Scoring 32 known rows together passed in both windows. The runtime
-implementation landed in riir-infer `2aea8818`. A later attempt to
+The primitive passed both 32-row scoring windows in Bench 1006.
+The integrated runtime in riir-infer `2aea8818` missed that same
+promotion threshold in [Bench 1342](../../../riir-infer/.benchmarks/1342_plan644_t9_fused_chained_head_scoring.md).
+The staged/fused ratios were 0.891 on m3 under load and 0.927 on
+quiet amo against a minimum of 1.15. The faster 64–128-row results
+were exploratory. The runtime scorer remains opt-in.
+
+A later attempt to
 combine the two blue-channel additions in one pass won only 13/24
 single-thread and 10/24 three-thread pairs. Keep the original scoring
 epilogue. The assembly and scoring evidence supersede the early theory

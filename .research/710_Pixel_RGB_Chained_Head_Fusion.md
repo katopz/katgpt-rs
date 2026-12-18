@@ -270,7 +270,30 @@ answering ledger said ZERO prod consumers and the owner recalled a verb-inferenc
 the code audit proved the owner right and the first ledger wrong, then the verdict session
 corrected the corrected ledger. This section is THE recall point — read it before re-answering.
 
-### The shipped ledger
+### Classifier replay and viewer status, 2026-12-18
+
+The opt-in classifier projects one position and checks all 256 possible
+output bytes. A non-class winner abstains. A class winner can still be
+wrong. The pinned model read `pikup potion` as Stop with a sigmoid
+margin of 0.9958. Since riir-ai `4138d8e91`, the local tier abstains if
+the first token is within one ASCII edit of a different canonical verb.
+This veto cannot turn a refusal into a command.
+
+[Bench 1318](../../riir-ai/.benchmarks/1318_c5_cell1_vibe_intent_fallback_gates.md#issue-1352-release-verification)
+records six passing isolated release tests (riir-ai `bb56f60a8`).
+The classifier picked 294/300 frozen and 292/300 fresh verbs correctly,
+with zero wrong picks in each set. Grammar resolved 195 frozen commands
+with zero wrong resolutions. The median was 186.292 µs per pick and the
+allocation count was 100 against a ceiling of 103. The paired 10.08%
+reduction in [Plan 644](../.plans/644_fused_chained_head_primitive.md)
+applies only to synthetic token forwards.
+
+A separate grammar experiment resolved 255/300 frozen commands at the
+same pick count. Sprint 528 tracks viewer acceptance, including positive
+recovery of bare `fle` and `pikup`. Neither the classifier safety test
+nor the grammar count establishes that those two inputs work in gameplay.
+
+### Historical ledger, 2026-12-15
 
 - **Substrate (landed)**: `riir-infer-bytepatch` runtime crate (zero-dep, bit-parity goldens
   vs the frozen ports committed; landed `11ed3a3d`) + `riir-train-bytepatch` trainer
@@ -308,7 +331,7 @@ corrected the corrected ledger. This section is THE recall point — read it bef
   search over item/creature/zone names (editor/HUD); refine's L4 local-generate fallback;
   rethink's local think leg.
 
-### The author answer (forwardable)
+### Historical answer, 2026-12-15
 
 "Verb inference for command lines is the first consumer — a byte-level classifier reading raw
 text (typo/OOV-tolerant by design), landed and gated (294/300 picked, zero wrong verbs, 4×
@@ -316,7 +339,7 @@ under the latency bar) **but not yet shipped in any product build**; a second ti
 surface realization) is landed with a recorded quality miss; the runtime + trainer are landed
 substrate; prod wiring starts with a seal-view feature forward of the tier."
 
-### Remaining acts, in order (the verdict's ordering)
+### Original follow-up order, 2026-12-15
 
 1. **The seal-view feature forward** of `riir-games-mmorpg/vibe_fallback` (next to
    `vibe_escalate`) + then the artifact env pair on a boot — the REAL prod step.
