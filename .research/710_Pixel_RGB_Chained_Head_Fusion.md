@@ -559,6 +559,13 @@ the existing proposers produced no eligible edit for the remaining
 BytePatch remains unmeasured. Reopen fitting when independent spans
 show enough actionable misses beyond this baseline. Its full cost is open.
 
+**Trait recovery rejected** (riir-refine `cf525cb03`). Of 145 remaining
+top-five misses, 118 involved use_self in trait impls. A method-body
+probe found 23 potential top-five rescues. A shadowing fixture changed
+from 2 to 1 in debug and optimized builds when the probe replaced a local
+type name with Self. The existing trait exclusion stays. Neither high
+model confidence nor successful compilation proves name resolution.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
