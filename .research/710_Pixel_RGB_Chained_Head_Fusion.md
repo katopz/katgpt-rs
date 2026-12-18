@@ -600,6 +600,14 @@ three crates passed before and after. The crc benchmark required nightly
 and the ktx2 example lacked its input asset. Both remain unscored.
 Training stays paused for insufficient support.
 
+**Lifetime guard regression** (riir-refine `e7916f01d`, amo 53e93516).
+The offline probe ignored struct literal evidence for `use_self` when
+the impl type had a direct lifetime argument. It kept return-type
+evidence. Only the two unmatched utf8_iter spans changed, both back to
+the incumbent. The other 2,161 rankings were identical. No verified
+hits were lost. The regression reused both cohorts, including the known
+coverage gaps. Earlier timings exclude this guard.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
