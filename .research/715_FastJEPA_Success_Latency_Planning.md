@@ -98,3 +98,16 @@ The training loop is genuinely gradient-descent (no modelless decomposition of t
 - Fast-JEPA: arXiv:2611.25927 (2026-11-19), MIT code. Repo audited copy: geohot0199/JEPA-2.0 (security fixes: `weights_only=True` torch.load, hydra `_target_` allowlist, non-root container).
 - Filed follow-ups: **riir-ai Issue 1350** (modelless POC: proposal-retention CEM + direct composed terminal vs the recursive MpcPlanner — cost half + retention half; accuracy-under-drift explicitly out of its scope) and **riir-train Issue 749** (anchored multi-horizon supervision recipe, consumer-gated — carries the accuracy-under-drift half via its G1 gate).
 - Internal: `riir-ai/crates/riir-poc/src/adajepa_poc.rs` (MpcPlanner, recursive arm); `katgpt-rs/crates/katgpt-core/src/chance_puct.rs` (leaf-value, no rollouts); `katgpt-rs/crates/katgpt-core/src/compounding.rs` (rollout error budgets — the cost side Fast-JEPA avoids by not rolling out); bench 049 TRDraft (`latency_budget` per-run skip); Research 123 (plan-execute-adapt-replan ships); Research 288 (KARC one-step forecaster); Research 138/498 (SiGReg lineage); Research 504 + riir-train Plan 351 (NextLat trained latent world model).
+
+### Frozen PointMass replay
+
+[riir-ai Bench 1323](../../riir-ai/.benchmarks/1323_fastjepa_retained_planning.md)
+(`a499b6f7a`, record `912192560`) passes F1 in debug. At masses
+0.4, 0.7, 1.5 and 2.5 the retained planner succeeded on 425, 600,
+600 and 600 of 600 paired episodes respectively. Random search
+succeeded on 262, 402, 358 and 221. The proposal alone matched every
+retained success and failure. F1b clears the −1 pp noninferiority
+margin (approximate lower bound −0.64 pp per mass) with no observed
+gain from refinement. F2 remains open until the isolated wall-time
+comparison. The 32 versus 128 model calls count only the linear
+prediction step.
