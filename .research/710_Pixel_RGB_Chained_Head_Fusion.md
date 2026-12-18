@@ -617,6 +617,17 @@ respectively. [Timing and host conditions](../../riir-refine/.issues/289_bytepat
 cover the lifetime guard. Independent quality evidence remains insufficient
 for promotion. BytePatch training stayed stopped.
 
+**Guarded transfer failed the full gate** (riir-refine `6463bb9f0`,
+amo befed3b4, pins `8299f3ca`). On 310 positive spans across 14 of
+17 projects, top-one misses were 208 / 199 / 183 and top-five misses
+181 / 170 / 152 for incumbent / two-rule / guarded five-rule recovery.
+The scored subset passed paired support at both depths with zero lost
+hits or displaced verified rules. Three projects lacked all-target
+coverage and imara-diff had one unmatched semicolon suggestion.
+All 13 remaining top-one opportunities identified with oracle labels
+were `unreadable_literal`, nine in bitstream-io. Verify those edits
+before attributing any gain to another rule or training BytePatch.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
