@@ -2,6 +2,7 @@
 
 **Status:** OPEN — unclaimed (filed 2026-12-18; Research 492 v3-delta update)
 **Claimed:** katgpt-rs-cc@amo, 1797569472, expires 2026-12-20T04:51:12Z
+**Progress (2026-12-18, katgpt-rs-cc@amo):** T1 LANDED riir-ai `79453bbd4` (RECIRC_POC_TEMP + RECIRC_POC_SRC/DST, default byte-identical; clippy -D on the test target green). T0 NO-OP — `gemma-2-2b-it-f16.gguf` + tokenizer already restored on disk (mtimes Oct 22-23; the retirement's restore one-liner was run by an earlier lane). Driver committed riir-ai `bb278e7e1` (`scripts/i1279_joint_cell.sh` — the pre-registered grid, T* argmin in-script). T2-T5 compute cell QUEUED: amo exclusive job `01a28783-11b3-7f20-8d5d-210f4d04fb41` (est 2h; waits for a quiet amo per the benchmark law) — gate read (T5) adjudicates from its outputs on arrival.
 
 Paper v3 (2026-09-28) carries what the Bench 668 negative (2026-08-19) predates: the IT benefit
 is posture-mediated — 3–20× larger than PT **after confidence recalibration** (Haller
