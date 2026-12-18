@@ -502,8 +502,11 @@ production promotion follows.
 
 The offline follow-up (riir-refine `f3a41a8a2`) reused each span’s syntax
 tree for ranking and structural checks. It preserved the full ranked
-output on all 3,548 spans and all 45 additions. An unrelated build
-overlapped the timing run, so the 10% cost gate remains open.
+output on all 3,548 spans and all 45 additions. The clean replication
+(amo e03df757, riir-refine `ac58f55ba`) **passed the two-rule 10% ceiling**.
+Across 12 balanced release rounds, median overhead was 11.70% for
+deferred policy and 3.37% for shared syntax trees. The five-rule scan
+with package resolution and any learned classifier require separate timing.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
@@ -512,7 +515,7 @@ an edit. Both boolean byte conversions ranked first without edits. Counting
 true values triggered packing, which requires adapting callers. The emitted
 edits matched the original outputs for 258 vector lengths and 4,128 packed
 inputs in debug and optimized builds. These controls measure the structural
-matcher. BytePatch gain and uncontaminated shared-AST timing remain open.
+matcher. BytePatch gain remains unmeasured.
 
 **Minimum Rust version affects recovery** (riir-refine `6f93a0f62`).
 In a library-only diagnostic, regex-syntax 0.8.12 top-one misses fell
