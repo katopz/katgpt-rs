@@ -532,6 +532,13 @@ typed-path produced an unmatched doc_markdown candidate and lexical-util
 lacked supported positives. Broad and narrow guards tied. The earlier
 shared-AST timing excludes package resolution. BytePatch remains unmeasured.
 
+**Reference definition fix** (riir-refine `ef546626e`, replay `85208619b`).
+The proposer mistook a Markdown reference destination for prose. On
+2ca225fa with and without the guard, the only unmatched typed-path
+addition disappeared and all 12 symphonia-core additions survived.
+The 35-fixture score reports matched apart from timestamps. Only one
+of three reused sources improved over incumbent, so transfer remains open.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
