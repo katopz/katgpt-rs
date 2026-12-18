@@ -524,6 +524,14 @@ Filtering by package version removed both additions on replay. All-target
 coverage failed, so this remains a regression case. Keep the original
 package policy when labeling, ranking and evaluating BytePatch.
 
+The [offline package check](../../riir-refine/scripts/recovery_msrv.py)
+(riir-refine `b94ffea40`) suppressed both unsupported additions and kept
+all 23 regex-syntax additions. **All-target transfer failed** (`2ca225fac`).
+symphonia-core recovered 13 top-one and 12 top-five misses without losses.
+typed-path produced an unmatched doc_markdown candidate and lexical-util
+lacked supported positives. Broad and narrow guards tied. The earlier
+shared-AST timing excludes package resolution. BytePatch remains unmeasured.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
