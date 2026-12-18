@@ -630,8 +630,12 @@ were `unreadable_literal`, nine in bitstream-io. The edit audit
 numeric spans at top five, including those 13. The existing proposer
 cleared 54 distinct Clippy sites across four projects with zero new
 sites and the same 272 tests passing before and after. A ranking replay
-must establish how many it can select without labels. The combined
-audit remains open for fontdb and imara-diff.
+must establish how many it can select without labels. The follow-up
+(riir-refine `058a5853a`, amo a6f0050d) matched all 9,207 fontdb
+choices. The apparent new documentation warning was the same warning
+12 lines earlier. Restoring six missing upstream fixtures let all six
+imara-diff tests pass before and after editing. The semicolon edit
+cleared no diagnostic, so it remains an unmatched suggestion.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
