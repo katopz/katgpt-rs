@@ -1,6 +1,5 @@
 # Plan 644 — Fused chained conditional head primitive (the byte-patch output head, fused)
-
-**Status:** SPLIT VERDICT LANDED 2026-12-15 — decode CLOSED NEGATIVE final, scoring GOAT-PASS
+**Status:** BytePatch follow-up closed 2026-12-18. SPLIT VERDICT LANDED 2026-12-15 — decode CLOSED NEGATIVE final, scoring GOAT-PASS
 → the scoring-only rescue lane OPENS (Bench 1006; delegated verdict session `34a36959` r1
 AGREE executed in full: asm check → GEMV arm → gates → G2 ×2). T9 rescoped by riir-ai
 1329's 2026-12-15 re-homing amendment: post-C2-freeze the port-side hand-rolled shape is
@@ -211,5 +210,20 @@ riir-ai classifier split all 76,800 logits matched bitwise on m3.
 The opt-in vibe consumer now selects the token readout in riir-ai
 `f7cd7578c`. The earlier decode verdict stands.
 
-- [ ] Confirm consumer release gates on isolated amo job `01a28755-7e7e-7413-8ed0-fee776b57d50`.
+- [x] Confirm consumer release gates on isolated amo job `01a28755-7e7e-7413-8ed0-fee776b57d50`.
   Shared compilation overlapped `01a28754-5a39-7ac2-bc0f-8488d044c448`. Exclude its timings.
+
+riir-infer Issue 1340 closed in . The isolated release replay
+passed 5/5 with riir-infer  and riir-ai .
+Zed activity ended by 04:18:51 UTC. Preflight passed before the 0.31 s
+test run ending at 04:20:31 UTC. The first job stopped at preflight.
+
+    PROVENANCE: power=AC Power load=4.34 swap=3536.81M canary=skipped powermode=0(auto) ane=ok
+
+Median pick latency was 186.708 µs (1 ms budget), with 100 allocations
+per pick (ceiling 103). This run measured the candidate alone. The paired
+ratio above applies only to the synthetic forward. Frozen rows yielded
+294 correct picks, six abstentions and 195 grammar resolutions with zero
+wrong resolutions. All 300 original lines still missed grammar. Fresh rows
+yielded 292 correct picks and eight abstentions. Abstention preserved byte
+identity. Keep raw storage and use borrowed views.
