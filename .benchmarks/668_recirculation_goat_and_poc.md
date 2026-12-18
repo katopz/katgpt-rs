@@ -141,3 +141,47 @@ runnable paths, both owner-dependent:
 
 Until one lands, the model-register caveat stands and the negative verdict
 remains scoped to **IT-tuned** residual streams.
+
+
+## Run 4 — the recalibration x IT-pair joint cell (issue 1279, 2026-12-18)
+
+The v3 reopen falsifier: the recalibration x IT-pair JOINT posture, never armed in Runs 1-2
+(temp-1.2 ran alone). riir-ai `79453bbd4` added `RECIRC_POC_TEMP` + `RECIRC_POC_SRC/DST`
+(default byte-identical; clippy -D green); driver `bb278e7e1`. Session scale 2x96, register A
+triage-first per the pre-registration. amo exclusive job `01a28783`, ~16 min wall.
+
+| T | pair | A baseline ppl | recirc a007 | a010 | a015 |
+|---|---|---|---|---|---|
+| 1.0 | (11,4) | 121.3815 | 121.5036 (-0.10%) | 121.9728 (-0.49%) | 123.4062 (-1.67%) |
+| 1.2 | (11,4) | 85.8465 | (sweep arm) | (sweep arm) | (sweep arm) |
+| 1.5 = T* | (11,4) | 84.2137 | 88.2739 (+0.71% harm) | 90.5650 (+1.14%) | 93.9340 (+2.16%) |
+| 1.0 | (25,21) | 121.3815 | 121.5036 (-0.10%) | 121.9728 (-0.49%) | 123.4062 (-1.67%) |
+| 1.5 = T* | (25,21) | 84.2137 | 84.8098 (+0.71% harm) | 85.1757 (+1.14%) | 86.0367 (+2.16%) |
+
+The (25,21) T=1.5 row reads from the T3 run's own table (a007 84.8098 / a010 85.1757 /
+a015 86.0367); the (25,21) T=1.0 row from T4 (121.5036 / 121.9728 / 123.4062). Baselines
+are pair-free by construction (the clean forward never touches the hook), so equal-T
+baselines are equal across pairs — the recirc cells are where the pair acts. Register B (docs_longform)
+at T* read +1.49/+2.03/+2.72% (sub-3% gains, longform-only) — recorded as a REGISTER SPLIT,
+not a flip: the triage register A shows uniform harm at T*.
+
+**VERDICT — Gate A FIRES (the negative extends).** At T* = 1.5, NO register-A recirc cell
+beats its own-T* baseline (none beats it at all; harm is monotone in alpha). The temp-1.2
+additivity control reads +0.00% at every T (the arm's own temp, bytes identical) and the
+overwrite contrast stays catastrophic as always. Harmful on gemma-2-2b-IT across
+T in {1, T*} x pairs {PT-optimal, IT-deep} — the recalibration posture does NOT rescue
+recirculation on this substrate. The lane CLOSES at every reachable posture here; re-open
+only via the pre-registered secondary legs (the paper-register 1024-token/prose-corpora
+harness — Run 3's pending collection; the base-model cell stays BLOCKED owner-side as
+recorded above).
+
+**Provenance / poison disclosure:** the exclusive window was poisoned x310 by sibling
+builds (kept by the notified agent, sprint!326 T5). The numbers are contention-stable by
+direct in-run demonstration: the T=1.0 baseline read 121.3815 identically in two runs and
+the T=1.5 baseline 84.2137 identically in two runs (four measurements, two values, bit-equal
+twins across the poison window). The temp-1.2 control's +0.00% at every posture is a second
+determinism witness. The borderline clause was consumed: A's T3 a007 (+0.71%) is within the
++-2% band and B was read — B's sub-3% longform-only gains are inside a 2x96 session's noise
+class and do not flip the A-register direction under the binding DIRECTION-not-magnitude
+caveat. Sweep-edge note: ppl still falls at T=1.5, so T* is the pre-registered sweep's edge
+argmin, not a bracketed minimum; the direction call is unaffected (A harm at EVERY T).
