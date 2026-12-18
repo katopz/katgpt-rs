@@ -1243,32 +1243,26 @@ the comparison backwards; the measured data was monotone).
 pool-lane class), never a floor retune. Commits `765a95c64` + `9d176f7e2`
 (Session zed-kvarn2@m3).
 
-## 51. Plan 644 chained-head G2 — MISS-DEMOTED (fused loses ~27–32% at the decode posture)
+## 51. Plan 644 — RGB decode missed the speed target
 
-**Feature:** `chained_head` (opt-in, `crates/katgpt-core` — Plan 644 Phase 1's
-fused chained conditional head). The G2 claim: ONE sample-independent stacked
-GEMM beats the clone-free staged comparator (T2b) at the decode posture (m=1)
-by ≥1.25× (the pre-registered MISS-DEMOTES bar).
+[Plan 644](../../.plans/644_fused_chained_head_primitive.md) tested
+a stacked conditional head against staged prediction. At one row per
+decode step the original implementation lost on both m3 and bmo.
+[Bench 1006](../../.benchmarks/1006_plan644_reopen_round_split_verdict.md)
+then found both paths already vectorized. A revised matrix-vector kernel
+won by 11–12%, below the required 25%. Decode stays staged.
 
-**What measured:** three windows, two boxes, same direction — 0.7288 / 0.7241
-(two preflight-clean m3 windows, Bench 1002) and **0.6776** (bmo Exclusive
-cross-box confirm, Bench 1003, commit `e64fc68ed`): the fused path ~27–32%
-SLOWER, 15/15 rounds survived, never near the bar. Same-run staging verdicts
-all GREEN (G1 band, Gumbel GoF, G4 zero-alloc, decode bit-identity, CE parity,
-greedy argmax, cache battery) — the primitive is correct and allocation-clean,
-just not faster at the posture that mattered. The scoring arm (m=32) never
-adjudicated — the decode demote fired first; report-only now.
+Scoring 32 known rows together passed in both windows. The runtime
+implementation landed in riir-infer `2aea8818`. A later attempt to
+combine the two blue-channel additions in one pass won only 13/24
+single-thread and 10/24 three-thread pairs. Keep the original scoring
+epilogue. The assembly and scoring evidence supersede the early theory
+that changing the storage shape alone would unlock SIMD.
 
-**Mechanism:** at m=1 the 4×16 NEON tile pipeline never amortizes; three narrow
-256×64 GEMVs with one reused conditioned-hidden buffer win the regime (Bench
-1002's mechanism section).
-
-**Consequences:** Plan 644 CLOSED NEGATIVE on its own demotion path — the
-feature stays opt-in, no default promotion, no consumer wiring; riir-ai Issue
-1329 rows 1/2 die with the gate. `e64fc68ed` converted the timing cell's
-asserts to recorded-negative REPORTS naming the re-open lever: a GEMV-shaped
-stacked kernel for m=1 — a CLASS change requiring a NEW pre-registration,
-never a bar retune.
+A separate token classifier needed only one output position. Projecting
+that row while retaining every vocabulary score preserved all 76,800
+held-out logits. See the plan for the synthetic paired test and trained
+release replay. Neither result changes the RGB decode decision.
 
 **Records of record:** [`.benchmarks/1002_plan644_chained_head_g2_demote.md`](../../.benchmarks/1002_plan644_chained_head_g2_demote.md)
 + [`.benchmarks/1003_plan644_g2_crossbox_confirm.md`](../../.benchmarks/1003_plan644_g2_crossbox_confirm.md).
