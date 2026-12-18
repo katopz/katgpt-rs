@@ -505,6 +505,15 @@ tree for ranking and structural checks. It preserved the full ranked
 output on all 3,548 spans and all 45 additions. An unrelated build
 overlapped the timing run, so the 10% cost gate remains open.
 
+**Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
+(`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
+edit. Both vector variants ranked first. Only the growing vector triggered
+an edit. Both boolean byte conversions ranked first without edits. Counting
+true values triggered packing, which requires adapting callers. The emitted
+edits matched the original outputs for 258 vector lengths and 4,128 packed
+inputs in debug and optimized builds. These controls measure the structural
+matcher. BytePatch gain and uncontaminated shared-AST timing remain open.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
