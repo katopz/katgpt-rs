@@ -227,3 +227,17 @@ ratio above applies only to the synthetic forward. Frozen rows yielded
 wrong resolutions. All 300 original lines still missed grammar. Fresh rows
 yielded 292 correct picks and eight abstentions. Abstention preserved byte
 identity. Keep raw storage and use borrowed views.
+
+## Direct NEON register comparison (2026-12-18)
+
+- [x] riir-infer Issue 1342 closed in `9a3a9475`. Probe `a5f8b389` and
+  sweep `5691b049` isolate the NT tile, including the 32-row pin. The
+  ordered table-add test above addressed a separate question.
+- [x] Keep 4×16. Both 2×2 layouts, four-position lanes and 4×4 matched
+  854,232 output floats bitwise per arm across 17 cases. All four had
+  higher median paired latency in every timed case on M3 Max. At 192
+  rows and one thread, wide 2×2 took 1.371× and 1.367× the incumbent
+  time in two runs. Both wide kernels already issue 16 four-lane FMAs
+  per reduction step. The 2×2 layout adds operand shuffles. This is
+  a teacher-forced scoring result only. See riir-infer Bench 1346
+  (`.benchmarks/1346_bytepatch_neon_tiles.md` and adjacent raw CSV).
