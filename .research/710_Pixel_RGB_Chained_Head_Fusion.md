@@ -521,6 +521,14 @@ All 12 rounds exceeded the 10% ceiling. Rankings agreed on 3,548 spans
 with seven additions. Both version lists were empty, so the cost of
 processing eligible files remains unmeasured.
 
+**Overlapped policy resolution** (amo 5e85fe76, riir-refine `2c2f7bf25`).
+Starting version checks alongside ranking and skipping dependency scans
+when no package qualifies brought median overhead to **4.89%**. All 12
+rounds cleared 10% with identical rankings and seven additions. Both
+eligibility lists were empty. The pre-timing snapshot showed Zed at
+94.5% CPU despite no scheduler alert. Treat this as provisional pending
+a repeat and a separate test with eligible files.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
