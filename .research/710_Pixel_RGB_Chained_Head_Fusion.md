@@ -508,7 +508,7 @@ Across 12 balanced release rounds, median overhead was 11.70% for
 deferred policy and 3.37% for shared syntax trees. The expanded scan
 used a different matcher revision and package policy.
 
-**Five-rule cost gate failed** (amo 55d7c07c, riir-refine `c3dff3c2c`).
+**Original five-rule scan exceeded the cost ceiling** (amo 55d7c07c, riir-refine `c3dff3c2c`).
 With version checks included, median overhead was 67.17% with reparsing
 and 59.10% with shared syntax trees. Both variants agreed on 3,548
 rankings and seven additions. All 12 shared rounds exceeded 10%.
@@ -520,15 +520,20 @@ five-rule scan. Median overhead against the incumbent was **18.78%**.
 All 12 rounds exceeded the 10% ceiling. Rankings agreed on 3,548 spans
 with seven additions. Both version lists were empty in this run.
 
-**Overlapping version checks with ranking** (riir-refine `e26b6cca1`).
-With Clippy MSRV temporarily set to 1.58.0, both rules admitted the same
-315 files (amo b6b4c895). Median overhead was **7.13%** against the
-incumbent. All 12 rounds stayed below 10% (6.17–8.71%). The original
-and optimized five-rule scans agreed on all 3,548 rankings and 47
-candidate additions. Whether those additions reduce misses on independent
-code remains open. With no eligible files, the optimized scan also skips
-dependency traversal. Its **4.89%** overhead (amo 5e85fe76, seven additions)
-is provisional because Zed used 94.5% CPU just before timing.
+**Overlapping version checks with ranking passed the 10% cost gate**
+(riir-refine `b105e9075`). Each scenario used 12 balanced release rounds
+on amo. Overhead is relative to the incumbent scan.
+
+| Clippy version policy | Eligible files per rule | Additions | Median overhead | Range | Run |
+|---|---:|---:|---:|---:|---|
+| Existing package settings | 0 | 7 | 4.87% | 3.23–7.71% | b9cb6b20 |
+| Temporary MSRV 1.58.0 | 315 | 47 | 7.13% | 6.17–8.71% | b6b4c895 |
+
+The original and optimized five-rule scans agreed on all 3,548 rankings
+in each scenario. Empty eligibility lets the optimized scan skip dependency
+traversal. The process-checked repeat supersedes provisional run 5e85fe76.
+Candidate additions still need independent labels to establish fewer misses
+at ranks one and five. BytePatch remains untrained.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
