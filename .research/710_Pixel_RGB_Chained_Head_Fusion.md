@@ -549,6 +549,16 @@ doctests passed, one doctest ignored. The frozen support gate failed
 because imgref had no positives. The more complex guard showed no
 incremental gain on these sources. BytePatch remains unmeasured.
 
+**riir-refine training stop on the current cohort** (71c2cdd36,
+72cd8318f). Adding deterministic checks for format captures, item
+placement and semicolons recovered nine more top-five misses across
+twelve reused crates. Ten edits cleared eleven Clippy sites. All 281
+all-target tests passed before and after. Even given the correct labels,
+the existing proposers produced no eligible edit for the remaining
+145 top-five misses. The extra rules were selected on these examples.
+BytePatch remains unmeasured. Reopen fitting when independent spans
+show enough actionable misses beyond this baseline. Its full cost is open.
+
 **Gain gate.** [riir-refine Bench 027](../../riir-refine/.benchmarks/027_t35_g1_recovery.md)
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
