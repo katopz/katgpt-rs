@@ -682,3 +682,90 @@ preallocated-vector control guards against promoting already optimized code.
 **Verdict pending.** Before removing the issue, publish the outcome here even
 if negative or inconclusive. Replace the issue link with durable benchmark and
 commit references, measured deltas, limitations and the decision.
+
+## SCoL follow-up, 2026-12-18 — which Pixel predictions should change?
+
+**Verdict — fusion idea, novelty and quality unproven.** Extend the comparison in
+riir-ai Issue 1329 row 7 when the riir-ai Issue 1332 T3 checkpoint and bench
+arrive. Keep its trigger and use its cell. This adds a selection rule to idea
+6c. The correction is a table of additive biases, with no LoRA factorization
+required.
+
+[Self-Consolidating Language Models: Continual Knowledge Incorporation from Context](https://arxiv.org/abs/2605.07076)
+learns which layers to update. [riir-infer Research 060](../../riir-infer/.research/060_SCoL_Test_Time_Consolidation.md)
+proposes testing layer sensitivity and retention. Here the possible edits are
+small enough to score directly. Select conditional rows by measured benefit
+on new bytes less harm on replayed bytes. [StateSMix](https://arxiv.org/abs/2605.02904)
+already mixes sparse n-grams with model predictions and
+[Stolcke](https://arxiv.org/abs/cs/0006025) already ranks n-gram deletions by
+entropy cost. The question left is whether charging each harmed old byte
+improves retention at a fixed table budget.
+
+### Two different experiments
+
+- The 10M presets `stack_10m` and `omni_10m_matched` in riir-train
+  `crates/riir-train-bytepatch/src/presets.rs` use a 256-way token output.
+  Key each row by the preceding two bytes within a document. Leave its
+  first two predictions alone. A row adjusts all 256 next-byte logits.
+- For actual RGB, use a separate RGB fixture. Key green by red and blue by
+  the red-green pair, leaving red unchanged. For example, a systematic underestimate in
+  blue predictions after a particular pair can be tested by changing only
+  that blue distribution. Use the observed prefix for scoring, as in
+  `ChainedHead::forward_scored_into`. Keep the frozen pair tables intact.
+  A dense blue table alone would take 256³ × 4 bytes = 64 MiB.
+
+### Why the selector can be exact
+
+Build one fixed, tempered count correction per observed key from a separate
+fit corpus. Store equal-size records with padded keys and 256 f32 biases.
+Missing rows contribute zero. Compare each proposal to the bare model
+on disjoint new and old selection sets. Let d be the decrease in target
+surprisal in bits at one byte. For row r use
+
+```text
+score(r) = sum_new,r d / N_new − λ × sum_old,r max(0, −d) / N_old
+```
+
+N counts all scored bytes in its split. Both splits must be nonempty.
+Start with λ = 1. Improvements on old bytes cannot hide individual harms.
+Under teacher forcing, each target sees at most one edit and all later
+prefixes stay fixed. Consequently the objective sums over rows. Exchanging
+a selected row for a higher scoring one improves the objective. Take up to
+K strictly positive rows, breaking ties by ascending key. This is exact for
+the stated objective in real arithmetic. Overlapping suffix orders, unequal
+record sizes or generated prefixes invalidate that argument.
+
+A scratch arithmetic check agreed with exhaustive subset search in 448/448
+cases. To reproduce, for t = 0..63 and i = 0..59 use row i mod 6, synthetic
+d = (13i + t(i+3)) mod 17 − 8 and old iff i mod 4 = 0. Use **unnormalized**
+sums for this check (equivalent to λ = 1/3 with 45 new and 15 old bytes).
+Compare all 64 subsets against positive top-K for K = 0..6. This checks
+selection arithmetic only.
+
+### Falsification and scope
+
+Freeze K = 64 before replay. Compare bare, full static, count-ranked,
+seeded random, acquisition-only and retention-aware edits. Match count-ranked, random
+and acquisition-only to the selected row count. Pin the model, table bytes and
+key convention with BLAKE3 and verify that unmounting restores bare scores.
+Replace the entire overlay each round so retained rows also cost a slot. Freeze each round before
+testing on untouched documents or images. Require lower new bits per byte
+than bare and count-ranked, less old positive harm than acquisition-only,
+and no old family above its bare bits per byte. Report bytes and latency
+separately. Reject on ties. Test generated RGB separately with paired seeds
+because a changed green draw changes the blue lookup. No decode speed claim.
+A learned router adds no selection capacity for this fixed additive objective.
+Reconsider it only if evaluating proposals is too expensive.
+
+Consumer check (`bytepatch|BytePatch|EscalateSpec|pick_domain` in each src tree)
+
+| Family | Transfer |
+| --- | --- |
+| refine | Rule recovery needs verified fixes and false-positive counts. Byte likelihood cannot authorize a rewrite. |
+| rethink | A classifier needs labeled wrong-pick and abstention replay. Keep this experiment separate. |
+| instinct | Escalation grammar supplies no conditional byte targets. |
+| reflex | Domain routing scores choices. Its calibration needs decision labels. |
+
+The game command classifier likewise keeps its veto. No automatic command,
+NPC belief update or synchronized state change follows from a byte score.
+Review path — independent subagent under the research skill fallback.
