@@ -541,6 +541,14 @@ The one-sided 95% lower bound on miss reduction was zero against both
 comparators at both depths. Keep recovery offline. These gains came from
 deterministic rules. BytePatch remains untrained.
 
+**Edit verification** (riir-refine `78d7b6c01`, amo 284ba059). All 332
+tests passed before and after applying the five proposals to disposable
+copies. Clippy cleared 57 distinct file, line and lint combinations with
+no new ones. Both XML examples preserved stdout, stderr and exit status
+on three inputs each. One `version-compare` span accounted for 49 cleared
+sites. In `rand_core`, the return type changed but two constructor warnings
+remained. Count gains by span and source when evaluating retrieval.
+
 **Where the gains came from** (riir-refine `3524293d1`, amo 469f880d).
 For each of the five rescued spans, the recovered rule was absent from
 the retained pool. Reranking that pool alone could never surface it.
