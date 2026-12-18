@@ -211,4 +211,5 @@ riir-ai classifier split all 76,800 logits matched bitwise on m3.
 The opt-in vibe consumer now selects the token readout in riir-ai
 `f7cd7578c`. The earlier decode verdict stands.
 
-- [ ] Confirm consumer release gates on amo job `01a28754-5a39-7ac2-bc0f-8488d044c448`.
+- [ ] Confirm consumer release gates on isolated amo job `01a28755-7e7e-7413-8ed0-fee776b57d50`.
+  Shared compilation overlapped `01a28754-5a39-7ac2-bc0f-8488d044c448`. Exclude its timings.
