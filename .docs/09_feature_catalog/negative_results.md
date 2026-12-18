@@ -1288,3 +1288,12 @@ release replay. Neither result changes the RGB decode decision.
 
 **Records of record:** [`.benchmarks/1002_plan644_chained_head_g2_demote.md`](../../.benchmarks/1002_plan644_chained_head_g2_demote.md)
 + [`.benchmarks/1003_plan644_g2_crossbox_confirm.md`](../../.benchmarks/1003_plan644_g2_crossbox_confirm.md).
+
+## Engramer correction and generation speed
+
+[Research 716](../../.research/716_Engramer_Sparse_Residual_Memory.md)
+separates faster CPU fitting and lookup from native generation. On one
+12-token continuation, both corrected paths recovered the expected tokens.
+Neither established a generation speedup. The paper also reports frequent
+changes to near misses, so recall alone cannot justify automatic routing.
+See the [native comparison](https://github.com/katopz/engramer-rs/blob/main/bench/native/README.md).
