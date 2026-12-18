@@ -769,3 +769,47 @@ Consumer check (`bytepatch|BytePatch|EscalateSpec|pick_domain` in each src tree)
 The game command classifier likewise keeps its veto. No automatic command,
 NPC belief update or synchronized state change follows from a byte score.
 Review path — independent subagent under the research skill fallback.
+
+### Real-text diagnostic before T3 (2026-12-18)
+
+A frozen byte trigram makes this selector testable without the generator.
+The retention penalty reduced held-out old positive harm in **10/10**
+comparisons against acquisition-only. It also sacrificed new-set gain
+in **10/10**. It beat frequency ranking on new gain and improved aggregate
+old bpb over bare in every split. The full static table achieved the most
+new gain and incurred more old positive harm in every split.
+
+Seed 7, bits per scored byte. Gains are bare loss minus edited loss.
+Harm sums only increases, divided by all scored old bytes.
+
+| Old → new | Rows | New gain | Old gain | Old harm |
+| --- | --- | ---: | ---: | ---: |
+| Rust → notes | Full (5317) | .312742 | .084745 | .148102 |
+| | Frequent 64 | .052833 | −.016556 | .086088 |
+| | Random 64 | .001959 | .000536 | .000087 |
+| | Acquisition 64 | .096235 | .002224 | .033143 |
+| | Retention 64 | .087378 | .008158 | .007575 |
+| Notes → Rust | Full (4555) | .338026 | .119620 | .138860 |
+| | Frequent 64 | .082976 | −.002740 | .065340 |
+| | Random 64 | .001244 | .000919 | .000267 |
+| | Acquisition 64 | .152881 | .004847 | .013929 |
+| | Retention 64 | .151841 | .004977 | .010965 |
+
+Reproduction at `b2bedf452` with CPython 3.14.2. Sort Path objects from
+`crates/katgpt-core/src` recursive *.rs (685) and `.research` direct *.md
+(695). Shuffle each list from scratch with its own Random(seed) for each
+of 7, 17, 27, 37, 47. Run both directions. Use consecutive groups of 40
+files from each shuffled list for fit, selection and final evaluation.
+Reset two-byte history per file. Use raw bytes. Fit the bare conditional
+distribution on old fit counts with add-one smoothing. For each key
+observed in new fit, multiply each bare probability by
+`(1 + new_fit_count)^0.25` and renormalize the row. Compute d as the
+base-two log of edited over bare probability. Use λ = 0 or 1 above.
+Rank frequency by total new fit row count descending, ties by ascending
+big-endian key. Random draws use Random(7).sample on sorted fit keys.
+
+These are overlapping resplits across seeds. Each direction tests one
+old domain in aggregate. The additive trigram prior can reward repeated
+text across files. This diagnostic establishes neither per-family safety
+nor Pixel quality, throughput or a reason to change defaults. The T3
+comparison remains necessary.
