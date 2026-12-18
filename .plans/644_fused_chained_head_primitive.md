@@ -199,7 +199,16 @@ measured numbers + the fixture name; T9–T12 die with it. No silent keep.
   The m3 debug suite passed 83 tests, including bitwise comparison with the
   incumbent on seeded fixtures. Borrowed 3, 4 and 16-byte views retain
   record tails without converting stored data.
-- [ ] Evaluate the exclusive amo run `01a28751-16c3-7a43-855e-b33d9724e0e5`
+- [x] Evaluate the exclusive amo run `01a28751-16c3-7a43-855e-b33d9724e0e5`
   for paired release ratios and parity. The token test uses synthetic
   48-position inputs. Require consumer replay before serving changes.
   Decode remains unchanged.
+
+The amo run passed 4/4. Token forward won 24/24 synthetic pairs
+(median candidate/base 0.89918). Keep the incumbent RGB path
+(13/24 wins with one thread, 10/24 with three). On the frozen 300-row
+riir-ai classifier split all 76,800 logits matched bitwise on m3.
+The opt-in vibe consumer now selects the token readout in riir-ai
+`f7cd7578c`. The earlier decode verdict stands.
+
+- [ ] Confirm consumer release gates on amo job `01a28754-5a39-7ac2-bc0f-8488d044c448`.
