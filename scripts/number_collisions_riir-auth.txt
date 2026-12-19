@@ -12,4 +12,15 @@
 # A NEW legacy collision here breaches this ratchet and reds the gate —
 # the commit that grows the count re-pins UP with the reason, per the
 # legacy_ratchet discipline.
-legacy_ratchet = 0
+#
+# Re-pinned 0→1 2026-12-19 (zed-058c1dd9@m3, the fleet-sweep housekeeping lane,
+# first-hand at origin post-pull; surfaced by the Engramer-lane sweep zed-a281f6a0):
+#   1 historical collision(s) over 16 number(s), 0 above the era boundary.
+#   The pair: .issues/012 x2 — 012_kat_secret_touch_id_tokens (65a7563 2026-10-30,
+#   the kat-secret arc, closed+removed 6b81de6) x 012_generate_into_race
+#   (b2fa993 2026-12-11, the sge-s453-measured race, closed+removed ab141b1
+#   with the fix verified landed ace59cb) — a genuine dual-allocation 6 weeks
+#   apart (stem Jaccard ~0, never a rename), both holders removed, dup 0,
+#   nothing live to move. The same filing commit carried the counter-reset
+#   correction (14→12, the over-bump); the floors row pins both axes.
+legacy_ratchet = 1
