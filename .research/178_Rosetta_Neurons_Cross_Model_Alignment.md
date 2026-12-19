@@ -511,3 +511,5 @@ The commercial play is clear: the **Concept Dictionary** is the engine's IP. Onc
 ## TL;DR
 
 **6 GOAT ideas, 3 Solid, 3 Marginal.** The Rosetta Neurons paper distills into one core capability: **training-free cross-system concept alignment via mutual nearest neighbors on activation correlations**. For katgpt-rs, this means better speculative drafting and universal meta-pruners. For riir-ai, this means cross-game LoRA transfer and training diagnostics. The shared artifact is a **Concept Dictionary** that bridges both projects.
+
+> **PASS-Redirects (synthesis):** xirtus/soma [github.com/xirtus/soma @ `18434255129a201df29032ecf5bc6cd6c7f56e92`, Apache-2.0, "Soma RSI"] — cross-FAMILY adapter gauge transport via a Generalized-Procrustes canonical subspace (their M15 internal receipt: 116/120 directed LoRA routes at 88.3% oracle across Qwen/Llama/Granite families, unverified) — a different, more constrained surface than this note's Bench-422 latent-alignment NO-GO (adapter A-factor gauge alignment vs full-latent communication): corroborating-adjacent, NOT a contradiction; distill record at riir-refine `.distill/001_mining_queue_snapshot.md` 2026-12-20 row.
