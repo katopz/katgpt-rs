@@ -118,6 +118,7 @@ enter the census; a repo absent from the running box is UNVERIFIABLE, not correc
 | `riir-react` | flat numbered FILES (none yet; proposal/plan/bench numbered dirs) | yes | same | develop |
 | `riir-reframe` | flat numbered FILES (001_how_it_works_flow + its SVG figures) | yes | same | develop |
 | `engramer-rs` | flat numbered FILES (001_runtime) | yes | .issues/.docs/.plans (no .benchmarks highwater) | main |
+| `riir-infer-watch` | no `.docs/` — .plans/.research-centric (fresh highwaters at 001) | yes | .plans/.research (no .issues/.docs/.benchmarks yet) | develop (m3-local, no remote) |
 
 ## The sync workflow (per repo)
 

@@ -947,7 +947,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > **Repo count:** the **product/distillation set is 7** — `katgpt-rs` (public) +
 > `riir-ai`, `riir-chain`, `riir-neuron-db`, `riir-train`, `riir-game-sdk`,
 > `riir-dapps` (private). That is NOT the repo total: the
-> workspace is **38 repos**, all of which carry a root `BOUNDARY.md`
+> workspace is **40 repos**, all of which carry a root `BOUNDARY.md`
 > (add `riir-mmorpg-examples`, `riir-refine`, `riir-viewbridge`, `riir-auth`,
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
@@ -965,7 +965,12 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > desktop body — sense/decide/act + the react-motor human-parity leaf, registered
 > 2026-12-04, riir-react Proposal 001 T0.2), `riir-music` (the generic
 > music-generation lane — ACE-Music-V1-Flash harness + provenance catalog; generic
-> mandate per seal-sprints Proposal 003, registered 2026-12-12, owner directive)). `jup-tool` RETIRED 2026-11-02
+> mandate per seal-sprints Proposal 003, registered 2026-12-12, owner directive),
+> `engramer-rs` (the Engramer reference port — katgpt-rs Research 716; standalone
+> sparse-residual-memory leaf, zero sibling deps, registered 2026-12-18),
+> `riir-infer-watch` (the on-device streaming-inference POC — Pack of Pups on Apple
+> Watch, owner ask 2026-12-19; m3-local, no remote yet, katgpt-rs Research 718;
+> zero sibling deps, plan `riir-infer-watch/.plans/001`)). `jup-tool` RETIRED 2026-11-02
 > (obsolete per owner call; the repo archives to `git/obsolete/`).
 > `mmorpg-remaster` RETIRED 2026-11-12 (obsolete per owner call — sprint!019;
 > its live data crates moved into seal-game-editor's `tools/`, the repo
