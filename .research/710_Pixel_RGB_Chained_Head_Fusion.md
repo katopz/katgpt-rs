@@ -300,6 +300,11 @@ nor the grammar count establishes that those two inputs work in gameplay.
   (deterministic mints verified cross-box — the Bench-1322 recovery proof) + the public
   reference ports `pixel-rs`/`pixel-omni-rs` (upstream-credited incl. pixel-rs PR #4) + C2
   freeze banners (ports code-frozen, measurement-only carve).
+- **External corroboration (2026-12-19)**: Loyal AI "Pack of Pups" — a 35B ternary-MoE-on-Qwen4
+  with a 20.5B-entry ternary Engram lookup trained jointly, SSD-streamed — validates the
+  lookup-shaped-memory axis at production scale. Fusion map for THIS engine (raw byte n-grams
+  need no tokenizer-compression pass — the cleanest Engram surface; Bench 1008's post-hoc
+  probe + the trained-byte-level-Engram riir-train candidate): [Research 718](718_Pack_of_Pups_Ternary_MoE_Engram_Validation.md). The T3 real-checkpoint cell below is unchanged.
 - **Consumer 1 — `vibe_fallback` (riir-games-mmorpg command lane, Issue 1330 C.4 cell 1,
   opt-in)**: byte-patch `PixelModel` verb classifier over raw vibe-line bytes (no tokenizer —
   typo/OOV-tolerant BY DESIGN; the minted corpus carries paraphrase/typo/THAI variants).

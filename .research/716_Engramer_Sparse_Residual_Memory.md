@@ -80,6 +80,7 @@ a broad novelty claim for lookup or output steering.
 | [Research 278](278_Engram_Conditional_Memory_Latent_Lookup_Fusion.md) and [Engram forward](../crates/katgpt-core/src/engram/forward.rs) | A normalized query/key gate controls a hidden-state write. Engramer changes selected output scores. |
 | [Research 587](587_Memory_Attention_Fitted_Token_Value_Tables.md) | A fitted table estimates a mean value-minus-key vector per token. Engramer estimates continuation frequencies per suffix. |
 | [Research 702](702_wtable_lm_Corpus_Compiler_WSP.md) | Corpus statistics support a compiled predictor. Engramer preserves the host's scores on a miss. |
+| Loyal AI "Pack of Pups" (2026-12-17) | The TRAINED half of the same conditional-memory axis: a 20.5B-entry ternary table learned in pretraining, always looked up (no decline law). Complementary posture — see [Research 718](718_Pack_of_Pups_Ternary_MoE_Engram_Validation.md). |
 
 ### Fusion and consumer checks
 
