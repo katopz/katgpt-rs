@@ -1,3 +1,18 @@
+# 2026-12-20 — Issue 1279 CLOSED + removed: recirculation IT-recalibration joint cell — Gate A fired, the negative extends (Bench 668 Run 4)
+
+The v3 reopen falsifier (arXiv:2608.17981 posture-mediated IT benefit after confidence
+recalibration) ran as the recalibration × IT-pair JOINT posture, never armed in Runs 1–2:
+T1 knobs landed riir-ai `79453bbd4` (RECIRC_POC_TEMP + RECIRC_POC_SRC/DST, default
+byte-identical), driver `bb278e7e1`, cell amo job `01a28783` (~16 min, `8526ddde7`). Verdict:
+at T* = 1.5 no register-A recirc cell beats its own-T* baseline (harm, monotone in alpha;
+pairs {PT-optimal, IT-deep} both harmful) — the recalibration posture does NOT rescue
+recirculation on gemma-2-2b-IT; register-B sub-3% longform gains are a register split, not a
+flip (the DIRECTION-not-magnitude caveat stays binding). T0 was a verified no-op (the model
+restore one-liner had already run; mtimes Oct 22–23). Lane closed at every reachable posture
+on this substrate; re-open only via the pre-registered secondary legs, both living in
+`.benchmarks/668_recirculation_goat_and_poc.md` (Run 3 paper-register collection + the
+owner-blocked base-model cell). History: `git log --follow -- .issues/1279_recirc_it_recalibration_joint_cell.md`.
+
 # 2026-12-17 — Issue 1276 closed
 
 Pattern fitting landed in `2208932b7`, consistency scoring and fit metadata in
