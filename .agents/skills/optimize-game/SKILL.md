@@ -113,6 +113,24 @@ cheap pass.
   `scripts/world_dump_parity.py`. A revive crossing can invalidate a later
   same-zone snapshot. Track fixture repairs in sprint!502.
 
+## Engine-held verdict lane (the coldwave pattern, folded 2026-12-19)
+
+When an agent (or a lane) PROPOSES a perf change rather than measuring one it already made,
+the engine — not the agent — holds the verdict. Source: Coldwave-Engine/coldwave @
+`3b7ef0aeff2dcfa2c81be47e9258709f6439642f` (v0.5.0, Coldwave License; distill verdict session
+`0340ea0f-d064-4d7f-a3fe-cfb9c916e12e`). Its `optimize.try` lane: perf levers live as DATA
+(`optimize.toml`), each lever declaring `picture: "same"` (bit-identical output required) or
+`"trade"` (a declared quality trade — the lossy-surface declaration), and trying one returns a
+typed verdict `accepted | trade | rejected` with why, computed BY THE ENGINE from (a) a replay
+identity test — the change must play the same game, checksum-identical every step, screenshots
+within bound — and (b) a paired interleaved A/B (AB BA rounds) on the SAME recorded steps,
+median of per-step ratios, accepted only when both quartiles agree in direction.
+
+Fleet shape when a similar lane is wanted: levers as committed data rows (name, what it lowers,
+quality class), the engine's own replay/AB machinery as the judge, typed verdict + shots for any
+declared trade, and the agent never grades its own attempt. The paired-AB halves are the
+existing bench law above (step 3) pointed at a propose/try loop instead of a sweep.
+
 ## Termination
 
 Same loop law as optimize-rust — end every turn with exactly one of:
