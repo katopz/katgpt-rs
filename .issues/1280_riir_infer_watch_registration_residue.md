@@ -33,6 +33,7 @@ for riir-infer-watch so it is not invisible debt:
       2<3; riir-auth historical collisions + a counter reset) — NOT this issue's scope;
       the engramer floor breach is the same registration family and is flagged to its
       owning lane in the session summary (2026-12-20).
+- [x] 2026-12-20 (1202nd m3 pass): the FIRST ci_boundary_contract verdict against the repo (the workspace FULL predates birth 2026-12-19; every pass since ran on a box without it or was delta-concur) found the contract UNPARSEABLE — exit 2, '## Deps' is not the parser's required '## May depend on' / '## Drift ledger' sections. Fixed in-run as contract-shape completion (reshaped to the engramer-rs leaf form: May-depend-on table + Inherited + Drift ledger, content preserved verbatim); scoped re-run EXIT 0, 0 cross-repo dep edges — riir-infer-watch `78cba51` (m3-local, no remote to push).
 - [ ] When the repo gains a REMOTE (owner call pending — GitHub visibility), update the
       doc-sync census branch column + fetch_contract_repos reach.
 
