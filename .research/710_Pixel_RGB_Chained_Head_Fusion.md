@@ -652,8 +652,7 @@ projects the incumbent, guarded five and guarded six missed 208/183/170
 at rank one and 181/152/138 at rank five. No verified rule was displaced.
 The gains over five came from four projects. Three incomplete builds
 failed the full gate. The [24-project freeze](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#independent-six-rule-transfer-freeze--2026-12-18-gmt7)
-precedes the independent replay (amo 557a248f). The 10% cost check still
-applies separately to six.
+precedes the independent replay (amo 557a248f). Six requires its own cost check.
 
 **Independent transfer and regression** (riir-refine `596ad6459`,
 `9de205f40`, `29e232c19`). On 20 of 24 projects, six rules recovered
@@ -662,7 +661,16 @@ Both top-five gains came from iri-string. The first evaluation had two
 unmatched suggestions. The m3 replay guarded local type shadowing and
 unconfirmed logging calls. It eliminated both while preserving every
 other per-project score count. The same four projects failed to build.
-This replay used observed cases. Six-rule timing remains unmeasured.
+This replay used observed cases.
+
+The [frozen six-rule comparison](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#frozen-six-rule-cost-verdict)
+(riir-refine `7625da246`) passed the 10% overhead gate. Median overhead
+against the incumbent was 5.29% by default and 7.56% at MSRV 1.58.
+The worst round reached 8.28%. The binary predates the standalone Cargo
+layout fix. On the separate 15-project evaluation, both incremental gains
+over five came from identical allocation code in one project. Three
+projects had no positive examples. The other 12 still failed the paired
+support test. Keep recovery offline and training stopped.
 
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
