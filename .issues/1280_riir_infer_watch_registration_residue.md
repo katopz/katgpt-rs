@@ -1,8 +1,8 @@
 # Issue 1280 — riir-infer-watch registration: the 21-file per-repo pin residue
 
-**Status:** OPEN — core registration LANDED this session; the per-repo pin files are the known residue.
+**Status:** OPEN — pins LANDED + all sweeps green (2026-12-20 verification pass); remaining = the remote trigger row only (owner call pending).
 
-**Claimed:** zed-m3-glm-riw-scaffold@m3, 1797723600, expires 2026-12-26T08:00Z
+**Lease closed:** zed-m3-glm-riw-scaffold@m3, 1797723600, expires 2026-12-26T08:00Z — pin/sweep pass verified by zed-76170b90@m3 (2026-12-20, epoch 1797703803), the same continuation chain; the remaining item is trigger-only (no lease needed).
 
 `riir-infer-watch` was born 2026-12-19 (m3-local, no remote; owner ask — Pack of Pups on
 Apple Watch POC; repo `892c997`). Core registration landed in the same session:
@@ -16,11 +16,23 @@ only `repo_set.txt` is gated — the other 21 per-repo pin files (`scripts/*_flo
 one red sweep at a time" (the repo_registration_gate class). This issue tracks that residue
 for riir-infer-watch so it is not invisible debt:
 
-- [ ] Sweep the katgpt-rs `scripts/` pin/expected/floor files for per-repo row families and
+- [x] Sweep the katgpt-rs `scripts/` pin/expected/floor files for per-repo row families and
       add an informed-empty or measured row for `riir-infer-watch` (membership + reason per
       row, both directions — the repo_registration_gate discipline).
-- [ ] Re-run `sweep_population.py` + `numbering_drift_sweep.py` after the pin pass; any red
+      LANDED AT BIRTH (2026-12-19): 21 floor-family files already carry measured
+      riir-infer-watch rows; `repo_registration_gate` PASSED 2026-12-20 — "every one of 24
+      per-repo pin file(s) has a row for all 40 on-disk canonical repo(s), 3 declared
+      SUBSET, 0 stale, 0 unregistered".
+- [x] Re-run `sweep_population.py` + `numbering_drift_sweep.py` after the pin pass; any red
       names the next missing pin file.
+      2026-12-20: population_sync_gate PASSED (11 predicates agree, 40 repos);
+      skill_repo_set_gate PASSED (67 SKILL.md vs 40 names); numbering_drift_sweep reads
+      `✓ riir-infer-watch files=2 nums=2 ... bench=3` — GREEN for this repo (floors fire
+      downward only; the bench 002/003 allocations grew the count, the floor row holds).
+      The sweep's reds are OTHER repos' pre-existing drift (engramer-rs population floor
+      2<3; riir-auth historical collisions + a counter reset) — NOT this issue's scope;
+      the engramer floor breach is the same registration family and is flagged to its
+      owning lane in the session summary (2026-12-20).
 - [ ] When the repo gains a REMOTE (owner call pending — GitHub visibility), update the
       doc-sync census branch column + fetch_contract_repos reach.
 
