@@ -69,3 +69,14 @@ Every quality number is vendor-reported from an unauditable first checkpoint, wi
 - R710: one ledger line in the historical ledger (Pack of Pups corroboration; T3 cell unchanged) — ADDED this commit.
 - R716: one row in the prior-art signal-difference table (the trained-half posture distinction) — ADDED this commit.
 - `.highwater` bumped to 718 in the same commit as this note's allocation.
+
+## Delta 2026-12-20 — the note's two named verification steps both LANDED
+
+The "Weakest point" section named the HF-card license and the community GGUF/patch as the next verification steps; both are now first-hand (riir-infer-watch, the m3-local POC repo this note spawned, plan 001):
+
+- **License CLOSED** (the adoption gate): HF card states Apache-2.0, Pups ← Qwen4-35B-A3B also Apache-2.0 — adoption lawful; recorded in the POC repo's `.research/001_weights_provenance.md` with the P0b hash pin (upstream `SHA256SUMS` 149/149 verified first-hand; download 153 files / 15 GB).
+- **Native format READ + proven bit-exact decode** (P1b + P2a, commit `fe857c6`): the distribution's own `unpack.py` is the complete spec (ternary 5-per-byte, per-256 scales + 2-bit step codes, 512-Hadamard + signs, Engram `.tern` rows+fp16 scale, 8-bit codes−127); a zero-dep Rust reader decodes it BIT-EXACT vs a hooked copy of unpack.py (46/46 parity rows: 201M ternary digits, lookup shards, q8, raw, constants all zero differing bits; post-Hadamard expert output inside a corrected drift band, 0.024% bf16 straddle ≤ 0.5 row-scale ulp — the as-registered element-relative metric fired as a falsifier, metric misspecified not decode, arc in the POC repo's `.benchmarks/001`). Format facts of record: `.ratio` = 1 byte/16 trits; the router (`mlp.gate.weight`) is RAW BF16, not q8 — full-precision routing.
+- **Second-weakest point materially advanced**: the community lane is concrete (PrismML-Eng/llama.cpp branch `prism` + the GGUF repo's patch; Metal lacks the PTQ1_S type → CPU-only on our side; ARM lane untested upstream — the P2b oracle ladder is pre-registered with a local-conversion cost, FFN-input tap, basis pin, and per-oracle bands; delegated verdict `b281dca0` r1 REVISE → r2 AGREE, commit `f96f972` + `35bc15f`).
+- **New serving lead for the streaming/tiering row (P3)**: the GGUF stores expert weights in the ROTATED basis and applies the 512-Hadamard + sign vector to ACTIVATIONS per token (`explicit-post` signs) — streaming may skip the per-token weight-side rotation entirely (rotate the activation slab once instead). Equivalence must be pre-registered (per-row sign order) before any switch; parked as a lead, no code.
+
+Everything else in this note stands unchanged.
