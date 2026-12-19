@@ -297,7 +297,7 @@ nor the grammar count establishes that those two inputs work in gameplay.
 leg F PASS on the full viewer with riir-ai Bench 1325's candidate
 (`ea3013a6`; Stop veto + lone ASCII word law, riir-ai `79d8d698d`/`25d7a44f6`):
 `fle`, `pikup`, `atack the goblin`, `หนี เร็ว` served; nonsense and lone
-real words abstain; the unset pair demotes. Landing tracked in seal-sprints 528.
+real words abstain; the unset pair demotes. Landed seal-remake `85c68080`; seal-sprints 528 closed.
 
 ### Historical ledger, 2026-12-15
 
