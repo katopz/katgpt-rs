@@ -655,6 +655,15 @@ failed the full gate. The [24-project freeze](../../riir-refine/.issues/289_byte
 precedes the independent replay (amo 557a248f). The 10% cost check still
 applies separately to six.
 
+**Independent transfer and regression** (riir-refine `596ad6459`,
+`9de205f40`, `29e232c19`). On 20 of 24 projects, six rules recovered
+one additional first choice and two top-five misses over five rules.
+Both top-five gains came from iri-string. The first evaluation had two
+unmatched suggestions. The m3 replay guarded local type shadowing and
+unconfirmed logging calls. It eliminated both while preserving every
+other per-project score count. The same four projects failed to build.
+This replay used observed cases. Six-rule timing remains unmeasured.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
