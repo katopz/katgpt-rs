@@ -293,6 +293,12 @@ same pick count. Sprint 528 tracks viewer acceptance, including positive
 recovery of bare `fle` and `pikup`. Neither the classifier safety test
 nor the grammar count establishes that those two inputs work in gameplay.
 
+**2026-12-20 status (act ①):** CLOSED at the viewer — seal-remake Bench 096
+leg F PASS on the full viewer with riir-ai Bench 1325's candidate
+(`ea3013a6`; Stop veto + lone ASCII word law, riir-ai `79d8d698d`/`25d7a44f6`):
+`fle`, `pikup`, `atack the goblin`, `หนี เร็ว` served; nonsense and lone
+real words abstain; the unset pair demotes. Landing tracked in seal-sprints 528.
+
 ### Historical ledger, 2026-12-15
 
 - **Substrate (landed)**: `riir-infer-bytepatch` runtime crate (zero-dep, bit-parity goldens
