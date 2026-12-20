@@ -33,6 +33,21 @@ the remote account’s home Git directory, so confirm the repo exists there.
 | [`q2_matvec_bandwidth_levers.md`](q2_matvec_bandwidth_levers.md) | Q2_0 matvec vs the M3 CPU streaming roof (Issue 937): software prefetch refuted on M3 + 4090 (retired), isolated fewer-threads peak does not transfer in-model, the decode spin pool's 11-worker macOS default confirmed; in-model ~100 GB/s of ~125 |
 | [`float_reduction_order_tie_band_determinism_audit.md`](float_reduction_order_tie_band_determinism_audit.md) | Reduction-order + tie-band determinism census (Issue 940): every f32 reduction/pick feeding committed state classified (pinned / platform-lane / local), the tolerance + HashMap-order pick hazards, the NaN-panic sorts, and the fix queue — the `bridge_certified` ordered-dot pattern exists, every other committed lane lacks it |
 
+## Watch registration verification (Issue 1280, closed 2026-12-20)
+
+The registration pins landed in `cef44fadb`. The branch census correction
+in `c84d66228` distinguishes the Watch project's development branch
+(`develop`) from its remote default (`main`). For a second-machine check,
+use real clones. The population walk excludes symlinked repositories.
+
+Amo job `01a29412-3230-78f0-b1ba-77b4fd525247` tested katgpt-rs
+`1bd20b7ee` with riir-infer-watch `78cba51f`. All 41 fetches succeeded,
+all 37 docs checks passed, and the numbering sweep passed its ratchets.
+Watch was current and had no collisions or stale counters. Four snapshots
+lagged upstream in paths covered by the sweep, so the result covers only
+the tested revisions of mmorpg-sprints, riir-mmorpg-examples, riir-refine
+and riir-train.
+
 ## Note
 
 These are kept under `.docs/` rather than `.research/` because each documents a
