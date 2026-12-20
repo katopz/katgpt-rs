@@ -12,7 +12,7 @@ sweep half lands in the same change as the gate rather than after it. The
 first workspace measurement, taken before either existed:
 
     katgpt-rs 155 · riir-train 68 · riir-clippy 27 · riir-ai 10 · riir-chain 7
-    riir-mmorpg-examples 2 · riir-shader 2 · seal-game-editor 2   =  273 sites
+    riir-mmorpg-examples 2 · riir-shader 2 · mmorpg-editor 2   =  273 sites
     over 195 tracked `*.py` in 16 repos
 
 ## The ceiling is a RATCHET, and that is measured rather than preferred

@@ -298,14 +298,14 @@ def selftest() -> list[str]:
         # The only thing that can take a repo OUT of the UNREGISTERED bucket,
         # so the arms ask what it still reds on.
         os.environ.pop(PARTIAL_MARKER, None)
-        joined = snap + ["seal-x", "seal-y"]
+        joined = snap + ["sample-x", "sample-y"]
 
         os.environ.pop(KNOWN_EXTRA_MARKER, None)
         lines, deferred, n = population_verdict(snap, joined)
         check(n == 2 and any("UNREGISTERED" in l for l in lines),
               f"two extra repos must both be UNREGISTERED unmarked: {lines} {n}")
 
-        os.environ[KNOWN_EXTRA_MARKER] = "seal-x,seal-y"
+        os.environ[KNOWN_EXTRA_MARKER] = "sample-x,sample-y"
         lines, deferred, n = population_verdict(snap, joined)
         check(n == 0 and lines == [],
               f"named known-extra repos must not red: {lines} {n}")
@@ -317,16 +317,16 @@ def selftest() -> list[str]:
         # ⚑ The reason the marker takes NAMES: acknowledging one extra repo
         # must not acknowledge the next one. An arm that named both would pass
         # against a blanket `=1` marker too.
-        os.environ[KNOWN_EXTRA_MARKER] = "seal-x"
+        os.environ[KNOWN_EXTRA_MARKER] = "sample-x"
         lines, deferred, n = population_verdict(snap, joined)
-        check(n == 1 and any("UNREGISTERED" in l and "seal-y" in l
+        check(n == 1 and any("UNREGISTERED" in l and "sample-y" in l
                              for l in lines),
               f"an UNNAMED extra repo must still red beside a named one: "
               f"{lines} {n}")
 
         # Both directions: a name that describes nothing is a FINDING, not a
         # deferral — the direction in which this marker rots into an amnesty.
-        os.environ[KNOWN_EXTRA_MARKER] = "seal-never-existed"
+        os.environ[KNOWN_EXTRA_MARKER] = "sample-never-existed"
         lines, deferred, n = population_verdict(snap, snap)
         check(n == 1 and any("STALE" in l for l in lines),
               f"a stale acknowledgement must red: {lines} {n}")
@@ -340,13 +340,13 @@ def selftest() -> list[str]:
         # ran on different rules for two days and the disagreement was the
         # defect — the final line said "not expected to be measured" while the
         # rows above demanded a pin so that they could be.
-        os.environ[KNOWN_EXTRA_MARKER] = "seal-x,seal-y"
-        check(pin_row_exempt("seal-x"),
+        os.environ[KNOWN_EXTRA_MARKER] = "sample-x,sample-y"
+        check(pin_row_exempt("sample-x"),
               "a DECLARED known-extra must not owe a pin row")
         # ⚑ The same NAMES-not-`=1` property, one instrument over. Without this
         # arm the predicate could degrade to "is the marker set at all" and
         # every arm above would still pass.
-        check(not pin_row_exempt("seal-unnamed"),
+        check(not pin_row_exempt("sample-unnamed"),
               "an UNDECLARED extra repo must still owe a pin row")
         # The direction in which this rots: a name repo_set.txt has SINCE
         # registered is STALE, and a stale acknowledgement excuses nothing —
@@ -355,7 +355,7 @@ def selftest() -> list[str]:
         check(not pin_row_exempt(snap[0]),
               "acknowledging a REGISTERED repo must not excuse its pin row")
         os.environ.pop(KNOWN_EXTRA_MARKER, None)
-        check(not pin_row_exempt("seal-x"),
+        check(not pin_row_exempt("sample-x"),
               "with NO marker set, nobody is excused")
 
         # ── open_repo (Issue 842) ──────────────────────────────────────────
@@ -365,9 +365,9 @@ def selftest() -> list[str]:
         # reads; `None` restores the lazy re-read of the real file.
         saved_loaded = repo_alias._loaded
         try:
-            repo_alias._loaded = {"seal-alias-x": "contract-alias-x"}
+            repo_alias._loaded = {"sample-alias-x": "contract-alias-x"}
             ws = Path("/synthetic-workspace-842")   # pure path math, no I/O
-            check(open_repo("contract-alias-x", ws) == ws / "seal-alias-x",
+            check(open_repo("contract-alias-x", ws) == ws / "sample-alias-x",
                   "open_repo did not resolve a mapped contract name to its "
                   "on-disk directory")
             check(open_repo("unmapped-name", ws) == ws / "unmapped-name",
@@ -375,11 +375,11 @@ def selftest() -> list[str]:
             # The full codec round-trip the sweeps rely on: the derived walk
             # speaks on-disk, apply() translates to contract for the pins,
             # disk() must take it back.
-            check(repo_alias.disk(repo_alias.apply(["seal-alias-x"])[0])
-                  == "seal-alias-x",
+            check(repo_alias.disk(repo_alias.apply(["sample-alias-x"])[0])
+                  == "sample-alias-x",
                   "disk(apply(name)) is not the identity — the sweep's pin "
                   "vocabulary and its open paths would diverge")
-            check(repo_alias.display("seal-alias-x") == "contract-alias-x",
+            check(repo_alias.display("sample-alias-x") == "contract-alias-x",
                   "display() must return the contract spelling for gate "
                   "output — the alias content must never leak to stdout")
         finally:

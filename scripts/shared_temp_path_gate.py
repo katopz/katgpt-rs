@@ -113,7 +113,7 @@ TEMP_DIR = re.compile(r"\benv::temp_dir\(\)")
 # literal is a fixed DIRECTORY whose very next join is the process-unique
 # filename (`temp_dir().join("app").join(format!("f_{}", process::id()))`):
 # every process then owns its own file, which is the repair's own shape one
-# level down. Measured specimen: seal-remake crates/seal-view/src/quest_talk.rs
+# level down. Measured specimen: mmorpg-remake crates/game-view/src/quest_talk.rs
 # `default_snapshot`, a false positive under the bare predicate. `[^;]` bounds
 # the lookahead to the one statement.
 FIXED_JOIN = re.compile(

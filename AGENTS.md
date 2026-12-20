@@ -178,7 +178,12 @@ an optional gitignored `scripts/repo_alias.local.txt` (`on-disk=contract`)
 maps a box's on-disk names; absent → identity. ⛔ The ONE open seam is
 `sweep_population.open_repo(name, workspace)` / `repo_alias.real(repo)` —
 never open a contract spelling as a directory directly. Prose half:
-`issue_citation_gate.spelling_aliases` (leniency only; `_NAME` boundary regex).
+`issue_citation_gate.spelling_aliases` uses the `_NAME` boundary regex.
+Retired spellings only qualify citations. Migrated full names retain their
+ownership checks. Key collision files and floor rows by contract name.
+Install the private workspace mappings on each checkout before running the
+gates. Keep the local file untracked, with one distinct basename per side.
+A missing mapping on a full workspace must fail the membership check.
 
 `scripts/docs_gate.sh` runs the manifest/doc/skill drift assertions and
 prints its own timing. Cite the CPU figure **with its load class** and only
@@ -216,7 +221,7 @@ work. One line per check:
 | `global_rng_gate.py` | an unseeded-global draw with no pin row — found by executing one commit twice; membership + reason per row, both directions (Issue 809) |
 | `algebraic_op_ban_gate.py` | an `algebraic_div`/`algebraic_rem` CODE occurrence in tracked `*.rs` — div/rem banned outright; ceiling 0 (Issue 871) |
 | `shared_temp_path_gate.py` | a test writing to a FIXED `env::temp_dir()` path — safe against sibling tests in one binary, truncated by any concurrent PROCESS running the same test; passes alone BY CONSTRUCTION, one TRANSIENT misdiagnosis class (Issue 832) |
-| `cross_repo_path_dep_gate.py` | a `path = "../X"` dependency on a repo that is NEITHER on disk NOR in `repo_set.txt` — cargo resolves path deps even when `optional = true` (Issue 835); an ORPHAN cited from a crate its repo's root `[workspace] exclude` lists is EXCLUDED — reported on the PASS line, never walled, since the citing workspace still loads (seal-remake Issue 129) |
+| `cross_repo_path_dep_gate.py` | a `path = "../X"` dependency on a repo that is NEITHER on disk NOR in `repo_set.txt` — cargo resolves path deps even when `optional = true` (Issue 835); an ORPHAN cited from a crate its repo's root `[workspace] exclude` lists is EXCLUDED — reported on the PASS line, never walled, since the citing workspace still loads (mmorpg-remake Issue 129) |
 | `repo_registration_gate.py` | a per-repo pin file with no row for a registered, on-disk repo — registering a repo is a 22-file operation and only repo_set.txt is gated, so the other 21 are discovered one red sweep at a time; measured the day riir-llm joined, 19 of 21 sweeps red and four live findings sitting behind them (Issue 837) |
 | `cross_module_attr_gate.py` | a tracked scripts/*.py naming an attribute a sibling module does not define — Python has no link step, so the reference resolves at CALL time and a rename is an AttributeError the next EXECUTION finds; when the importer is a gate the failure is NO VERDICT rather than a wrong one. Measured: a commit privatised is_checkout and deleted worktree_fixture, updating the seven in-module callers and neither of the two external ones — both of them CHECKS in this array, develop red for 6h40m. --prove-fires is two-sided, 0 findings at the parent and exactly those 4 at the commit; the runtime half of the coverage stays arm_reach_gate's 157.6s workstation verdict (Issue 848) |
 | `import_health_gate.py` | a tracked scripts/*.py that does not IMPORT — the EXECUTION half of Issue 848, where the static half (cross_module_attr_gate) cannot reach: a circular import, a missing third-party dependency, a raise in top-level code. The instrument that already executes every module is arm_reach_gate's BASELINE-CRASH, kept out of this budget at 157.6s; this is its cheap half, one child, 0.11s of import. A per-module subprocess was measured too and is not worth 3x (10.28s vs 7.52s, identical verdicts). ⛔ The affordability measurement found its own blocker — 6.238s of 6.34s was ONE module whose whole body was top-level, guarded in the same change. MISSING-DEP is its own bucket and is never flagged: pinning it would red the gate on a box that HAS the package (Issue 848 T3) |
@@ -893,7 +898,7 @@ NOTHING after the expiry token** — the checker is line-anchored: a claim
 embedded mid-line inside a `**Status:**` line parses NONE (the item reads
 UNCLAIMED fleet-wide while `--lint` still passes), and trailing prose after
 the expiry breaks the parse MALFORMED (both variants measured live 2026-11-18:
-riir-refine 385/387 for the first, 310 + seal-sprints 052 for the second —
+riir-refine 385/387 for the first, 310 + mmorpg-sprints 052 for the second —
 fixes fa53897e08a/6a1adc8f736/6f018b12/d46b1b3 in their repos). Lint first:
 `py ../katgpt-rs/scripts/claim_lease_check.py --lint <file>` (malformed or
 ambiguous lines blind the check for every lane). **EMBEDDED-CLAIM is its own
@@ -904,8 +909,8 @@ shape, or a mid-line claimed-by) parse NONE: `--lint` fires the class at birth
 refuses the unclaimed verdict (the MALFORMED treatment); the detector arms on
 the FULL shape only (claim word + 9-10-digit epoch + parsable `expires` —
 `**Lease closed:**` rows/templates/closure narrative suppressed, 13-digit
-ms-epochs out). Corpus repaired same-day: seal-sprints 141 `a87934c`,
-riir-refine 331 `63c4bcb0`, seal-remake 076 `bebc5b11`. **PLACEHOLDER-CLAIM
+ms-epochs out). Corpus repaired same-day: mmorpg-sprints 141 `a87934c`,
+riir-refine 331 `63c4bcb0`, mmorpg-remake 076 `bebc5b11`. **PLACEHOLDER-CLAIM
 (Issue 1265, `a70476722`)**: a holder field equal to the `UNCLAIMED` token
 (token-exact) is neither a lease nor blank — read time prints PLACEHOLDER,
 `--lint` exits 1 (reshape: delete the line; the Status line is the record).
@@ -952,12 +957,12 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
 > `riir-reflex`, `riir-infer`, `riir-reflexer`, `reflex-site`,
-> `riir-instinct`, `riir-rethink`, `seal-std`, `riir-refab`, `riir-ledger`,
-> `seal-render`, `seal-game-editor`, `zed`, `riir-grams` (the gram-family
-> generic home, riir-ai Proposal 061), `seal-sprints` (the fleet's
+> `riir-instinct`, `riir-rethink`, `mmorpg-std`, `riir-refab`, `riir-ledger`,
+> `mmorpg-render`, `mmorpg-editor`, `zed`, `riir-grams` (the gram-family
+> generic home, riir-ai Proposal 061), `mmorpg-sprints` (the fleet's
 > sprint-tracking repo), `riir-builder` (the planner lib + PLAN wire — the closure/
-> selection core over the gate-scope pipeline, minted from seal-sprints
-> tools/planner 2026-12-16, seal-sprints plan 383 T4.0a; zero sibling path deps),
+> selection core over the gate-scope pipeline, minted from mmorpg-sprints
+> tools/planner 2026-12-16, mmorpg-sprints plan 383 T4.0a; zero sibling path deps),
 > `riir-repack` (the cargo-repack product — slot/lane/gate/plan/deliver verbs,
 > minted same day, plan 383 T4.0b; one-way deps riir-builder +
 > riir-deployer-through-its-façade-only), `riir-reframe` (native media-reframe engine — SR/video/depth,
@@ -965,7 +970,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > desktop body — sense/decide/act + the react-motor human-parity leaf, registered
 > 2026-12-04, riir-react Proposal 001 T0.2), `riir-music` (the generic
 > music-generation lane — ACE-Music-V1-Flash harness + provenance catalog; generic
-> mandate per seal-sprints Proposal 003, registered 2026-12-12, owner directive),
+> mandate per mmorpg-sprints Proposal 003, registered 2026-12-12, owner directive),
 > `engramer-rs` (the Engramer reference port — katgpt-rs Research 716; standalone
 > sparse-residual-memory leaf, zero sibling deps, registered 2026-12-18),
 > `riir-infer-watch` (the on-device streaming-inference POC — Pack of Pups on Apple
@@ -973,8 +978,8 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > zero sibling deps, plan `riir-infer-watch/.plans/001`)). `jup-tool` RETIRED 2026-11-02
 > (obsolete per owner call; the repo archives to `git/obsolete/`).
 > `mmorpg-remaster` RETIRED 2026-11-12 (obsolete per owner call — sprint!019;
-> its live data crates moved into seal-game-editor's `tools/`, the repo
-> archives to `git/obsolete/seal-online-remaster`).
+> its live data crates moved into mmorpg-editor's `tools/`, the repo
+> archives to `git/obsolete/mmorpg-remaster`).
 >
 > Read a count in prose as a claim, not a fact — a count that MATCHES is not a
 > checksum over a set. Per-repo birth/registration notes and drift history: HISTORY.md.

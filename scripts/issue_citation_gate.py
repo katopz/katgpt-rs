@@ -69,6 +69,7 @@ from skill_repo_set_gate import PARTIAL_MARKER, fenced_blocks, partial_clone_sta
 # verdict glyphs (✓ ✗ ⛔ ⚠) kill it on a non-UTF-8 console — no verdict at
 # all, findings unread. docs_gate.sh's PYTHONIOENCODING only covers runs
 # that go through the wrapper.
+import repo_alias  # noqa: E402
 import console_safe  # noqa: E402
 
 console_safe.apply()
@@ -96,7 +97,7 @@ KINDS = {
 # "Plans 596 and 597". Reading only the head number under-reports the class —
 # `Issues 490/493` hid its second referent from the first version of this scan.
 # The kind word is CASE-INSENSITIVE (Issue 924, measured 2026-10-07): a house
-# style that writes lowercase prose — seal-game-editor is lowercase-DOMINANT
+# style that writes lowercase prose — mmorpg-editor is lowercase-DOMINANT
 # (`plan` 1,119 vs `Plan` 591; `issue` 719 vs 228 over its tracked text files)
 # — was invisible to a case-sensitive head, and the citations this gate counts
 # are no exception. `citations()` normalizes the matched word back to the
@@ -561,27 +562,8 @@ def file_and_history_allocated(repo: Path, subdir: str) -> set[int]:
     return out
 
 
-# Issue 846: the PROSE half of the 842 alias seam. The contract names
-# `mmorpg-editor` / `mmorpg-remake` / `mmorpg-remaster` live in repo_set.txt
-# only — on BOTH measured boxes (M3, 4090) the directories are on disk as
-# `seal-game-editor` / `seal-remake` / `seal-online-remaster`, and every
-# document citing their plans was written against the ON-DISK spelling
-# (measured: 44 CROSS rows at 846's first real read, nearly every specimen
-# naming the owner correctly in prose the matcher could not see). 842's
-# `open_repo`/`real()` seam reads the aliased directories; this table lets
-# QUALIFICATION accept the spelling as naming the repo, in exactly the two
-# places the contract full name is already accepted — on the 40-char lead and
-# inside the 3-line window. LENIENCY ONLY: `written_names` (the accusation
-# half) stays contract-only, so no new ⛔MISATTRIBUTED class is created and
-# a spelling can clear a row but never accuse one.
-#
-# In CODE, not in the gitignored repo_alias.local.txt: the spellings are the
-# same on every box measured, and a box-local qualifier table would make the
-# verdict itself machine-local — a floor pinned on this box would mean
-# nothing on the next.
+# Retired spellings qualify citations but never attribute them (Issue 846).
 DISK_SPELLING_ALIASES = {
-    "mmorpg-editor": ["seal-game-editor"],
-    "mmorpg-remake": ["seal-remake"],
     # The 2026-10-01 repo rename (riir-ai/riir-clippy -> riir-ai/riir-refine,
     # plan 192 T1.1): `riir-clippy` is the RETIRED spelling. Every archived
     # citation saying "riir-clippy Issue N" / "riir-clippy Plan N" was written
@@ -604,9 +586,9 @@ def aliases(repo_name: str) -> list[str]:
     `ai`, `kat`, `dao` are too short to appear in prose without colliding with
     ordinary words. Short aliases keep the full name as their only form.
 
-    Deliberately NOT the on-disk spellings (Issue 846): `seal-remake` and
+    Deliberately NOT the on-disk spellings (Issue 846): `sample-checkout` and
     friends match with the `_NAME` boundary regex — never this function's
-    plain `\b`, which matches inside `seal-remake-unity` — and they are
+    plain `\b`, which matches inside `sample-checkout-unity` — and they are
     consumed explicitly by `qualifiers()`. See `spelling_aliases`.
     """
     out = [repo_name]
@@ -619,28 +601,12 @@ def aliases(repo_name: str) -> list[str]:
 def spelling_aliases(repo_name: str) -> list[str]:
     """The ON-DISK directory spellings a repo is known by (Issue 846).
 
-    The contract names `mmorpg-editor` / `mmorpg-remake` / `mmorpg-remaster`
-    live in repo_set.txt only — on BOTH measured boxes (M3, 4090) the
-    directories are on disk as `seal-game-editor` / `seal-remake` /
-    `seal-online-remaster`, and every document citing their plans was written
-    against the ON-DISK spelling (measured: 44 CROSS rows at the first real
-    read, nearly every specimen naming the owner correctly in prose the
-    matcher could not see). 842's `open_repo`/`real()` seam reads the aliased
-    directories; this is the PROSE half of the same seam.
-
-    A spelling qualifies in exactly the two places the contract full name is
-    already accepted — on the 40-char lead and inside the 3-line window — and
-    matches with the `_NAME` boundary regex, so `seal-remake-unity` (the
-    retired repo) does not name `seal-remake`. LENIENCY ONLY:
-    `written_names` (the accusation half) stays contract-only, so a spelling
-    can clear a row but never accuse one.
-
-    In CODE, not in the gitignored repo_alias.local.txt: the spellings are
-    the same on every box measured, and a box-local qualifier table would
-    make the verdict itself machine-local — a floor pinned on this box would
-    mean nothing on the next.
+    Resolve private names through the same map as the directory walk.
+    Retired names remain valid even on a checkout with no mapping.
     """
-    return DISK_SPELLING_ALIASES.get(repo_name, [])
+    disk = repo_alias.disk(repo_name)
+    retired = DISK_SPELLING_ALIASES.get(repo_name, [])
+    return retired if disk == repo_name else [disk, *retired]
 
 
 class _NameRx(dict):
@@ -688,7 +654,11 @@ def written_names(lead: str, sibs: list[Path]) -> set[str]:
     An accusation that a document wrote the wrong address must be able to QUOTE
     the address. A short alias is not an address somebody wrote.
     """
-    return {s.name for s in sibs if _NAME[s.name].search(lead)}
+    # Preserve the full-name attribution check for formerly literal registry
+    # keys. The original alias-only contract still gets leniency only.
+    return {s.name for s in sibs if _NAME[s.name].search(lead) or (
+        s.name in {"mmorpg-editor", "mmorpg-render", "mmorpg-sprints", "mmorpg-std"}
+        and _NAME[repo_alias.disk(s.name)].search(lead))}
 
 
 def qualifiers(lines: list[str], ln: int, lead: str, sibs: list[Path]) -> tuple[set[str], set[str]]:
@@ -862,7 +832,7 @@ def selftest() -> list[str]:
     eq("a leading zero is not a separate number",
        cites("Issue 059 is closed"), [("Issue", 59)])
     # ⚑ Issue 924: a lowercase house style was invisible to a case-sensitive
-    # head — seal-game-editor writes `plan 22` / `issues 724, 725` in prose.
+    # head — mmorpg-editor writes `plan 22` / `issues 724, 725` in prose.
     # The matched word must come back CANONICAL so every bucket keys one spelling.
     eq("⚑ a lowercase citation reads as its canonical kind",
        cites("the plan 22 lane"), [("Plan", 22)])
@@ -904,8 +874,6 @@ def selftest() -> list[str]:
        aliases("riir-ai"), ["riir-ai"])
     eq("a 3-char stem does not", aliases("riir-dao"), ["riir-dao"])
     eq("a non-riir name has no stem", aliases("mmorpg-remake"), ["mmorpg-remake"])
-    eq("⚑ the on-disk spelling is a separate accessor (Issue 846)",
-       spelling_aliases("mmorpg-remake"), ["seal-remake"])
     eq("an unaliased repo has no spelling",
        spelling_aliases("riir-ai"), [])
 
@@ -920,36 +888,36 @@ def selftest() -> list[str]:
     eq("a path component still names the repo",
        bool(_NAME["riir-ai"].search("../riir-ai/scripts/x.py")), True)
 
-    # ── Issue 846: the ON-DISK spellings of the aliased repos ─────────
-    # The contract names mmorpg-editor / mmorpg-remake / mmorpg-remaster
-    # match no directory on either measured box; every document citing their
-    # plans was written against the on-disk spelling (44 CROSS rows at the
-    # first real read, nearly every specimen naming the owner correctly in
-    # prose the matcher could not see). A spelling qualifies in exactly the
-    # two places the contract full name does — the lead and the 3-line
-    # window — and NEVER accuses: `written_names` stays contract-only, so a
-    # spelling can clear a row but never produce a ⛔MISATTRIBUTED.
-    spell_sibs = [Path("/w/mmorpg-remake")]
+    from unittest.mock import patch
+    with patch.object(repo_alias, "_loaded", {
+        "sample-checkout": "mmorpg-remake", "sample-tools": "mmorpg-editor",
+    }):
+        eq("private full names preserve ownership",
+           written_names("sample-tools Issue 500", [Path("/w/mmorpg-editor")]),
+           {"mmorpg-editor"})
+        eq("a spelling is a separate accessor",
+           spelling_aliases("mmorpg-remake"), ["sample-checkout"])
+        spell_sibs = [Path("/w/mmorpg-remake")]
 
-    def spell_quals(lines, ln, lead):
-        w, a = qualifiers(lines, ln, lead, spell_sibs)
-        return sorted(w), sorted(a)
+        def spell_quals(lines, ln, lead):
+            w, a = qualifiers(lines, ln, lead, spell_sibs)
+            return sorted(w), sorted(a)
 
-    eq("⚑ a spelling ON the citation qualifies (the lead)",
-       spell_quals(["seal-remake Issue 011"], 1, "seal-remake "),
-       (["mmorpg-remake"], ["mmorpg-remake"]))
-    eq("⚑ a spelling in the 3-line window qualifies",
-       spell_quals(["authored at seal-remake", "", "see Issue 011"], 3, "see "),
-       (["mmorpg-remake"], []))
-    eq("⚑ a spelling trailing ON the citation's own line qualifies "
-       "(the window reads forward text)",
-       spell_quals(["Issue 011 landed in seal-remake later"], 1, ""),
-       (["mmorpg-remake"], []))
-    eq("⚑ a LONGER name does not name the repo (seal-remake-unity)",
-       spell_quals(["seal-remake-unity Issue 011"], 1, "seal-remake-unity "),
-       ([], []))
-    eq("⛔ a spelling NEVER accuses (written_names stays contract-only)",
-       sorted(written_names("seal-remake Issue 500", spell_sibs)), [])
+        eq("⚑ a spelling ON the citation qualifies (the lead)",
+           spell_quals(["sample-checkout Issue 011"], 1, "sample-checkout "),
+           (["mmorpg-remake"], ["mmorpg-remake"]))
+        eq("⚑ a spelling in the 3-line window qualifies",
+           spell_quals(["authored at sample-checkout", "", "see Issue 011"], 3, "see "),
+           (["mmorpg-remake"], []))
+        eq("⚑ a spelling trailing ON the citation's own line qualifies "
+           "(the window reads forward text)",
+           spell_quals(["Issue 011 landed in sample-checkout later"], 1, ""),
+           (["mmorpg-remake"], []))
+        eq("⚑ a LONGER name does not name the repo (sample-checkout-unity)",
+           spell_quals(["sample-checkout-unity Issue 011"], 1, "sample-checkout-unity "),
+           ([], []))
+        eq("a leniency-only spelling cannot attribute a citation",
+           sorted(written_names("sample-checkout Issue 500", spell_sibs)), [])
 
     # ── qualifiers(): window vs adjacent, and the alias's one direction ───
     sibs = [Path("/w/riir-ai"), Path("/w/riir-chain"), Path("/w/riir-train")]
@@ -1387,7 +1355,7 @@ def main() -> int:
     elsewhere = {k: {} for k in KINDS}
     for r in sibs:
         for k, d in KINDS.items():
-            for n in allocated(r, d):
+            for n in allocated(repo_alias.real(r), d):
                 elsewhere[k].setdefault(n, []).append(r.name)
 
     scanned = 0

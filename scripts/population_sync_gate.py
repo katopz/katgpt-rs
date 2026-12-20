@@ -633,26 +633,26 @@ def canary() -> int:  # population-predicate: not a contract-repo walk (its FIXT
         with tempfile.TemporaryDirectory() as td:
             _srg.SNAPSHOT = Path(td) / "repo_set.txt"
             _srg.SNAPSHOT.write_text("katgpt-rs\nriir-ai\n", encoding="utf-8")
-            walk = ["katgpt-rs", "riir-ai", "seal-x", "seal-y"]
+            walk = ["katgpt-rs", "riir-ai", "sample-x", "sample-y"]
 
             os.environ.pop(KNOWN_EXTRA_MARKER, None)
             arm("no marker: nothing is acknowledged",
                 known_extra_state(walk) == ([], []), str(known_extra_state(walk)))
 
-            os.environ[KNOWN_EXTRA_MARKER] = "seal-x"
+            os.environ[KNOWN_EXTRA_MARKER] = "sample-x"
             ack, stale = known_extra_state(walk)
-            arm("a NAMED extra repo is acknowledged", ack == ["seal-x"], str(ack))
+            arm("a NAMED extra repo is acknowledged", ack == ["sample-x"], str(ack))
             # ⚑ The reason the marker takes NAMES and not `=1`: the UNNAMED
             # extra must survive into only_disk and red. An arm that only
             # checked the acknowledged side would pass on a `=1` marker that
             # excuses everything, which is the design this rejects.
             only_disk = sorted(set(walk) - {"katgpt-rs", "riir-ai"} - set(ack))
             arm("…and an UNNAMED extra repo still reaches only_disk",
-                only_disk == ["seal-y"], str(only_disk))
+                only_disk == ["sample-y"], str(only_disk))
 
-            os.environ[KNOWN_EXTRA_MARKER] = "seal-gone"
+            os.environ[KNOWN_EXTRA_MARKER] = "sample-gone"
             arm("a declared repo absent from the walk is STALE",
-                known_extra_state(walk) == ([], ["seal-gone"]),
+                known_extra_state(walk) == ([], ["sample-gone"]),
                 str(known_extra_state(walk)))
             os.environ[KNOWN_EXTRA_MARKER] = "riir-ai"
             arm("a declared repo the snapshot registers is STALE",

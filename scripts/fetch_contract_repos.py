@@ -37,10 +37,7 @@ The advisory's remedy text reads *"`git fetch` in the named repo before
 trusting it"*, and it names repos by their **CONTRACT** spelling — correctly,
 because `repo_alias`'s own rule is that machine-local alias content must never
 reach stdout (run logs get pasted into tracked docs). On an aliased box those
-names are directories that **DO NOT EXIST**: measured here, the advisory tells
-the reader to fetch `mmorpg-editor` and `mmorpg-remake` (`mmorpg-remaster` retired 2026-11-12, sprint!019)
-while the checkouts are `seal-game-editor`, `seal-remake` and
-`seal-online-remaster`.
+names can differ from the local directory names.
 
 Both halves of that are right and the remedy is still unusable, which is why
 the fix is a command that resolves the codec ITSELF rather than a path the

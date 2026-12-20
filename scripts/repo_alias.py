@@ -41,7 +41,7 @@ _loaded: dict[str, str] | None = None
 def _load() -> dict[str, str]:
     global _loaded
     if _loaded is None:
-        _loaded = {}
+        mapping = {}
         if ALIAS_FILE.is_file():
             for lineno, raw in enumerate(
                 ALIAS_FILE.read_text(encoding="utf-8").splitlines(), 1
@@ -52,26 +52,23 @@ def _load() -> dict[str, str]:
                 if "=" not in line:
                     raise SystemExit(
                         f"⛔ {ALIAS_FILE.name}:{lineno}: malformed row, "
-                        f"want on-disk=contract: {line!r}"
+                        "want on-disk=contract"
                     )
                 disk, contract = (s.strip() for s in line.split("=", 1))
-                if not disk or not contract:
-                    raise SystemExit(
-                        f"⛔ {ALIAS_FILE.name}:{lineno}: empty side in row: {line!r}"
-                    )
-                if disk in _loaded:
-                    raise SystemExit(
-                        f"⛔ {ALIAS_FILE.name}:{lineno}: duplicate on-disk row "
-                        f"for {disk!r}"
-                    )
-                _loaded[disk] = contract
-            if _loaded:
+                if any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", name)
+                       for name in (disk, contract)):
+                    raise SystemExit(f"{ALIAS_FILE.name}:{lineno}: invalid repository basename")
+                if disk in mapping or contract in mapping.values():
+                    raise SystemExit(f"{ALIAS_FILE.name}:{lineno}: duplicate mapping key or target")
+                mapping[disk] = contract
+            if mapping:
                 # Count-only disclosure -- never the names; run logs get
                 # pasted into tracked docs.
                 print(
-                    f"[repo-alias] {len(_loaded)} local name mapping(s) active",
+                    f"[repo-alias] {len(mapping)} local name mapping(s) active",
                     file=sys.stderr,
                 )
+        _loaded = mapping
     return _loaded
 
 
@@ -140,8 +137,7 @@ def is_contract_repo_dir(d) -> bool:
 
     - a SYMLINK (the i131-* mirror links — `is_dir()` follows them);
     - a second full CLONE under another dirname whose `origin` names a
-      canonical clone present beside it (a lane's scratch clone, e.g.
-      `s121-rate-wt` = seal-render, measured on amo 2026-11-30).
+      canonical clone present beside it (a lane's scratch clone).
 
     Canonical clones are a fixed point (origin basename == dirname), so the
     alias skip never touches them; a sole clone with a foreign origin and no

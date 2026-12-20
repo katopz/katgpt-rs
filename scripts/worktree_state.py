@@ -653,7 +653,7 @@ def behind_origin(root, patterns) -> tuple[int, int] | None:
 # How long a `(0, 0)` "up to date" reading stays credible. NOT a tuning knob:
 # measured across this workspace 2026-09-18, twelve of sixteen repos had
 # fetched within 1-2h, while riir-viewbridge's `behind=0` rested on a 60h-old
-# fetch and seal-game-editor reported `0 behind / 0 ahead` on a ~36h-old one
+# fetch and mmorpg-editor reported `0 behind / 0 ahead` on a ~36h-old one
 # while hiding 260 commits — the gap that produced Issue 827's false red in a
 # THIRD repo. 24h sits above the ordinary working rhythm and below both
 # measured failures.
@@ -906,11 +906,8 @@ def worktree_advisory(scope_counts: dict[str, int],
         # papered over. These labels are CONTRACT spellings by rule — alias
         # content must never reach stdout, because run logs get pasted into
         # tracked docs — and on an aliased box the contract spelling is a
-        # directory that DOES NOT EXIST: measured here, the old text told the
-        # reader to fetch `mmorpg-editor` while the checkout is
-        # `seal-game-editor`. Both rules are right and the remedy was still
-        # unusable, so it points at the one command that resolves the codec
-        # itself (Issue 850 T2).
+        # directory that may not exist. Point to the command that resolves
+        # the local name before fetching (Issue 850 T2).
         def _row(k, v):
             age, behind = v
             when = "never fetched" if age is None else f"{age:.0f}h"

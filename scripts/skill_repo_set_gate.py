@@ -90,7 +90,7 @@ PARTIAL_MARKER = "DOCS_GATE_PARTIAL_CLONE"
 # The MIRROR of the partial-clone marker, one bucket over. PARTIAL covers
 # repos that are ABSENT; this covers repos that are PRESENT and unregistered —
 # a box carrying siblings the 20-repo contract does not name (the 4090's three
-# `seal-*` directories, each with a root BOUNDARY.md and a .git, so each
+# `sample-*` directories, each with a root BOUNDARY.md and a .git, so each
 # satisfies `derive_repos` exactly).
 #
 # ⛔ It takes NAMES, never `=1`, and that asymmetry with PARTIAL_MARKER is the
@@ -198,7 +198,7 @@ def derive_repos(root: Path) -> list[str]:
     repo-id law — riir-deployer `560ae4f`): a SYMLINK (the i131-* mirror
     links — `is_dir()` follows them, so each counted its target twice), and a
     second full CLONE of a canonical repo under another dirname (a lane's
-    scratch clone, e.g. `s121-rate-wt` whose origin is seal-render — the
+    scratch clone, e.g. `s121-rate-wt` whose origin is sample-render — the
     identity is the `origin` basename, the dirname only a fallback).
     Canonical clones are a fixed point (origin basename == dirname), so the
     skip never touches them. ONE test, `repo_alias.is_contract_repo_dir`,
@@ -358,7 +358,8 @@ def load_vocabulary(derived: list[str]) -> tuple[list[str], str | None, str | No
 
 
 def scan(path: Path, repos: list[str]) -> list[tuple[int, int, set[str], bool]]:
-    alt = "|".join(map(re.escape, repos))
+    spellings = set(repos) | {repo_alias.disk(r) for r in repos}
+    alt = "|".join(map(re.escape, sorted(spellings)))
     # A repo used as a path component. The leading lookbehind stops
     # `mmorpg-remaster-unity/` from matching a shorter repo name, and
     # stops `.../katgpt-rs/crates/riir-ai/` style nesting from double-counting.
@@ -373,9 +374,9 @@ def scan(path: Path, repos: list[str]) -> list[tuple[int, int, set[str], bool]]:
         names: set[str] = set()
         brace = False
         for line in body:
-            names |= set(path_re.findall(line))
+            names.update(repo_alias.apply(path_re.findall(line)))
             for inner in brace_re.findall(line):
-                parts = {p.strip() for p in inner.split(",")} & repo_set
+                parts = set(repo_alias.apply(p.strip() for p in inner.split(","))) & repo_set
                 if len(parts) >= 2:
                     brace = True
                     names |= parts
@@ -435,6 +436,26 @@ def selftest() -> list[str]:
         eq("origin_basename https form", repo_alias.origin_basename(r / "riir-beta"), "riir-beta")
         eq("origin_basename absent", repo_alias.origin_basename(r / "no-origin"), None)
 
+
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory() as td:
+        local = Path(td) / "alias.txt"
+        doc = Path(td) / "SKILL.md"
+        doc.write_text("```sh\n../private-dir/src ../other/src\n```\n"
+                       "```sh\n../{private-dir,other}/src\n```\n", encoding="utf-8")
+        with patch.object(repo_alias, "ALIAS_FILE", local), patch.object(repo_alias, "_loaded", None):
+            for bad in ("../escape=target", "a=../escape", "a=b\nc=b", "a=b\na=c"):
+                local.write_text(bad, encoding="utf-8")
+                try:
+                    repo_alias.disk("target")
+                except SystemExit as exc:
+                    eq("invalid alias error hides input", "escape" in str(exc), False)
+                else:
+                    fails.append("invalid or ambiguous private alias accepted")
+            local.write_text("private-dir=public-name\n", encoding="utf-8")
+            hits = scan(doc, ["public-name", "other"])
+            eq("paths and brace lists report contract names",
+               [names for _, _, names, _ in hits], [{"public-name", "other"}] * 2)
 
     # ── the parser: both fence families, per CommonMark ──────────────────
     def spans(*lines):
@@ -537,7 +558,7 @@ def selftest() -> list[str]:
     global SNAPSHOT
     # ⛔ These arms build a SYNTHETIC workspace but read the REAL environment,
     # so an ambient marker leaks into arms that predate it. Not hypothetical:
-    # setting `DOCS_GATE_KNOWN_EXTRA` to this box's three real `seal-*` repos
+    # setting `DOCS_GATE_KNOWN_EXTRA` to this box's three real `sample-*` repos
     # failed two Issue-765 arms whose synthetic walk has never heard of them,
     # and the gate reported INSTRUMENT-unreadable on a CORRECT invocation
     # (Issue 815). BOTH markers are cleared for the duration and restored
@@ -598,19 +619,19 @@ def selftest() -> list[str]:
             # remove an UNREGISTERED row, so every arm below asks what it
             # still reds on.
             os.environ.pop(PARTIAL_MARKER, None)
-            walk_extra = ["katgpt-rs", "riir-ai", "riir-chain", "seal-remake"]
+            walk_extra = ["katgpt-rs", "riir-ai", "riir-chain", "sample-extra"]
 
             os.environ.pop(KNOWN_EXTRA_MARKER, None)
             eq("no marker: an extra repo is UNREGISTERED",
-               partial_clone_state(walk_extra), (False, [], ["seal-remake"]))
+               partial_clone_state(walk_extra), (False, [], ["sample-extra"]))
             eq("no marker: known_extra_state is empty both ways",
                known_extra_state(walk_extra), ([], []))
 
-            os.environ[KNOWN_EXTRA_MARKER] = "seal-remake"
+            os.environ[KNOWN_EXTRA_MARKER] = "sample-extra"
             eq("a NAMED extra repo leaves the UNREGISTERED bucket",
                partial_clone_state(walk_extra), (False, [], []))
             eq("...and is reported as acknowledged, not silently dropped",
-               known_extra_state(walk_extra), (["seal-remake"], []))
+               known_extra_state(walk_extra), (["sample-extra"], []))
             vocab_x, err_x, note_x = load_vocabulary(walk_extra)
             eq("a fully-acknowledged walk passes the snapshot axis",
                (sorted(vocab_x), err_x), (["katgpt-rs", "riir-ai", "riir-chain"], None))
@@ -621,16 +642,16 @@ def selftest() -> list[str]:
             # ⚑ The whole reason the marker takes NAMES and not `=1`: a SECOND
             # unregistered repo is still loud while the first is acknowledged.
             eq("an UNNAMED extra repo still reds beside a named one",
-               partial_clone_state(walk_extra + ["seal-remake-2"]),
-               (False, [], ["seal-remake-2"]))
+               partial_clone_state(walk_extra + ["sample-extra-2"]),
+               (False, [], ["sample-extra-2"]))
             eq("...and the gate refuses, it does not merely warn",
-               load_vocabulary(walk_extra + ["seal-remake-2"])[0], [])
+               load_vocabulary(walk_extra + ["sample-extra-2"])[0], [])
 
             # Both directions: a name that no longer describes an
             # unregistered-and-present repo is STALE and reds.
-            os.environ[KNOWN_EXTRA_MARKER] = "seal-gone"
+            os.environ[KNOWN_EXTRA_MARKER] = "sample-gone"
             eq("a declared repo absent from the box is STALE",
-               known_extra_state(walk_extra), ([], ["seal-gone"]))
+               known_extra_state(walk_extra), ([], ["sample-gone"]))
             eq("...and the gate refuses on it",
                load_vocabulary(walk_extra)[0], [])
             os.environ[KNOWN_EXTRA_MARKER] = "riir-chain"
@@ -640,9 +661,9 @@ def selftest() -> list[str]:
                load_vocabulary(walk_extra)[0], [])
 
             # The two markers are independent axes and a box can carry both.
-            os.environ[KNOWN_EXTRA_MARKER] = "seal-remake"
+            os.environ[KNOWN_EXTRA_MARKER] = "sample-extra"
             os.environ[PARTIAL_MARKER] = "1"
-            both = ["katgpt-rs", "riir-ai", "seal-remake"]
+            both = ["katgpt-rs", "riir-ai", "sample-extra"]
             eq("partial AND known-extra: each bucket keeps its own rows",
                partial_clone_state(both), (True, ["riir-chain"], []))
             vocab_b, err_b, note_b = load_vocabulary(both)
@@ -657,15 +678,15 @@ def selftest() -> list[str]:
                (True, True))
 
             # Separator handling: the marker is hand-typed in a shell export.
-            os.environ[KNOWN_EXTRA_MARKER] = " seal-a,seal-b  seal-a , "
+            os.environ[KNOWN_EXTRA_MARKER] = " sample-a,sample-b  sample-a , "
             eq("comma/space separated, de-duplicated, blanks dropped",
-               _known_extra_names(), ["seal-a", "seal-b"])
+               _known_extra_names(), ["sample-a", "sample-b"])
             os.environ[KNOWN_EXTRA_MARKER] = ""
             eq("an EMPTY marker acknowledges nothing (it is not `=1`)",
                (_known_extra_names(), known_extra_state(walk_extra)),
                ([], ([], [])))
             eq("...so an extra repo still reds under an empty marker",
-               partial_clone_state(walk_extra), (True, [], ["seal-remake"]))
+               partial_clone_state(walk_extra), (True, [], ["sample-extra"]))
             os.environ.pop(KNOWN_EXTRA_MARKER, None)
             os.environ.pop(PARTIAL_MARKER, None)
             # ⚑ The `len(derived) > 1` BLINDNESS guard, at its exact boundary
@@ -742,7 +763,7 @@ def main() -> int:
     vocab, err, partial = load_vocabulary(repos)
     # ⛔ The walk is not the CANONICAL set once a box carries known-extra
     # repos, and the two must not be conflated in the scope line. Measured
-    # (Issue 815): with the three `seal-*` repos acknowledged, `len(repos)` is
+    # (Issue 815): with the three `sample-*` repos acknowledged, `len(repos)` is
     # 16 while only 13 of them are contract repos, and the line read
     # "16 of 20 canonical repos present" — a count that credits the extras as
     # canonical and understates the absence by exactly their number. That is

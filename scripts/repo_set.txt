@@ -9,7 +9,11 @@
 engramer-rs
 katgpt-rs
 katgpt-web
+mmorpg-editor
 mmorpg-remake
+mmorpg-render
+mmorpg-sprints
+mmorpg-std
 reflex-site
 riir-ai
 riir-auth
@@ -41,8 +45,4 @@ riir-rethink
 riir-shader
 riir-train
 riir-viewbridge
-seal-game-editor
-seal-render
-seal-sprints
-seal-std
 zed

@@ -84,7 +84,7 @@
 # 2 score_into parity/determinism tests (Plan 603 T1.3 substrate half).
 # The runetrace row: measured 2161/0/8 2026-10-09 (M3, --features runetrace
 # --lib, --test-threads=2) — the runetrace module's 20 tests (Plan 624 /
-# seal-remake Proposal 005 Phase 2 T2.1) are INVISIBLE at default features
+# mmorpg-remake Proposal 005 Phase 2 T2.1) are INVISIBLE at default features
 # (same green-zero class as decision_wire); the floor = the current
 # default-visible count (2141) + 20.
 #

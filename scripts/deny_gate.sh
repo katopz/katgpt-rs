@@ -18,7 +18,7 @@
 #   cargo install cargo-deny --locked
 #
 # Known scope gap (Plan 298 fan-out): nested excluded workspaces with their own
-# Cargo.lock (e.g. seal-game-editor/tools/neuron-publish, tools/seal-e2e) are
+# Cargo.lock (e.g. mmorpg-editor/tools/neuron-publish, tools/game-e2e) are
 # audited per-repo only where their own gate runs — the --scan loop visits
 # top-level dirs only. A stale lockfile (manifest moved, lock not updated)
 # makes cargo-deny ERROR, not report advisories — such a repo prints

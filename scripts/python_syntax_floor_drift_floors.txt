@@ -67,7 +67,7 @@ riir-instinct            3           3           0  # measured 5/5
 riir-kat                 0           0           0  # measured 0/0: no .py
 riir-llm                 0           0           0  # measured 0/0: no .py
 riir-mmorpg-examples     1           1           0  # measured 2/2
-riir-music               0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per seal-sprints Proposal 003); no .py (Rust-only language law)
+riir-music               0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per mmorpg-sprints Proposal 003); no .py (Rust-only language law)
 riir-neuron-db           0           0           0  # measured 0/0: no .py
 riir-react                 0 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration no .py
 riir-refab               0           0           0  # not on the landing box; unmeasured zero, re-pin at first measure
@@ -79,8 +79,8 @@ riir-rethink             7           7           0  # measured 14/14
 riir-shader              7           7           0  # measured 14/14
 riir-train              60          60           0  # measured 114/114
 riir-viewbridge          0           0           0  # not on the landing box; unmeasured zero, re-pin at first measure
-seal-render              0           0           0  # measured 0/0: no .py
-seal-std                 1           1           0  # measured 1/1 at MEASURED (birth precedent), re-pin at first re-measure
+mmorpg-render              0           0           0  # measured 0/0: no .py
+mmorpg-std                 1           1           0  # measured 1/1 at MEASURED (birth precedent), re-pin at first re-measure
 
 # ── landing measurement, 2026-10-26 (22 of 31 repos on amo) ─────────────────
 # Per-repo (tracked .py / parsed at the 3.9 grammar), for the next re-pin's
@@ -91,8 +91,8 @@ seal-std                 1           1           0  # measured 1/1 at MEASURED (
 #   reflex-site 10/10 (1 live PEP 701 site, fixed a24f4dd) · riir-rethink
 #   14/14 · riir-shader 14/14 · riir-infer 8/8 · riir-dapps 7/7 ·
 #   riir-instinct 5/5 · riir-chain 4/4 · riir-mmorpg-examples 2/2 ·
-#   riir-game-sdk 1/1 · seal-std 1/1 · riir-auth 0 · riir-kat 0 · riir-llm 0 ·
-#   riir-neuron-db 0 · riir-reflexer 0 · seal-render 0
+#   riir-game-sdk 1/1 · mmorpg-std 1/1 · riir-auth 0 · riir-kat 0 · riir-llm 0 ·
+#   riir-neuron-db 0 · riir-reflexer 0 · mmorpg-render 0
 #
 #   totals: 391 tracked .py · 391 parsed · 1 live finding (fixed same day)
 #
@@ -105,12 +105,12 @@ seal-std                 1           1           0  # measured 1/1 at MEASURED (
 # ⚠ Read that list as a MEASUREMENT RECORD, not as a second set of pins. The
 # floors above are the claim; these are what they were derived from, dated so
 # a later reader can tell a real shrink from a re-pin nobody justified.
-seal-game-editor 11 11 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — seal-game-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the seal-render 2026-10-22 precedent), re-pin at the first re-measure
-zed 47 47 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — seal-game-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the seal-render 2026-10-22 precedent), re-pin at the first re-measure
+mmorpg-editor 11 11 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — mmorpg-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the mmorpg-render 2026-10-22 precedent), re-pin at the first re-measure
+zed 47 47 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — mmorpg-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the mmorpg-render 2026-10-22 precedent), re-pin at the first re-measure
 riir-ledger  0 0 0  # registered 2026-11-02 (riir-dapps Plan 061): the points wire leaf — md + 3 serde-only src files, zero surface
-seal-sprints               0 0 0  # registered 2026-11-08 (population-sync red: the fleet's sprint-tracking repo, born 2026-11-08); docs-only (TASKS/DONE/BOUNDARY), zero surface; measured 0/0: no .py
+mmorpg-sprints               0 0 0  # registered 2026-11-08 (population-sync red: the fleet's sprint-tracking repo, born 2026-11-08); docs-only (TASKS/DONE/BOUNDARY), zero surface; measured 0/0: no .py
 
-riir-builder             2 2 0  # registered 2026-12-16 (seal-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
-riir-repack              0 0 0  # registered 2026-12-16 (seal-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
+riir-builder             2 2 0  # registered 2026-12-16 (mmorpg-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
+riir-repack              0 0 0  # registered 2026-12-16 (mmorpg-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
 engramer-rs               11 11 0  # registered 2026-12-19 (the katgpt-rs repo_set heal — on disk with BOUNDARY.md+.git since 2026-12-18, absent from the derived set; born for Research 716's Rust port): Engramer sparse-residual-memory reference port; measured at registration 35 src .rs / 11 py / 8 md / 3 numbered docs, all ceilings 0 at a clean tree
 riir-infer-watch          0 0 0  # registered 2026-12-19 (m3 birth session, local repo 892c997, no remote yet): the Pack-of-Pups-on-Apple-Watch streaming-inference POC (katgpt-rs Research 718); measured at registration 3 src .rs / 0 py / 4 md / 2 numbered docs (plan 001 + research 001), all ceilings 0 at a clean tree

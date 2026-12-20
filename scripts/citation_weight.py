@@ -48,7 +48,7 @@ from pathlib import Path
 #
 # The CASE axis (Issue 924, measured 2026-10-07 over tracked text files):
 # long forms match case-insensitively because a house style that writes
-# lowercase prose was invisible to a case-sensitive table — seal-game-editor
+# lowercase prose was invisible to a case-sensitive table — mmorpg-editor
 # is lowercase-DOMINANT (`plan` 1,119 vs `Plan` 591; `issue` 719 vs 228 —
 # ~2/3 of its plan citations and ~3/4 of its issue citations unread), and
 # the uppercase-majority repos still carry hundreds of lowercase sites
@@ -88,7 +88,7 @@ def citation_re(kind: str, number: str) -> re.Pattern:
     (`R020`, never `R20`), which is how the corpus writes them and which keeps
     the pattern from matching a register name or a prefill length. Long forms
     are case-insensitive (Issue 924: lowercase `plan N` prose is a real house
-    style, dominant in seal-game-editor); the bare letters stay
+    style, dominant in mmorpg-editor); the bare letters stay
     uppercase-only — lowercase `p<NNN>`/`b<NNN>` are identifier-shaped noise.
     """
     n = int(number)

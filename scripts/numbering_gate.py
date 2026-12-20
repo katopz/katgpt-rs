@@ -642,7 +642,7 @@ def selftest() -> list[str]:
     #    walls, STALE-CLAIM is advisory, templates/prose are ignored, and a
     #    clean lease passes. Known-answer fixtures mirror the shapes that
     #    actually recurred (a 13-digit ms epoch was measured live in
-    #    seal-sprints; the scope-tail class in riir-ai 1153/1177).
+    #    mmorpg-sprints; the scope-tail class in riir-ai 1153/1177).
     with tempfile.TemporaryDirectory() as td:
         iss = Path(td) / ".issues"
         iss.mkdir()
@@ -835,6 +835,10 @@ def legacy_arms() -> list[str]:
                sc["legacy_ratchet"], 9)
             eq("the shared era_boundary survives the override",
                sc["era_boundary"], 700)
+            from unittest.mock import patch
+            with patch.object(repo_alias, "_loaded", {bare.name: withrepo.name}):
+                eq("aliased target reads the same contract pins",
+                   collision_pins_for(bare, pins_dir=base), (sc, _ovr, _pins))
             sc2, _ovr2, _pins2 = collision_pins_for(bare, pins_dir=base)
             eq("a repo WITHOUT a per-repo file keeps the shared ratchet",
                sc2["legacy_ratchet"], 64)
@@ -1108,7 +1112,7 @@ def collision_pins_for(repo: Path, pins_dir: Path | None = None) -> tuple[dict, 
     if not cpins_path.is_file():
         raise OSError(f"collision pins file missing: {cpins_path}")
     cscalars, cpins = parse_collision_pins(cpins_path)
-    target_name = repo.resolve().name
+    target_name = contract_name_of(repo)
     self_name = REPO_NAME
     per_repo_file = base / f"number_collisions_{target_name}.txt"
     if target_name != self_name:

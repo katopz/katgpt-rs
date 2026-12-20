@@ -44,7 +44,7 @@ or AMBIGUOUS multiple distinct leases in one file (the scanner's other blind
 class) or an unreadable path. NOT a parser weakening: the strict loud
 MALFORMED read-time verdict stays.
 
-An EMBEDDED claim (2026-11-25, the seal-sprints 141/082 findings) is claim
+An EMBEDDED claim (2026-11-25, the mmorpg-sprints 141/082 findings) is claim
 shaped — session + epoch + `expires` — riding inside a line the grammar
 cannot anchor: `**Status:** OPEN — claimed by <session>, <epoch>, expires
 <ISO>`, or a paren-qualified `**Claimed (T3a/T3b):** ...` (the paren breaks
@@ -130,7 +130,7 @@ NUM_RE = re.compile(r"^(\d+)_")
 # cross-repo run). The epoch must be digits for a VALID lease, and a
 # SANE 9-10 digit count: < 9 digits predates the epoch's practical range
 # and > 10 digits is a unit accident (a 13-digit MILLISECONDS epoch was
-# measured live in seal-sprints .plans/019 — it linted clean while every
+# measured live in mmorpg-sprints .plans/019 — it linted clean while every
 # epoch consumer read garbage; the `expires` ISO carried the real lease
 # so the blind hid behind it). Anything line-anchored on `Claimed:` that
 # is not a template (no `<...>`) and does not parse is a MALFORMED
@@ -159,12 +159,12 @@ EPOCH_TOKEN_RE = re.compile(r"\b(\d{9,})\b")
 # Issue 1265: the reshape vocabulary's own "no holder" token. A claim line
 # whose holder field is exactly this (case-insensitive, token-exact) is a
 # PLACEHOLDER — never a lease (it names no one) and never claimable-blank
-# (the line asserts a record). The seal-sprints 438 discipline record and the
+# (the line asserts a record). The mmorpg-sprints 438 discipline record and the
 # 928c1cc4 defective-claim reshape both parsed LIVE under the holder name
 # "UNCLAIMED". The grammar is not widened: the token is classified.
 PLACEHOLDER_HOLDER = "unclaimed"
 
-# The EMBEDDED-CLAIM class (2026-11-25, the seal-sprints 141/082 findings):
+# The EMBEDDED-CLAIM class (2026-11-25, the mmorpg-sprints 141/082 findings):
 # claim fields inside a line the claim grammar cannot anchor. The detector
 # fires only on the FULL shape — the claim word + a 9-10-digit epoch +
 # `expires <parsable ISO>` — and never on `Lease closed:` rows, template
@@ -491,7 +491,7 @@ def lint_file(path: Path) -> list[str] | None:
                         f"  ⛔ LINT {path}:{lineno} EMBEDDED-CLAIM — claim "
                         f"fields ride inside a line the grammar cannot anchor "
                         f"(every reader parses NONE; the item reads UNCLAIMED "
-                        f"fleet-wide; the seal-sprints 141/082 class, "
+                        f"fleet-wide; the mmorpg-sprints 141/082 class, "
                         f"2026-11-25):\n"
                         f"      {line.strip()}\n"
                         f"      reshape → {embedded_reshape(emb)}")
@@ -708,7 +708,7 @@ def selftest() -> list[str]:
         if parse_claim_line(prose) is not None:
             fails.append(f"prose continuation parsed as a lease: {prose!r}")
     # Issue 1265: the UNCLAIMED holder token is a PLACEHOLDER, never a
-    # lease — the seal-sprints 438 shape (future expiry) and the 928c1cc4
+    # lease — the mmorpg-sprints 438 shape (future expiry) and the 928c1cc4
     # defective-claim reshape (past expiry), any case, bold or bare.
     for ph in ("**Claimed:** UNCLAIMED, 1796861700, "
                "expires 2026-12-16T23:55:00+00:00",
@@ -734,7 +734,7 @@ def selftest() -> list[str]:
             fails.append(f"a broken claim read as {parse_claim_line(bad)!r}: "
                          f"{bad}")
     # the epoch-length ceiling: a 13-digit MILLISECONDS epoch measured live
-    # (seal-sprints .plans/019, 2026-11-12) linted clean and read as year
+    # (mmorpg-sprints .plans/019, 2026-11-12) linted clean and read as year
     # ~56844 garbage in every epoch consumer; the floor/ceiling pair is the
     # defense. 10 digits stays legal until year 2286.
     ms_epoch = parse_claim_line(
@@ -745,7 +745,7 @@ def selftest() -> list[str]:
         "Claimed: a, 1794434493, expires 2099-01-01T00:00:00Z")
     if not isinstance(ten_digit, tuple):
         fails.append(f"a 10-digit epoch refused: {ten_digit!r}")
-    # The EMBEDDED-CLAIM class (2026-11-25, the seal-sprints 141/082
+    # The EMBEDDED-CLAIM class (2026-11-25, the mmorpg-sprints 141/082
     # findings): claim fields inside a line the grammar cannot anchor read
     # as NO lease everywhere — a LIVE lease blind. Fires only on the full
     # shape; closure narrative, Lease closed: rows, templates, prose

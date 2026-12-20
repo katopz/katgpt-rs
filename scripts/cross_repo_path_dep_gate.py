@@ -43,8 +43,8 @@ would prove nothing. This gate closes the other end.
 - ⛔ **ORPHAN** — the target's repo is absent from disk **and** absent from
   `repo_set.txt`. The class. Walled at **0**.
 - **EXCLUDED** — an ORPHAN whose citing manifest sits under a directory its
-  repo's ROOT `[workspace] exclude` lists (seal-remake Issue 129: the
-  scenario-DAG view crate path-deps seal-game-editor, a repo the contract does
+  repo's ROOT `[workspace] exclude` lists (mmorpg-remake Issue 129: the
+  scenario-DAG view crate path-deps mmorpg-editor, a repo the contract does
   not claim). Cargo never loads an excluded crate's manifest while resolving
   the workspace, so the CITING repo stays buildable — only that one crate,
   built by `--manifest-path`, needs the sibling. Reported and counted on the
@@ -95,7 +95,7 @@ def strip_toml_comments(text: str) -> str:
 
     A commented-out dependency is not a dependency: cargo never resolves it.
     Measured 2026-10-23: riir-ai `crates/riir-games/Cargo.toml` carries
-    `# seal-client-data = { path = "../../../seal-game-editor/tools/seal-client-data" }`
+    `# game-client-data = { path = "../../../mmorpg-editor/tools/game-client-data" }`
     (TEMP-ISSUE-027, deliberately disabled) and this gate read it as an
     ORPHAN on every workstation — a red no repair could clear but deleting
     the record of why the line is off. Multi-line strings do not occur in
@@ -245,7 +245,7 @@ def classify(ws: Path, own: Path, manifest: Path, raw: str, on_disk: set, regist
     if name in on_disk:
         # The repo is here; the crate directory under it is not.
         return ("BROKEN-SUBPATH", name)
-    if name in registered:
+    if repo_alias.display(name) in registered:
         return (("DEFERRED" if partial else "ORPHAN"), name)
     return ("ORPHAN", name)
 
@@ -345,6 +345,14 @@ def selftest() -> list:
     if c("../riir-dao", {"riir-clippy"}, {"riir-clippy", "riir-dao"}, partial=True) != "DEFERRED":
         fails.append("absent-but-registered under PARTIAL_CLONE must DEFER")
 
+    from unittest.mock import patch
+    with patch.object(repo_alias, "_loaded", {"private-dir": "contract-name"}):
+        for partial, expected in ((True, "DEFERRED"), (False, "ORPHAN")):
+            if c("../private-dir", set(), {"contract-name"}, partial=partial) != expected:
+                fails.append(f"aliased dependency should be {expected}")
+        if c("../private-dir", set(), set(), partial=True) != "ORPHAN":
+            fails.append("an alias does not grant registry membership")
+
     # 3. ...and WITHOUT the marker it is still a finding. A deferral that
     #    applies unconditionally is not a deferral, it is an exemption.
     if c("../riir-dao", {"riir-clippy"}, {"riir-clippy", "riir-dao"}, partial=False) != "ORPHAN":
@@ -417,7 +425,7 @@ def selftest() -> list:
     if repo_set(Path("/definitely/not/here")) != set():
         fails.append("an unreadable registry must read as empty, not raise")
 
-    # 9b. The [workspace] exclude reader (seal-remake Issue 129). Only the
+    # 9b. The [workspace] exclude reader (mmorpg-remake Issue 129). Only the
     #     WORKSPACE table counts — a [package] exclude is a publish filter —
     #     and the match is component-wise.
     got = workspace_excludes(

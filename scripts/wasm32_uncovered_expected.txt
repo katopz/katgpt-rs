@@ -22,13 +22,13 @@
 #  repo                  package
 # 2026-09-19 (Issue 842 close-out): the sweep read this repo for the FIRST time
 # through the alias seam and the package SET has changed wholesale since the old
-# rows were typed — the 2026-09-16 owner migration moved seal-core and
-# seal-edge-worker OUT of this deprecated repo into mmorpg-remake, taking the old
+# rows were typed — the 2026-09-16 owner migration moved game-core and
+# game-edge-worker OUT of this deprecated repo into mmorpg-remake, taking the old
 # mmorpg-core / mmorpg-poc-submodule packages (and their wasm32 surface) with
 # them. Their two rows are dropped in the same commit — the sweep reds on a pin
 # that no longer describes anything, and that red is correct.
 #
-# seal-poc-submodule is the SUCCESSOR of the standing NEGATIVE CONTROL below:
+# game-poc-submodule is the SUCCESSOR of the standing NEGATIVE CONTROL below:
 # deliberately excluded from its repo's CI and depended on by nothing, so it
 # must stay UNCOVERED rather than be "fixed". Same posture, new name — the
 # by-dep amnesty probe (Issue 774) survives the rename.

@@ -345,7 +345,7 @@ def mask_file(text: str):
             # `cfg(` ONLY — a `cfg_attr(pred, attr)` predicate selects when
             # the ATTRIBUTE applies, never whether the ITEM exists, so its
             # pred must not gate the item. Folding it gated ungated items:
-            # seal-remake lighting_panel's `#[cfg_attr(target_arch =
+            # mmorpg-remake lighting_panel's `#[cfg_attr(target_arch =
             # "wasm32", allow(unused_mut))]` fn made its own parameter's
             # type use read wasm32-only and flagged a live import (rustc's
             # native build warns nothing there). The `allow(dead_code)` half
@@ -562,7 +562,7 @@ def scan_file(path: Path, masked: str, attrs: list, bin_file: bool) -> FileScan:
 
         A cfg on a fn PARAMETER (`fn f(#[cfg(wasm32)] s: S) {`) or on a
         tuple/call argument gates THAT element, never the block after the
-        group. Measured: seal-remake viewer.rs `poll_and_apply`, one wasm32
+        group. Measured: mmorpg-remake viewer.rs `poll_and_apply`, one wasm32
         parameter attr, read the whole ~1050-line system body as wasm32-only
         and minted 5 false findings.
         """
@@ -1292,7 +1292,7 @@ use std::process::ProcessStatus;
 fn wait() -> ProcessStatus { todo!() }
 '''}, {"ProcessStatus"}),
 
-    ("a cfg_attr pred does NOT gate its item (seal-remake lighting_panel)", {
+    ("a cfg_attr pred does NOT gate its item (mmorpg-remake lighting_panel)", {
         "src/lib.rs": '''
 use platform::FrameRateCap;
 #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]

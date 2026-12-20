@@ -51,7 +51,7 @@ mmorpg-remake                     25            0              0
 riir-ai                          600          400             15  # 16->15 2026-10-22: riir-ai d2f534eb8 defended bench_618 bench_admit + bench_lookup
 riir-auth                          0            0              0
 riir-chain                       120           30              6
-riir-music                 0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per seal-sprints Proposal 003); 0 scanned .rs, 0 timed regions
+riir-music                 0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per mmorpg-sprints Proposal 003); 0 scanned .rs, 0 timed regions
 riir-react                 2 0 0  # registered 2026-12-04 (riir-react Proposal 001 T0.2, plan 001 Phase 1 landed riir-react 440133f): the re-family desktop body (Rust-only; react-motor zero-dep leaf); measured at registration 2 scanned files, 0 timed regions (plan_cost example uses black_box, no bar)
 riir-refine                       70           15              2
 riir-dao                           0            0              0
@@ -61,8 +61,8 @@ riir-esp32                         0            0              0
 riir-game-sdk                     50           20              1
 riir-kat                           0            0              0
 riir-llm                           0            0              0
-seal-render 1 0 0  # observed 2026-10-22: joined the workspace 2026-10-21 (seal-render birth, the editor canvas core carved out of seal-game-editor plan 412); pinned at MEASURED at birth (the riir-reflex 2026-09-21 precedent), re-pin at the first re-measure
-seal-std                           0            0              0  # observed 2026-10-09: joined the workspace 2026-10-07; no timed regions
+mmorpg-render 1 0 0  # observed 2026-10-22: joined the workspace 2026-10-21 (mmorpg-render birth, the editor canvas core carved out of mmorpg-editor plan 412); pinned at MEASURED at birth (the riir-reflex 2026-09-21 precedent), re-pin at the first re-measure
+mmorpg-std                           0            0              0  # observed 2026-10-09: joined the workspace 2026-10-07; no timed regions
 riir-mmorpg-examples              25           10              0
 # riir-neuron-db 3 -> 4 on 2026-09-20: `local_kv/tests.rs::g2_compact_1000_
 # entries_under_50ms` is a classifier FALSE POSITIVE, not a new defect. Its
@@ -88,12 +88,12 @@ riir-infer                           2            0              0 # observed 20
 riir-rethink 2 0 0  # observed 2026-10-03: born private today (the moat split, riir-ai Proposal 052 / riir-instinct Plan 008 B3); measured via the sweep's own classifier (files=4 regions=0 unguarded=0) — the UNPINNED line hides values, so the first pin read 0 and was corrected to the real walk; min_files 2 = well under measured per the header rule; parity gates assert picks, not wall clocks
 riir-refab 5 2 0  # observed 2026-10-11: joined the workspace 2026-10-11 (riir-ai/riir-refab birth, the katgpt-rs registration act, owner-delegated); pinned at MEASURED at birth (the riir-reflex 2026-09-21 precedent), re-pin at the first re-measure
 riir-reframe               4 0 0  # registered 2026-11-22 (riir-ai Proposal 063 T7.2, after T0.0' + Phase-2 G1 PASS): the native media-reframe engine (SR/video/depth, Rust-only leaf); measured at registration 4 scanned files, 0 timed regions
-seal-game-editor 66 6 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — seal-game-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the seal-render 2026-10-22 precedent), re-pin at the first re-measure
-zed 79 0 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — seal-game-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the seal-render 2026-10-22 precedent), re-pin at the first re-measure
+mmorpg-editor 66 6 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — mmorpg-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the mmorpg-render 2026-10-22 precedent), re-pin at the first re-measure
+zed 79 0 0  # observed 2026-10-27: joined the workspace at birth measurement (BOUNDARY.md-declared — mmorpg-editor 2026-09-01 riir-ai issue 839, zed 2026-10-26); pinned at MEASURED (the mmorpg-render 2026-10-22 precedent), re-pin at the first re-measure
 riir-ledger  0 0 0  # registered 2026-11-02 (riir-dapps Plan 061): the points wire leaf — md + 3 serde-only src files, zero surface
-seal-sprints               0 0 0  # registered 2026-11-08 (population-sync red: the fleet's sprint-tracking repo, born 2026-11-08); docs-only (TASKS/DONE/BOUNDARY), zero surface; no scanned files
+mmorpg-sprints               0 0 0  # registered 2026-11-08 (population-sync red: the fleet's sprint-tracking repo, born 2026-11-08); docs-only (TASKS/DONE/BOUNDARY), zero surface; no scanned files
 
-riir-builder             6 0 0  # registered 2026-12-16 (seal-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
-riir-repack              1 1 0  # registered 2026-12-16 (seal-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
+riir-builder             6 0 0  # registered 2026-12-16 (mmorpg-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
+riir-repack              1 1 0  # registered 2026-12-16 (mmorpg-sprints plan 383 T4.0a/T4.0b, zed-mint-p4@m3): riir-builder = the planner lib + PLAN wire (serde/regex/blake3 leaf, zero sibling deps), riir-repack = the cargo-repack product; measured at registration by the sweep itself, re-pin at the first re-measure
 engramer-rs               35 0 0  # registered 2026-12-19 (the katgpt-rs repo_set heal — on disk with BOUNDARY.md+.git since 2026-12-18, absent from the derived set; born for Research 716's Rust port): Engramer sparse-residual-memory reference port; measured at registration 35 src .rs / 11 py / 8 md / 3 numbered docs, all ceilings 0 at a clean tree
 riir-infer-watch          3 0 0  # registered 2026-12-19 (m3 birth session, local repo 892c997, no remote yet): the Pack-of-Pups-on-Apple-Watch streaming-inference POC (katgpt-rs Research 718); measured at registration 3 src .rs / 0 py / 4 md / 2 numbered docs (plan 001 + research 001), all ceilings 0 at a clean tree
