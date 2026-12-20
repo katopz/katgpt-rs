@@ -46,8 +46,8 @@
 //! Free text lives in producer-authored fields (ids, conditions, notes) — a
 //! v2 widening is a versioned change, never a silent one.
 //!
-//! Enable `runetrace` for inspection panels and reasoning tools. The format
-//! remains opt-in pending the default-feature promotion gate.
+//! Enable the `formats_weights` feature to use this module in inspection
+//! panels and reasoning tools.
 
 use serde::{Deserialize, Serialize};
 

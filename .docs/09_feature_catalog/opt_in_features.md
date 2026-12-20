@@ -5686,8 +5686,9 @@ substrate lives there, no third CI copy). arXiv:2609.34327 (FlyBy, KAIST
 
 ## 145. runetrace — the scene-as-text format, decision_wire's sibling (Plan 624)
 
-Feature `runetrace` (opt-in; zero new deps — serde + blake3 + postcard
-already non-optional). Source: `crates/katgpt-core/src/runetrace.rs`.
+The `formats_weights` feature enables `katgpt_core::runetrace`. The module
+uses the existing serde, blake3 and postcard dependencies. See
+`crates/katgpt-core/src/runetrace.rs`.
 
 - **`RunetraceDoc { version, tick, scene, entities }`** with per-entity
   glyph-led condition rows + parent-indexed DAG rows — the live scene IN as
