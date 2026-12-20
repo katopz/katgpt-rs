@@ -1,5 +1,5 @@
 # Issue 1280 — riir-infer-watch registration: the 21-file per-repo pin residue
-**Status:** IN PROGRESS — verify published branches and second-machine coverage.
+**Status:** WAITING — amo job 01a2940d-4dad-7043-a7d6-66750f2124a2 checks docs and numbering.
 **Claimed:** codex-ab8042c0ce52@m3, 1797780179, expires 2026-12-22T15:22:59Z
 **Lease closed:** codex-bdf5dc85805a@m3, 1797775330, expires 2026-12-22T14:02:10+00:00 — visibility review only, 0c49028a4.
 
@@ -37,9 +37,6 @@ for riir-infer-watch so it is not invisible debt:
 - [x] 2026-12-20 (1202nd m3 pass): the FIRST ci_boundary_contract verdict against the repo (the workspace FULL predates birth 2026-12-19; every pass since ran on a box without it or was delta-concur) found the contract UNPARSEABLE — exit 2, '## Deps' is not the parser's required '## May depend on' / '## Drift ledger' sections. Fixed in-run as contract-shape completion (reshaped to the engramer-rs leaf form: May-depend-on table + Inherited + Drift ledger, content preserved verbatim); scoped re-run EXIT 0, 0 cross-repo dep edges — riir-infer-watch `78cba51` (m3-local, no remote to push).
 - [x] 2026-12-20 (katgpt-rs-b1@amo): FLEET COST of the m3-local posture, measured — on amo `docs_gate.sh` reds 2/37 (`skill_repo_set_gate` + `population_sync_gate`: "repo_set.txt names 1 repo(s) absent from this box — ['riir-infer-watch']") and `numbering_drift_sweep.py` reds on the UNSEEN row; `ci_boundary_contract.sh` stays clean (39 repos — it walks what is on disk). Every non-m3 box (amo/bmo/4090) carries these reds until the remote lands; `DOCS_GATE_PARTIAL_CLONE=1` is the documented loud deferral meanwhile. This sharpens the remote item below — it is the only unblock for three standing reds fleet-wide.
 - [x] 2026-12-20 Claude verdict (DO, #OwnerGate). Recommend a private remote only. Keep the full-checkout gate strict. The local clone still lists no remote. This review did not create or publish a repository.
-- [ ] Once an origin exists, verify its default branch and fetch reach with
-      `scripts/fetch_contract_repos.py`, update the doc-sync branch census, and rerun
-      the full docs and numbering checks on a second machine with the checkout.
 
 Note: `.plans/` and `.research/` highwaters were created at 001 in the same commit as the
 first allocations (the Issue-1240 freshness law); numbering gates in katgpt-rs do not walk
