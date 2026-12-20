@@ -41,7 +41,7 @@ Modelless extractions (advocate items 1–14, each with coverage adjudication):
 | 10 | Closed-form per-group `k` fit (1-D grid, no GD, 128 calibration rows) | derived schedule | riir-infer quant tooling (the GPTQ-class fit seam, Issue 1186 T2a, is the Hessian cousin) | UNCOVERED but rides the format lane that doesn't exist. → issue content. |
 | 11 | Calibration-size law (retention vs `n_cal` sweep) | falsifiable curve | rides 10 | → issue content. |
 | 12 | Skip-on-zero MAC ceiling `realized ≤ sparsity × skip-efficiency` (dense SIMT ≈ 0) | bound + ordering law | pre-registered refusal | **ADOPTED NEGATIVE** (§3) — the paper's own TTFT datum, pre-registered so nobody rebuilds the lane. |
-| 13 | Device-lane event loop (riir-esp32 POC) | runtime code over 8 | riir-esp32 (POC-labeled forever) | Deferred, LOW priority (profit axis: doesn't serve seal-*/rethink/refine/infer). Gated on census (6) if ever picked up. |
+| 13 | Device-lane event loop (riir-esp32 POC) | runtime code over 8 | riir-esp32 (POC-labeled forever) | Deferred, LOW priority (profit axis: doesn't serve game clients, riir-rethink, riir-refine or riir-infer). Gated on census (6) if ever picked up. |
 | 14 | Per-phase mean-abs vs absmax A/B through the DQ phase matrix | instrument arm | `dq_phase_matrix` (frozen 2×2 protocol) | **UNCOVERED new science on an existing instrument** — but its motivating Q8KV pain is mitigated (sink sidecar) and a8/a4 posture is settled; value is diagnostic, not corrective. → issue option arm. |
 
 Training extractions (advocate R1–R10; full detail + gates in `riir-train/.issues/710`):

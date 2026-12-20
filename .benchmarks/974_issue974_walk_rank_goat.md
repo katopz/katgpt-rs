@@ -7,7 +7,7 @@
 ## Box state
 
 - Apple M3 Max, 16 cores, macOS 27.0.1, AC power, charged (Zed session report).
-- Concurrent sibling agents active in OTHER repos (seal-render; riir-refine Batch 320); this lane built in an isolated `CARGO_TARGET_DIR=/tmp/walk_lift`. Criterion estimates over 100 samples; the fixture is deterministic (LCG construction — the unseeded-global-RNG gate discipline; the ranker's own rng is per-config seeded).
+- Concurrent sibling agents active in OTHER repos (mmorpg-render; riir-refine Batch 320); this lane built in an isolated `CARGO_TARGET_DIR=/tmp/walk_lift`. Criterion estimates over 100 samples; the fixture is deterministic (LCG construction — the unseeded-global-RNG gate discipline; the ranker's own rng is per-config seeded).
 - Synthetic view = ring backbone + 2 LCG shortcut chords per node (4 listed neighbors/node — HIGHER degree than the ndb graph fixtures, so per-call cost here is an upper bound on the ndb bench 517 shapes).
 
 ## G2 — latency (criterion median of the per-batch estimates; batches = 8 spread queries)

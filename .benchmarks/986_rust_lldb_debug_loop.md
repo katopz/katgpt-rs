@@ -2,7 +2,7 @@
 
 **Status:** PRE-REGISTERED + MEASURED (same session, same file) — the bars above are verbatim from before the first measurement; results below.
 **Date:** 2026-11-17 · **Box:** m3 (owner laptop; `agent-mail rig status m3`: BUSY — load 28.4/16, contenders: mds_stores 170%, Zed Dev 88%/7 GB, sibling rustc + cargo in `merge-sprint040`; **all timings PROVISIONAL** — direction expected robust at the measured gaps, per the loaded-box law)
-**Skill:** `.agents/skills/rust-developer` §8 (canonical home moved to this repo in the same session, from `seal-game-editor`)
+**Skill:** `.agents/skills/rust-developer` §8 (canonical home moved to this repo in the same session, from `mmorpg-editor`)
 **Origin:** JetBrains, "Debugging Rust in 2026" (2026-11-10) — the blog's terminal-lldb trick, adapted to the fleet's profile law.
 
 ## Question
@@ -32,7 +32,7 @@ Seeded comparator bug (own code, blog-class: a tie-break ordering law flipped), 
 | **B1** mechanics | **PASS** | transcript below — zero source edits during diagnosis |
 | **B2** break-even | **PASS** — 0.91 ≤ 1.71 (= 3 × 0.57) | attach lanes ≤ 3 print questions, already true on a 40-line crate |
 
-**Diagnosis cost, toy crate:** print lane = 2 questions = **1.13 s** plus the edits; lldb lane = **one attach, 0.91 s**, zero edits, every further question ~free. The toy crate UNDER-PRICES the print lane by construction — a fleet-scale incremental test rebuild is seconds to minutes (fleet record: riir-infer Issue 1195 measured test compile+link 10.31 s → 6.77 s going TO line-tables-only, i.e. the dev-full tax on a real crate ≈ **+52%**; seal-remake Issue 124 landed the same cut at gate scale). At that scale the one-attach law pays for itself in ONE question.
+**Diagnosis cost, toy crate:** print lane = 2 questions = **1.13 s** plus the edits; lldb lane = **one attach, 0.91 s**, zero edits, every further question ~free. The toy crate UNDER-PRICES the print lane by construction — a fleet-scale incremental test rebuild is seconds to minutes (fleet record: riir-infer Issue 1195 measured test compile+link 10.31 s → 6.77 s going TO line-tables-only, i.e. the dev-full tax on a real crate ≈ **+52%**; mmorpg-remake Issue 124 landed the same cut at gate scale). At that scale the one-attach law pays for itself in ONE question.
 
 ### B1 transcript (verbatim, trimmed)
 

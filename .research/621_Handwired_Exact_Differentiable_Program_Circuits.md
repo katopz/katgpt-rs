@@ -35,7 +35,7 @@ Two adversarial advocates ran (No-GD + model-based), read-only at the pin. Merge
 
 | # | Mechanism | Home | GOAT gate |
 |---|---|---|---|
-| M1 | Grid-declared exact decision bits (2 ops) + harden-at-the-decision law | only consumable inside compiled circuits; as *law* → seal-formula/decision seams | bit-equality vs f32 oracle over declared grid incl. ±1 ULP |
+| M1 | Grid-declared exact decision bits (2 ops) + harden-at-the-decision law | only consumable inside compiled circuits; as *law* → formula engine/decision seams | bit-equality vs f32 oracle over declared grid incl. ±1 ULP |
 | M2 | Boolean atom (one-op exact rounding; breaks if a shader compiler constant-folds it) | circuit backends only | constant-survives-optimization canary |
 | M3 | Sign cascade — exact compare of arbitrary finite FP32, ≤12 stages to 2^-149 | circuit backends; subnormal-flush is the documented deviation | exhaustive vs native compare down to 2^-149 |
 | M4 | Spring step as matrix power (any step count in 3 layers; displacement-storage law) | riir-ai fast-forward/replay catchup, editor camera rig easing | bit-exact vs Euler loop under declared envelope; settle at 100k px |
@@ -72,7 +72,7 @@ Two adversarial advocates ran (No-GD + model-based), read-only at the pin. Merge
 
 ## 4. Signal-diffs vs closest shipped cousins
 
-- **seal-formula** (seal-std): authored formula → exact deterministic evaluation, one grammar both sides. Cousin in *shape* (determinism by construction, authored weights/expressions). Diff: tree-walking evaluator, not collected into a flat layered program; not differentiable; not GPU-lowerable; has no bit-hardening machinery (native Rust compares are already exact). Coverage: partial, different layer.
+- **formula engine** (mmorpg-std): authored formula → exact deterministic evaluation, one grammar both sides. Cousin in *shape* (determinism by construction, authored weights/expressions). Diff: tree-walking evaluator, not collected into a flat layered program; not differentiable; not GPU-lowerable; has no bit-hardening machinery (native Rust compares are already exact). Coverage: partial, different layer.
 - **Research 229 (ProgramAsWeights)**: the controlling internal verdict — for deterministic enumerable-output specs, symbolic constraints (bitmap pruner) beat neural compilation. Handwired does not contradict it: handwired's value where it exists is *arithmetic data-flow + gradients + GPU uniformity*, which spec membership tests do not need. The 229 verdict is cited as the blocker for a general circuit-builder port.
 - **TernaryDraftModel / ternary SIMD matvec**: hand-frozen weights as matmul — cousin in "weights without training", but frozen FROM a model, approximate NN semantics, no program semantics, no exactness contract.
 - **DEC operators (katgpt-dec)**: exact mathematical identities by construction (`d∘d=0`) — same *flavor* of construction-guaranteed correctness, different mathematics.

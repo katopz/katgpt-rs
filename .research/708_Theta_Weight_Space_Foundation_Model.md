@@ -88,7 +88,7 @@ Merkle freeze envelope all break; the fleet's lossy-posture law (per-family cond
 retention, Q8 0.956–1.000) already occupies the serving slot at far higher fidelity.
 (3) **Cost** — their own estimate prices a 0.8B encode with Theta-3B at ~1e16 FLOPs
 ("under a minute on one H100"); a 27B checkpoint scales to ~30–60 H100-minutes per encode,
-offline only. (4) **Profit axis** — feeds none of seal-*/rethink/refine/infer (the 706
+offline only. (4) **Profit axis** — feeds none of game clients, riir-rethink, riir-refine or riir-infer (the 706
 verdict's reason (d), unchanged).
 
 ## 4. Prior art + the pinned claim

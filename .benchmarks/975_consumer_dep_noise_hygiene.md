@@ -1,5 +1,5 @@
 # Bench 975 — consumer dependency noise from katgpt-rs / riir-ai (build-hygiene pass)
-**Status:** LANDED 2026-10-31 — riir-ai `a9b116faf`, seal-remake `c387482f`, riir-refine `29323e2b`, seal-game-editor (inside `ac520c54b`), katgpt-core linalg gate fix (this commit); compile-time A/B MEASURED 2026-11-02 (below) — katgpt-core refine-set build 88% less wall time, bar PASS.
+**Status:** LANDED 2026-10-31 — riir-ai `a9b116faf`, mmorpg-remake `c387482f`, riir-refine `29323e2b`, mmorpg-editor (inside `ac520c54b`), katgpt-core linalg gate fix (this commit); compile-time A/B MEASURED 2026-11-02 (below) — katgpt-core refine-set build 88% less wall time, bar PASS.
 
 Skill: `.agents/skills/build-hygiene/SKILL.md`. Instruments: `cargo tree -e normal --workspace`
 (unique package count), `cargo shear` 1.14.0 (unused / misplaced deps, every finding
@@ -27,18 +27,18 @@ forwards, weak `katgpt-speculative?/sr2am_configurator` on the default one).
 
 | consumer | before | after | Δ | what left |
 |---|---:|---:|---:|---|
-| seal-remake (workspace) | 653 pkgs | 643 pkgs | −10 | katgpt-rs root, katgpt-attn, -backend, -band, -deprecated, -quant, -ruliology, -sparse, -tokenizer, -validator |
+| mmorpg-remake (workspace) | 653 pkgs | 643 pkgs | −10 | katgpt-rs root, katgpt-attn, -backend, -band, -deprecated, -quant, -ruliology, -sparse, -tokenizer, -validator |
 | riir-refine | 58 pkgs | 42 pkgs | −16 | katgpt-dec, -micro-belief, -personality, -sense + their externals; katgpt-core features 85 → 6 |
 | riir-rethink | 52 pkgs | 52 pkgs | 0 | already lean (`default-features = false` via riir-instinct / riir-reflex); shear clean |
-| seal-std / seal-render | — | — | 0 | no katgpt / riir-ai edge in the default graph |
+| mmorpg-std / mmorpg-render | — | — | 0 | no katgpt / riir-ai edge in the default graph |
 
 Unused direct deps removed (shear + hand re-read, compile-verified):
 
-- seal-remake `seal-core`: `bitflags`, dev `proptest`, dev `tracing-subscriber`
+- mmorpg-remake core library: `bitflags`, dev `proptest`, dev `tracing-subscriber`
   (`getrandom` kept — wasm `js` unification).
-- seal-remake `seal-edge-worker`: `bytemuck`, `console_log` (the code calls
+- mmorpg-remake edge worker: `bytemuck`, `console_log` (the code calls
   `worker::console_log!`, not the crate), dev `anyhow`.
-- seal-game-editor: `editor-data` `seal-asset`, `feat-audit` `serde_json`,
+- mmorpg-editor: `editor-data` asset dependency, `feat-audit` `serde_json`,
   `feat-pet` `egui-snarl`, `feat-revision` `blake3` (landed inside a sibling's
   `wip` commit `ac520c54b` — it swept the uncommitted hunks).
 
@@ -64,8 +64,8 @@ Unused direct deps removed (shear + hand re-read, compile-verified):
   test-only module (`katgpt_core::poincare`) → dev-dep row
   `features = ["poincare_navigator", "subspace_phase_gate"]` (unifies into test
   builds only, never the shipped binary).
-- seal-remake `-p seal-core -p seal-edge-worker --all-targets` clean (10m03s);
-  seal-game-editor `-p editor-data -p feat-audit -p feat-pet -p feat-revision
+- mmorpg-remake core library and edge worker (`--all-targets`) clean (10m03s);
+  mmorpg-editor `-p editor-data -p feat-audit -p feat-pet -p feat-revision
   --all-targets` clean (11m10s).
 
 ## Found on the way — a latent katgpt-core feature-closure bug
@@ -120,7 +120,7 @@ stdin; a run whose log has no in-band start marker is VOID, never a pass.
 
 ## Follow-ups
 
-- [x] riir-ai Issue 1146 — engine inference split for game consumers, **CLOSED** (riir-ai `517745791` + `0261a0802`, HISTORY row `96d4d14a3`; katgpt-rs `222edb0ae` fixed a pre-existing `InferenceResult` E0063 it surfaced). `riir-infer-core` is optional behind `inference` (default-on). seal-remake workspace **643 → 636 pkgs** (`riir-infer-core`, `katgpt-forward`, `sentencepiece` + `sentencepiece-sys` C++/cmake, `prost`, `prost-derive`, `num-derive`). Wall-time A/B on bmo (M5 Ultra, clean dev riir-engine with the cognition set, interleaved × 3, preflight `load=0.63`): **125 → 115 units, median 12 s → 10 s**, 3/3 pairs, 1 s resolution. Next possible cut: `katgpt-pruners` → `katgpt-speculative`. **Measured 2026-10-31, NOT taken.** `cargo tree` on riir-engine with the game cognition set, riir-ai `origin/develop`: 114 crates. `katgpt-speculative`'s only parent is `katgpt-pruners`, and its dependencies (`katgpt-core`, `katgpt-types`, `rayon`, `katgpt-transformer`) are all needed elsewhere. `katgpt-transformer` stays regardless: riir-engine binds it directly, and `katgpt-spectral` reaches it via `katgpt-kv`. So the cut removes exactly ONE crate (27k lines). The price: moving `ScreeningPruner`/`NoScreeningPruner`/`ConstraintPruner` (implemented across 55 of 147 pruner files) plus the `dd_tree` builders down to katgpt-types/core, with re-exports. A cross-crate trait move for one compile unit is not worth it. Re-open only if a game build profile shows `katgpt-speculative` on the critical path.
+- [x] riir-ai Issue 1146 — engine inference split for game consumers, **CLOSED** (riir-ai `517745791` + `0261a0802`, HISTORY row `96d4d14a3`; katgpt-rs `222edb0ae` fixed a pre-existing `InferenceResult` E0063 it surfaced). `riir-infer-core` is optional behind `inference` (default-on). mmorpg-remake workspace **643 → 636 pkgs** (`riir-infer-core`, `katgpt-forward`, `sentencepiece` + `sentencepiece-sys` C++/cmake, `prost`, `prost-derive`, `num-derive`). Wall-time A/B on bmo (M5 Ultra, clean dev riir-engine with the cognition set, interleaved × 3, preflight `load=0.63`): **125 → 115 units, median 12 s → 10 s**, 3/3 pairs, 1 s resolution. Next possible cut: `katgpt-pruners` → `katgpt-speculative`. **Measured 2026-10-31, NOT taken.** `cargo tree` on riir-engine with the game cognition set, riir-ai `origin/develop`: 114 crates. `katgpt-speculative`'s only parent is `katgpt-pruners`, and its dependencies (`katgpt-core`, `katgpt-types`, `rayon`, `katgpt-transformer`) are all needed elsewhere. `katgpt-transformer` stays regardless: riir-engine binds it directly, and `katgpt-spectral` reaches it via `katgpt-kv`. So the cut removes exactly ONE crate (27k lines). The price: moving `ScreeningPruner`/`NoScreeningPruner`/`ConstraintPruner` (implemented across 55 of 147 pruner files) plus the `dd_tree` builders down to katgpt-types/core, with re-exports. A cross-crate trait move for one compile unit is not worth it. Re-open only if a game build profile shows `katgpt-speculative` on the critical path.
 - [x] provider-internal shear rows above (katgpt-kv, katgpt-pruners, katgpt-moka-wasm,
       riir-engine dev riir-data) — LANDED 2026-11-02: katgpt-rs `406e06362`
       (kv `bytemuck`/`rayon`/`serde` · pruners `half` · moka-wasm `katgpt-types`;

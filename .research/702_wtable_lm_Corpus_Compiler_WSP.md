@@ -70,7 +70,7 @@ The question this distillation was filed under — can knowledge live outside th
 
 - Clone: `katgpt-rs/.raw/wtable-lm` @ `970a1fccdac7418212d12cf8ecb7e3737c11b520` (depth-1; removed at the filing commit). License: MIT. Paper: CC-BY 4.0 preprint.
 - Code greps (all `**/*.rs` unless noted): `splitmix|SplitMix` → katgpt-assign rng + designated home (covered); `bag_into|skip_?gram|skipgram` → twinarm/NBSVM bags, **zero skip-gram** (not covered); `engram` → katgpt-core engram + Plan 299 + riir-chain 007 (covered, port ships); `corpus_lease|lease_corpus|ppmi|pointwise_mutual` → KAT corpus-lease ECONOMICS only, **zero PPMI feature code** (not covered).
-- Internal-first grep (`**/*.md`): `wtable|202611\.3172|weights-as-code|Kim-Ai-gpu` → 13 hits, zero in any `.research/`/`.plans/`; all hits are seal-game-editor/seal-online-site legacy-game-table content (read, unrelated; case-insensitive substring false-positive class).
+- Internal-first grep (`**/*.md`): `wtable|202611\.3172|weights-as-code|Kim-Ai-gpu` → 13 hits, zero in any `.research/`/`.plans/`; all hits concern legacy game tables in the editor and website (read, unrelated; case-insensitive substring false-positive class).
 - §4 external searches: Engram arXiv:2601.07372 (113 cites, official repo deepseek-ai/Engram); kNN-LM arXiv:1911.00172 + LookupLM arXiv:2104.04552; SERAC (ICML 2022) / WISE (arXiv:2405.14768) / GRACE — the editing family the author self-classifies into.
 
 ## 6. Caveats

@@ -7,7 +7,7 @@ Owner: Issue 923 (closed 2026-10-07, file removed — record in [HISTORY.md](../
 ## Box state (the G2 rule)
 
 - macOS 26.6.2, Apple M3 Max (16 cores), AC plugged (battery 79% charging).
-- CPU ~36% at session start (≥4 sibling agent sessions active: seal-game-editor viewer, riir-train HF reorg, riir-ai hero-AI, riir-chain CLI, riir-reflex audit); best-of-3 timing is the load discipline for this state.
+- CPU ~36% at session start (≥4 sibling agent sessions active: mmorpg-editor viewer, riir-train HF reorg, riir-ai hero-AI, riir-chain CLI, riir-reflex audit); best-of-3 timing is the load discipline for this state.
 - Release profile, the shared `/Users/katopz/git/katgpt-rs` checkout (no sibling edits in this crate — verified clean at start).
 
 ## G1 — correctness (in-module `#[cfg(test)]`, 17 tests)

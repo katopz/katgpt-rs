@@ -549,8 +549,8 @@ value next to the bar. The audit's own summary line for this repo said
 **`SILENT-NOW 0`** — the most reassuring cell in the table.
 
 **Fix commits:** `4e2f28f2d` (classifier + the 12 rows + AGENTS.md) ·
-`6399faf69` (the x86_64 floor check). Siblings: seal-remake `964e780`,
-seal-game-editor `fbb5a931`.
+`6399faf69` (the x86_64 floor check). Siblings: mmorpg-remake `964e780`,
+mmorpg-editor `fbb5a931`.
 
 ### Measured, katgpt-rs
 
@@ -650,13 +650,13 @@ shift is recorded beside the rows in `scripts/x86_64_matrix_floors.txt`.
 
 | repo | gated | SILENT-NOW | standing |
 |---|---|---|---|
-| mmorpg-editor (`seal-game-editor`) | 0 → 1 | 0 → **1** | breached its pin — repaired, `fbb5a931` |
-| mmorpg-remake (`seal-remake`) | 12 → 13 | 2 → **3** | breached its pin — repaired, `964e780` |
+| mmorpg-editor | 0 → 1 | 0 → **1** | breached its pin — repaired, `fbb5a931` |
+| mmorpg-remake | 12 → 13 | 2 → **3** | breached its pin — repaired, `964e780` |
 | riir-ai | 619 → 624 | 1 → **4** | absorbed by a pre-existing ratchet of 76 — NAMED, not re-pinned |
 | riir-train | 316 → 318 | 1 → 1 | no new finding |
 | everyone else | unchanged | unchanged | — |
 
-⚠ The `seal-game-editor` repair landed on `feature/assigned-shader-preview`,
+⚠ The `mmorpg-editor` repair landed on `feature/assigned-shader-preview`,
 the branch that repo was checked out on while two sibling sessions worked in
 it; switching branches under them would have been the worse disruption.
 

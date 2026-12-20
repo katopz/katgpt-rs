@@ -6583,7 +6583,7 @@ constants: TV leg 0.50 ≥ 1/24 — the un-escalated arm's red IS the theorem);
 G2: 23–40 ns/round at --release (bar µs-class, 25–43× under); G4: 0 allocs
 over 50k rounds (canary'd). Opt-in — promotion consumer-gated: the gate is
 real when a lane shows the firing case with an incumbent-silent ground
-truth (reflex third fused-abstain signal / rethink ESC flag / seal duel
+truth (reflex third fused-abstain signal / rethink ESC flag / game duel
 lane are the recorded candidate consumers, Issue 979 T5; the public
 comparison-lane change is owner-gated per reflex's MOAT). The certificate
 is pre-flight, the gate is runtime — never conflate. Stochastic-regret

@@ -30,7 +30,7 @@ research HERE (katgpt-rs), the novel fusion at each repo.)
 > (the counted grammar; WP5–7 decoder/intent DEFERRED) · katgpt-rs Research 708
 > (Theta — the complementary pole: implicit latents over weights) · Research 706
 > (DEC-signature over the weight lattice) · fframes-video / video-family (the fleet's
-> existing code-drawn-video lane — SVG scenes → ffmpeg) · seal-ui-generator (the local
+> existing code-drawn-video lane — SVG scenes → ffmpeg) · UI generation (the local
 > ComfyUI ×4 art lane) · **riir-reframe proposals 001–002 + issues 007–008** (the
 > sibling Qwen-SVG media lane + the Ideogram 4.6-dev generative-edit lane, commit
 > `7a1bbfb`, verified on disk).
@@ -79,7 +79,7 @@ Qwen-SVG is the strongest industry validation yet of the fleet's
 | Pure code over implicit latents; "black-box sampling → controllable creation" | topologrammar: extract a domain's topology+grammar+vocabulary into an explicit **topologram**, generate/heal/lint within it |
 | `data-role` / `data-object-id` semantic addressability of every element | map_grammar's triples (`zone:<id>`, family labels, `pose <g> <i>` keyed points); the vocabulary IS the corpus |
 | Named groups (`g-bouquet`) = structure you can find and edit | the wire's "refuses by name what it cannot express exactly" — structure over near-miss |
-| Renderer separate from representation (browser/JS decodes) | grammaturgy Render seam; seal-render draws from compiled dressing, never the authoring format |
+| Renderer separate from representation (browser/JS decodes) | grammaturgy Render seam; mmorpg-render draws from compiled dressing, never the authoring format |
 | CodeAudio: explicit codec (quantized cosine coefficients) as DATA | the fleet's codec law: vessel/wire/artb — formats are contracts |
 | (the model generates the code; the semantics live in the representation) | "the grammar plans, the leaf fills" |
 
@@ -123,7 +123,7 @@ fusion. Corroboration row; the atlas unchanged.
   composes the semantic plan (zones, placements, walk mask, families — modelless,
   lint-gated, seeded); the fill leaf emits ONLY a dressing/art sidecar compiled into
   the vessel at pack time; the topogram never moves. **Generator roster (arms):**
-  - **Arm 0 (today):** local ComfyUI (seal-ui-generator lane) — raster dressing.
+  - **Arm 0 (today):** local ComfyUI (UI generation lane) — raster dressing.
   - **Arm 0.5 (OWNER PRIORITY — the near-term default arm, ruling 2026-12-11):
     Ideogram 4.6-dev** (open weights 2026-12-09, HF gated
     `ideogram-ai/Ideogram-4.6-dev`, code Apache-2.0 at ideogram-oss/ideogram4.6,
@@ -208,7 +208,7 @@ not a novelty claim.
 | **riir-rethink** | ESC/decstat/laya serving — no visual/artifact surface; serving decisions never render | **not-transferable** |
 | **riir-instinct** | arena heads + EscalateSpec — no rendering surface | **not-transferable** |
 | **riir-reflex** | the Compose/abstain contract is exactly what the fill leaf must obey (abstain-or-answer over generated candidates) | **corroboration** — the seam's refusal shape is reflex's abstention law |
-| **game (sge/remake/render)** | `map_grammar/` read this session (wire.rs, seams, generate, counted-book state); seal-render consumes NO SVG (canvas compiles vessel dressing) | **PRIMARY** — fill-leaf instance + SVG Render impl; SVG is authoring interchange, compiled at pack, never a runtime format |
+| **game (sge/remake/render)** | `map_grammar/` read this session (wire.rs, seams, generate, counted-book state); mmorpg-render consumes NO SVG (canvas compiles vessel dressing) | **PRIMARY** — fill-leaf instance + SVG Render impl; SVG is authoring interchange, compiled at pack, never a runtime format |
 | **riir-grams** | Proposal 061 charter (fill-leaf seam charter-only), Plan 645 T5 deferred leg | **fusion home** — riir-grams Issue 002 |
 | **riir-reframe** | proposals 001–002 + issues 007–008 verified on disk (`7a1bbfb`): the svg render/animate/C-DCT decoder lane + the Ideogram edit lane | **the renderer service, division of labor** (§8) — a fill-leaf SVG dressing rasterizes through `reframe svg render`; never a cargo dep of the game stack |
 | **riir-neuron-db** | vessel/dressing integrity untouched (the fill rides pack-time compilation, BLAKE3 pins hold) | **unaffected**; atlas corollary: render the checkpoint KG as a semantic SVG graph (nice-to-have, no filing) |
@@ -254,7 +254,7 @@ reframe builds.
 - **riir-reframe proposals 001–002 / issues 007–008** (sibling, already landed
   `7a1bbfb`) — the media + Ideogram lanes; cited, not duplicated.
 - **Named next step (not filed here):** the sge-side work (SVG Render impl behind
-  `map_grammar`; the editor dressing-fill lane) belongs in seal-sprints per the sge
+  `map_grammar`; the editor dressing-fill lane) belongs in mmorpg-sprints per the sge
   filing law, when the owner greenlights the lane.
 
 **Weakest point (named):** the fill leaf's G3 bar is human-judged with n ≥ 20 —

@@ -293,11 +293,11 @@ same pick count. Sprint 528 tracks viewer acceptance, including positive
 recovery of bare `fle` and `pikup`. Neither the classifier safety test
 nor the grammar count establishes that those two inputs work in gameplay.
 
-**2026-12-20 status (act ①):** CLOSED at the viewer — seal-remake Bench 096
+**2026-12-20 status (act ①):** CLOSED at the viewer — mmorpg-remake Bench 096
 leg F PASS on the full viewer with riir-ai Bench 1325's candidate
 (`ea3013a6`; Stop veto + lone ASCII word law, riir-ai `79d8d698d`/`25d7a44f6`):
 `fle`, `pikup`, `atack the goblin`, `หนี เร็ว` served; nonsense and lone
-real words abstain; the unset pair demotes. Landed seal-remake `85c68080`; seal-sprints 528 closed.
+real words abstain; the unset pair demotes. Landed mmorpg-remake `85c68080`; mmorpg-sprints 528 closed.
 
 ### Historical ledger, 2026-12-15
 
@@ -333,10 +333,10 @@ real words abstain; the unset pair demotes. Landed seal-remake `85c68080`; seal-
 - **NOT prod — the verdict's key correction**: no product crate turns either cell on. The
   sweep was a grep over manifests + `*.rs` across the workspace (consumers found only in
   riir-games-mmorpg, riir-games-quest, riir-infer-bytepatch, pixel-omni-rs + the
-  `.seal-lane-*` mirrors): seal-remake turns on `command_lane` but NEVER `vibe_fallback`; no
+  per-lane mirrors): mmorpg-remake turns on `command_lane` but NEVER `vibe_fallback`; no
   product manifest deps `riir-games-quest`; zero references in rethink/reflex/refine/chain.
   **Both cells are landed-and-gated but shipped in NO product build** — the env-pair arm does
-  nothing on today's seal binaries.
+  nothing on today's game binaries.
 - **Unbuilt candidate classes (not consumers — named for the next ask)**: free-text NPC
   dialogue / chat-intent classification (cell-1 shape, different labels); typo-tolerant
   search over item/creature/zone names (editor/HUD); refine's L4 local-generate fallback;
@@ -348,11 +348,11 @@ real words abstain; the unset pair demotes. Landed seal-remake `85c68080`; seal-
 text (typo/OOV-tolerant by design), landed and gated (294/300 picked, zero wrong verbs, 4×
 under the latency bar) **but not yet shipped in any product build**; a second tier (quest
 surface realization) is landed with a recorded quality miss; the runtime + trainer are landed
-substrate; prod wiring starts with a seal-view feature forward of the tier."
+substrate; prod wiring starts with a viewer feature forward of the tier."
 
 ### Original follow-up order, 2026-12-15
 
-1. **The seal-view feature forward** of `riir-games-mmorpg/vibe_fallback` (next to
+1. **The viewer feature forward** of `riir-games-mmorpg/vibe_fallback` (next to
    `vibe_escalate`) + then the artifact env pair on a boot — the REAL prod step.
 2. **The miss-collector** (cell-1 T1's deferred half) — retrain on the REAL HUD miss
    distribution, never on the synthetic corpus's.
@@ -474,7 +474,7 @@ from 261 to 224 and top-five misses from 199 to 154. The respective
 repository-bootstrap lower bounds on recall gain were +1.99 and +3.98
 percentage points. Refuse promotion. In riir-dao an inline feature gate
 left a doc_markdown suggestion unconfirmed inside a compiled file.
-In seal-std use_self displaced a valid match_same_arms rule. The proposer
+In mmorpg-std use_self displaced a valid match_same_arms rule. The proposer
 only merges adjacent arms, so its silence cannot rule out nonadjacent
 matches. No BytePatch model participated.
 
@@ -490,7 +490,7 @@ selected after inspecting these cases and changed together.
 
 **Paired guard attribution** (riir-refine `e58315f0c`). Comparing
 all four combinations on identical spans traced 15 of 17 lost top-one
-rescues to protecting match_same_arms, including 12 in seal-std and
+rescues to protecting match_same_arms, including 12 in mmorpg-std and
 three in riir-react. The conditional-item guard accounted for the other
 two and all three lost top-five rescues. The losses did not overlap.
 Each guard prevented a distinct observed failure. A narrower match

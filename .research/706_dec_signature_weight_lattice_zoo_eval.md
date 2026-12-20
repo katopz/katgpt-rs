@@ -126,7 +126,7 @@ read + a JSON-subset header parser) — katgpt-dec stays zero-dep.
 > reads 1.000 and three-arm separation is structurally impossible on this corpus; the
 > question only answers at 50k-scale or a below-ceiling corpus; (c) the encoder forward
 > is a day-plus of new code (transformer cVAE, hand-rolled, no candle); (d) compute-law
-> profit axis fails (feeds none of seal-*/rethink/refine/infer); (e) Research 648 §14 +
+> profit axis fails (feeds none of game clients, riir-rethink, riir-refine or riir-infer); (e) Research 648 §14 +
 > 655 §2.2's "no new filing" stand absent new evidence. **Re-open on ANY of:** (1) a
 > consumer whose population is full-precision unquantized nets; (2) Plan 487 Phase 2
 > reaching N ≥ 40; (3) a corpus where the arms separate (below ceiling).

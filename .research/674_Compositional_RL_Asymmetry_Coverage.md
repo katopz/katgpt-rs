@@ -110,7 +110,7 @@ No component is marked "covered" by name-match alone; the two adjacency signal-d
 
 ## 5. Fusion
 
-The novel combination this paper × the stack enables: **composed-success accounting as a standing instrument**. `traj_store` rows (refine) + ESC windows (rethink) + quest DAGs (seal-std/riir-ai) already persist every input the bound needs; none of them computes it. Fusing the coverage factor with the trajectory store yields a pre-run answer to "will this campaign hold" — and the reverse-direction law (fit composed first) yields a free cal/eval design rule for the ESC gate (the Bench-089 lesson, formalized). The training half fuses with plan 492's own stop-branch record: the paper's theory names the failure class our data already exhibits and prescribes the objective class (composed rollout reward) that Issue 493's reopen condition admits.
+The novel combination this paper × the stack enables: **composed-success accounting as a standing instrument**. `traj_store` rows (refine) + ESC windows (rethink) + quest DAGs (mmorpg-std/riir-ai) already persist every input the bound needs; none of them computes it. Fusing the coverage factor with the trajectory store yields a pre-run answer to "will this campaign hold" — and the reverse-direction law (fit composed first) yields a free cal/eval design rule for the ESC gate (the Bench-089 lesson, formalized). The training half fuses with plan 492's own stop-branch record: the paper's theory names the failure class our data already exhibits and prescribes the objective class (composed rollout reward) that Issue 493's reopen condition admits.
 
 ## 6. Verdict
 

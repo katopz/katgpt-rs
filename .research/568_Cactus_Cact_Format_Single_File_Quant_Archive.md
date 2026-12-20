@@ -106,7 +106,7 @@ Three separable claims: (a) **the quant math** — QuIP#/QuaRot published class 
 ## 5. Fusion ideas (sharpest 3)
 
 1. **FWHT-activation + LUT-centroid + int8-sdot GEMV** × Plan 431/486 (the GOAT): rotate each 128-lane activation group once per forward (our `hadamard_transform_inplace()` already exists), quantize to int8 per-group scale, dot against stored rotated-codebook weights via the 431 LUT with int8 accumulate + one per-group scale multiply. Feature flag `cq_w2a8`; gate vs Plan 486 GEMV; target the Bonsai-27B decode league cell.
-2. **`.kpt` archive = .cact layout × NeuronShard × MerkleFrozenEnvelope**: nameless positional layer-major directory, 64-B aligned pre-transposed blobs, fixed header + **BLAKE3 root commitment + Merkle over the directory** (integrity .cact lacks), the whole file versioned as a freeze envelope → atomic weight hot-swap = file replacement; single-fetch edge/browser distribution (seal-remake wasm32 lane); deploy artifact = one file (riir-deployer).
+2. **`.kpt` archive = .cact layout × NeuronShard × MerkleFrozenEnvelope**: nameless positional layer-major directory, 64-B aligned pre-transposed blobs, fixed header + **BLAKE3 root commitment + Merkle over the directory** (integrity .cact lacks), the whole file versioned as a freeze envelope → atomic weight hot-swap = file replacement; single-fetch edge/browser distribution (mmorpg-remake wasm32 lane); deploy artifact = one file (riir-deployer).
 3. **Deep-Cold tier row + numerics-in-artifact**: CQ2-style 2.125-bpw encoding as the tier *below* Q4_K Cold for archive/cold-boot (read path = fusion 1), with `kv_bits`-style numerics pinned in `NeuronShard`/config headers so a snapshot declares the numerics it was built for.
 
 ## 6. Citation quotes (exact, with numbers)

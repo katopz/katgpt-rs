@@ -33,7 +33,7 @@ The pool question re-opened by the issue (upstream KVarN's fp16 outlier/sink row
 
 # 2026-12-12 — Issue 1269 CLOSED — sweep_guard branch mode carries the --bundle override; the gray procedure's tag-archived-branch class is now deletable through the guard
 
-`sweep_guard.py` `assess_branch` mirrors the tree-mode unmerged-tip arm: a verified bundle (`git bundle verify` + `list-heads` carries the tip) AND tip commit age >= 7 d clears UNMERGED (`bundle_clear` on the record); `delete_branch` uses `-D` under the override (plain `-d` would refuse the very tip the record carried); `--bundle` joined the branch subparser; SKILL.md's override line names both modes. Self-test +4 arms (bundle=CLEAR / none=REFUSED / wrong-bundle=REFUSED / override delete removes the tip), 3.9-parse clean. LIVE CELL: seal-remake `feature/s316-google-env-template` (tip `08e5b8e18`, 209 h old, superseded on develop, tag `archive/feature/s316-google-env-template` carried) assessed CLEAR and deleted THROUGH the guard — bundle `~/git/bundles/s316-google-env-template-08e5b8e18-20261212.bundle`, ledger rows in `~/.local/state/sweep-ledger/m3.jsonl`. Fix `5d801c8af`; lease folded same commit; full text: `git log --follow -- .issues/1269_sweep_guard_branch_mode_bundle_override.md`.
+`sweep_guard.py` `assess_branch` mirrors the tree-mode unmerged-tip arm: a verified bundle (`git bundle verify` + `list-heads` carries the tip) AND tip commit age >= 7 d clears UNMERGED (`bundle_clear` on the record); `delete_branch` uses `-D` under the override (plain `-d` would refuse the very tip the record carried); `--bundle` joined the branch subparser; SKILL.md's override line names both modes. Self-test +4 arms (bundle=CLEAR / none=REFUSED / wrong-bundle=REFUSED / override delete removes the tip), 3.9-parse clean. LIVE CELL: mmorpg-remake `feature/s316-google-env-template` (tip `08e5b8e18`, 209 h old, superseded on develop, tag `archive/feature/s316-google-env-template` carried) assessed CLEAR and deleted THROUGH the guard — bundle `~/git/bundles/s316-google-env-template-08e5b8e18-20261212.bundle`, ledger rows in `~/.local/state/sweep-ledger/m3.jsonl`. Fix `5d801c8af`; lease folded same commit; full text: `git log --follow -- .issues/1269_sweep_guard_branch_mode_bundle_override.md`.
 
 # 2026-12-11 — Issue 1268 CLOSED (split verdict) — the NS matmul blocked-band lift DONE-NEGATIVE (bit-divergence measured + pinned); the serial-band gain landed riir-train-side (MUON_PARALLEL_THRESHOLD 512); file removed same commit
 
@@ -121,7 +121,7 @@ Policy + G1a/G1b/G1c + planted arm + fixture A/B DONE ([Bench 973](.benchmarks/9
 
 ## AGENTS.md compaction (2026-10-30) — dated incident arcs moved out of the operational doc
 
-Repo births: riir-rethink 10-03, seal-std 10-07, riir-refab 10-11, jup-tool 10-14, seal-render 10-21, seal-game-editor + zed 10-27. RETIRED (obsolete per owner call): jup-tool 11-02, mmorpg-remaster 11-12 (sprint!019; data crates moved to seal-game-editor `tools/`); local copies archive to `git/obsolete/`.
+Repo births: riir-rethink 10-03, mmorpg-std 10-07, riir-refab 10-11, jup-tool 10-14, mmorpg-render 10-21, mmorpg-editor + zed 10-27. RETIRED (obsolete per owner call): jup-tool 11-02, mmorpg-remaster 11-12 (sprint!019; data crates moved to mmorpg-editor `tools/`); local copies archive to `git/obsolete/`.
 Per-instrument "measured on day X" narratives left AGENTS.md (105KB to 58KB); the rules stayed.
 
 ## Issue 974 (filed + closed 2026-10-30) — walk-proximity context ranker lifted to katgpt-core: CLOSED (refs: Bench 974)
@@ -135,7 +135,7 @@ Wall landed `a1f0751aa`: `numbering_gate.classify_stems` + `numbering_drift_swee
 Full text: `git log --follow -- .issues/971_workspace_on_disk_numbering_duplicate_wall.md`. Also: `b5f9a8c2f`, `4427a6547`, `2d591ea`, `e4cebb910`, `0f3abc835`, `636a449ea`.
 
 ## Issue 963 (2026-10-25 → arc landed 2026-10-28) — toolchain bump 1.98.1 → 1.99.0 (+ rust-src) LANDED
-Anchor pin moved in `8d54ddb96` (with the `rust-version` floor); full gate green at 1.99.0 with 0 new lint warnings, scoped core 2167/0. Revert path: `git revert` of the bump commit (never investigate). T3 (seal-remake + seal-game-editor downstream pins) DEFERRED to their next quiet touch (downstream follows, never the reverse).
+Anchor pin moved in `8d54ddb96` (with the `rust-version` floor); full gate green at 1.99.0 with 0 new lint warnings, scoped core 2167/0. Revert path: `git revert` of the bump commit (never investigate). T3 (mmorpg-remake + mmorpg-editor downstream pins) DEFERRED to their next quiet touch (downstream follows, never the reverse).
 
 ## Issue 950 (2026-10-18 → closed 2026-10-24) — InfiLoop gated N/D summary POC (Research 626): CLOSED, GOAT ALL PASS (bench_946) (refs: Bench 946, Plan 465, Issue 939)
 P1–P7 landed: opt-in `gated_summary` (`GatedSummary<const D>`, sigmoid gate, `PrecisionVector` β=1 bit-identical oracle); full posture is the only retention×adaptation Pareto arm; G2 31/72/457 ns at D=8/64/512, G4 0 allocs ([Bench 946](.benchmarks/946_issue950_gated_summary_goat.md)). P8 (phase_belief fusion) DEFERRED-UNTIL-PULL: re-opens with a real phase_belief consumer posture.
@@ -204,9 +204,9 @@ G1b real-fixture PASS (δ_surprise 23/23 vs value-surprise 0/23), G2 D=8 observe
 Root cause: ZCA whitener scaled eigvec ROWS (should be columns) and the whitened-moment product aliased its buffer; fixed with true W = V Λ⁻¹ᐟ²Vᵀ + three-buffer product + 3 regression tests. GOAT G1/G4 PASS, G2 2.081 ms; `symmetric_eig` itself never defective.
 Full text in git history. Also: `37b029ae7`.
 
-## Issue 928 (2026-10-09 → closed 2026-10-09) — cross-repo drift-sweep debt: seal-std registration census + 4-wave repair: CLOSED — console/locale/instrument sweeps ALL GREEN family-wide (file removed per noise-reduction)
+## Issue 928 (2026-10-09 → closed 2026-10-09) — cross-repo drift-sweep debt: mmorpg-std registration census + 4-wave repair: CLOSED — console/locale/instrument sweeps ALL GREEN family-wide (file removed per noise-reduction)
 
-Census `c007cf543`; four waves closed family-wide: riir-shader `1f2a195`, riir-refine `c126f441`, riir-train `45fc7799`, riir-reflex `00b4ee1`, seal-remake `b69ee61`.
+Census `c007cf543`; four waves closed family-wide: riir-shader `1f2a195`, riir-refine `c126f441`, riir-train `45fc7799`, riir-reflex `00b4ee1`, mmorpg-remake `b69ee61`.
 80 consoles + 35 locale sites repaired.
 
 ## Issue 922 (2026-10-07 → closed 2026-10-07) — loop-straightness monitor family, the DEC-native stalemate signal (LiFT modelless residue): CLOSED — primitive half landed, GOAT ALL PASS (file removed per noise-reduction)
@@ -546,7 +546,7 @@ Guard gap repaired (6 findings, 3 repos); sweep FETCH? NO (250.2s vs 50.2s 8-way
 
 ## Issue 832 — CLOSED: the last fixed shared-temp site is repaired — the non-demo backlog is zero, the ratchet is the wall (2026-09-19)
 
-Final site seal-remake `db68f5e`; siblings riir-ai `9d138531b`, riir-chain `8a3b0f5`, riir-game-sdk `ef66117`, riir-clippy `f5ada0ec`; matrix 11,177 assertions green.
+Final site mmorpg-remake `db68f5e`; siblings riir-ai `9d138531b`, riir-chain `8a3b0f5`, riir-game-sdk `ef66117`, riir-clippy `f5ada0ec`; matrix 11,177 assertions green.
 
 ## Issue 844 — CLOSED: the dot-delegation crossover is length 24, per-ISA, measured on BOTH arches — not a backlog (2026-09-19; full record at the 09-19 dated entry below, file removed this commit)
 
@@ -1181,9 +1181,9 @@ Substrate stays opt-in; `TopKPoolCoverage` instrument kept; tables in riir-ai Be
 Anchor bump `8d54ddb96` (rust-version 1.99.0) broke downstream 1.98.1 pins; rollout ledger COMPLETE 2026-10-29, last row riir-rethink `24bf40c`.
 Other rows landed per repo (e.g. riir-chain `2261f07a`, riir-train `1fea63cf`); riir-esp32 untouched (pins branch main).
 
-## Issue 969 (2026-10-27) — mmorpg-editor was seal-game-editor: one repo double-registered under its codename and its on-disk name; codename row retired (filed + closed in one commit, file never kept per noise-reduction)
+## Issue 969 (2026-10-27) — the editor had two registry entries: one repo double-registered under its codename and its on-disk name; codename row retired (filed + closed in one commit, file never kept per noise-reduction)
 
-mmorpg-editor was seal-game-editor: double-registered repo; codename row retired from repo_set and 21 pin files (`39762d55f` was the original registration).
+The editor had two registry entries. The duplicate codename row was retired from repo_set and 21 pin files (`39762d55f` was the original registration).
 Repo count 33 to 32; codename kept as citation leniency; filed and closed in one commit.
 
 ## Issue 968 (2026-10-27) — `block` 0.1.6 future-incompat killed by a vendored `[patch.crates-io]` fork in every workspace that reaches it (file removed per noise-reduction)
