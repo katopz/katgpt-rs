@@ -683,6 +683,28 @@ over five came from identical allocation code in one project. Three
 projects had no positive examples. The other 12 still failed the paired
 support test. Keep recovery offline and training stopped.
 
+**Real source replay and release (2026-12-19).** The
+[on-disk experiment](https://github.com/riir-ai/riir-refine/blob/be8d83f352adf824d9c2d54523b08bad713b6325/.docs/13_bytepatch/bytepatch_rule_recovery.md#hexadecimal-grouping)
+used one project at `f34343026`. Across 1,338 positive spans the six-rule
+control rescued 76 first-choice and 99 top-five misses versus the incumbent.
+It also inserted 59 unmatched suggestions and displaced a correct rule.
+The ranking gate failed (riir-refine `54fba3bb`).
+
+The [public chart](https://refine.riir.ai/#bytepatch) shows a separate
+question. How many warnings did the proposed edits clear? In 90 files
+selected for matching top-five additions, the existing opt-in healer
+reduced six-rule warnings from 1,138 to 39. Reranking cleared zero more.
+Grouping hexadecimal digits cleared 18, leaving 21 with no new diagnostics.
+These selected files cannot establish transfer to independent projects.
+
+[riir-refine 0.6.1](https://crates.io/crates/riir-refine/0.6.1) shipped
+only the deterministic hexadecimal change (`fdf8aab37`, backported as
+`25d3a48887bc`). The compiled proposer cleared 274 of 304 flagged lines
+in a separate replay using known diagnostic locations in the same project.
+The samples overlap. Neither result measures learned scoring. The earlier
+cost gate predates this change. Recompute the remaining eligible misses
+against the updated control before reconsidering training.
+
 **Rank versus applicability (2026-12-18).** The [six riir-refine controls](../../riir-refine/tests/latent_suggest_goat.rs)
 (`fa91fe4d2`, results `77e96ddd3`) distinguish retrieval from an actionable
 edit. Both vector variants ranked first. Only the growing vector triggered
