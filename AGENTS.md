@@ -978,7 +978,8 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > riir-retro plan 001; ⚠ crates/rhrc derives from UNLICENSED upstream —
 > PROVENANCE.md, publish = false, repo stays private until resolution),
 > `riir-infer-watch` (the on-device streaming-inference POC — Pack of Pups on Apple
-> Watch, owner ask 2026-12-19; m3-local, no remote yet, katgpt-rs Research 718;
+> Watch, owner ask 2026-12-19; m3-local; remote `riir-ai/riir-infer-watch` live
+> 2026-12-20, develop pushed; katgpt-rs Research 718;
 > zero sibling deps, plan `riir-infer-watch/.plans/001`)). `jup-tool` RETIRED 2026-11-02
 > (obsolete per owner call; the repo archives to `git/obsolete/`).
 > `mmorpg-remaster` RETIRED 2026-11-12 (obsolete per owner call — sprint!019;
