@@ -1,6 +1,6 @@
 # Issue 1280 — riir-infer-watch registration: the 21-file per-repo pin residue
-
-**Status:** OPEN — pins LANDED + all sweeps green (2026-12-20 verification pass); remaining = the remote trigger row only (owner call pending).
+**Status:** OPEN — registration pins landed. Reviewing the remaining remote trigger.
+**Claimed:** codex-bdf5dc85805a@m3, 1797775330, expires 2026-12-22T14:02:10+00:00
 
 **Lease closed:** zed-m3-glm-riw-scaffold@m3, 1797723600, expires 2026-12-26T08:00Z — pin/sweep pass verified by zed-76170b90@m3 (2026-12-20, epoch 1797703803), the same continuation chain; the remaining item is trigger-only (no lease needed).
 
