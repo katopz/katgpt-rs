@@ -1,7 +1,5 @@
 # Plan 624 — Runetrace T2.1: the scene-as-text format crate (`katgpt-core::runetrace`)
-
-**Status:** complete — T1–T7 done; measured 2161/0/8 at `--features runetrace --lib --test-threads=2` (the test-gate row floor); clippy clean at `--features runetrace --all-targets -D warnings` + default; count_features 8/8 sites green. NOTE: docs_gate has 2 PRE-EXISTING reds unrelated to this change (`skill_repo_set_gate` + `population_sync_gate`: `repo_set.txt` missing `seal-std` — live-workspace drift from a sibling's new repo; the fix belongs with seal-std's registration, not this plan).
-**Proposal:** seal-remake `.proposals/005_runetrace_scene_condition_dag.md` (Phase 2 / T2.1)
+**Status:** complete — T1–T7 done; measured 2161/0/8 at `--features runetrace --lib --test-threads=2` (the test-gate row floor); clippy clean at `--features runetrace --all-targets -D warnings` + default; count_features 8/8 sites green. Two workspace registration checks were already failing independently.
 **Branch:** `develop`
 **Repos:** katgpt-rs (this plan) — T2.2/T2.3 land under their own riir-ai plan
 
@@ -11,7 +9,7 @@
 
 The live game scene has no canonical TEXT form. Every consumer (hero balloon,
 scenario panel, LLM lanes) hand-rolls its own translation, and an LLM agent
-cannot consume the scene without bespoke glue. Proposal 005 (Runetrace) puts
+cannot consume the scene without bespoke glue. Runetrace puts
 the format where instinct/rethink can reach it without breaking the boundary
 law: katgpt-core, the sibling of the frozen `decision_wire`.
 
@@ -47,12 +45,12 @@ law: katgpt-core, the sibling of the frozen `decision_wire`.
 
 - T2.2 hero strategy metadata table (riir-ai) — the pod's enum→str becomes data.
 - T2.3 `MonsterCognitionDebugPod`, ring-gated (riir-ai).
-- Phase 3+ panels/lanes/sleep (seal-remake / instinct / rethink / ndb).
+- Downstream inspection panels, reasoning and sleep-time consolidation.
 
 ## Design decisions (the digest law drives all of them)
 
 1. **Renderer allocates — by design.** Runetrace is a panel/lane/lane-debug
-   artifact, never the tick path (proposal caveat 2). `render_into(&mut
+   artifact, never the tick path. `render_into(&mut
    String)` allows buffer reuse across belt-cadence renders.
 2. **Fail-closed render.** `render`/`render_into`/`content_hash` validate
    first and return `Result` — an unvalidated doc never produces text.
@@ -61,7 +59,7 @@ law: katgpt-core, the sibling of the frozen `decision_wire`.
 4. **Position is `[f32; 3]` Option** — the MapPos3D f32 canonical; absent
    when a producer has no position. Vitals are generic `{name, value, max}`.
 5. **No `fired` flag on think rows** — presence in `think` MEANS the
-   condition fired this belt (proposal §4.1 wording); the dag section is the
+   condition fired this belt; the dag section is the
    ordered decision path.
 6. **DagRow.parent is `Option<u32>`**, must reference an EARLIER row
    (validate: parent < own index — forward refs and self-refs refused).

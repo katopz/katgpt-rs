@@ -20,9 +20,8 @@
   vocabulary, null-with-guess abstention, byte-offset spans, version-gated
   additive-only, Proposal 016 / Plan 628 T0.1) and
   `runetrace` (the scene-as-text DOC model + byte-deterministic renderer +
-  BLAKE3 digest, Plan 624 — the format half of seal-remake Proposal 005,
-  ACCEPTED 2026-10-09; consumers: riir-ai Plan 626 producers, the Phase 3
-  panels, the Phase 4 instinct lane per Research 613).
+  BLAKE3 digest, Plan 624). Producers live in riir-ai (Plan 626).
+  Inspection panels and reasoning tools consume the format downstream.
 - **Extraction substrate** (`katgpt-extract`, member crate — Plan 628
   Phase 0, 2026-10-20): the F0 modelless extraction floor — `span_pointer`
   span scoring, deterministic typed parsers (grammar translated from Meta

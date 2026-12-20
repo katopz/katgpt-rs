@@ -1,6 +1,5 @@
-//! Runetrace — the scene-as-text format (seal-remake Proposal 005, Phase 2
-//! T2.1): every entity's strategy rendered as a glyph-led pseudo-code
-//! condition + DAG block.
+//! Runetrace renders each entity's strategy as a deterministic block of
+//! glyph-led conditions and a decision DAG (Plan 624).
 //!
 //! The SIBLING of [`crate::decision_wire`] for the not-usually-multiple-choice
 //! shape: `decision_wire` carries typed questions OUT to a decision lane;
@@ -47,18 +46,8 @@
 //! Free text lives in producer-authored fields (ids, conditions, notes) — a
 //! v2 widening is a versioned change, never a silent one.
 //!
-//! Opt-in (`runetrace`) per the no-default-consumer rule — the consumers are
-//! the seal-remake panels and the instinct/rethink lanes (Proposal 005
-//! Phases 3–4); promotion rides the GOAT gate.
-//!
-//! Runetrace — the scene-as-text format (seal-remake Proposal 005, Plan
-//! 624): every entity's strategy as a glyph-led pseudo-code condition +
-//! DAG block, rendered BYTE-DETERMINISTICALLY (pinned float spelling,
-//! fixed field order) with a BLAKE3 digest over the canonical text. The
-//! SIBLING of `decision_wire` for the scene-in / judgment-out shape —
-//! panels, LLM reasoning lanes, and sleep-time consolidation read it;
-//! raw stays raw (never a sync surface). Cold path by construction;
-//! opt-in (`runetrace`).
+//! Enable `runetrace` for inspection panels and reasoning tools. The format
+//! remains opt-in pending the default-feature promotion gate.
 
 use serde::{Deserialize, Serialize};
 
