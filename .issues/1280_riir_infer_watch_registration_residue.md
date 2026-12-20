@@ -34,6 +34,7 @@ for riir-infer-watch so it is not invisible debt:
       the engramer floor breach is the same registration family and is flagged to its
       owning lane in the session summary (2026-12-20).
 - [x] 2026-12-20 (1202nd m3 pass): the FIRST ci_boundary_contract verdict against the repo (the workspace FULL predates birth 2026-12-19; every pass since ran on a box without it or was delta-concur) found the contract UNPARSEABLE — exit 2, '## Deps' is not the parser's required '## May depend on' / '## Drift ledger' sections. Fixed in-run as contract-shape completion (reshaped to the engramer-rs leaf form: May-depend-on table + Inherited + Drift ledger, content preserved verbatim); scoped re-run EXIT 0, 0 cross-repo dep edges — riir-infer-watch `78cba51` (m3-local, no remote to push).
+- [x] 2026-12-20 (katgpt-rs-b1@amo): FLEET COST of the m3-local posture, measured — on amo `docs_gate.sh` reds 2/37 (`skill_repo_set_gate` + `population_sync_gate`: "repo_set.txt names 1 repo(s) absent from this box — ['riir-infer-watch']") and `numbering_drift_sweep.py` reds on the UNSEEN row; `ci_boundary_contract.sh` stays clean (39 repos — it walks what is on disk). Every non-m3 box (amo/bmo/4090) carries these reds until the remote lands; `DOCS_GATE_PARTIAL_CLONE=1` is the documented loud deferral meanwhile. This sharpens the remote item below — it is the only unblock for three standing reds fleet-wide.
 - [ ] When the repo gains a REMOTE (owner call pending — GitHub visibility), update the
       doc-sync census branch column + fetch_contract_repos reach.
 
