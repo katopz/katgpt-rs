@@ -42,3 +42,6 @@ Note: `.plans/` and `.research/` highwaters were created at 001 in the same comm
 first allocations (the Issue-1240 freshness law); numbering gates in katgpt-rs do not walk
 the new repo, but its own future gates should adopt the docs-gate family shape when it
 grows `.issues/`/`.benchmarks/`.
+
+- [x] 2026-12-20 m3 — remote HEAD is main (f4b595d, initial commit). Fetched origin/develop matches advertised 78cba51f. Doc-sync census corrected in c84d66228. Registration and skill repo-set gates passed across 41 repos.
+- [ ] Verify the second checkout and both gate results from the amo job above. The checkout was absent before submission. Completion mail goes to codex-ab8042c0ce52@m3.
