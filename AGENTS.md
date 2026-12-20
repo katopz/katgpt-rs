@@ -952,7 +952,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > **Repo count:** the **product/distillation set is 7** — `katgpt-rs` (public) +
 > `riir-ai`, `riir-chain`, `riir-neuron-db`, `riir-train`, `riir-game-sdk`,
 > `riir-dapps` (private). That is NOT the repo total: the
-> workspace is **40 repos**, all of which carry a root `BOUNDARY.md`
+> workspace is **41 repos**, all of which carry a root `BOUNDARY.md`
 > (add `riir-mmorpg-examples`, `riir-refine`, `riir-viewbridge`, `riir-auth`,
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
@@ -973,6 +973,10 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > mandate per mmorpg-sprints Proposal 003, registered 2026-12-12, owner directive),
 > `engramer-rs` (the Engramer reference port — katgpt-rs Research 716; standalone
 > sparse-residual-memory leaf, zero sibling deps, registered 2026-12-18),
+> `riir-retro` (the 2D retro/pixel-game toolkit — R-HRC 2D GI port + voxel
+> sprite-stack 3D rotation + the combined GI POC, registered 2026-12-20,
+> riir-retro plan 001; ⚠ crates/rhrc derives from UNLICENSED upstream —
+> PROVENANCE.md, publish = false, repo stays private until resolution),
 > `riir-infer-watch` (the on-device streaming-inference POC — Pack of Pups on Apple
 > Watch, owner ask 2026-12-19; m3-local, no remote yet, katgpt-rs Research 718;
 > zero sibling deps, plan `riir-infer-watch/.plans/001`)). `jup-tool` RETIRED 2026-11-02
