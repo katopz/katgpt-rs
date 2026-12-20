@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sweep_guard.py - the enforcement half of the sweep law (seal-sprints sprint!420).
+"""sweep_guard.py - the enforcement half of the sweep law (sprint!420).
 
 A sweep-class lane (leftover-sweep, disk-clean, any reclaim pass) deletes
 worktrees, mirrors, /tmp targets and branches. sprint!420: an unledgered sweep
@@ -381,7 +381,18 @@ def make_ctx(args) -> dict:
     now = datetime.now(timezone.utc)
     lease_repos = [Path(x) for x in (args.lease_repo or [])]
     if not args.lease_repo:
-        lease_repos = [Path.home() / "git" / "seal-sprints"]
+        scripts = Path(__file__).resolve().parents[4] / "scripts"
+        if not (scripts / "repo_alias.py").is_file():
+            scripts = Path.home() / "git" / "katgpt-rs" / "scripts"
+        if not (scripts / "repo_alias.py").is_file():
+            raise SystemExit("Cannot resolve default lease board. Supply --lease-repo.")
+        sys.path.insert(0, str(scripts))
+        import repo_alias
+        lease_repos = [repo_alias.real(Path.home() / "git" / "mmorpg-sprints")]
+        if not all((lease_repos[0] / d).is_dir() for d in (".issues", ".plans")):
+            raise SystemExit("Default lease board incomplete. Check workspace aliases.")
+    if any(not any((r / d).is_dir() for d in (".issues", ".plans")) for r in lease_repos):
+        raise SystemExit("Lease board incomplete. Check aliases and --lease-repo.")
     leases, blind = live_leases(lease_repos, now)
     return {"min_age_s": args.min_age_h * 3600, "budget_s": args.walk_budget,
             "leases": leases, "lease_blind": blind,
@@ -492,6 +503,12 @@ def self_test() -> int:
         live.mkdir()
         (live / "f").write_text("x", encoding="utf-8")
         board = base / "board"
+        try:
+            make_ctx(argparse.Namespace(lease_repo=[str(board)]))
+        except SystemExit:
+            pass
+        else:
+            fails.append("missing lease board accepted")
         (board / ".issues").mkdir(parents=True)
         (board / ".issues" / "777_x.md").write_text(
             "# x\n\n**Status:** OPEN\n**Claimed:** lane-a, 1796892746, expires 2999-01-01T00:00:00Z\n",
@@ -594,7 +611,7 @@ def main() -> int:
     ap.add_argument("--walk-budget", type=float, default=WALK_BUDGET_S)
     ap.add_argument("--lease-repo", action="append",
                     help="repo whose .issues/.plans leases protect candidates "
-                         "(default ~/git/seal-sprints; repeatable)")
+                         "(default workspace sprint board via repo_alias; repeatable)")
     ap.add_argument("--session", help="who is sweeping (default $AGENT_MAIL_NAME)")
     sub = ap.add_subparsers(dest="verb", required=True)
     for v in ("assess", "delete"):

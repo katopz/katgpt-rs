@@ -92,7 +92,7 @@ provenance: riir-refine Research 528 (queue row, nominal Batch 532).
 The concepts (sample budgets, loop boundedness, derivative safety, numerics guards, pass
 invalidation, distance/shading split) transfer to WGSL pipelines; the checker's regexes are
 GLSL. The fleet mines WGSL render-pipeline rules in the riir-refine `shader_perf` corpus
-(seal-render canvas, riir-shader post/effects are its home consumers) — see riir-refine
+(mmorpg-render canvas, riir-shader post/effects are its home consumers) — see riir-refine
 Research 528 for the provenance pins and the ranked candidates behind the instincts above.
 
 ## Provenance

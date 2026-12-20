@@ -164,7 +164,7 @@ Open obligations
   decision loop (issue 195 is the recorded pilot unit).
 - **riir-infer (riir-infer-dist)** — the plan-623 stage/handshake/resume/kill state machine;
   the measured wire laws become theorem premises + proven invariants.
-- **riir-net (riir-ai) + seal-remake lite-promote** — the drain-deadline and
+- **riir-net (riir-ai) + mmorpg-remake lite-promote** — the drain-deadline and
   first-accept-wins/epoch-conflict laws, test-gated today.
 - **The upgrade this lane is:** the fleet's `*_spec_match.rs` tests pair Rust against Lean
   specs on finite samples; a refinement proof covers ALL behaviors. Both stay — static Lean

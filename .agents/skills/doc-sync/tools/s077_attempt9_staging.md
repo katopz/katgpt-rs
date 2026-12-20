@@ -37,14 +37,18 @@ attempt — this is the fallback when amo is the returning rig.
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
 [ -f "$HOME/.cache/s077-t7/t7.env" ] && { set -a; . "$HOME/.cache/s077-t7/t7.env"; set +a; }
-SLRM="$HOME/git/seal-remake"; WT="$HOME/git/s077-t7-cell"
+checkout_name() {
+  PYTHONPATH="$HOME/git/katgpt-rs/scripts" python3 -c 'import repo_alias,sys; print(repo_alias.disk(sys.argv[1]))' "$1"
+}
+SLRM="$HOME/git/$(checkout_name mmorpg-remake)"; WT="$HOME/git/s077-t7-cell"
 echo "== attempt9 start $(date -u +%FT%TZ)"
 cd "$SLRM"
 (git worktree remove --force "$WT" 2>/dev/null || true); rm -rf "$WT"; git worktree prune
 git fetch origin 2>&1 | tail -1
 git --no-pager log --oneline -1 origin/develop
 git worktree add --detach "$WT" origin/develop
-for r in seal-std seal-render seal-game-editor riir-ai riir-game-sdk katgpt-rs riir-viewbridge; do
+for r in mmorpg-std mmorpg-render mmorpg-editor riir-ai riir-game-sdk katgpt-rs riir-viewbridge; do
+  r=$(checkout_name "$r")
   git -C "$HOME/git/$r" fetch origin >/dev/null 2>&1 || true
   git -C "$HOME/git/$r" merge --ff-only "origin/$(git -C "$HOME/git/$r" rev-parse --abbrev-ref HEAD)" 2>&1 | tail -1 \
     || echo "WARN: $r not ff — left at its current tip"

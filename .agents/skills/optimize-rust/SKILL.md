@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 # Rust Optimization
 
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
+
 Optimize `*.rs` files in the target scope using the checklist below.
 This is a LOOP. You keep optimizing until you cannot find anything to optimize.
 
@@ -97,11 +99,11 @@ Patterns measured on the riir-neuron-db LocalKv / ShardIndex / Bm25 wave (2026-1
 - **Compute sort keys once.** A `sort_by` whose key is computed per comparison is `O(n log n)` key builds; cache keys before sorting (or `sort_by_cached_key`) — the `pull_unproven` cached-key fix (riir-dapps issue 132).
 - **Early-exit bounded scans.** A bounded sweep stops one decodable row past its bound — reads `max_rows + 1` rows, never the remainder of the set (tuna expiry sweep).
 - **Cheap derived key columns.** A hull-key column beside the expensive key lets queries pre-filter on a cheap scalar (**1.08-1.25x**, promoted default); column-major layout for argmax/top-k over many rows sharing a type-run (**1.6x** `query_top_k`).
-- **Resolve names to indices at build time.** Name -> id lookups resolved once when the book/library is built, never per log/render line (seal-std issue 003 F1+F3: log-time name resolution in seal-anim, once-per-book index in seal-quest).
+- **Resolve names to indices at build time.** Name -> id lookups resolved once when the book/library is built, never per log/render line (mmorpg-std issue 003 F1+F3: log-time name resolution in @product@-anim, once-per-book index in @product@-quest).
 - **Pack compound keys.** Two u32 ids packed into one u64 -> one hash probe, zero-alloc: BPE merge ranks re-keyed to packed token-id pairs, **2.03x** encode, bit-identical output, constant alloc (riir-infer issue 1118).
 - **Fast-path the n=1 batch.** A batch API's single-entry arm skips the batch machinery the common call doesn't need (`put_batch_durable`).
 - **Cache derived aggregates incrementally.** `chain_commitment_cache`: cache the root, check per-TX divergence against it in O(1), rebuild in parallel on miss — **22x** at N=1e5 (riir-chain issue 166, promoted default).
-- **Batch I/O under the receiver's queue cap.** Emitting DTLS outputs every 16 datagrams (under the peer's 30-deep rx queue) batched SACKs into burst steps and killed 150-250 ms stalls from per-pair dribbles + silently-dropped `Err`s (seal-remake issue 119). Bounded batches also make the emission count auditable via census counters.
+- **Batch I/O under the receiver's queue cap.** Emitting DTLS outputs every 16 datagrams (under the peer's 30-deep rx queue) batched SACKs into burst steps and killed 150-250 ms stalls from per-pair dribbles + silently-dropped `Err`s (mmorpg-remake issue 119). Bounded batches also make the emission count auditable via census counters.
 
 ### Manifold / Cell-Complex Geometry
 

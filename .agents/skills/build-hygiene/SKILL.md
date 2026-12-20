@@ -75,7 +75,7 @@ Rules:
    not worth the pilot on a bevy stack today.
    *The Cranelift-family cousin measured out too (2026-12-07):* forge
    (0xtlt/forge — rustc codegen backend, own SSA IR, 0 MB libLLVM; the rung-3b
-   candidate the sprint!363 distill named) ran its pre-registered seal-std pilot
+   candidate the sprint!363 distill named) ran its pre-registered mmorpg-std pilot
    on bmo and closed NEGATIVE on the primary bar — A3 dev-loop (edit→test-green,
    warm) **0.9944× parity** (bar 1.3) over 5 artifact-verified pairs, while its
    second-directory store won 14.15× (that axis is kache's, bench 157). Lesson

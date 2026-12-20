@@ -5,6 +5,8 @@ description: Sweep landed and leftover git branches, worktrees, mirrors and scra
 
 # Leftover sweep
 
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
+
 Reduce the noise a fleet of parallel ticket lanes leaves behind: landed ticket
 branches, worktrees that outlived their lanes, mirror dirs, merge scratch and
 `/tmp/<plan>` target dirs. The sweep is read-classify-delete; every delete is
@@ -59,7 +61,7 @@ python3 $G self-test
 - Refusals: FRESH (any entry < 24 h; `--min-age-h` may only RAISE it - the
   gray procedures below pass 168/48), LIVE (lsof cwd/open file under the
   path, or a running/queued rig job naming it), LEASE (a live `**Claimed:**`
-  in `--lease-repo` boards, default seal-sprints, whose number the path or
+  in `--lease-repo` boards, default mmorpg-sprints, whose number the path or
   branch name carries), UNMERGED (tip on no remote ref; branch mode: not an
   ancestor of `origin/<integration>`, fetched first), DIRTY, PROTECTED
   (integration + `sb-develop`), UNKNOWN (no lsof, walk over budget, blind
@@ -228,12 +230,12 @@ Dispositions of record (bmo census 2026-12-09, this procedure's founding
 case): `w9a165` (~1.8G at /Users/katopz/w9a165, NOT a standalone repo — a
 Nov-3 fleet BOOKING MIRROR: ~29 sibling repos laid out for ../sibling path
 deps, .tree-ok marker, untouched since Nov 13 dir-mtime / ≥ Dec-2 file-mtime;
-its seal-online-remaster member is a linked worktree at 4e86f6b, an
+its @product@-online-remaster member is a linked worktree at 4e86f6b, an
 ANCESTOR of the shared HEAD — the census's "all tips unmerged" read was
 WRONG) → KEEP pending the mirror-class check: sweep every member's tip; if
 ALL are origin-reachable/merged, tear down as the standard landed-booking
 mirror (no bundle owed — origin carries the work), then and only then the
-B rm below becomes safe; `seal-online-remaster` bmo clone (737M vs the
+B rm below becomes safe; `@product@-online-remaster` bmo clone (737M vs the
 m3 archive 815M) → B-procedure PASSED (same HEAD `c26e2bac`, both trees
 clean, both stashes empty, five divergent tips all ancestry-merged into that
 HEAD, non-shallow, gitignored set EMPTY count 0) — but the rm waits until
@@ -253,29 +255,29 @@ prismml-llama.cpp/rapid-mlx/splash). Consequences: (a) teardown is
 `git worktree remove` per parent + prune, NEVER a bare rm (the
 unmerged-tip procedure's rule already said this); (b) the stash counts
 seen inside members (riir-ai 4, instinct 1, refine 1, rethink 2,
-seal-remake 9) are the PARENTS' stashes — a worktree teardown never
+mmorpg-remake 9) are the PARENTS' stashes — a worktree teardown never
 touches them; (c) all trees dirty=0, TODAY-WRITES empty, newest file
 Nov-3 (booking creation). Tips: 26/27 remote-reachable (bridge/gh/lan/amo
-remotes) incl. seal-online-remaster member 4e86f6b → amo/develop. ONE
-holdout: `w9a165/seal-remake` detached at `b5b16400` "wip: issue 165"
+remotes) incl. @product@-online-remaster member 4e86f6b → amo/develop. ONE
+holdout: `w9a165/mmorpg-remake` detached at `b5b16400` "wip: issue 165"
 (2026-11-03, +0700) — NO local/remote/tag ref carries it, NOT an ancestor
 of parent HEAD 6b785b64, zero parent-reflog hits, and NO other worktree
 contains it — its ONLY GC protection is the mirror worktree's own HEAD.
 An unpushed 35-day WIP commit in a fleet-booking mirror → the unmerged-tip
-procedure's bundle arm: ONE cheap seal-remake bundle (--all, KB–MB) into
+procedure's bundle arm: ONE cheap mmorpg-remake bundle (--all, KB–MB) into
 the durable dir BEFORE teardown, then the mirror teardown is clean.
 **READY-TO-EXECUTE follow-up sweep payload (sequenced AFTER the standing
 14-path batch, separate managed job, same or next quiet window):** (1)
-`git -C /Users/katopz/git/seal-remake bundle create
-/Users/katopz/git/bundles/w9a165-seal-remake-b5b16400-20261209.bundle --all`
+`git -C /Users/katopz/git/mmorpg-remake bundle create
+/Users/katopz/git/bundles/w9a165-mmorpg-remake-b5b16400-20261209.bundle --all`
 + `git bundle verify` (durable dir: mkdir -p /Users/katopz/git/bundles);
 (2) for each of the 27 member parents: `git -C <parent> worktree remove
 /Users/katopz/w9a165/<member> 2>&1 || { rm -rf /Users/katopz/w9a165/<member>;
 git -C <parent> worktree prune; }` (clean trees → remove should succeed);
 (3) rm -rf /Users/katopz/w9a165 (removes the worktree dirs' residue +
-.tree-ok + vendor stubs); (4) `git -C /Users/katopz/git/seal-online-remaster
-worktree prune` (clears the seal-online-remaster1 registration) — THEN
-and only then `rm -rf /Users/katopz/git/seal-online-remaster` (the B rm,
+.tree-ok + vendor stubs); (4) `git -C /Users/katopz/git/@product@-online-remaster
+worktree prune` (clears the @product@-online-remaster1 registration) — THEN
+and only then `rm -rf /Users/katopz/git/@product@-online-remaster` (the B rm,
 B2-PASSED 2026-12-09, m3 archive 815M holds the lineage); (5) df -h /
 BEFORE/AFTER + delta (expect ~2.5G: mirror 1.8G + B 0.737G). Guard: the
 follow-up rides the same quiet-window rule as the batch (never under a
@@ -284,20 +286,20 @@ katgpt-rs riir-ai riir-auth riir-chain riir-dao riir-dapps riir-deployer
 riir-esp32 riir-game-sdk riir-instinct riir-kat riir-llm
 riir-mmorpg-examples riir-neuron-db riir-refab riir-refine riir-reflex
 riir-reflexer riir-rethink riir-shader riir-train riir-viewbridge
-seal-game-editor seal-online-remaster seal-remake seal-render seal-std.
+mmorpg-editor @product@-online-remaster mmorpg-remake mmorpg-render mmorpg-std.
 
 **EXECUTED 2026-12-10 05:16 +0700 (22:16Z), bmo job b6fda19a, exit 0** —
 by the fleet lane that caught the quiet window (payload read from this
 skill; both jobs exclusive-lane, start/done mails to the lane inbox):
 END-STATE VERIFIED live on bmo 22:19Z — mirror dir GONE, B parent GONE,
-bundle on disk 60.9 MB, w9a165 seal-remake registration absent from the
+bundle on disk 60.9 MB, w9a165 mmorpg-remake registration absent from the
 parent's worktree list. df 900→902 GiB (≈2.1 GiB; du-basis ~2.5G — apfs
 async purge lags, acceptable). TOTAL sweep reclaim tonight ~51 GiB
 (49 GiB batch + ~2 GiB follow-up). LESSON (bundle verify): `git bundle
 verify` needs a REPO cwd — run it from the parent repo (or any repo),
 never from $HOME; the job's verify line errored harmlessly (the bundle
 itself verified fine in-repo: `is okay`, 128 refs, complete history,
-holdout tip b5b16400 carried at `worktrees/seal-remake/HEAD`).
+holdout tip b5b16400 carried at `worktrees/mmorpg-remake/HEAD`).
 
 ## Standing batch payload (recovered 2026-12-10, exec lane)
 
@@ -326,9 +328,9 @@ for d in i1225-gate s077-t7-cell s102-gate-wt i1236-t0-wt i1241-sweep-wt \
   if [ -n "$hits" ]; then echo "SKIP $d — today-writes:"; echo "$hits"; else
     du -sh "/Users/katopz/git/$d"; rm -rf "/Users/katopz/git/$d"; echo "REMOVED $d"; fi
 done
-for r in riir-infer seal-remake seal-game-editor katgpt-rs riir-ai riir-auth \
+for r in riir-infer mmorpg-remake mmorpg-editor katgpt-rs riir-ai riir-auth \
   riir-chain riir-dapps riir-kat riir-llm riir-neuron-db riir-shader riir-train \
-  seal-online-remaster; do git -C "/Users/katopz/git/$r" worktree prune 2>&1; done
+  @product@-online-remaster; do git -C "/Users/katopz/git/$r" worktree prune 2>&1; done
 df -h /
 ```
 
@@ -350,8 +352,8 @@ missed — find it before ending.
 ## 2026-12-12 amo sweep (zed lane, epoch 1797051232)
 
 - **amo `~/git/.sheriff-target` (151G) DELETED via `$G delete` (CLEAR)** — the
-  seal-remake sheriff's CARGO_TARGET_DIR (`seal-remake/scripts/sheriff.py:96`,
-  `SEAL_SHERIFF_TARGET` or root()/.sheriff-target): last write Dec 7, sheriff
+  mmorpg-remake sheriff's CARGO_TARGET_DIR (`mmorpg-remake/scripts/sheriff.py:96`,
+  `@PRODUCT@_SHERIFF_TARGET` or root()/.sheriff-target): last write Dec 7, sheriff
   record Dec 8 16:24, no lsof/lease/rig-job, quiet_h 113.5. df +149G (117→286
   GiB avail). The next sheriff run pays one cold gate build (~34 min measured)
   and rebuilds leaner — the cache was accumulated postures, not warm state
@@ -369,26 +371,26 @@ missed — find it before ending.
   procedure.
 - **bmo `sr1095_v653_campaign` (24G, census said 16G) KEEP — LIVE LANE
   supersedes the C1 wait**: four `hero_sampler.sh` processes cwd'd in
-  `wt/seal-remake` (the sr1095_probe665 / plan-665 goal-hold probe lane),
+  `wt/mmorpg-remake` (the sr1095_probe665 / plan-665 goal-hold probe lane),
   `target/` built 12-12 07:46. Re-run the C-procedure only after probe665
   goes terminal + 48h quiet.
 - **amo /tmp: NOTHING sweepable** — every sized candidate (i1243_t5p1 3.7G,
   i720r3-target 5.1G, i727fix 1.3G, plan725 547M, i1305/i1240/i1306 targets,
-  fh_test ×2, qwen4-captures, seal-localnet-docker 854M — its docker authority
+  fh_test ×2, qwen4-captures, @product@-localnet-docker 854M — its docker authority
   container Up) carries same-day mtimes; active lanes. Kept wholesale.
 - **New fleet-infra keep class: `~/permanode/i324` (amo, 3.5G)** — the
   sprint!324 rig-permanode lane runs HERE under a launchd supervisor
   (supervisor bash + tail hold its log; containers cycle down/up). Never a
   sweep candidate; teardown only via `rig_permanode.sh stop`.
-- **Prunes**: stale s385-diag registrations (seal-std, sge, riir-game-sdk,
-  seal-remake) + riir-ai `wt-932-gate` — all "gitdir points to non-existent
+- **Prunes**: stale s385-diag registrations (mmorpg-std, sge, riir-game-sdk,
+  mmorpg-remake) + riir-ai `wt-932-gate` — all "gitdir points to non-existent
   location".
 - **Branch census**: every local ticket branch (fix/364-t5-two-zone — LIVE
   lease to 12-12T08:52Z + today-writes in `wt-t5-rebase` and `/tmp/s364t5`;
   fix/i1316t4 — lease to 12-12T06:00Z held by a 4090 successor;
   fix/import-error-chain; feature/hp-pool-dial; fix/024-sand-host) UNMERGED →
   none deleted. Kept also: sandcheck-024 (boss trio lane, plan 377 note),
-  i932-mirror + `.seal-lane-0/1` (live engine lanes), octocrab-pin.git
+  i932-mirror + `.@product@-lane-0/1` (live engine lanes), octocrab-pin.git
   (Dec 11, 2M), i303-probe-wt (Dec 11+ writes).
 - Ledger: `~/.local/state/sweep-ledger/amo.jsonl` — the 3-record assess batch
   + the delete action appended, fsynced.

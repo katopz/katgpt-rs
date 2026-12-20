@@ -1,31 +1,33 @@
 ---
 name: fix-them
-description: Batch-fix seal-sprints issues end to end. Scan .issues for unclaimed or dead-holder claims, steal stale claims with proof + inform the holder, group 2-3 same-effect issues into one batch branch (fix/NNN-NNN-NNN-slug), solve via subagents, and land through ONE gate run per batch with the rebase-until-landed loop. Speed arms consume the build-tricks skill's record-carrying rows. Use when the owner says fix-them, batch-fix, fix the issues, or asks to continue a batch from BATCH.md.
+description: Batch-fix mmorpg-sprints issues end to end. Scan .issues for unclaimed or dead-holder claims, steal stale claims with proof + inform the holder, group 2-3 same-effect issues into one batch branch (fix/NNN-NNN-NNN-slug), solve via subagents, and land through ONE gate run per batch with the rebase-until-landed loop. Speed arms consume the build-tricks skill's record-carrying rows. Use when the owner says fix-them, batch-fix, fix the issues, or asks to continue a batch from BATCH.md.
 ---
 
-# fix-them — the seal-sprints batch-fix lane
+# fix-them — the mmorpg-sprints batch-fix lane
 
-One pass over `seal-sprints/.issues` that turns the open-issue pile into 2–3-issue
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
+
+One pass over `mmorpg-sprints/.issues` that turns the open-issue pile into 2–3-issue
 batches landed through ONE gate run each. Built for the owner's pain: a gate costs an
 hour+, so issues that can share a branch share a gate. The map lives in
-`seal-sprints/BATCH.md` — the one-stop surface for restarts and auto_prompt successors
+`mmorpg-sprints/BATCH.md` — the one-stop surface for restarts and auto_prompt successors
 (the overflow handoff's Summary (4) carries `BATCH.md: <batch>`).
 
 ## Entry points
 
 - `fix-them` / `batch fix` / "fix the issues" → a fresh cycle (steps 0 → 8).
 - "continue the batch", a restart, or an overflow handoff whose Summary (4) names
-  `BATCH.md: <batch>` → RESUME: fetch, read that batch row in `seal-sprints/BATCH.md`,
+  `BATCH.md: <batch>` → RESUME: fetch, read that batch row in `mmorpg-sprints/BATCH.md`,
   re-run the scan to refresh leases, continue at the row's state. Rows are
   self-sufficient (paths + commands) — never "see above".
 
 ## 0. Sync
 
-`git fetch origin` in the seal-sprints clone FIRST, then in every repo the last
+`git fetch origin` in the mmorpg-sprints clone FIRST, then in every repo the last
 BATCH.md row or this scan touches. The lease check never fetches itself — a stale
 fetch reads as a clean scan.
 
-## 1. Scan (from the seal-sprints clone; any box, the sibling layout)
+## 1. Scan (from the mmorpg-sprints clone; any box, the sibling layout)
 
 ```sh
 git fetch origin
@@ -80,7 +82,7 @@ stays adjudicable.
   sprint!344), big solo lanes that need their own rig cells (e.g. sprint!024,
   sprint!414), `.issues/GOLF.md`.
 - One batch = one slug, ascending numbers: branch `fix/353-358-browser-interaction`.
-  Every seal-* repo the batch touches gets the SAME branch in its own worktree
+  Every game repo the batch touches gets the SAME branch in its own worktree
   (`git worktree add ../<slug>-<repo> -b fix/<batch> develop` — worktrees beside the
   clones so `../<sibling>` path deps resolve). **The worktree is shared, never
   per-issue**: all 2–3 issues and every subagent work inside the ONE worktree (the
@@ -89,7 +91,7 @@ stays adjudicable.
   each get their OWN worktree AND their own target dir (the shared-target hazard);
   a SEQUENTIAL next batch in the same repo may CoW-clone a warm target (`cp -cR`)
   instead of cold-building — from the MAIN clone's `target/` (the same source the
-  seal-land engine clones from; a predecessor's target only before its teardown),
+  @product@-land engine clones from; a predecessor's target only before its teardown),
   ONLY between lanes of the same kache arming (armed/unarmed never mix), and never
   into an engine-warmed gate mirror. INSIDE one batch the shared worktree means a
   shared target dir: subagents' cargo runs serialize on the build lock and
@@ -98,13 +100,13 @@ stays adjudicable.
   batch's single gate run is still the verdict, never a reason to split worktrees. riir-* repos in the batch take NO
   branch — commit straight on `develop`, message carries `fix(i353-358): ...` so the
   numbers stay greppable there too.
-- Paired landings (seal-std + its consumers) → the `git-workflow` paired road: one
+- Paired landings (mmorpg-std + its consumers) → the `git-workflow` paired road: one
   branch name in every touched repo, gate the consumer halves against it, land
   back-to-back.
 
 ## 4. BATCH.md is the map (CRUD at every state change)
 
-`seal-sprints/BATCH.md` — create it if missing; update + commit at: batch proposal,
+`mmorpg-sprints/BATCH.md` — create it if missing; update + commit at: batch proposal,
 claim, worktree/target-dir creation, gate start/end, rebase, landing, teardown. One
 row per batch: issues + lease state, branch names, worktree paths, CARGO_TARGET_DIR,
 gate posture, state (`PROPOSED → CLAIMED → IN-FLIGHT → GATED → LANDED / EJECTED /
@@ -131,7 +133,7 @@ Summary (4) — keep every row self-sufficient.
 
 The batching IS the gate amortization — never a full guard per issue.
 
-- Posture: seal-* repos → `scripts/gate.sh` from the branch worktree (the MERGE
+- Posture: game repos → `scripts/gate.sh` from the branch worktree (the MERGE
   TIER — scope measures affected crates; measured ~3.6 min warm vs 34 min full).
   The sheriff owns develop's full gate post-landing; a red the branch did not cause
   is adjudicated against develop's known-red signatures, never fixed by the branch.
@@ -146,8 +148,8 @@ The batching IS the gate amortization — never a full guard per issue.
   verdict). Isolate `CARGO_TARGET_DIR=/tmp/<batch>` (disk <1 GB → the SDXC twin) —
   a shared target dir defeats even a worktree split (the want-A-got-B class).
   Hand-CoW warm (`cp -cR` of a warm `target/debug`) arms ONLY on the batch's OWN
-  worktree or scratch tree — never hand-warm a seal-land gate mirror; the
-  seal-land engine CoW-warms its mirrors itself at gate time.
+  worktree or scratch tree — never hand-warm a @product@-land gate mirror; the
+  @product@-land engine CoW-warms its mirrors itself at gate time.
 - Red in-batch: fix, re-run the same gate. Eject an issue to its own batch ONLY
   when it is the sole cause of a red class — record the eject in BATCH.md
   (EJECTED). No preemptive splitting.
@@ -156,20 +158,20 @@ The batching IS the gate amortization — never a full guard per issue.
   moved-overlap scope; at landing `land.sh` re-runs the overlap itself. Loop until
   landed; more than 3 cycles → mail the colliding lane and sleep between attempts
   (never hot-loop).
-- Mixed batches (a seal-* branch + riir-* develop commits): the riir-* commit lands
-  ONLY after the seal-* branch's gate is green — or is written safe-standalone. The
+- Mixed batches (a game branch + riir-* develop commits): the riir-* commit lands
+  ONLY after the game branch's gate is green — or is written safe-standalone. The
   consumer half gates against the LOCAL uncommitted riir-* change through the
   sibling path deps — never a half-fix sitting on develop under a red branch.
 
 ## 7. Land + close + teardown
 
-- seal-*: `scripts/land.sh` on the green receipt (landing lock, lease-push,
+- game repositories: `scripts/land.sh` on the green receipt (landing lock, lease-push,
   overlap rerun, mirror/worktree cleanup). Hooks never bypassed (`--no-verify`
-  banned; `SEAL_ALLOW_DEVELOP_COMMIT=1` only for an owner-named develop fix).
+  banned; `@PRODUCT@_ALLOW_DEVELOP_COMMIT=1` only for an owner-named develop fix).
 - riir-*: already on develop.
 - Close each issue IN THE SAME ACT: tick the tasks, note + ref the landing hash in
   the doc, fold `**Claimed:**` into `**Lease closed:** ... discharged <hash>`, then
-  REMOVE the issue file, record the removal in seal-sprints `HISTORY.md`, and
+  REMOVE the issue file, record the removal in mmorpg-sprints `HISTORY.md`, and
   update `TASKS.md`. Update BATCH.md rows to LANDED with hashes.
 - Teardown: worktrees + their `target/` + `/tmp/<batch>` + mirrors; verify with
   `df -h /` (the delta must cover the deleted `du`). Subagent leftovers ride the

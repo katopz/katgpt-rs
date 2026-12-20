@@ -1,9 +1,11 @@
 ---
 name: optimize-game
-description: Cross-repo perf harness for the game stack (seal-render, seal-remake, seal-game-editor, riir-shader) — census draw calls, meshes, textures, shaders and budgets against the browser-game reference bar, bench every claim, file findings as seal-sprints issues, and stack recurring classes back into this skill and riir-refine. Use when asked to optimize the game or render stack, when a draw-call or frame-rate question comes up in those repos, when the owner names optimize-game, or from the idle housekeeping lane (riir-refine queue item 17).
+description: Cross-repo perf harness for the game stack (mmorpg-render, mmorpg-remake, mmorpg-editor, riir-shader) — census draw calls, meshes, textures, shaders and budgets against the browser-game reference bar, bench every claim, file findings as mmorpg-sprints issues, and stack recurring classes back into this skill and riir-refine. Use when asked to optimize the game or render stack, when a draw-call or frame-rate question comes up in those repos, when the owner names optimize-game, or from the idle housekeeping lane (riir-refine queue item 17).
 ---
 
 # optimize-game
+
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
 
 The game-stack perf harness. One question per run — what drifted or is missing against the
 browser-game reference bar — and it gets better every time it runs: findings stack into the
@@ -13,9 +15,9 @@ skill, recurring classes route to the rulewright.
 
 | repo | holds | census surface |
 |---|---|---|
-| `seal-render` | the shared canvas (`seal-scene` + `seal-render`) | draw calls, materials, shaders, ambient budgets |
-| `seal-remake` | RUN viewer + wasm lane | frame cost, body LOD, bundle size, browser parity |
-| `seal-game-editor` | map canvas + press/pack | frame cost, KTX2 transcode, vessel size |
+| `mmorpg-render` | the shared canvas (`@product@-scene` + `mmorpg-render`) | draw calls, materials, shaders, ambient budgets |
+| `mmorpg-remake` | RUN viewer + wasm lane | frame cost, body LOD, bundle size, browser parity |
+| `mmorpg-editor` | map canvas + press/pack | frame cost, KTX2 transcode, vessel size |
 | `riir-shader` | gamefx WGSL (sibling checkout, outside the workspace) | frame-time sidecars, shader regressions |
 
 ## The reference bar
@@ -27,19 +29,19 @@ vertex-shader wind on clothes/leaves/ropes, small bundle, continuous benchmarkin
 WebTransport position broadcast.
 
 The recurring checks live below. Record each sweep in
-`seal-sprints/optimize-game/runlog.md` and update the adjacent `markers.json`.
-The original census and adoption records are in `seal-sprints/HISTORY.md`
+`mmorpg-sprints/optimize-game/runlog.md` and update the adjacent `markers.json`.
+The original census and adoption records are in `mmorpg-sprints/HISTORY.md`
 under sprint!343 and sprint!344.
 
 ## Protocol — every run
 
-1. **Marker diff.** Read `optimize-game/markers.json` (this repo, seal-sprints). Per repo,
+1. **Marker diff.** Read `optimize-game/markers.json` (this repo, mmorpg-sprints). Per repo,
    `git log --oneline <last_check>..HEAD` — that diff is the rescan scope. No new commits
    still means: run the cheap censuses (content/vessel changes move frame cost without code
    commits).
 2. **Census with instruments, never vibes.** Run what exists; every number names its
    instrument. Draw calls / pipeline switches — the shared canvas
-   census (`SEAL_DRAW_CENSUS=1`, release features `run,draw_census`). Frame time / fps — seal-view perf panel,
+   census (`@PRODUCT@_DRAW_CENSUS=1`, release features `run,draw_census`). Frame time / fps — @product@-view perf panel,
    `scripts/browser-smoke.mjs --fps`, `cargo refine --frame-time-report` (riir-shader
    `.frames.json` sidecars). Memory — body_pool RSS signal, vessel/bundle sizes from the
    press + build-wasm output.
@@ -90,22 +92,22 @@ cheap pass.
 
 ## Checklist (grows — fold recurring checks here, one dated line each)
 
-- [x] Draw-call census exists and ran this sweep (sprint!343) — instrument LANDED 2026-12-05 (seal-render `492ac63`, `SEAL_DRAW_CENSUS` arms it); first RUN 2026-12-05 (343 report leg: z1 320–349 draws, transparent 291–318 items / 2 pipelines / ~600 instances). **343 CLOSED 2026-12-10** (merged-scenery bench NOT-ADOPTED — m3 ABBA `3662f88` bars lost; occlusion cell DEMOTED — bmo `01a25f7a`, falsifier fired, `.benchmarks/013_s343_occlusion_cell.md`). **Standing re-fire rule (folded 2026-12-13):** the draw census re-fires whenever the canvas cost surface moves (seal-render canvas commits or vessel-content changes); first application 12-13 (cell `seal-sprints/.plans/cell_s344_draw_census.sh`, bmo exclusive — draws z1+z80 vs the 12-05 bars, pre-registered +25% transparent delta = finding). Release posture needs `--features run,draw_census` (debug has the census ungated).
-- [x] AA posture census — RUN 2026-12-07 (zed-92bc746d@m3, sprint!344): one grade seam (`seal-view viewer::camera_grade`) — authored zone `None + Msaa::Off`, demo boots bevy defaults; every RUN camera + the popup overlay cameras take the grade; the canvas core pins `None + Off`; `bevy_anti_alias` (SMAA/TAA) used nowhere across the three repos; AO/DOF require `Msaa::Off`. Quality bar + cost cell remain the promotion precondition (rig lane).
-- [x] Ink-outline cost cell — DONE: sprint!410's full ladder PASSED (G0 proposal AGREE, G1–G3 `asset_outline` family `51d7254`, bench + G4 gate `e0950d0`, G2 cost cell PASS bmo exclusive added 0.97% < 5% at 32 bodies `.benchmarks/009_i410_g2_ink_cost_cell.md`, G4 owner look AGREE `c85009dc`); consumer arming = seal-sprints plan 390 slice 2 (separate lane); cutout-Mask lane gated as sprint!429. *(filed 2026-12-05 → closed 2026-12-13)*
+- [x] Draw-call census exists and ran this sweep (sprint!343) — instrument LANDED 2026-12-05 (mmorpg-render `492ac63`, `@PRODUCT@_DRAW_CENSUS` arms it); first RUN 2026-12-05 (343 report leg: z1 320–349 draws, transparent 291–318 items / 2 pipelines / ~600 instances). **343 CLOSED 2026-12-10** (merged-scenery bench NOT-ADOPTED — m3 ABBA `3662f88` bars lost; occlusion cell DEMOTED — bmo `01a25f7a`, falsifier fired, `.benchmarks/013_s343_occlusion_cell.md`). **Standing re-fire rule (folded 2026-12-13):** the draw census re-fires whenever the canvas cost surface moves (mmorpg-render canvas commits or vessel-content changes); first application 12-13 (cell `mmorpg-sprints/.plans/cell_s344_draw_census.sh`, bmo exclusive — draws z1+z80 vs the 12-05 bars, pre-registered +25% transparent delta = finding). Release posture needs `--features run,draw_census` (debug has the census ungated).
+- [x] AA posture census — RUN 2026-12-07 (zed-92bc746d@m3, sprint!344): one grade seam (`@product@-view viewer::camera_grade`) — authored zone `None + Msaa::Off`, demo boots bevy defaults; every RUN camera + the popup overlay cameras take the grade; the canvas core pins `None + Off`; `bevy_anti_alias` (SMAA/TAA) used nowhere across the three repos; AO/DOF require `Msaa::Off`. Quality bar + cost cell remain the promotion precondition (rig lane).
+- [x] Ink-outline cost cell — DONE: sprint!410's full ladder PASSED (G0 proposal AGREE, G1–G3 `asset_outline` family `51d7254`, bench + G4 gate `e0950d0`, G2 cost cell PASS bmo exclusive added 0.97% < 5% at 32 bodies `.benchmarks/009_i410_g2_ink_cost_cell.md`, G4 owner look AGREE `c85009dc`); consumer arming = mmorpg-sprints plan 390 slice 2 (separate lane); cutout-Mask lane gated as sprint!429. *(filed 2026-12-05 → closed 2026-12-13)*
 - [x] HDR/tone-curve posture census — RUN 2026-12-07 (sprint!344): `Tonemapping::None` authored everywhere (canvas in-code rationale: sheets carry final colour); filmic only on demo boots; NO `Bloom` armed anywhere — only the `dof.before(bloom)` ordering seam exists. HDR-on-authoring stays a measured cell IF wanted (rig + owner look verdict).
 - [x] Occlusion-culling posture cell — RUN + DEMOTED 2026-12-10 (sprint!343's close adjudication): bmo exclusive `01a25f7a`, G1 byte-identical PASS but frame B/A geomean orbit 1.042 / sweep 1.040, 6/6 pairs lose — the pre-registered falsifier fired (the census is blind to the GPU cull it cannot see); record `.benchmarks/013_s343_occlusion_cell.md`, re-open bars in sprint!343's git record. Standing negative until its re-open trigger. *(filed 2026-12-05 → closed 2026-12-13)*
-- [x] Bundle-size budget row (browser lane) + zone-entry hitch census — budget bar PINNED 2026-12-07: **20 MB (gzip -9)** at `seal_view_wasm_bg.wasm`, falsifier = any rebuild over the bar re-opens the strip lane. FIRED 12-12 (20.8 MB after quest_drive/grammaturgy + sprint!475 joined the wasm build) → **sprint!484** (T1 byte census: embedded data only ~12.7 MB of 86.7 MB — the real lever is feature-scoping `web`; arm 4 binaryen -Oz CLOSED NEGATIVE — raises the gzip wire). Zone-entry hitch census DONE 12-11 (sprint#377 instrument + bars pinned: z1 boot 1168.1 / steady 33.3 / crossing 26.8 / arrival 27.0 ms; enforcement `SWEEP_BARS=1` landed `35c3172b`; the ARRIVAL 250 ms finding routed → sprint!486). *(closed 2026-12-13)*
+- [x] Bundle-size budget row (browser lane) + zone-entry hitch census — budget bar PINNED 2026-12-07: **20 MB (gzip -9)** at `@product@_view_wasm_bg.wasm`, falsifier = any rebuild over the bar re-opens the strip lane. FIRED 12-12 (20.8 MB after quest_drive/grammaturgy + sprint!475 joined the wasm build) → **sprint!484** (T1 byte census: embedded data only ~12.7 MB of 86.7 MB — the real lever is feature-scoping `web`; arm 4 binaryen -Oz CLOSED NEGATIVE — raises the gzip wire). Zone-entry hitch census DONE 12-11 (sprint#377 instrument + bars pinned: z1 boot 1168.1 / steady 33.3 / crossing 26.8 / arrival 27.0 ms; enforcement `SWEEP_BARS=1` landed `35c3172b`; the ARRIVAL 250 ms finding routed → sprint!486). *(closed 2026-12-13)*
 - [x] Grass stays instanced, never chunk-merged — sge plan 348 measured chunking NEGATIVE
   and reverted (`dd51ee36`/`53fd107e`). Standing negative; re-test only with per-instance
   GPU culling.
-- [x] Meshlet stays refused — seal-render research 001 / Issue 003 POC, every cell refuted.
+- [x] Meshlet stays refused — mmorpg-render research 001 / Issue 003 POC, every cell refuted.
   Standing negative.
-- [x] Wire-bundle re-measure fires whenever seal-remake's dep closure or run-set features move
+- [x] Wire-bundle re-measure fires whenever mmorpg-remake's dep closure or run-set features move
   (folded 2026-12-12, amo — the class's second catch: 12-07 pin at 20.4 MB → 12-12 re-measure 20.8
   MB after quest_drive/grammaturgy + sprint!475 joined the wasm build; row 32's falsifier fired,
   sprint!484 filed). Cheap instrument: warm `./scripts/build-wasm.sh webgpu` + `gzip -9` on
-  `seal_view_wasm_bg.wasm`; compare decimal MB vs the pinned bar.
+  `@product@_view_wasm_bg.wasm`; compare decimal MB vs the pinned bar.
 
 - [x] Browser parity (2026-12-14, sprint!344) — use a stationary manual zone-1
   press, separate temporary relay registries per pair and an explicit hero.

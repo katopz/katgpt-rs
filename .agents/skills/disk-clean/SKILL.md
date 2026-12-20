@@ -5,6 +5,8 @@ description: Audit and reclaim disk space across the multi-repo workspace, home 
 
 # Disk Clean
 
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
+
 Reclaim disk space on the workstation. The contract is **two-tier**: SAFE-class regenerable caches are deleted AUTONOMOUSLY (measure before/after, verify, report — approval was removed by owner decree 2026-11-17 after amo's 11 GB ENOSPC trough proved waiting on approval for regenerable caches breaks the box); LOAD-BEARING and IRREPLACEABLE classes stay **list first, delete only what the user approves per item**. Never delete anything classified LOAD-BEARING or IRREPLACEABLE without explicit per-item confirmation.
 
 ## When to use
@@ -104,10 +106,10 @@ repo's debug dir**. Measured precedent (2026-09-13): that freed ~480G internal
   model — never suggest deleting), `gemma-2-2b-it-f16.gguf`,
   `MiniCPM5-1B-F16.gguf`, `Qwen3.8-27B-DFlash2-Q4_K_M.gguf` (perf-rematch
   league). Everything else is a candidate — but the USER decides each one.
-- **SD card data — mostly only-copies**: `seal-m/` (~109G SealM PC-rip +
-  original + mobile — the asset source), `seal/` (~66G legacy Seal raw +
-  extracted — the editor's import source), `seal-game-editor/content` (~43G
-  snapshot), `SealM on CROSS*.zip` (~9G).
+- **SD card data — mostly only-copies**: `@product@-m/` (~109G the mobile client PC-rip +
+  original + mobile — the asset source), `@product@/` (~66G legacy game raw +
+  extracted — the editor's import source), `mmorpg-editor/content` (~43G
+  snapshot), `the mobile client on CROSS*.zip` (~9G).
 - **Unity `Assets/`** — source art. Only `Library/` is cache.
 - **`katgpt-rs/data/kimi-k3-0.40b`** — small (1.5G) and "dumb/test-tier" per
   owner, but still a model — user confirms.
@@ -124,7 +126,7 @@ Present a markdown table (path, size, bucket, one-line note) sorted by size, the
 
 ## Phase 4 — Execute (SAFE rows autonomously; gated rows only after explicit approval)
 
-0. **Lane-owned shapes go through the guard, never a bare `rm`** (seal-sprints
+0. **Lane-owned shapes go through the guard, never a bare `rm`** (mmorpg-sprints
    sprint!420): any worktree, mirror, gate dir, `/tmp/<plan>` or overflow
    target, or `merge-*` scratch is deleted ONLY via
    `python3 ../leftover-sweep/tools/sweep_guard.py delete <paths>` — it appends

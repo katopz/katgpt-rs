@@ -5,9 +5,11 @@ description: The evidence-gated calibration loop for any tunable surface - drive
 
 # calibration-gate — the evidence-gated calibration loop
 
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
+
 The loop the fleet already runs when it tunes anything measurable. It is written down here
 because every lane re-derived it once — this file is the next lane's head start. The
-canonical walk-through is `../seal-sprints/.plans/029_shopping_chain_useitem_and_shopper_chaos.md`
+canonical walk-through is `../mmorpg-sprints/.plans/029_shopping_chain_useitem_and_shopper_chaos.md`
 (the shopping-drive calibration, 2026-11-13→15): read its Status line as the worked example —
 delegated verdict round 1 (AGREE + binding amendments A1–A4), four machinery-review rounds
 (REVISE ×3 → AGREE round 4), then calibration queue cycles v1/v2/v3 where each death bought a
@@ -96,7 +98,7 @@ classes, groups, and bar vocabulary. The skill removes the re-derivation, not th
    Conservative per-bit: one non-Calibrated bit falls the whole surface back to the full
    posture (the dispatch narrows, never widens). An undecidable cell prints NO VERDICT
    with every envelope term named (a distinct non-zero exit where the lane defines one —
-   seal-remake i201's T2 verdict machinery uses exit 3) — never fold it into a pass; count
+   mmorpg-remake i201's T2 verdict machinery uses exit 3) — never fold it into a pass; count
    unknowns loud; pool nothing across groups, ever (the per-predicate law).
 
 8. **Pin, inherit, demote, record.** Pin the bars beside their PROVENANCE; carry the
@@ -135,7 +137,7 @@ windows only; they never re-run or re-adjudicate a live lease.
 
 ## Precedents (one lane per step)
 
-- sprint#029 shopping-drive calibration (`../seal-sprints/.plans/029_...`) — the full
+- sprint#029 shopping-drive calibration (`../mmorpg-sprints/.plans/029_...`) — the full
   walk-through: verdict rounds, v1/v2/v3 pre-flight deaths, the inherited-laws handoff.
 - riir-refine i233 `calibrated_dispatch` — census → Wilson LCB → Calibrated/Sparse/Fallback,
   conservative per-bit narrowing, the re-run census instrument.
@@ -144,7 +146,7 @@ windows only; they never re-run or re-adjudicate a live lease.
 - riir-rethink ESC ρ gates (issues 052/054/064 — files removed; 064's landing `1a45ae6`,
   close-out `65e32b8`; the live posture is the ESC block in riir-rethink AGENTS.md) —
   per-suite gate-rho tables, rate-targeted fit, collapse caveats on the verdict.
-- seal-remake sprint!053 — drive weights past the sigmoid ceiling → the zeroing form;
+- mmorpg-remake sprint!053 — drive weights past the sigmoid ceiling → the zeroing form;
   verdicts as lane-posture pins with an armed witness row.
 - riir-train plan 497 — the LoRA trial-shift gain re-attributed from an instrumentation
   artifact (+700% claimed, landing commits `5a082a21`/`7568e6df`) to +131.5% measured
@@ -167,4 +169,4 @@ windows only; they never re-run or re-adjudicate a live lease.
 - `katgpt-rs/scripts/sequential_ab_timing_audit.py` — the interleaved-A/B law.
 - Wilson/Beta LCB precedents — katgpt-core `beta_lcb_order_into`, riir-instinct `src/stats.rs`.
 - `katgpt-rs/scripts/claim_lease_check.py --lint <file>` — the claim-line grammar, lint first.
-- seal-e2e lanes — `seal-e2e-multi` §2/§4 owns the rig queue posture and the stress axes.
+- @product@-e2e lanes — `@product@-e2e-multi` §2/§4 owns the rig queue posture and the stress axes.

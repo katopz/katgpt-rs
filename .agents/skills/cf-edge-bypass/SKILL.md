@@ -5,6 +5,8 @@ description: Audit the fleet for the Cloudflare shared-edge bypass class — an 
 
 # Cloudflare shared-edge bypass audit
 
+Repository names in examples are contract keys. Resolve them with `scripts/repo_alias.py` in katgpt-rs before using paths. Read the local prefix from the workspace sprint board’s `scripts/workspace_aliases.txt`. Substitute it for `@product@` (uppercase for `@PRODUCT@`) in examples. Do not run an unresolved example.
+
 **The class.** Cloudflare's egress IPs (and ASN 13335) are shared by every
 Cloudflare customer, including an attacker who signed up this morning. A
 control that answers "did this come from Cloudflare?" never answers "did this
@@ -91,7 +93,7 @@ a finding behind Cloudflare (client-controlled).
 For each Worker with a custom route: if `workers_dev`/`preview_urls` is unset
 or true, list which controls the zone provides (WAF custom rules, rate-limit
 rules, Access apps). Zone-level reads need `CLOUDFLARE_OPS_API_TOKEN`
-(seal-remake `.env`, read scopes only; "Invalid API Token" = rolled, report it,
+(mmorpg-remake `.env`, read scopes only; "Invalid API Token" = rolled, report it,
 do not hunt for another). If every control is in-Worker code → pass, note it.
 
 ### Step 5 — optional live negative test (own endpoints only)
@@ -99,7 +101,7 @@ do not hunt for another). If every control is in-Worker code → pass, note it.
 The decisive test from the advisory: from a Worker in a DIFFERENT account, call
 our origin / our workers.dev twin and assert refusal. Only against our own
 endpoints, low volume (≤ 10 requests), GET/health routes or the refused route.
-Never `seal-devnet.gist.rs` (down on purpose). Record the command + status in
+Never `@product@-devnet.gist.rs` (down on purpose). Record the command + status in
 the report.
 
 ## Report
@@ -115,9 +117,9 @@ inline during the sweep. Severity = marginal capability over the prerequisite
 
 | surface | exposure | verdict |
 |---|---|---|
-| seal-remake edge + authority Container, riir-chain edge-wallet(+container)/audit-drain, riir-deployer control-do/uring-probe, riir-refine housekeeping (token-gated) / dashboard (public by owner call), reflex-site, riir-reframe site, riir-shader showcase | Workers/DO/Containers, no public origin | pass (class 1 N/A) |
-| seal-sprints plan 077 inbound TCP | Spectrum → Worker origin | pass |
+| mmorpg-remake edge + authority Container, riir-chain edge-wallet(+container)/audit-drain, riir-deployer control-do/uring-probe, riir-refine housekeeping (token-gated) / dashboard (public by owner call), reflex-site, riir-reframe site, riir-shader showcase | Workers/DO/Containers, no public origin | pass (class 1 N/A) |
+| mmorpg-sprints plan 077 inbound TCP | Spectrum → Worker origin | pass |
 | riir-reframe `reframe-serve` | cloudflared + loopback + Access JWT (aud/iss pinned) | pass — the reference |
 | riir-chain `edge_roundtrip_node` example | dev-only, tunnel, never public bind | pass |
-| workers.dev twins (seal-remake devnet/mainnet explicit, others default) | all auth/limits in Worker code; no zone rule found load-bearing | pass (zone rules not read — no API read this run) |
+| workers.dev twins (mmorpg-remake devnet/mainnet explicit, others default) | all auth/limits in Worker code; no zone rule found load-bearing | pass (zone rules not read — no API read this run) |
 | riir-dapps kat-service `/account/claim` limiter | per-IP + per-ASN on `CF-Connecting-IP` / `cf.asn` | **hardening — riir-dapps Issue 171** (13335 bucket collapse) |
