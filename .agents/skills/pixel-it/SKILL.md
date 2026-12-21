@@ -62,7 +62,7 @@ R-HRC grid) · `--dirs 8` · `--palette 24` colours · `--scale 3` GIF upscale �
 | `<clip>_layers.png` | layered sprite strips, one row per frame; slice z at columns z·w..(z+1)·w (the `faithful::read_stack` layout — loads straight back into a sprite stack) |
 | `<clip>_sheet.png` | rows = 8 directions (yaw −56° + k·45°), cols = frames, transparent with a semi-transparent shadow |
 | `<clip>.gif` | default 3/4 direction, 12 fps |
-| `death_fireball.gif` / `_sheet.png` / `_layers.png` | fireball → heat over the death clip → shatter → fire + light → charred hold; layers = the heated death-clip volumes |
+| `death_fireball.gif` / `_sheet.png` / `_layers.png` | 24 fps: fireball → heat over the death clip → shatter → fire + light → charred hold; layers = the heated death-clip volumes |
 | `overview.png` | frame 0 of every clip + two death frames |
 | `manifest.txt` | grid, palette, camera, frame counts, elapsed |
 
@@ -80,7 +80,7 @@ for i,f in enumerate(picks): out.paste(im.crop((f*w,0,(f+1)*w,w)),((i%5)*w,(i//5
 out.save('/tmp/pixelit_death.png')"
 ```
 
-Then Read `/tmp/pixelit_death.png`. Give a verdict on how it looks. Do not just
+Then Read `/tmp/pixelit_death.png` (and crop + 2× upscale a frame to judge the fire). Give a verdict on how it looks. Do not just
 say the files exist.
 
 ## 5. Tuning (code, riir-retro)
@@ -90,6 +90,12 @@ say the files exist.
   stops 1.5, ambient 0.62). Light look: `GROUND`, `BODY_OPACITY` (0.55 — at
   1.0 a 2D silhouette throws hard shadows the length of the canvas), the
   hot-voxel emission factor in `light()`.
+- Fire look: `crates/pixelit/src/fire.rs` (pixelfx-distilled, MIT notice in
+  `crates/pixelit/NOTICE-pixelfx.md`): `FIRE`/`SMOKE` ramps, puff/smoke/spark/
+  ember/brand drawing, `tongue`/`blade`. Tongue size/spacing and burst counts:
+  `fx.rs` (`spots(.., 9, ..)`, `burst()`). Fire cost: `cargo run --release -p
+  pixelit --example fire_bench` (~0.28 ms/frame at 1.6k particles, bench 009).
+  More effects to distill live in pixelfx (`git clone` into riir-retro `.raw/`).
 - Scatter distance / bounce / spin: `spritestack::shatter::Blast::short` (reach
   0.45 × longest axis, so pieces never fly far).
 - Heat and char ramps: `spritestack::shatter::{heat, char_colour}`.
