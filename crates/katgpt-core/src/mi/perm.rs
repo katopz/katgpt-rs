@@ -129,18 +129,68 @@ impl PermTest {
         scratch: &mut MiScratch,
     ) -> PermReport {
         scratch.ensure(n, d);
+        scratch.score_joint(critic, x, y, n, d);
+        self.run_scored(n, strata, scratch, |s| {
+            s.score_perm(critic, x, y, n, d, PermSource::Current)
+        })
+    }
+
+    /// Calibrate an immutable row-major table of scores for all held-out
+    /// pairs. Entry (i,j) scores x_i against y_j. The scorer must be fixed
+    /// independently of these pairings. Each shuffle selects one entry per
+    /// row, never just reorders the original diagonal.
+    ///
+    /// Returns None for invalid dimensions, nonfinite scores, no draws,
+    /// invalid K or strata outside 0..n. Compact sparse labels first.
+    /// For a single complete block the only legal pairing is identity.
+    #[must_use]
+    pub fn run_score_table(
+        &self,
+        scores: &[f32],
+        n: usize,
+        strata: Option<&[u32]>,
+        scratch: &mut MiScratch,
+    ) -> Option<PermReport> {
+        if n < 2
+            || n > u32::MAX as usize
+            || self.b == 0
+            || self.b > u32::MAX as usize
+            || n.checked_mul(n)? != scores.len()
+            || matches!(self.stat, PermStat::BlockNce { k } if k < 2 || k as usize > n)
+            || strata.is_some_and(|s| s.len() != n || s.iter().any(|&label| label as usize >= n))
+            || !scores.iter().all(|v| v.is_finite())
+        {
+            return None;
+        }
+        scratch.ensure(n, 1);
+        for (i, row) in scores.chunks_exact(n).enumerate() {
+            scratch.joint[i] = f64::from(row[i]);
+        }
+        Some(self.run_scored(n, strata, scratch, |s| {
+            for (i, row) in scores.chunks_exact(n).enumerate() {
+                s.perm[i] = f64::from(row[s.perm_idx[i] as usize]);
+            }
+        }))
+    }
+
+    fn run_scored(
+        &self,
+        n: usize,
+        strata: Option<&[u32]>,
+        scratch: &mut MiScratch,
+        score_null: impl Fn(&mut MiScratch),
+    ) -> PermReport {
         if scratch.null_buf.len() < self.b {
             scratch.null_buf.resize(self.b, 0.0);
         }
         self.reseed(scratch);
         // Observed statistic on the identity pairing.
-        scratch.score_joint(critic, x, y, n, d);
         let observed = self.statistic(&scratch.joint, &mut scratch.stat_buf, n);
         // Null draws.
         let mut ge = 0u32;
         for t in 0..self.b {
             self.draw_pairing(n, strata, scratch);
-            scratch.score_perm(critic, x, y, n, d, PermSource::Current);
+            score_null(scratch);
             let v = f64::from(self.statistic(&scratch.perm, &mut scratch.stat_buf, n));
             if v >= f64::from(observed) {
                 ge += 1;
@@ -168,26 +218,11 @@ impl PermTest {
         scratch: &mut MiScratch,
     ) -> PermReport {
         scratch.ensure(n, d);
-        if scratch.null_buf.len() < self.b {
-            scratch.null_buf.resize(self.b, 0.0);
-        }
-        self.reseed(scratch);
         scratch.project_frozen(x, y, n, d);
-        // Observed statistic on the identity pairing.
         scratch.score_joint_cached(n);
-        let observed = self.statistic(&scratch.joint, &mut scratch.stat_buf, n);
-        // Null draws.
-        let mut ge = 0u32;
-        for t in 0..self.b {
-            self.draw_pairing(n, None, scratch);
-            scratch.score_perm_cached(n, PermSource::Current);
-            let v = f64::from(self.statistic(&scratch.perm, &mut scratch.stat_buf, n));
-            if v >= f64::from(observed) {
-                ge += 1;
-            }
-            scratch.null_buf[t] = v;
-        }
-        self.finish(observed, ge, scratch)
+        self.run_scored(n, None, scratch, |s| {
+            s.score_perm_cached(n, PermSource::Current)
+        })
     }
 
     /// Run the test with the distance-correlation statistic (dCor²) — the
@@ -313,7 +348,7 @@ impl PermTest {
                 // range would leave some targets unwritten and duplicate
                 // identity rows. Hence the FLOOR division, not div_ceil.)
                 let n_blocks = n / len;
-                if n_blocks >= 2 {
+                if n_blocks != 0 {
                     if scratch.strat_items.len() < n_blocks {
                         scratch.strat_items.resize(n_blocks, 0);
                     }
@@ -629,6 +664,94 @@ mod tests {
             "dependent dCor {dep} must dominate null {indep}"
         );
         assert!((0.0f32..=1.0f32).contains(&indep));
+    }
+
+    #[test]
+    fn table_matches_direct_scores_and_degenerate_ties() {
+        let x = [1., -4., 3., 2., 7., -6., 5.];
+        let y = [2., -1., 4., 6., 9., -2., 3.];
+        let n = x.len();
+        let scores: Vec<f32> = x
+            .iter()
+            .flat_map(|a| y.iter().map(move |b| a * b))
+            .collect();
+        let groups = [0, 1, 0, 1, 0, 1, 0];
+        let mut scratch = MiScratch::new(n, 1, 1);
+        let mut test = PermTest::new(37, 11);
+        for variant in [
+            PermVariant::Uniform,
+            PermVariant::Circular,
+            PermVariant::Block { len: 2 },
+            PermVariant::Block { len: 4 },
+        ] {
+            test.variant = variant;
+            for stat in [PermStat::Median, PermStat::Max, PermStat::BlockNce { k: 3 }] {
+                test.stat = stat;
+                for strata in [None, Some(groups.as_slice())] {
+                    let direct = test.run(Critic::Dot, &x, &y, n, 1, strata, &mut scratch);
+                    let table = test
+                        .run_score_table(&scores, n, strata, &mut scratch)
+                        .unwrap();
+                    assert_eq!(direct, table);
+                    if strata.is_none() && variant == (PermVariant::Block { len: 4 }) {
+                        assert_eq!(table.p, 1.0);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn table_rejects_bad_inputs_and_distinguishes_diagonal() {
+        let mut scratch = MiScratch::new(16, 1, 3);
+        let test = PermTest::new(63, 42);
+        let mut table = [0.0; 256];
+        for i in 0..16 {
+            table[17 * i] = 1.0;
+        }
+        assert_eq!(
+            test.run_score_table(&table, 16, None, &mut scratch)
+                .unwrap()
+                .p,
+            1.0 / 64.0
+        );
+        assert!(
+            test.run_score_table(&table, usize::MAX, None, &mut scratch)
+                .is_none()
+        );
+        assert!(
+            test.run_score_table(&table[..255], 16, None, &mut scratch)
+                .is_none()
+        );
+        assert!(
+            test.run_score_table(&table, 16, Some(&[16; 16]), &mut scratch)
+                .is_none()
+        );
+        table[1] = f32::NAN;
+        assert!(
+            test.run_score_table(&table, 16, None, &mut scratch)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn single_block_resets_reused_pairings() {
+        let mut scratch = MiScratch::new(16, 1, 17);
+        let mut test = PermTest::new(13, 5);
+        test.variant = PermVariant::Block { len: 4 };
+        for n in [4usize, 7, 3, 8, 11] {
+            for (slot, index) in scratch.perm_idx.iter_mut().zip((0..n as u32).rev()) {
+                *slot = index;
+            }
+            test.draw_pairing(n, None, &mut scratch);
+            let expected: Vec<_> = (0..n as u32).collect();
+            let mut actual = scratch.perm_idx[..n].to_vec();
+            if n < 8 {
+                assert_eq!(actual, expected, "single block must be identity");
+            }
+            actual.sort_unstable();
+            assert_eq!(actual, expected);
+        }
     }
 
     #[test]
