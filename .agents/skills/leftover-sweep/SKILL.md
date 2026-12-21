@@ -443,3 +443,16 @@ days of gate traffic — the cycle is the deal; re-run the same lever each pass.
   its paths stay until that lease folds.
 - Ledger: amo.jsonl grew ~25 records across the chain; every delete/assess
   appended + fsynced by the guard.
+
+### Multi-board lease coverage (gap found 2026-12-21, amo)
+
+`--lease-repo` is repeatable (`action="append"`), default = the workspace
+sprint board via repo_alias. A path whose NUMBER belongs to a NON-default
+board — riir-refine plans (`p767`, `p622`), katgpt-rs issues, riir-ai issues —
+is LEASE-BLIND under the default unless the board is passed too:
+
+    --lease-repo ~/git/seal-sprints --lease-repo ~/git/riir-refine
+
+The 12-21 pass only survived this because the owner-terminal check was done
+by hand (i1348) — make the boards explicit whenever the candidate set spans
+more than the sprint board. `--min-age-h` (default 24) only RAISES freshness.
