@@ -36,3 +36,17 @@
 
 - [`../03_memory/engram.md`](../03_memory/engram.md) — the memory primitive that `faithfulness_probe.md` diagnoses
 - [`../10_audits/claim_rubric_audit.md`](../10_audits/claim_rubric_audit.md) — audit tying calibration claims to `Claim` fixtures
+
+## Held-out pair scores
+
+Plan 583 follow-up (Issue 1281, c0d2cfabf). Under the opt-in diagnostics
+feature, `mi::perm::PermTest::run_score_table` accepts an n by n row-major
+table of finite f32 scores. Freeze the scoring function before seeing the
+held-out pairings. Entry (i,j) scores x_i against y_j. Shuffling just the
+diagonal would preserve the median. Choose an exchangeable null and use
+compact stratum labels. The caller owns the quadratic table. The test uses
+the same seeded draws, statistics and tie handling as the fixed critics.
+
+With only one full block and a fixed tail, no nonidentity draw is possible.
+The former path reused stale indices. The fixed path gives p = 1 for this
+case, which has no power. No trained-detector or speed claim follows.

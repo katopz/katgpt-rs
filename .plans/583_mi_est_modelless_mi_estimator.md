@@ -63,3 +63,5 @@ Ship a zero-training MI measurement layer for the stack: **DV/NWJ/InfoNCE/JS bou
 ## Validation (original plan text)
 
 `cargo test -p katgpt-core --features mi_est --lib` (module tests); `cargo clippy -p katgpt-core --features mi_est --all-targets`; feature-off build unchanged; CARGO_TARGET_DIR=/tmp for the gated build per house rule. Benchmarks: single-pass timing (G2) + alloc-steady-state (G4) recorded in `.benchmarks/` with a GOAT doc before any consumer promotion.
+
+- [x] Issue 1281 (c0d2cfabf) fixed single-block identity and added held-out score-table calibration. See [calibration](../.docs/04_calibration/README.md#held-out-pair-scores).
