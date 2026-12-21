@@ -394,3 +394,52 @@ missed — find it before ending.
   (Dec 11, 2M), i303-probe-wt (Dec 11+ writes).
 - Ledger: `~/.local/state/sweep-ledger/amo.jsonl` — the 3-record assess batch
   + the delete action appended, fsynced.
+
+## 2026-12-16→21 amo sweeps (zed lane, wake chain #2–#6)
+
+The bulk was NOT ticket worktrees — it was the two seal-land engine lanes.
+`seal_land.py clean --lanes` lists free/busy + each lane's ENGINE-MEASURED
+own-outputs (allocated-since-warm, inode-counted — du lies across the CoW
+clone ladder); `clean --lanes --apply` removes every FREE lane (spares busy
+and tracked-changes lanes by construction; the next gate entry re-makes them
+warm). Reclaims: 12-16 +327G (79→406 GiB: lanes 270.6G + gate-i1316 mirror
+32G via `gate_mirror.py teardown <abs-path>` + 6 completed gate dirs +
+`.sheriff-target-editor-run`), 12-17 +83G (`.sheriff-target` at quiet 33.5h)
+and again 12-21 the regrown lanes +213G (67→280 GiB). Lanes regrow in ~2–4
+days of gate traffic — the cycle is the deal; re-run the same lever each pass.
+
+- **Lease law binds paths by the NUMBER in the name** — the guard refused
+  `/tmp/i520-closing-*` and `/tmp/i514-*` on live sprint leases regardless of
+  freshness, and correctly so twice (I nearly deleted on a stale read twice).
+- **NEVER grep a claim block with `-m2`** — renewal rows live further down the
+  issue; read `sed -n '1,30p'`. Both misreads (520 "expired" 12-17, 514
+  "expired" 12-19) were grep truncation, and the guard's own LEASE scan was
+  right both times. The file is the arbiter.
+- **`find -print -quit && echo HAS-WRITES` is ALWAYS true** (find exits 0 with
+  or without matches). Test with `newest=$(find … -print -quit); [ -n
+  "$newest" ]` or a count, never with `&&` on find's exit code.
+- **Hidden dot-dirs at the repo-root parent escape the `"$G"/*/` glob** —
+  `~/git/.i514-1245a0d3` (61G, a live lane's pins/logs/vibe dirs) and
+  `.seal-lane-0/1`, `.sheriff-lanes`, `.sheriff-target-editor-run` were all
+  invisible to the first census. Always census `"$G"/.*` too (minus `.` `..`
+  `.git`).
+- **`lane_keep` semantics** (gate.toml / seal_land.py): a lane keeps only
+  `target/` trees; ticket worktrees under `~/git/<slug>` carry NO target (42M
+  each) — the fat is never in the ticket worktree, so never judge a sweep by
+  worktree du.
+- **sheriff classes**: `.sheriff-target` (CARGO cache, regenerable-safe,
+  deletes at quiet ≥24h, regrows per run — was 151G→82G→30G across passes);
+  `.sheriff-lanes` (press lane: content/ working.db + vessels/ + press keys —
+  LIVE even when the sheriff *record* is days old; presses happen at 04:0x;
+  never a candidate while press.log/vessel sigs are fresh);
+  `.sheriff-target-editor-run` (one-off run cache, deletable when quiet).
+- **Guard DIRTY refusal = evidence, not obstacle**: `/tmp/i1348-census`
+  refused DIRTY holding uncommitted census bins — mailed the HEAD-commit's
+  named holder for commit-or-discard custody instead of overriding.
+- **sprint!520/514 landings**: closing-run round dirs (`/tmp/i520-closing-r*`)
+  are deletable only when the lease is folded/expired AND the campaign
+  terminal (520: 23 dirs r1..r24 9.0G + origin branch deleted 12-19 after the
+  fold); sprint!514's FINISH CAMPAIGN (owner ask 12-20) holds a fresh lease —
+  its paths stay until that lease folds.
+- Ledger: amo.jsonl grew ~25 records across the chain; every delete/assess
+  appended + fsynced by the guard.
