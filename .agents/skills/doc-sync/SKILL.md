@@ -395,6 +395,7 @@ branch lines corrected to the table's develop row).
 
 | Date | Scope | Verdict | Record (primary fix commits) |
 |---|---|---|---|
+| 2026-12-21 | Boundary 1217 · m3 | PASS | All 35 katgpt-rs members named in the book. riir-refine 3f1dcbad documents the fixer and trainer tiers and Plan 585 drain evidence. |
 | 2026-12-21 | Boundary 1216 · m3 | PASS | Reviewed 35 workspace members and 1,694 source files by inventory. Clippy Plan 584 in riir-refine b5cd0eaf. Plan 337 GPU evidence in riir-train a55959e7. Board e00dd484 records 109 queue paths. |
 | 2026-12-21 | Boundary 1215 · m3 | PASS | All 35 katgpt-rs workspace member names occur in the book or README. Only skills and Research 718 changed since 963fcfe4f. Clippy Plan 583 findings in riir-refine a97e2798b. Sprint 073 evidence and fleet routes in board f8dd73e4. |
 | 2026-12-21 | boundary-1214th pairing (m3, zed-d6bd28e8@m3, epoch 1797801140 — the context-overflow continuation's housekeeping pass, ~2.3h after the 1213th): the pass's records self-land — the boundary-1214th row IS the record (katgpt-rs, this row, this commit; delta-concur + TWO scoped contract runs EXIT 0 [train 34 edges / grams 0 edges]; the sweep's ONE expiry-looking finding dissolved as a stale-clone artifact, 0 fresh claimable; 0 numbered allocations → numbering gates n/a); 0 .docs book surface owed (docs/tests/issues-only incoming window, all self-recording); trip checked post-append | pairing recorded; 0 surface owed | katgpt-rs (this row, this commit) |
