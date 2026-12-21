@@ -110,6 +110,20 @@ Gate: any cmov/branch on a secret-derived value in the audited window, or
 - Don't linear-scan for hot-path queries — use a map/index.
 - Don't recompute unchanged values.
 
+### Ceiling-first hot-loop work (when a loop must reach the hardware)
+- Baseline first (time/FLOP per element), then derive BOTH ceilings from
+  per-target latency/throughput tables — the math limit (pipes × lanes ×
+  ops/cycle) and the load limit (loads/cycle ÷ loads per unit) — and profile
+  one run to see which limit binds: latency-bound → independent chains =
+  latency × throughput (FMA with too few chains is SLOWER than split
+  mul+add despite fewer instructions); load-bound → stop, more ILP buys
+  nothing.
+- An "at the hardware limit" claim cites the MEASURED sustained ceiling
+  (a stripped loop), never the spec sheet.
+- Tables don't transfer across silicon — Apple has no public uops.info-class
+  table; use community-measured fmla figures or measure them (a
+  chains-saturation sweep) and carry the provenance beside the number.
+
 ## 5. Latent vs Raw Space Discipline
 
 When designing state that crosses a sync, replay, or persistence boundary,
