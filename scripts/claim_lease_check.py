@@ -7,8 +7,8 @@ recorded a false negative against the first's in-flight state; and the
 2026-10-15 private-tier twin — one push landed, the other rejected mid-flight
 after 800+ green tests). Push-as-arbiter discovers collisions at push time,
 which is exactly one full implementation too late. The lease moves discovery
-to START time: a session beginning work on an `.issues/NNN_*.md` or
-`.plans/NNN_*.md` item appends
+to START time: a session beginning work on an `.issues/NNN_*.md`,
+`.plans/NNN_*.md` or `.proposals/NNN_*.md` item appends
 
     **Claimed:** <session>, <epoch>, expires <ISO-UTC>
 
@@ -121,7 +121,9 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-SCAN_DIRS = (".issues", ".plans")
+SCAN_DIRS = (".issues", ".plans", ".proposals")  # Issue 1286: proposal
+# leases were invisible to --item and the plain scan (the seal-tactics 005
+# live lease read as claimable while --lint passed the same file)
 NUM_RE = re.compile(r"^(\d+)_")
 # A line-anchored claim attempt — the EXACT convention shape
 # (`**Claimed:** ...` / `Claimed: ...`, case-sensitive, colon required).
@@ -1065,6 +1067,30 @@ def selftest() -> list[str]:
                 fails.append(f"plain scan lost the stale warning: "
                              f"rc={rc} "
                              f"out={out[-400:]!r}")
+            # Issue 1286 — the proposal-scope arm: a proposal-only lease
+            # (no .issues/.plans claim on that number) is LIVE to --item
+            # and to the plain scan, and a fresh .proposals counter is
+            # silent.
+            prop_repo = Path(td) / "prop_repo"
+            (prop_repo / ".proposals").mkdir(parents=True)
+            (prop_repo / ".proposals" / "005_engine.md").write_text(
+                "# x\n**Status:** accepted\n"
+                "**Claimed:** session-f, 1790000000, "
+                "expires 2099-01-01T00:00:00Z\n", encoding="utf-8")
+            (prop_repo / ".proposals" / ".highwater").write_text(
+                "5\n", encoding="utf-8")
+            ok, rc, out = run("--item", "005", str(prop_repo))
+            if not ok:
+                fails.append(f"--item proposal: {out}")
+            elif rc != 0 or "LIVE-LEASED" not in out or "session-f" not in out:
+                fails.append(f"--item missed the proposal-only lease: "
+                             f"rc={rc} out={out[-400:]!r}")
+            ok, rc, out = run(str(prop_repo))
+            if not ok:
+                fails.append(f"plain scan proposal: {out}")
+            elif rc != 0 or "1 live" not in out:
+                fails.append(f"plain scan missed the proposal lease: "
+                             f"rc={rc} out={out[-400:]!r}")
     return fails
 
 
@@ -1151,6 +1177,29 @@ def prove_fires() -> list[str]:
         if "EMBEDDED" not in emb_warn:
             fails.append(f"the embedded warn line lost its verdict: "
                          f"{emb_warn!r}")
+        # (4d) Issue 1286 — a proposal-only lease is LIVE to the plain scan
+        # and to --item: the seal-tactics 005 shape that read as claimable
+        # while --lint passed the same file.
+        (repo / ".proposals").mkdir(parents=True)
+        prop = repo / ".proposals" / "005_engine.md"
+        prop.write_text(
+            "# 005 — the engine proposal\n"
+            "**Status:** accepted\n"
+            "**Claimed:** session-f, 1790000000, expires 2099-01-01T00:00:00Z\n",
+            encoding="utf-8")
+        prows, pblind = classify(repo, now)
+        if pblind:
+            fails.append(f"the proposal fixture went blind: {pblind}")
+        phit = target_rows(prows, "005")
+        if not phit or phit[0]["state"] != "LIVE" or phit[0]["session"] != "session-f":
+            fails.append(f"the proposal-only lease did not classify LIVE: {phit}")
+        if ".proposals/005_engine.md" not in phit[0]["file"]:
+            fails.append(f"the proposal row lost its dir: {phit[0]['file']!r}")
+        pwarn = warn_line(phit[0], "005", None)
+        if "LIVE-LEASED" not in pwarn or "session-f" not in pwarn:
+            fails.append(f"the proposal warn line lost the holder: {pwarn!r}")
+        if lint_file(prop) != []:
+            fails.append("the write-time lint flagged a valid proposal lease")
         # (5) fetch-age on a real (tiny) git repo vs a bare dir.
         import subprocess as sp
         shared = root / "shared.git"

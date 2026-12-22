@@ -662,9 +662,21 @@ def selftest() -> list[str]:
         _w("006_stale.md",
            "**Claimed:** old, 1794000000, expires 2026-11-01T00:00:00Z\n"
            "**Lease closed:** old, epoch 1794000000\n")
+        # Issue 1286 — the proposal half: the same wall fires in .proposals/
+        # (the seal-tactics 005 shape read as claimable because the gate's
+        # dir walk skipped proposals entirely).
+        prop = Path(td) / ".proposals"
+        prop.mkdir()
+        (prop / "007_clean_proposal.md").write_text(
+            "# x\n**Status:** accepted\n"
+            "**Claimed:** sess-p, 1794870530, expires 2026-11-18T23:08:00Z\n",
+            encoding="utf-8")
+        (prop / "008_broken_proposal.md").write_text(
+            "Claimed: sess-q, notanumber, expires someday\n",
+            encoding="utf-8")
         cw, ca, cn = claim_lint_findings(Path(td))
-        if cn != 6:
-            fails.append(f"claim lint walked {cn} file(s), expected 6")
+        if cn != 8:
+            fails.append(f"claim lint walked {cn} file(s), expected 8")
         for want, tag in (("002_ms_epoch", "ms-epoch"), ("003_scope_tail", "scope-tail"),
                           ("004_ambiguous", "AMBIGUOUS")):
             if not any(want in w for w in cw):
@@ -677,6 +689,10 @@ def selftest() -> list[str]:
             fails.append("claim lint missed the STALE-CLAIM advisory")
         if any("006_stale" in w for w in cw):
             fails.append("claim lint walled a STALE-CLAIM — advisory class, not a wall")
+        if not any("008_broken_proposal" in w for w in cw):
+            fails.append("claim lint missed the proposal-dir MALFORMED wall")
+        if any("007_clean_proposal" in w for w in cw):
+            fails.append("claim lint walled a clean proposal lease")
 
     # Called from HERE, not from main(): `arm_reach_audit` invokes an arm
     # only by the names in its vocabulary, so a helper wired into main()
