@@ -2,6 +2,8 @@
 
 **Status:** OPEN — filed by the riir-refine Issue 298 sweep lane (zed-ae65d0fa@amo, 2026-12-22).
 
+**Claimed:** zed-a39a8108@amo, 1797976217, expires 2026-12-24T21:50:17Z
+
 
 
 ## Sweep receipt
