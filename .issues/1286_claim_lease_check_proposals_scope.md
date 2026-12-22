@@ -1,6 +1,7 @@
 # 1286 — claim_lease_check does not see `.proposals/` leases
 
 **Status:** open 2026-12-23 — filed by katgpt-rs-8a after riir-retro@m3 misread a live lease.
+**Claimed:** riir-retro@m3, 1797977163, expires 2026-12-24T22:30Z
 
 ## Problem
 `scripts/claim_lease_check.py` scans `SCAN_DIRS = (".issues", ".plans")` (line 124). A `**Claimed:**` line on a numbered `.proposals/NNN_*.md` is invisible to `--item NNN` and to the plain scan. It reads "no claim line on any file numbered N", so an idle lane treats a live proposal lease as claimable.
