@@ -952,7 +952,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > **Repo count:** the **product/distillation set is 7** — `katgpt-rs` (public) +
 > `riir-ai`, `riir-chain`, `riir-neuron-db`, `riir-train`, `riir-game-sdk`,
 > `riir-dapps` (private). That is NOT the repo total: the
-> workspace is **41 repos**, all of which carry a root `BOUNDARY.md`
+> workspace is **42 repos**, all of which carry a root `BOUNDARY.md`
 > (add `riir-mmorpg-examples`, `riir-refine`, `riir-viewbridge`, `riir-auth`,
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
@@ -980,7 +980,10 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > `riir-infer-watch` (the on-device streaming-inference POC — Pack of Pups on Apple
 > Watch, owner ask 2026-12-19; m3-local; remote `riir-ai/riir-infer-watch` live
 > 2026-12-20, develop pushed; katgpt-rs Research 718;
-> zero sibling deps, plan `riir-infer-watch/.plans/001`)). `jup-tool` RETIRED 2026-11-02
+> zero sibling deps, plan `riir-infer-watch/.plans/001`)),
+> `mmorpg-tactics` (the turn-based grid tactics POC game — 4 seats + lockstep over riir-net,
+> registered 2026-12-22 after the repo remote went live, its issue 004; on-disk name
+> aliased per box). `jup-tool` RETIRED 2026-11-02
 > (obsolete per owner call; the repo archives to `git/obsolete/`).
 > `mmorpg-remaster` RETIRED 2026-11-12 (obsolete per owner call — sprint!019;
 > its live data crates moved into mmorpg-editor's `tools/`, the repo
