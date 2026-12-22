@@ -881,7 +881,7 @@ fn g2_diagnostic_single_bit_and_per_rho() {
 
     // (a) single-bit: flip ONLY bit j, ask the renovator for site j's
     // posterior given the flipped state — does argmax restore the bit?
-    let mut bad_sites = Vec::new();
+    let mut bad_sites = Vec::with_capacity(HEBB_D);
     for j in 0..HEBB_D {
         let mut x = original.clone();
         x[j] = 1 - x[j];

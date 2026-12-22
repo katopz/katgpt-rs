@@ -307,7 +307,7 @@ mod tests {
     /// not.
     fn ratio_corpus(n: usize) -> Corpus {
         let mut raw = Vec::new();
-        let mut values = Vec::new();
+        let mut values = Vec::with_capacity(n);
         for i in 0..n {
             let x0 = 1.0 + i as f32;
             let x1 = ((i * 7) % 5) as f32 + 1.0;

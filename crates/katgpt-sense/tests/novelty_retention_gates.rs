@@ -108,6 +108,7 @@ fn gates(case: Case, seed: u64, ncfg: NoveltyRetentionConfig) -> Vec<[f32; 6]> {
         nr.gate(&drive_of(x, eta), &alpha, &mut g);
         out.push(g);
     }
+    out.shrink_to_fit();
     out
 }
 

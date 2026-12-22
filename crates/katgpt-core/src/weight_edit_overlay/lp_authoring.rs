@@ -554,6 +554,7 @@ mod tests {
                 rows.push(a * x);
             }
         }
+        rows.shrink_to_fit();
         rows
     }
 

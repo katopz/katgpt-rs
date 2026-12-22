@@ -91,8 +91,8 @@ fn main() {
         let (events, result) = session.run(EPISODES, &mut Rng::new(SEED));
 
         // Extract regret curve
-        let mut regret_curve = Vec::new();
-        let mut reward_curve = Vec::new();
+        let mut regret_curve = Vec::with_capacity(events.len());
+        let mut reward_curve = Vec::with_capacity(events.len());
         for event in &events {
             if let katgpt_rs::pruners::BanditEvent::EpisodeComplete {
                 cumulative_reward,

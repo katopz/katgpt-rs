@@ -225,6 +225,7 @@ fn run(arm: Arm, tr: &Trace) -> Vec<[f32; HD]> {
         }
         out.push(std::array::from_fn(|i| c.head.mq[i] / z));
     }
+    out.shrink_to_fit();
     out
 }
 

@@ -278,8 +278,7 @@ pub fn budgeted_context<V: WalkGraphView>(
         }
         // The seed itself is a context candidate (guard against a duplicate
         // insert if an earlier seed's expansion already took it).
-        if !taken.contains(&hit.node_hash) {
-            taken.insert(hit.node_hash);
+        if taken.insert(hit.node_hash) {
             context.push(hit.node_hash);
         }
         // Bounded BFS from the seed — discovery order via a cursor'd Vec.
@@ -307,6 +306,7 @@ pub fn budgeted_context<V: WalkGraphView>(
             }
         }
     }
+    context.shrink_to_fit();
     context
 }
 

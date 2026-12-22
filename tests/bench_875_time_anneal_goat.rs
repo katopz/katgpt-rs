@@ -57,7 +57,7 @@ fn g1_truncation_closed_forms_e2e() {
     }
     // The paper's own numbers, through the PUBLIC surface.
     let paper_eps = truncated_w_mass_fraction(0.70, T_MIN, T);
-    let want = (0.30f32 / 0.98).powi(2);
+    let want = (0.3f32 / 0.98).powi(2);
     assert!((paper_eps - want).abs() < 1e-6);
     assert!((paper_eps - 0.0937).abs() < 5e-4, "{paper_eps}");
     let cut = terminal_truncation_ceiling(want, T_MIN, T);
@@ -129,7 +129,7 @@ fn g1_dllm_consumer_seam_e2e() {
         assert!((0.0..1.0).contains(&alpha), "alpha({hi}) = {alpha}");
     }
     // Skippable predicate boundary.
-    let eps = (0.30f32 / 0.98).powi(2);
+    let eps = (0.3f32 / 0.98).powi(2);
     assert!(renoise_level_skippable(0.70, eps, T_MIN, T));
     assert!(!renoise_level_skippable(0.69, eps, T_MIN, T));
     // Skipping the whole annealed-away segment costs <= eps of the law's

@@ -597,7 +597,7 @@ impl SurgicalReadPatch {
                 "canonical direction block overflows",
             ))?;
         let mut prev_layer: Option<u32> = None;
-        let mut layers = Vec::new();
+        let mut layers = Vec::with_capacity(n_layers);
         for _ in 0..n_layers {
             let layer_id = dec.u32()?;
             if prev_layer.is_some_and(|prev| layer_id <= prev) {
@@ -610,7 +610,7 @@ impl SurgicalReadPatch {
             if n == 0 {
                 return Err(SurgicalPatchError::Encoding("empty neuron list"));
             }
-            let mut neurons = Vec::new();
+            let mut neurons = Vec::with_capacity(n);
             for _ in 0..n {
                 let row = dec.u32()?;
                 if neurons.last().is_some_and(|&prev| row <= prev) {
@@ -627,7 +627,7 @@ impl SurgicalReadPatch {
                     "layer patches neither gate nor up",
                 ));
             }
-            let mut a = Vec::new();
+            let mut a = Vec::with_capacity(a_total);
             for _ in 0..a_total {
                 let v = dec.f32()?;
                 if !v.is_finite() {
@@ -814,7 +814,7 @@ fn read_coeffs(
     if !present {
         return Ok(None);
     }
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(total);
     for _ in 0..total {
         let v = dec.f32()?;
         if !v.is_finite() {

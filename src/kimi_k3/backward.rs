@@ -2399,7 +2399,7 @@ mod hidden_adjoints_tests {
 
     /// One deterministic forward over the toy model + the matching d_logits
     /// + the POPULATED runtime (the backward reads the attention caches the
-    /// forward wrote — always pass the same runtime, the trainer's shape).
+    ///   forward wrote — always pass the same runtime, the trainer's shape).
     fn build_forward(
         config: &KimiK3ModelConfig,
         weights: &KimiK3ModelWeights,

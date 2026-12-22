@@ -104,7 +104,7 @@ fn goat_g4_unimodality_proof() {
     for _ in 0..100 {
         // Generate random marginals (3-6 depths, 5-10 tokens each)
         let depths = 3 + (rng.usize(..4));
-        let mut marginals = Vec::new();
+        let mut marginals = Vec::with_capacity(depths);
         for _ in 0..depths {
             let vocab = 5 + (rng.usize(..6));
             let mut m = vec![0.0f32; vocab];

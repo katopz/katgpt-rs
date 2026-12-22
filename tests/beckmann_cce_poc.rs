@@ -254,9 +254,7 @@ fn build_rps_lp() -> (Vec<Vec<f64>>, Vec<f64>, Vec<f64>, usize, usize) {
     let mut rhs = vec![0.0_f64; n_cons];
 
     // Row 0: Σ ρ = 1
-    for val in &mut mat[0][..na] {
-        *val = 1.0;
-    }
+    mat[0][..na].fill(1.0);
     rhs[0] = 1.0;
 
     // Rows 1..=nd: CCE deviation constraints
@@ -365,9 +363,7 @@ fn build_chicken_lp() -> (Vec<Vec<f64>>, Vec<f64>, Vec<f64>, usize, usize) {
     let mut mat = vec![vec![0.0_f64; n_vars]; n_cons];
     let mut rhs = vec![0.0_f64; n_cons];
 
-    for val in &mut mat[0][..na] {
-        *val = 1.0;
-    }
+    mat[0][..na].fill(1.0);
     rhs[0] = 1.0;
 
     for (k, kappa) in devs.deviations().iter().enumerate() {

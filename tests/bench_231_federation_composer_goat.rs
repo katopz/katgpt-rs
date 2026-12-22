@@ -79,7 +79,7 @@ impl ConstraintPruner for RejectAllConstraint {
 #[test]
 fn g1_early_termination_rate() {
     let total_queries = 1000usize;
-    let easy_ratio = 0.70f64;
+    let easy_ratio = 0.7f64;
 
     let easy_count = (total_queries as f64 * easy_ratio).round() as usize;
     let hard_count = total_queries - easy_count;
@@ -125,7 +125,7 @@ fn g1_early_termination_rate() {
 #[test]
 fn g2_compute_savings() {
     let total_queries = 1000usize;
-    let easy_ratio = 0.70f64;
+    let easy_ratio = 0.7f64;
 
     let easy_count = (total_queries as f64 * easy_ratio).round() as usize;
 

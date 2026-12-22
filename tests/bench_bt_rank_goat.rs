@@ -334,7 +334,7 @@ fn bench_bt_rank_goat_proof() {
     // Paper uses M=10 dense round for final selection — enough comparisons
     // to make BT effective even with n=20 candidates.
     const K_DENSE: usize = 10;
-    let noise_levels = [0.60f32, 0.70, 0.80, 0.86, 0.90, 0.95, 1.00];
+    let noise_levels = [0.6f32, 0.70, 0.80, 0.86, 0.90, 0.95, 1.00];
     let mut prev_acc = 0.0f64;
     let mut monotonic = true;
 

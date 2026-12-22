@@ -160,6 +160,7 @@ impl RubricVector {
             wb.total_cmp(&wa)
         });
 
+        gaps.shrink_to_fit();
         gaps
     }
 

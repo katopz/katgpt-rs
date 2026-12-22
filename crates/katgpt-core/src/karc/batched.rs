@@ -318,9 +318,7 @@ mod imp {
             for (i, &fitted_i) in self.fitted[..self.n].iter().enumerate() {
                 if !fitted_i {
                     let out_off = i * D;
-                    for slot in &mut out[out_off..out_off + D] {
-                        *slot = 0.0;
-                    }
+                    out[out_off..out_off + D].fill(0.0);
                 }
             }
         }

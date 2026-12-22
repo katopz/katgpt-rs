@@ -980,7 +980,7 @@ mod tests {
         let delta = 32usize;
         let eta = 1.0 / delta as f64;
         let mus = [[0.9, 0.1], [0.2, 0.8], [0.5, 0.5]];
-        let mut pis = Vec::new();
+        let mut pis = Vec::with_capacity(mus.len());
         for m in &mus {
             let mut pi = [0.0f64; 2];
             qbr_into(m, eta, &mut pi);

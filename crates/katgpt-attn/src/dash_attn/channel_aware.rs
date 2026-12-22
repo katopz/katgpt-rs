@@ -130,9 +130,7 @@ impl RoutingChannelDiscovery {
 
             // Create mask with this group disabled
             let mut mask = RoutingChannelMask::all(head_dim);
-            for slot in &mut mask.channels[g_start..g_end] {
-                *slot = false;
-            }
+            mask.channels[g_start..g_end].fill(false);
 
             let accuracy = self.measure_accuracy(
                 head_dim,

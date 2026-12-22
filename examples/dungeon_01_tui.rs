@@ -551,15 +551,13 @@ fn run(terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> io::Result<()> {
 fn handle_key(app: &mut App, code: KeyCode) {
     match code {
         KeyCode::Char('q') | KeyCode::Esc => std::process::exit(0),
-        KeyCode::Right | KeyCode::Enter | KeyCode::Char('n') | KeyCode::Char('.') => {
-            if !app.is_at_end() {
-                app.step_forward();
-            }
+        KeyCode::Right | KeyCode::Enter | KeyCode::Char('n') | KeyCode::Char('.')
+            if !app.is_at_end() =>
+        {
+            app.step_forward();
         }
-        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p') => {
-            if !app.is_at_start() {
-                app.step_back();
-            }
+        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p') if !app.is_at_start() => {
+            app.step_back();
         }
         KeyCode::Char(' ') => app.toggle_auto_play(),
         KeyCode::Home => app.jump_to_start(),

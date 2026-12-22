@@ -179,6 +179,7 @@ pub fn load_fixture_states(path: &PathBuf) -> Vec<(FixtureState, Recomputed)> {
         let re = recompute_and_verify(&f).unwrap_or_else(|e| panic!("DRIFT: {e}"));
         states.push((f, re));
     }
+    states.shrink_to_fit();
     states
 }
 

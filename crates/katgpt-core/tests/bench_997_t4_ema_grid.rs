@@ -65,7 +65,7 @@ mod t4 {
         };
         let n_centers = 16usize;
         let per_center = 1024usize;
-        let mut centers = Vec::new();
+        let mut centers = Vec::with_capacity(n_centers);
         for c in 0..n_centers {
             let ctr: Vec<f32> = (0..D)
                 .map(|_| (c as f32) * 10.0 + next(&mut state) * 5.0)
@@ -82,6 +82,7 @@ mod t4 {
                 corpus.push(p);
             }
         }
+        corpus.shrink_to_fit();
         corpus
     }
 
@@ -181,7 +182,7 @@ mod t4 {
         }
         let uneven_slices: Vec<&[f32]> = uneven.iter().map(|p| p.as_slice()).collect();
         let mut stuck = 0usize;
-        let mut sses = Vec::new();
+        let mut sses = Vec::with_capacity(50);
         for seed in 0..50u64 {
             let (_, s, _) = run(&uneven_slices, &cfg_best, seed);
             sses.push(s);

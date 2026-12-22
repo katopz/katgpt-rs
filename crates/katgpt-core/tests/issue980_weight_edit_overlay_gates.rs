@@ -243,7 +243,7 @@ fn t2_dequant_domain_arm_packed_base_untouched() {
     // In-region: the delta repairs the quantized twin (obstacle gone).
     let mut osc = 0usize;
     for s in &in_region_starts() {
-        let mut actions = Vec::new();
+        let mut actions = Vec::with_capacity(MAX_STEPS);
         let (mut x, mut y) = *s;
         for _ in 0..MAX_STEPS {
             let inp = make_input(x, y);
@@ -361,7 +361,7 @@ fn t3c_norm_matched_random_control_battery() {
     let targeted_mean: f32 = targeted_rates.iter().sum::<f32>() / EVAL_SEEDS as f32;
 
     // ≥16 norm-matched BLAKE3-seeded random arms (RandOpt posture).
-    let mut arm_rates = Vec::new();
+    let mut arm_rates = Vec::with_capacity(RANDOM_ARMS);
     for m in 0..RANDOM_ARMS {
         let seed = katgpt_core::blake3_seed(b"issue980/control", m as u64);
         let mut dir = vec![0.0f32; H];

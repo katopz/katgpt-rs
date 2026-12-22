@@ -642,7 +642,7 @@ fn census_block(t: &BlockTensors, opts: CensusOpts) -> Result<BlockCensus, Strin
         })
         .collect();
 
-    let mut s_star = Vec::new();
+    let mut s_star = Vec::with_capacity(d_model);
     if let Some(top) = channels.first() {
         let i = top.i;
         let mut acc = 0f64;

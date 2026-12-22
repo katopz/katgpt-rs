@@ -1434,15 +1434,13 @@ fn handle_key(app: &mut App, code: KeyCode) -> KeyAction {
                 app.start_animation();
             }
         }
-        KeyCode::Char('.') => {
-            if app.anim.is_none() && !app.is_at_end() {
-                app.current += 1;
-            }
+        KeyCode::Char('.') if app.anim.is_none() && !app.is_at_end() => {
+            app.current += 1;
         }
-        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p') => {
-            if app.anim.is_none() && !app.is_at_start() {
-                app.current -= 1;
-            }
+        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p')
+            if app.anim.is_none() && !app.is_at_start() =>
+        {
+            app.current -= 1;
         }
         KeyCode::Char(' ') => {
             if app.is_at_end() && app.mode != SolveMode::Hybrid {

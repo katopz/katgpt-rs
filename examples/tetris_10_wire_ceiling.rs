@@ -1018,7 +1018,7 @@ fn main() {
         "{:<11} {:>10} {:>6} {:>6} {:>5} {:>11} {:>9}",
         "arm", "meanΔpts", "wins", "loss", "ties", "meanΔlines", "sign_p(pts)"
     );
-    let mut sig_p: HashMap<WireArm, f64> = HashMap::new();
+    let mut sig_p: HashMap<WireArm, f64> = HashMap::with_capacity(WIRE_ARMS.len());
     for w in WIRE_ARMS {
         let mut dpts = Vec::new();
         let mut dlines = Vec::new();

@@ -135,9 +135,7 @@ pub fn matvec_psd_into(v: &[f32], psd_op: &[f32], dim: usize, scratch: &mut Powe
 
     // out[i] = Σ_j psd_op[i*dim + j] * v[j]
     // Zero the output region first.
-    for slot in &mut scratch.mv_out[..dim] {
-        *slot = 0.0;
-    }
+    scratch.mv_out[..dim].fill(0.0);
     for (i, slot) in scratch.mv_out[..dim].iter_mut().enumerate() {
         let row = &psd_op[i * dim..(i + 1) * dim];
         *slot = simd_dot_f32(row, v, dim);

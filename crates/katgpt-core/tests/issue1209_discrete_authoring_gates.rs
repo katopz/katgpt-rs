@@ -653,7 +653,7 @@ fn t4_twin_refusal_and_colliding_move_construction() {
     let big = 1.0e38f32;
     assert!(!move_admissible(DiscreteMove::Scale2k(4), big));
     assert!(move_admissible(DiscreteMove::SignFlip, big));
-    let tiny = 1.0e-38f32;
+    let tiny = 1e-38f32;
     assert!(!move_admissible(DiscreteMove::Scale2k(-4), tiny));
     assert!(move_admissible(DiscreteMove::Scale2k(1), tiny));
 }

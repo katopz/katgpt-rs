@@ -81,6 +81,7 @@ fn run(halter: &mut GainCostLoopHalter, stream: &Stream) -> Vec<(usize, HaltDeci
             break;
         }
     }
+    out.shrink_to_fit();
     out
 }
 

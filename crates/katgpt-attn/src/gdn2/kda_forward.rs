@@ -463,9 +463,9 @@ pub fn kda_forward_token<'s>(
 /// transformers `Glm5NextTextForgetGate` branch taken when
 /// `linear_lower_bound` is set): `gk = bound · sigmoid(exp(A_log) · (f_b(f_a(h))
 ///   + dt_bias))` — identical projections and recurrence to
-/// [`kda_forward_token`], only the log-decay formula differs. `bound` comes
-/// from the model config (`linear_lower_bound`, measured -5.0); the caller
-/// passes it because [`KdaConfig`] deliberately stays gate-form-free.
+///     [`kda_forward_token`], only the log-decay formula differs. `bound` comes
+///     from the model config (`linear_lower_bound`, measured -5.0); the caller
+///     passes it because [`KdaConfig`] deliberately stays gate-form-free.
 ///
 /// (Its struct literals are pinned across two repos.)
 pub fn kda_forward_token_lower_bound_gate<'s>(

@@ -269,6 +269,7 @@ pub fn planted_corpus(
     for (i, state) in out.iter_mut().enumerate() {
         state.id = u32::try_from(i).unwrap_or(u32::MAX);
     }
+    out.shrink_to_fit();
     out
 }
 

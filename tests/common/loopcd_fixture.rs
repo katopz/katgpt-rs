@@ -444,6 +444,7 @@ pub fn all_cases() -> Vec<LoopCdCase> {
             });
         }
     }
+    cases.shrink_to_fit();
     cases
 }
 

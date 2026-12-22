@@ -391,6 +391,7 @@ pub fn bench_ar_ness_w_sweep() -> Vec<BenchResult> {
             feature_dim: "Diff".into(),
         });
     }
+    results.shrink_to_fit();
     results
 }
 

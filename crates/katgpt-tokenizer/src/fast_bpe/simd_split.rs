@@ -589,6 +589,7 @@ mod tests {
         if !word.is_empty() {
             out.push((word, None));
         }
+        out.shrink_to_fit();
         out
     }
 
@@ -607,6 +608,7 @@ mod tests {
                 SplitEvent::MultibyteWs(c) => out.push((Vec::new(), Some(c))),
             }
         }
+        out.shrink_to_fit();
         out
     }
 

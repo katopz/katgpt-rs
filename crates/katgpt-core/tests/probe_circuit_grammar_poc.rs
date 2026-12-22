@@ -589,7 +589,7 @@ fn failure_rate<I: FixtureInput>(
 fn hidden_series<I: FixtureInput>(model: &Fixture<I>, start: (f32, f32)) -> Vec<Vec<f32>> {
     let mut x = start.0;
     let mut y = start.1;
-    let mut hidden = Vec::new();
+    let mut hidden = Vec::with_capacity(MAX_STEPS);
     for _ in 0..MAX_STEPS {
         let inp = model.input.make_input(x, y);
         let (logits, _, y2) = model.forward_tapped(&inp, None);
@@ -916,7 +916,7 @@ fn poc_p2_base_emitted_word_repairs() {
 
     // Dose-response with the EMITTED direction over the 980 grid
     // (oscillation statistic — the G1a monotonicity arm): non-increasing.
-    let mut dose_rates = Vec::new();
+    let mut dose_rates = Vec::with_capacity(DOSE_GRID.len());
     for &k in &DOSE_GRID {
         let ov = WeightEditOverlay::new(vec![WeightEditSpec {
             layer: LAYER_W2,
@@ -1282,6 +1282,7 @@ fn two_region_crossing() -> Vec<(f32, f32)> {
             v.push((x, y));
         }
     }
+    v.shrink_to_fit();
     v
 }
 

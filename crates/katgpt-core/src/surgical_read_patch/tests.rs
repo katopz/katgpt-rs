@@ -555,7 +555,7 @@ fn kb_patch() -> SurgicalReadPatch {
     let d = 4096usize;
     let k = 4usize;
     let mut cursor = 0u32;
-    let mut layers = Vec::new();
+    let mut layers = Vec::with_capacity(20);
     for layer_i in 0..20u32 {
         let n = if layer_i < 9 { 5usize } else { 4usize };
         let neurons: Vec<u32> = (0..n).map(|j| cursor + (j as u32) * 97).collect();

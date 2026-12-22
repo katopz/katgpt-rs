@@ -377,7 +377,7 @@ fn g1_holdout_calibration_or_flat_passing_negative() {
         "Issue 898 G1 — KL effective depth calibration (T={T}, {} samples/ckpt)",
         N_SEQ * N_POS
     );
-    let mut fits = Vec::new();
+    let mut fits = Vec::with_capacity(calibs.len());
     for c in &calibs {
         let flat = c.oracle.iter().all(|&o| o == 1);
         let (a, b) = (c.half(0), c.half(1));

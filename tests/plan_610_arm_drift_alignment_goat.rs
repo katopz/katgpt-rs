@@ -491,7 +491,7 @@ fn g1_scale_invariance_contract() {
 fn g2_characterization_uncentered_stationary_family() {
     // Not a gate: S = +e1..+e8 has a non-zero centroid, so a drift toward F
     // is genuinely a drift AWAY from S, and `|·|` credits S by design.
-    let mut v = vec![];
+    let mut v = Vec::with_capacity((SEEDS) as usize);
     for seed in 0..SEEDS {
         let pool = build_pool(seed, false);
         v.push(auc_f_vs_s(&aligned_scores(

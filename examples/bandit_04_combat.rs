@@ -571,7 +571,7 @@ fn section2() {
         let mut wins = 0u32;
         let mut convergence = 0usize;
         let mut converged = false;
-        let mut curve = Vec::new();
+        let mut curve = Vec::with_capacity(COMBATS_STRATEGY_TEST);
         let mut total_reward = 0.0f32;
 
         for combat_i in 0..COMBATS_STRATEGY_TEST {

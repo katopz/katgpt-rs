@@ -172,7 +172,7 @@ fn convergence_elo_separation_speed() {
 
     for _round in 1..=10 {
         // Generate rankings where dominant (index 0) always wins
-        let mut rankings = Vec::new();
+        let mut rankings = Vec::with_capacity(5);
         for _ in 0..5 {
             // Create a ranking with dominant first, rest random order
             let mut ranking = vec![0];
@@ -347,7 +347,7 @@ fn convergence_avg_elo_monotonically_nondecreasing() {
 
     for _round in 0..30 {
         // Generate rankings weighted toward higher-quality sketches
-        let mut rankings = Vec::new();
+        let mut rankings = Vec::with_capacity(5);
         for _ in 0..5 {
             // Weighted ranking: sort by quality + noise
             let mut indices: Vec<usize> = (0..20).collect();
@@ -448,7 +448,7 @@ fn convergence_speedup_pipeline_vs_random() {
         pipeline_history.push(pipeline_cumulative_work);
 
         // Generate quality-weighted rankings
-        let mut rankings = Vec::new();
+        let mut rankings = Vec::with_capacity(3);
         for _ in 0..3 {
             let mut indices: Vec<usize> = (0..n).collect();
             // Weight by quality: higher quality → more likely to win

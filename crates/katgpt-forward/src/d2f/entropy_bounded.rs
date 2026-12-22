@@ -156,9 +156,7 @@ pub fn d2f_commit_set_eb_where(
             masked += 1;
         }
     }
-    for slot in &mut scratch.selected[..rel_positions] {
-        *slot = false;
-    }
+    scratch.selected[..rel_positions].fill(false);
     let committed = entropy_bounded_commit(
         &mut scratch.candidates[..masked],
         &scratch.entropy[..rel_positions],

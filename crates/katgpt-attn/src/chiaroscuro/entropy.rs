@@ -181,7 +181,7 @@ mod tests {
             })
             .collect();
         let h_rand = spectral_entropy_dct(&x);
-        let h_const = spectral_entropy_dct(&vec![0.5f32; 128]);
+        let h_const = spectral_entropy_dct(&[0.5f32; 128]);
         assert!(
             h_rand > h_const + 0.3,
             "random H ({h_rand}) should be much > constant H ({h_const})"

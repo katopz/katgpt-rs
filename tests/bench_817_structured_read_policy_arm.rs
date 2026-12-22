@@ -224,6 +224,7 @@ fn measure_canvas(
             sampled_correct_mean: sampled_correct as f32 / N_REREADS as f32,
         });
     }
+    items.shrink_to_fit();
     items
 }
 
@@ -423,9 +424,7 @@ fn t5_policy_arm_measurement() {
         // union option set, arm B over the alphabet; one call each.
         for &s in &S3_STARTS {
             let mut canvas = block.clone();
-            for c in &mut canvas[s..s + 3] {
-                *c = mask;
-            }
+            canvas[s..s + 3].fill(mask);
             let truths: Vec<usize> = (s..s + 3).map(|q| block[q]).collect();
             let a_labels = union_option_set(&truths, &mut distract_rng);
             for (rows, labels) in [(&mut arm_a, &a_labels), (&mut arm_b, &alphabet_labels())] {

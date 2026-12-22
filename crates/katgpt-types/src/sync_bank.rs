@@ -589,7 +589,7 @@ mod tests {
         for _ in 0..WARM {
             let _ = flip_tick(&PLUS, &mut bank, &mut tk, &mut st);
         }
-        let mut base = Vec::new();
+        let mut base = Vec::with_capacity(BASE_WIN);
         for _ in 0..BASE_WIN {
             base.push(flip_tick(&PLUS, &mut bank, &mut tk, &mut st));
         }
@@ -598,7 +598,7 @@ mod tests {
         let base_value = base.iter().map(|(_, v)| *v).fold(0.0f32, f32::max);
 
         // post-flip window (anti-coupled)
-        let mut post = Vec::new();
+        let mut post = Vec::with_capacity(POST);
         for _ in 0..POST {
             post.push(flip_tick(&MINUS, &mut bank, &mut tk, &mut st));
         }

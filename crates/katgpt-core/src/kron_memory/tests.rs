@@ -120,7 +120,7 @@ fn interference_kernel_matches_measured_collateral() {
     for trial in 0..16 {
         let mut cell = Cell8::new();
         // Seed a few unrelated pairs first.
-        let mut pairs = Vec::new();
+        let mut pairs = Vec::with_capacity(4);
         for _ in 0..4 {
             let k = rng.unit_vec::<8>();
             let v = rng.unit_vec::<8>();
@@ -225,7 +225,7 @@ fn identity_fixed_point_hash_pin_over_inert_writes() {
     // all elided and the state is bit-identical throughout.
     let mut rng = Lcg::new(957);
     let mut cell = Cell8::new();
-    let mut pairs = Vec::new();
+    let mut pairs = Vec::with_capacity(12);
     for _ in 0..12 {
         let k = rng.unit_vec::<8>();
         let v = rng.unit_vec::<8>();
@@ -270,7 +270,7 @@ fn identity_fixed_point_hash_pin_over_inert_writes() {
 #[test]
 fn superposition_linearity_of_targets() {
     let mut rng = Lcg::new(958);
-    let mut pairs = Vec::new();
+    let mut pairs = Vec::with_capacity(5);
     for _ in 0..5 {
         let k = rng.unit_vec::<8>();
         let v = rng.unit_vec::<8>();
@@ -524,7 +524,7 @@ fn norm_budget_alarm_fires_when_the_state_exceeds_the_gram_window_envelope() {
 #[test]
 fn registry_evicts_oldest_first_and_wraps() {
     let mut cell = KronCell::<4, 4, 3>::new();
-    let mut keys = Vec::new();
+    let mut keys = Vec::with_capacity(5);
     for i in 0..5u8 {
         let mut k = [0.0f32; 4];
         k[(i % 4) as usize] = 1.0;

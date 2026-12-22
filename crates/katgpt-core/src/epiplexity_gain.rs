@@ -1257,6 +1257,7 @@ mod tests {
                 v.push((cd * (t + 1) as f64) as f32);
             }
         }
+        v.shrink_to_fit();
         v
     }
 
@@ -1271,6 +1272,7 @@ mod tests {
             }
             v.push(5.0_f32);
         }
+        v.shrink_to_fit();
         v
     }
 

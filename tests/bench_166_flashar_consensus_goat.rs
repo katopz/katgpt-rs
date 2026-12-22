@@ -281,7 +281,7 @@ fn proof_g6_plasma_skips_verify() {
     // All positions agree with high confidence → all Plasma
     let ternary = [0i8; MAX_DRAFT_WIDTH];
     let h_conf = [0.95f32; MAX_DRAFT_WIDTH];
-    let v_conf = [0.90f32; MAX_DRAFT_WIDTH];
+    let v_conf = [0.9f32; MAX_DRAFT_WIDTH];
     let h_tokens = [42usize; MAX_DRAFT_WIDTH];
     let v_tokens = [42usize; MAX_DRAFT_WIDTH];
 

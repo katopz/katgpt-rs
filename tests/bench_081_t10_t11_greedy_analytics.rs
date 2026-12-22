@@ -109,8 +109,8 @@ mod tests {
 
         for &threshold in &thresholds {
             let mut games_with_garbage = 0usize;
-            let mut garbage_ratios = Vec::new();
-            let mut garbage_starts = Vec::new();
+            let mut garbage_ratios = Vec::with_capacity(results.len());
+            let mut garbage_starts = Vec::with_capacity(results.len());
 
             for (_, analytics) in &results {
                 // Re-detect with this threshold

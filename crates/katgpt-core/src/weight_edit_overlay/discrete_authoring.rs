@@ -422,6 +422,7 @@ fn solve_row_greedy(
             None => break,
         }
     }
+    picks.shrink_to_fit();
     picks
 }
 

@@ -336,24 +336,22 @@ fn handle_key(app: &mut App, code: KeyCode) {
         KeyCode::Char('r') => app.restart(),
 
         // Next step (animated)
-        KeyCode::Right | KeyCode::Enter | KeyCode::Char('n') => {
-            if app.anim.is_none() && !app.is_at_end() {
-                app.start_animation();
-            }
+        KeyCode::Right | KeyCode::Enter | KeyCode::Char('n')
+            if app.anim.is_none() && !app.is_at_end() =>
+        {
+            app.start_animation();
         }
 
         // Skip (instant)
-        KeyCode::Char('.') => {
-            if app.anim.is_none() && !app.is_at_end() {
-                app.current += 1;
-            }
+        KeyCode::Char('.') if app.anim.is_none() && !app.is_at_end() => {
+            app.current += 1;
         }
 
         // Previous step (instant)
-        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p') => {
-            if app.anim.is_none() && !app.is_at_start() {
-                app.current -= 1;
-            }
+        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p')
+            if app.anim.is_none() && !app.is_at_start() =>
+        {
+            app.current -= 1;
         }
 
         // Toggle auto-play

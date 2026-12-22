@@ -44,8 +44,8 @@
 //!   input (which sees layer ℓ's attention output), i.e. the paper's
 //!   pre-dense routing anchor.
 //! - **x_in-linear** (the linear-predictability ceiling): δℓ ≈ W·x_in^ℓ.
-//! Both fit via the OLS substrate `katgpt_attn_match::value_fitter`
-//! (blocked Cholesky + jitter escalation — consumed, not reimplemented).
+//!   Both fit via the OLS substrate `katgpt_attn_match::value_fitter`
+//!   (blocked Cholesky + jitter escalation — consumed, not reimplemented).
 
 use crate::kimi_k3::decoder_layer::{KimiFfnWeights, kimi_decoder_layer_forward};
 use crate::kimi_k3::loader::KimiK3ModelWeights;

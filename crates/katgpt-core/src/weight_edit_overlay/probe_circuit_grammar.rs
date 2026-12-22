@@ -198,7 +198,7 @@ pub fn discover_gated_drive(
     src_dim: usize,
     cfg: &GateConfig,
 ) -> Vec<DriveCandidate> {
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(src_dim);
     for col in 0..src_dim {
         let mut best = DriveCandidate {
             col: col as u32,
@@ -555,8 +555,9 @@ mod tests {
     /// A synthetic pool where column 2 is hard-gated at |g| ≤ 3 (hot in,
     /// zero out) and every other column is constant or smooth.
     fn gated_pool() -> ProbePools {
-        let mut failed = Vec::new();
-        for g in [-3.0f32, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0] {
+        let cap_iter = [-3.0f32, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0];
+        let mut failed = Vec::with_capacity(cap_iter.len());
+        for g in cap_iter {
             let mut src = vec![0.0f32; 8];
             src[2] = 1.7 * g.signum() * (g.abs() / 3.0);
             src[1] = 0.1 * g; // smooth in the gate variable
@@ -567,8 +568,9 @@ mod tests {
                 dst_pre: vec![0.0; 4],
             });
         }
-        let mut succeeded = Vec::new();
-        for g in [4.0f32, 5.0, -4.0, -5.0] {
+        let cap_iter = [4.0f32, 5.0, -4.0, -5.0];
+        let mut succeeded = Vec::with_capacity(cap_iter.len());
+        for g in cap_iter {
             let mut src = vec![0.0f32; 8];
             src[1] = 0.1 * g;
             src[5] = 0.9;

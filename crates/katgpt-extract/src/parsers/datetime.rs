@@ -202,10 +202,8 @@ pub(crate) fn scan_datetimes(
         if datetime_start_ok(b, ws, i) {
             match kind {
                 FieldKind::Date => scan_date_at(b, we, i, reference, sink),
-                FieldKind::Time => {
-                    if let Some(t) = time_at(b, we, i) {
-                        push_time(sink, i, t);
-                    }
+                FieldKind::Time if let Some(t) = time_at(b, we, i) => {
+                    push_time(sink, i, t);
                 }
                 FieldKind::DateTime => scan_composed_at(b, we, i, reference, sink),
                 _ => {}

@@ -55,6 +55,7 @@ fn build_team(test_player: Box<dyn BomberPlayer>) -> Vec<Box<dyn BomberPlayer>> 
     for id in 1u8..4 {
         team.push(Box::new(GreedyPlayer::new(id)));
     }
+    team.shrink_to_fit();
     team
 }
 

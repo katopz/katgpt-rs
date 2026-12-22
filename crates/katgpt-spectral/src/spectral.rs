@@ -1127,7 +1127,7 @@ mod tests {
         let head_dim = 4;
         let n_samples = 200;
         // z has variance [4, 2, 1, 0.1] → eigenvalues should be ~[4, 2, 1, 0.1]
-        let mut samples = Vec::new();
+        let mut samples = Vec::with_capacity(n_samples);
         for i in 0..n_samples {
             let seed = (i as u64)
                 .wrapping_mul(6364136223846793005)

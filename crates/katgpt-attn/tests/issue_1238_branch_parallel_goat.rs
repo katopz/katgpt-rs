@@ -275,6 +275,7 @@ impl Arm {
             }
         }
         assert_eq!(p.len(), self.params());
+        p.shrink_to_fit();
         p
     }
 
@@ -400,6 +401,7 @@ fn train(arm: &Arm, init: &[f32], d: &Data, lr: f32, checkpoints: &[usize]) -> V
             snaps.push(p.clone());
         }
     }
+    snaps.shrink_to_fit();
     snaps
 }
 
@@ -660,7 +662,7 @@ fn issue_1238_branch_parallel_goat() {
     let p2 = A2.init(2);
     let (mut w1, mut w2) = (Work::new(&A1), Work::new(&A2));
     const CHUNK: usize = 200;
-    let mut ratios = Vec::new();
+    let mut ratios = Vec::with_capacity(101);
     for _ in 0..101 {
         let t = Instant::now();
         for _ in 0..CHUNK {

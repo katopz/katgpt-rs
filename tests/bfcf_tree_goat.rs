@@ -117,7 +117,7 @@ fn goat_percept_routing_accuracy() {
         let mix_ratio = i as f32 / total_cases as f32; // 0..1
 
         // Build partition with varying complexity
-        let mut regions = Vec::new();
+        let mut regions = Vec::with_capacity(num_regions);
         for j in 0..num_regions {
             let label = if (j as f32 / num_regions as f32) < mix_ratio {
                 match j % 2 {

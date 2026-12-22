@@ -223,6 +223,7 @@ fn offdiag_flat(d: &[Vec<f32>]) -> Vec<f32> {
             out.push(v);
         }
     }
+    out.shrink_to_fit();
     out
 }
 

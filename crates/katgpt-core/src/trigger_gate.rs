@@ -261,10 +261,10 @@ impl TriggerGate {
         let qps = self.estimated_qps();
 
         match self.current_tier() {
-            ComputeTier::CpuGpuAne => {
-                if qps < self.config.ane_activate_qps * self.config.hysteresis_factor {
-                    return Some(ComputeTier::CpuGpu);
-                }
+            ComputeTier::CpuGpuAne
+                if qps < self.config.ane_activate_qps * self.config.hysteresis_factor =>
+            {
+                return Some(ComputeTier::CpuGpu);
             }
             ComputeTier::CpuGpu
                 if qps < self.config.gpu_activate_qps * self.config.hysteresis_factor =>

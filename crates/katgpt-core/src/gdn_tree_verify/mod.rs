@@ -815,7 +815,7 @@ mod tests {
         assert!(topo.is_ancestor_or_self(k3, k3));
 
         // Use f32→f64 conversion to match the code's precision path
-        let expected = (0.9f32 as f64).ln() + (0.8f32 as f64).ln() + (0.6f32 as f64).ln();
+        let expected = (0.9_f64).ln() + (0.8_f64).ln() + (0.6_f64).ln();
         assert!((topo.cumulative_log_decay[k3] - expected).abs() < 1e-10);
         assert!((topo.decay(k0) - (0.9f32 as f64)).abs() < 1e-10);
     }

@@ -1260,8 +1260,9 @@ mod tests {
         // (a): a query mix of half full-read (expected = census) and half
         // scoped (expected = 10, satisfied) — the rate still rises with the
         // deficit and is exactly 0 at c = 1.
-        let mut rates_a = Vec::new();
-        for covered in [100usize, 90, 80, 70, 60, 50] {
+        let cap_iter = [100usize, 90, 80, 70, 60, 50];
+        let mut rates_a = Vec::with_capacity(cap_iter.len());
+        for covered in cap_iter {
             let id = "law_a";
             let m = CoverageManifest::stamp(
                 &[section(id, 100, covered)],
@@ -1305,8 +1306,9 @@ mod tests {
 
         // (b): trigger rate monotone non-decreasing in covered/cap, exactly
         // 0 while the covered content fits under the cap.
-        let mut rates_b = Vec::new();
-        for covered in [10usize, 20, 30, 40, 60, 80] {
+        let cap_iter = [10usize, 20, 30, 40, 60, 80];
+        let mut rates_b = Vec::with_capacity(cap_iter.len());
+        for covered in cap_iter {
             let m = CoverageManifest::stamp(
                 &[section("law_b", 100, covered)],
                 StampPolicy::default(),
@@ -1576,8 +1578,8 @@ mod tests {
         // C: under-covered, gold IN the covered set (the fire is irrelevant).
         // S: stamped from a 100-key source that has since SHRUNK to 60 (the
         //    census is stale; no real deficit remains).
-        let mut b_source = Vec::new();
-        let mut b_covered = Vec::new();
+        let mut b_source = Vec::with_capacity(100);
+        let mut b_covered = Vec::with_capacity(100);
         for i in 0..100 {
             let k: &'static str = Box::leak(format!("b_k{i}").into_boxed_str());
             b_source.push(k);
@@ -1585,8 +1587,8 @@ mod tests {
                 b_covered.push(k);
             }
         }
-        let mut c_source = Vec::new();
-        let mut c_covered = Vec::new();
+        let mut c_source = Vec::with_capacity(100);
+        let mut c_covered = Vec::with_capacity(100);
         for i in 0..100 {
             let k: &'static str = Box::leak(format!("c_k{i}").into_boxed_str());
             c_source.push(k);
@@ -1594,8 +1596,8 @@ mod tests {
                 c_covered.push(k);
             }
         }
-        let mut s_source = Vec::new();
-        let mut s_covered = Vec::new();
+        let mut s_source = Vec::with_capacity(100);
+        let mut s_covered = Vec::with_capacity(100);
         for i in 0..100 {
             let k: &'static str = Box::leak(format!("s_k{i}").into_boxed_str());
             s_source.push(k);
@@ -1707,7 +1709,7 @@ mod tests {
                 let sus = m.suspicions(obs, 40);
                 #[allow(clippy::redundant_closure)]
                 // `triggers` is a &dyn Fn — the fn-pointer suggestion does not coerce
-                if sus.iter().any(|s| triggers(s)) {
+                if sus.iter().any(triggers) {
                     if adjudicate(obs.section_id, gold) {
                         tp += 1;
                     } else {

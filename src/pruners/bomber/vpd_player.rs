@@ -95,10 +95,8 @@ fn update_bombs(bombs: &mut Vec<KnownBomb>, events: &[GameEvent]) {
     }
     for event in events {
         match event {
-            GameEvent::BombPlaced { pos, .. } => {
-                if !bombs.iter().any(|(p, _, _)| *p == *pos) {
-                    bombs.push((*pos, DEFAULT_BLAST_RANGE, BOMB_FUSE_TICKS));
-                }
+            GameEvent::BombPlaced { pos, .. } if !bombs.iter().any(|(p, _, _)| *p == *pos) => {
+                bombs.push((*pos, DEFAULT_BLAST_RANGE, BOMB_FUSE_TICKS));
             }
             GameEvent::BombExploded { pos, .. } => {
                 bombs.retain(|(p, _, _)| *p != *pos);
@@ -112,10 +110,8 @@ fn update_bombs(bombs: &mut Vec<KnownBomb>, events: &[GameEvent]) {
 fn update_powerups(powerups: &mut Vec<(i32, i32)>, events: &[GameEvent]) {
     for event in events {
         match event {
-            GameEvent::PowerUpRevealed { pos, .. } => {
-                if !powerups.contains(pos) {
-                    powerups.push(*pos);
-                }
+            GameEvent::PowerUpRevealed { pos, .. } if !powerups.contains(pos) => {
+                powerups.push(*pos);
             }
             GameEvent::PowerUpCollected { pos, .. } => {
                 powerups.retain(|p| p != pos);
@@ -374,11 +370,9 @@ impl VpdPlayer {
     /// Get VPD summary: (m_step_count, e_step_count_est, reward_shift).
     pub fn vpd_summary(&self) -> (usize, usize, f32, BomberTemplate) {
         let m_steps = self.em_cycle.m_step_count();
-        let e_steps = if self.em_cycle.config().e_step_frequency > 0 {
-            m_steps / self.em_cycle.config().e_step_frequency
-        } else {
-            0
-        };
+        let e_steps = m_steps
+            .checked_div(self.em_cycle.config().e_step_frequency)
+            .unwrap_or(0);
         (
             m_steps,
             e_steps,

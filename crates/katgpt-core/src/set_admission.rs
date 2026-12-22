@@ -1647,7 +1647,11 @@ mod tests {
         let mut set = Vec::with_capacity(k);
         let mut j = 1_usize;
         while set.len() < k {
-            let sign = if set.len() % 2 == 0 { 1.0 } else { -1.0 };
+            let sign = if set.len().is_multiple_of(2) {
+                1.0
+            } else {
+                -1.0
+            };
             let mut x = [0.0_f32; DIM];
             x[0] = 1.0;
             x[j] = wobble * sign;
@@ -1703,7 +1707,7 @@ mod tests {
         assert!(!r.collapsed);
 
         // K = 8 = DIM: full depth ceiling reached.
-        let mut set = Vec::new();
+        let mut set = Vec::with_capacity(DIM);
         for j in 0..DIM {
             let mut x = [0.0_f32; DIM];
             x[j] = 1.0;

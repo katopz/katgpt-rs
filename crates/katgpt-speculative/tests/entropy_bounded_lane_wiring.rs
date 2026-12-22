@@ -540,9 +540,7 @@ fn dflash_commit_cap_and_nan_handling() {
 
     // NaN row: a non-distribution, never committed; the finite depths are.
     let mut nan_block = flat.clone();
-    for v in &mut nan_block[2 * vocab..3 * vocab] {
-        *v = f32::NAN;
-    }
+    nan_block[2 * vocab..3 * vocab].fill(f32::NAN);
     let k = dflash_block_commit_eb_with(
         &nan_block,
         steps,

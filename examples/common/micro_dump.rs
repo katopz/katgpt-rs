@@ -257,6 +257,7 @@ pub fn load_micro_states<R>(
         let r = drift(&f).unwrap_or_else(|e| panic!("DRIFT: {e}"));
         out.push((f, r));
     }
+    out.shrink_to_fit();
     out
 }
 

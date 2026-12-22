@@ -83,6 +83,7 @@ pub fn build_corpus() -> Vec<[f32; D]> {
             rows.push(row);
         }
     }
+    rows.shrink_to_fit();
     rows
 }
 

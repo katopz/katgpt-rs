@@ -340,9 +340,8 @@ fn de_bruijn(l: usize) -> Vec<u8> {
         // Try appending 1: window' = ((window << 1) | 1) & mask.
         let w1 = ((window << 1) | 1) & mask;
         let w0 = (window << 1) & mask;
-        if !seen.contains(&w1) {
+        if seen.insert(w1) {
             seq.push(1);
-            seen.insert(w1);
             window = w1;
         } else {
             seq.push(0);

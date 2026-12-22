@@ -139,7 +139,7 @@ fn safe_phased_04_delay_robustness() {
     for &delay in &[0u32, 5, 20, 100] {
         let mut state = SafePhasedState::new(0, 0.1, delay, num_arms);
         let mut rng = Rng::new(42);
-        let mut phases = Vec::new();
+        let mut phases = Vec::with_capacity(500);
 
         for round in 0..500 {
             state.record_round();

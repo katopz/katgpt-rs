@@ -427,7 +427,7 @@ mod tests {
             ScheduleCandidate { d: 2, n: 8 },
         ];
         let runs = [3.0f64, 1.2, 3.0];
-        let mut picks = Vec::new();
+        let mut picks = Vec::with_capacity(3);
         for _ in 0..3 {
             picks.push(schedule_grid(&runs, &cands, 8).unwrap());
         }

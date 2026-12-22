@@ -629,7 +629,7 @@ fn run_g5b() -> bool {
     // read ± q·residual_signal (q calibrated on the cal slice for nominal 90%
     // coverage). Floor: ConformalIntervalCalibrator<SeasonalNaiveForecaster>,
     // m=1, HStep, no decay — the canonical floor.
-    let alpha = 0.10f32;
+    let alpha = 0.1f32;
     let mut rng = Lcg::new(0x958);
     let n_cal = 256;
     let n_eval = 512;

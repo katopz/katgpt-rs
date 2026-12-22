@@ -597,20 +597,18 @@ fn handle_key(app: &mut App, code: KeyCode) -> bool {
     match code {
         KeyCode::Char('q') | KeyCode::Esc => return true,
         KeyCode::Char('r') => app.restart(),
-        KeyCode::Right | KeyCode::Enter | KeyCode::Char('n') => {
-            if app.anim.is_none() && !app.is_at_end() {
-                app.start_animation();
-            }
+        KeyCode::Right | KeyCode::Enter | KeyCode::Char('n')
+            if app.anim.is_none() && !app.is_at_end() =>
+        {
+            app.start_animation();
         }
-        KeyCode::Char('.') => {
-            if app.anim.is_none() && !app.is_at_end() {
-                app.current += 1;
-            }
+        KeyCode::Char('.') if app.anim.is_none() && !app.is_at_end() => {
+            app.current += 1;
         }
-        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p') => {
-            if app.anim.is_none() && !app.is_at_start() {
-                app.current -= 1;
-            }
+        KeyCode::Left | KeyCode::Backspace | KeyCode::Char('p')
+            if app.anim.is_none() && !app.is_at_start() =>
+        {
+            app.current -= 1;
         }
         KeyCode::Char(' ') => {
             app.auto_play = !app.auto_play;
@@ -711,7 +709,7 @@ fn draw_map(f: &mut Frame, area: Rect, app: &App) {
 
     let mut lines = Vec::with_capacity(pruner.grid.len());
     for r in 0..pruner.grid.len() {
-        let mut spans = Vec::new();
+        let mut spans = Vec::with_capacity(pruner.grid[0].len());
         for c in 0..pruner.grid[0].len() {
             let is_bear = bear_r == r && bear_c == c;
             let on_path = path_set.contains(&(r, c));

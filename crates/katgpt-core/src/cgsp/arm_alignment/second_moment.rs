@@ -327,7 +327,7 @@ mod tests {
     /// an 8-arm cluster and an isolated arm have comparable null std.
     #[test]
     fn null_variance_is_geometry_free() {
-        let mut pool = Vec::new();
+        let mut pool = Vec::with_capacity(8);
         for i in 0..8 {
             let mut c = vec![0.0f32; 16];
             c[0] = 1.0;

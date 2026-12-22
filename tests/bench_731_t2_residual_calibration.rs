@@ -197,6 +197,7 @@ fn phase_a_curve(
         curve.push((k, mean));
         println!("| {k} | {mean:.6} |");
     }
+    curve.shrink_to_fit();
     curve
 }
 

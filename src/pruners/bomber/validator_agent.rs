@@ -214,10 +214,8 @@ fn update_tracked_bombs(bombs: &mut Vec<TrackedBomb>, events: &[GameEvent]) {
     }
     for event in events {
         match event {
-            GameEvent::BombPlaced { pos, .. } => {
-                if !bombs.iter().any(|(p, _, _)| *p == *pos) {
-                    bombs.push((*pos, DEFAULT_BLAST_RANGE, BOMB_FUSE_TICKS));
-                }
+            GameEvent::BombPlaced { pos, .. } if !bombs.iter().any(|(p, _, _)| *p == *pos) => {
+                bombs.push((*pos, DEFAULT_BLAST_RANGE, BOMB_FUSE_TICKS));
             }
             GameEvent::BombExploded { pos, .. } => {
                 bombs.retain(|(p, _, _)| *p != *pos);
@@ -232,10 +230,8 @@ fn update_tracked_bombs(bombs: &mut Vec<TrackedBomb>, events: &[GameEvent]) {
 fn update_tracked_powerups(powerups: &mut Vec<(i32, i32)>, events: &[GameEvent]) {
     for event in events {
         match event {
-            GameEvent::PowerUpRevealed { pos, .. } => {
-                if !powerups.contains(pos) {
-                    powerups.push(*pos);
-                }
+            GameEvent::PowerUpRevealed { pos, .. } if !powerups.contains(pos) => {
+                powerups.push(*pos);
             }
             GameEvent::PowerUpCollected { pos, .. } => {
                 powerups.retain(|p| p != pos);
@@ -1120,7 +1116,7 @@ impl AgentLoop {
                 scored.into_iter().take(survivor_count).collect();
 
             // 7. Propose mutations from survivors
-            let mut next_pop = Vec::new();
+            let mut next_pop = Vec::with_capacity(survivors.len());
             for (candidate, eval) in &survivors {
                 next_pop.push(candidate.clone());
                 let variants = propose_from_trace(candidate, &eval.failure_traces, &mut rng);

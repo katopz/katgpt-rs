@@ -355,12 +355,13 @@ fn t6c_growth_classifier_pins() {
 fn t6c_growth_trajectory_rises_with_amplitude() {
     // Three checkpoints with a growing planted amplitude: the degree-2
     // block norm must rise with it, and the classifier must read Rising.
-    let mut norms = Vec::new();
+    let cap_iter = [(1u32, 0.8), (2, 1.2), (3, 1.6)];
+    let mut norms = Vec::with_capacity(cap_iter.len());
     // Amplitudes where the L3 arm clears the recovery bar at every
     // checkpoint (the trajectory discipline reads a LIVE hiding code — every
     // checkpoint must be sighted for the trend to be a hiding trend). The
     // reliance metric is linear-regime monotone in the planted amplitude.
-    for (ckpt, amplitude) in [(1u32, 0.8), (2, 1.2), (3, 1.6)] {
+    for (ckpt, amplitude) in cap_iter {
         // ONE seed across checkpoints: the draws are identical, the planted
         // amplitude is the only varying input, so the block norm is a clean
         // function of the code strength.

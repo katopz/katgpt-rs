@@ -37,6 +37,7 @@ fn cross_mix_counts() -> Vec<f32> {
         v.push((90.0 * ramp(t, 40, 140)) as f32);
         v.push((2.0 + 38.0 * ramp(t, 10, 159)) as f32);
     }
+    v.shrink_to_fit();
     v
 }
 

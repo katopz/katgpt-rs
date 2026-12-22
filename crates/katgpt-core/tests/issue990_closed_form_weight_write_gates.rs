@@ -822,6 +822,7 @@ fn pairs_bits(fix: &Fix) -> Vec<(usize, Vec<u8>)> {
         h.extend_from_slice(&p.rank.to_le_bytes());
         out.push((layer, h));
     }
+    out.shrink_to_fit();
     out
 }
 

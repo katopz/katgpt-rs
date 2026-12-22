@@ -34,7 +34,7 @@
 //! Optional exports:
 //! - `relevance(depth, action_idx, state_ptr, state_len) -> i32`: Q16.16 score
 //! - `batch_is_valid(state_ptr, state_len, players_ptr, player_count,
-//!    actions_ptr, action_count, results_ptr) -> i32`: Batch validation
+//!   actions_ptr, action_count, results_ptr) -> i32`: Batch validation
 //! - `batch_relevance(...)`: Batch relevance scoring
 
 use std::sync::{Arc, Mutex};

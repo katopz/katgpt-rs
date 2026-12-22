@@ -189,6 +189,7 @@ fn forced_set(query_idx: usize, n_leaves: usize) -> Vec<usize> {
             v.push(cand);
         }
     }
+    v.shrink_to_fit();
     v
 }
 
@@ -434,6 +435,7 @@ fn run_cell() -> Vec<FamilyRow> {
         !rows_out.is_empty(),
         "no families survived MIN_LEAVES — a loader or shape defect"
     );
+    rows_out.shrink_to_fit();
     rows_out
 }
 

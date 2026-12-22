@@ -649,7 +649,7 @@ mod integration_tests {
         // includes re-rotation, so thresholds are set at the same level — the
         // re-rotation step is a lossless position transform and should not
         // degrade nearest-neighbor similarity.
-        let thresholds = [(8usize, 0.10f32), (16usize, 0.10f32), (32usize, 0.05f32)];
+        let thresholds = [(8usize, 0.1f32), (16usize, 0.1f32), (32usize, 0.05f32)];
 
         println!(
             "\n=== T24: GOAT Gate — Compact Cache Quality ({seq_len} tokens × {num_heads} heads × {head_dim} dim) ==="

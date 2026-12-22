@@ -87,7 +87,7 @@ fn expected_commit_set(
             .then(a.cmp(&b))
     });
     order.truncate(cap);
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(order.len());
     let (mut residual, mut max_h) = (0.0f32, 0.0f32);
     for &i in &order {
         let h = keys[i];
@@ -108,6 +108,7 @@ fn expected_commit_set(
         out.push(masked[i]);
     }
     out.sort_unstable();
+    out.shrink_to_fit();
     out
 }
 

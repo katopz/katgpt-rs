@@ -92,6 +92,7 @@ fn rounds(table: &BigramMarkovTable, toks: &[u32], lo: usize, hi: usize) -> Vec<
         });
         t += k + 1;
     }
+    out.shrink_to_fit();
     out
 }
 

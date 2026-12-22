@@ -1278,7 +1278,7 @@ mod tests {
 
     #[test]
     fn mined_table_reuses_a_subset_across_cells() {
-        let mut examples = Vec::new();
+        let mut examples = Vec::with_capacity(6);
         for a in 0..6u16 {
             examples.push(ex(&[a, u16::from(a > 2)], &[a, a]));
         }
@@ -1576,7 +1576,7 @@ mod tests {
     fn scrambled_wiring_is_deterministic_and_differs() {
         // A 4-input fixture (identity-permutation probability 1/24 — the
         // assertion is stable for the pinned seed).
-        let mut reads = Vec::new();
+        let mut reads = Vec::with_capacity(4usize);
         for k in 0..4usize {
             let mut w = vec![0.0f32; 4];
             w[k] = 1.0;
