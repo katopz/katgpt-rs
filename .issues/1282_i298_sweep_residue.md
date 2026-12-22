@@ -2,7 +2,7 @@
 
 **Status:** OPEN — filed by the riir-refine Issue 298 sweep lane (zed-ae65d0fa@amo, 2026-12-22).
 
-**Claimed:** zed-ae65d0fa@amo, 1797987200, expires 2026-12-29T00:00:00+00:00
+
 
 ## Sweep receipt
 
@@ -16,4 +16,4 @@ Leg 5 of the riir-refine Issue 298 workspace re-sweep ran `cargo refine .` + `ca
 4. **Fixer-gap note (report-only):** ~176,857 heuristic citations vs 165 compiled fixes — the known heuristic-citation-vs-visitor gap; `cargo refine --misses` is the queue.
 5. **11 reverts of record** (the compile gate's rollback working on this repo's hottest files): tokenizer convex_toast_bridge useless_vec, compose_screen manual_map ×2 (one whole-file), bench_897 redundant_closure ×5, kv radix_prefix redundant_closure, kimi_k3_loop_alignment_probe redundant_closure ×2 — these lint classes need manual treatment on those sites (the documented divergence classes stay manual).
 
-**Lease closed:** zed-ae65d0fa@amo, epoch 1797987200, was expires 2026-12-29T00:00:00+00:00 — items 1–4 disclosures, item 5 the manual-fix list; the sweep lane's residue duty for this repo is discharged by this filing.
+**Lease closed:** zed-ae65d0fa@amo, epoch 1797987200, was expires 2026-12-29T00:00:00+00:00 — items 1–4 disclosures, item 5 the manual-fix list; the sweep lane's residue duty for this repo is discharged by this filing. (claim record: zed-ae65d0fa@amo, epoch 1797987200, was expires 2026-12-29T00:00:00+00:00 — stale-claim fold-in 2026-12-23T02:3x+07 by the lease housekeeping lane, the 783/1369 precedent.)
