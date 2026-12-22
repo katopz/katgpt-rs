@@ -27,8 +27,8 @@
 //! ## Cold path by construction
 //!
 //! The renderer ALLOCATES (a `String`) — Runetrace is a panel/lane/debug
-//! artifact at belt cadence, NEVER the per-tick hot path (Proposal 005
-//! caveat 2). `render_into(&mut String)` exists so callers reuse one buffer
+//! artifact at belt cadence, NEVER the per-tick hot path.
+//! `render_into(&mut String)` exists so callers reuse one buffer
 //! across renders. Producers (cognition pods) stay alloc-free; this crate
 //! only defines the format.
 //!
@@ -124,8 +124,7 @@ pub struct Vital {
 
 /// One FIRED condition this belt, with the sigmoid drive that carried it.
 /// Presence in `think` means the condition fired — producers omit what did
-/// not fire (Proposal 005 §4.1); the ordered `dag` section is the decision
-/// path.
+/// not fire; the ordered `dag` section is the decision path.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ConditionRow {
     /// The condition text (`hp_frac < 0.25`). Non-empty, producer-authored.

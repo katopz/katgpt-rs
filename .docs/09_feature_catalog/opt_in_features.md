@@ -5693,8 +5693,7 @@ uses the existing serde, blake3 and postcard dependencies. See
 - **`RunetraceDoc { version, tick, scene, entities }`** with per-entity
   glyph-led condition rows + parent-indexed DAG rows — the live scene IN as
   deterministic text (the SIBLING of `decision_wire`, which carries typed
-  questions OUT to a decision lane). Scene trees, entity inspectors, Markdown
-  exports and reasoning tools consume the same representation.
+  questions OUT to a decision lane).
 - **BYTE-DETERMINISTIC canonical text render** — shortest-round-trip float
   spelling pinned at one site; a BLAKE3 digest over that text (the
   lab_trace discipline, one layer up); fail-closed structural validation;
@@ -5702,9 +5701,7 @@ uses the existing serde, blake3 and postcard dependencies. See
   (20 tests; the G1 fixtures caught 2 real bugs pre-merge).
 - **Raw stays raw** — never a sync surface, never parsed back into game
   truth (the ConvexTok law). COLD PATH by construction (the renderer
-  allocates; producers stay alloc-free). Landed `f5bb0c535` (2026-10-09,
-  Plan 624 complete); the consumer-side GOAT verdicts live in the consumer
-  repos. The inspection panel passed G1–G4.
+  allocates; producers stay alloc-free).
 
 ## 146. event_state_windows — Event-Anchored Sigmoid Segmentation + Identity-Free Population Summary (Plan 623 / Research 611) — DEFAULT-ON
 
