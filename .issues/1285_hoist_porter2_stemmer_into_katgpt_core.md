@@ -1,6 +1,7 @@
 # Issue 1285: Hoist the Porter2 (Snowball English) stemmer into katgpt-core — kill the two-leaf duplication
 
-**Status:** Open — unclaimed
+**Status:** Open — claimed
+**Claimed:** zed-b260a8a3@amo, 1797968299, expires 2026-12-24T19:38:00+00:00
 **Routing:** katgpt-core generic-text lane (`crates/katgpt-core/src/`), opt-in feature `snowball` — leaf repos consume, never fork
 **Source:** riir-infer Issue 1360 / riir-neuron-db Issue 656 (the Racine distill, arXiv:2612.31336, Research 069)
 **Date:** 2026-12-23
