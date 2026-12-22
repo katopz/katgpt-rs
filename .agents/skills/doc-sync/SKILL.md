@@ -395,6 +395,7 @@ branch lines corrected to the table's develop row).
 
 | Date | Scope | Verdict | Record (primary fix commits) |
 |---|---|---|---|
+| 2026-12-22 | Boundary 1223 · m3 | PASS | One mover scoped (riir-reflex EXIT 0); i1364 claimed+landed+closed (riir-ai e81d9ee68); queue sweep 0 expired, 2 outstanding mails resolved-by-others. |
 | 2026-12-22 | Boundary 1222 · m3 | PASS | Since 837312a1a only tooling and research changed. Updated three-viewer evidence in seal-sprints 07004bb6. |
 | 2026-12-21 | boundary-1218th pairing (m3, zed-77cf90da@m3, epoch 1797865642 — the peer-ack wake pass): sweeps ×4 pools canonical first-hand — sprints 22/0/0 [successions verified: 514, 546, 551, 555; mainnet-e2e wave 566–576 in flight], ai 6/0, remake 1/0, refine 3/1 [289 55-min expiry OBSERVED-not-acted — active-holder per the 1199th, claimable-fresh]; mining 559 CLOSED-LANDED [7e6fbc54b + B558 absorption + B561, lease folded 12-20 by the 4090 lane, queue head open]; chain watch items retired (547 gone, 520/530 per their files, 470 closed); 0 mails owed; benches NOT owed; trip PREEMPT-PRUNED both tables (boundary bottom 1205th+1204th+1202nd-class rows dropped to 15; docsync bottom 5 pairings dropped, 15 standing; git log -S recovers) | pairing recorded; sweeps clean; 559 landed; 0 fresh claimable | katgpt-rs (this row, this commit) |
 | 2026-12-21 | Boundary 1217 · m3 | PASS | All 35 katgpt-rs members named in the book. riir-refine 3f1dcbad documents the fixer and trainer tiers and Plan 585 drain evidence. |
