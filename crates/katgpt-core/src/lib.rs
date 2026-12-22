@@ -201,6 +201,14 @@ pub use walk_rank::{
     ContextBudget, WalkGraphView, WalkRankConfig, WalkRankedHit, budgeted_context, walk_rank,
 };
 
+/// Snowball (Porter2) English stemmer (Issue 1285 — the shared spec port,
+/// hoisted from the two leaf copies: riir-neuron-db Issue 656's BM25 lane
+/// and riir-infer Issue 1360's text-norm N3 rung; Racine distill,
+/// arXiv:2612.31336). Opt-in `snowball`, zero deps; the official-sample
+/// fixture battery rides the module's own tests.
+#[cfg(feature = "snowball")]
+pub mod snowball_english;
+
 // Plan 631: the two-tier pairwise comparator + first-index champion scan,
 // extracted VERBATIM from the riir-scenelab scenario arena (the arena's
 // inline rule is the SPEC; adoption there must keep Elo tables + champion

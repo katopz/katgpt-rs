@@ -7106,3 +7106,35 @@ Consumer: any ANE lane's parity work — the stage-parity gate's "before
 trusting a new compiled artifact" trigger (clef-ane, the laya e8 table stack,
 npc_brain). No live consumer yet; the Issue-959 posture covers shipping the
 instrument while the surface is small.
+
+## 175. snowball — the shared Porter2 English stemmer (Issue 1285, 2026-12-23)
+
+**Feature:** `snowball` (`crates/katgpt-core/src/snowball_english.rs`, opt-in, zero deps).
+
+**What it is:** the Snowball (Porter2) English stemmer as the ONE shared spec port —
+transcribed from the official Snowball 3.1.0 English spec (snowballstem.org),
+ASCII-only, deterministic, zero-dep. Entry point `snowball_english::stem(word: &str) -> String`
+(input pre-lowercased ASCII; words of length ≤ 2 pass through). The official-sample
+fixture battery (~150 word→stem pairs covering every step, plus the exception1 and
+exceptional-R1 tables) rides the module's own `#[cfg(test)]` tests.
+
+**Why it exists:** the Racine distill (arXiv:2612.31336, riir-infer Research 069) showed
+stemming is what lifts lexical match recall to ~0.98. The port landed TWICE as leaf
+copies — riir-neuron-db Issue 656 (BM25 `SnowballTokenizer`) and riir-infer Issue 1360
+(the text-norm N3 rung) — both leaves over katgpt-core with no inter-dep edge. Issue 1285
+hoists the port here so both consume one home (the goat-audit DRY class, caught while the
+copies were byte-identical-lineage, before drift could open). Consumers re-export the
+module under their own features; no serving-path consumer exists, so the flag never joins
+a default chain.
+
+**Gates:** G1 — the moved fixture battery passes at the `snowball` posture (the port is
+unchanged, bit-for-bit the ndb 656 transcription; determinism test included). G3 —
+default posture compiles the module to nothing (additive-only, no default chain). G4 —
+the stem path is allocation-light by construction (one Vec<u8> working buffer + the
+returned String; the hot lanes' tokenizers batch at a higher level).
+
+**Verdict: opt-in substrate** — no GOAT latency claim is owed (a pure text transform
+with no serving consumer; the fitness evidence lives in the consumers' census lanes:
+riir-infer Bench / Issue 1360's tokenizer-census rows, riir-neuron-db Issue 656's BM25
+recall rows). Re-open trigger for wider coverage: other Snowball languages on demand,
+same feature umbrella (explicit non-goal at landing).
