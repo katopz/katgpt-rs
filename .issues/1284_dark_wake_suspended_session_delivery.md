@@ -1,6 +1,7 @@
 # Issue 1284: dark-wake delivery-path defect — a scheduled self-wake armed from a LIVE inbox vanishes when the session is SUSPENDED (pty outage), never dead-letters
 
 > **Status:** T1+T2 LANDED 2026-12-23 (zed-c57e3468@amo, zed develop) — the delivery-ack view + the stale-claimed-wake requeue; **Lease closed:** zed-c57e3468@amo, epoch 1798017000, was expires 2025-12-30T00:00:00+00:00 (same-session fix; push is the arbiter). Row 3 (mis-delivery) and the non-wait-hook delivering/ routing remain as follow-ups below. T3 LANDED 2026-12-23 (zed-amo-i1284-t3@amo) — all three tasks delivered. **Lease closed:** zed-amo-i1284-t3@amo, epoch 1798040760, was expires 2026-12-25T15:46:00Z.
+**Claimed:** katgpt-rs-4c@amo, 1798048067, expires 2026-12-25T17:47:47Z
 
 - [x] **T1 — reproduce + pin the failure mode. DONE 2026-12-23 (zed-c57e3468@amo):** witness wake `01a29885-81dd` found ON DISK in `~/.agent-mail/inbox/katgpt-rs-3b/cur/` on amo — claimed, never rendered, invisible to every scan (`later/` empty, `dead/` empty, `scheduled` read empty because the listing only read `later/`). Root cause: the plain `claim()` path (recv / non-wait hook fallback / pre-i150 waiter) moves rows straight to `cur/`, the delivered-pile, with zero ack accounting — the i150 `delivering/` spool covers only the waiter path. Not `retire_inbox` (zero callers), not promote (promotion lands in `new/`). Original witness rows preserved in git history.
   - **Witness row 2
