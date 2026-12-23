@@ -456,3 +456,19 @@ is LEASE-BLIND under the default unless the board is passed too:
 The 12-21 pass only survived this because the owner-terminal check was done
 by hand (i1348) — make the boards explicit whenever the candidate set spans
 more than the sprint board. `--min-age-h` (default 24) only RAISES freshness.
+
+### Claimed-unconfirmed wake backlog (remedy found 2026-12-23, amo)
+
+A wake whose claimer session dies before confirming delivery becomes
+`claimed-unconfirmed` forever: **no `--cancel` verb exists** (it is already
+delivered, not pending), and the zed_wake relauncher keeps queueing
+`claude --resume <dead-session>` jobs that fail "No such file or directory"
+forever. Remedy (verified 12-23, batch of 13 in one inbox): move the
+delivered wake file from `~/.agent-mail/inbox/<claimer>/cur/<id>.json` to an
+archive dir — the bridge's claim scan clears it and `agent-mail scheduled
+--as <claimer>` stops listing it — and mark the wake's entry in
+`~/.agent-mail/watch/relaunch.json` `attempts` released-with-reason (only
+wakes that already spawned a relaunch job have an entry). Batch tool: a
+python loop over `scheduled --as <claimer> | grep claimed-unconfirmed |
+awk '{print $2}'`. Owner note for agent-mail's CLI: this class needs a
+`--release` verb (archive + relaunch-outcome in one step).
