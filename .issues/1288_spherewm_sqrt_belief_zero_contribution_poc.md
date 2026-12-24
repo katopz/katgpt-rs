@@ -1,6 +1,7 @@
 # Issue 1288: Sphere-WM extraction POC — sqrt-bridge belief readout + zero-contribution law
 
-**Status:** Open — unclaimed
+**Status:** Open — CLAIMED (work starting immediately)
+**Claimed:** zed-e4421175@amo, 1798096023, expires 2026-12-26T07:07:03+00:00
 **Source:** katgpt-rs/.research/723_SphereWM_FisherRao_Bundle_Zero_Grad_Surgery.md (Sphere-WM, Zenodo DOI 10.5281/zenodo.25522652)
 **Related:** Research 556 / Issue 777 (`evolve_belief_additive` — the promoted additive cousin this hardens), `novelty_retention.rs` (Plan 639, DEFAULT-OFF — per-kind fast/slow EMA substrate over the same 6 SenseKind channels; T2/T5 must consume it, never re-build it), Research 382 / Bench 405 (slerp + vMF gate — the shipped sphere primitives)
 
