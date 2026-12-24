@@ -24,6 +24,17 @@ conflict.
 ## 2. Cryptography, Hashing & Storage
 
 - **Hashing:** `blake3` instead of SHA-1 or SHA-256 (faster + simpler API).
+- **sha2 on Apple Silicon needs its `asm` feature** (only when a pinned digest
+  requires SHA-256; prefer `blake3` above): without it sha2 0.10 runs the
+  portable software path — ~3.4× slower, digests identical (measured 3.1 s →
+  0.9 s hashing a big folder):
+  ```toml
+  [target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+  sha2 = { version = "0.10", features = ["asm"] }
+  ```
+  Target-table rows ADD features to the base declaration, and on other targets
+  the feature is inert — the cfg row is the safe shape. Indirect consumers
+  (a dep enabling sha2 itself, e.g. `rsa`) cannot be armed from outside.
 - **Passwords:** `argon2` (not bcrypt/PBKDF2/SHA-*).
 - **Encrypted token storage:** turso/libsql with encryption.
 - **Identity / fingerprinting:** prefer BLAKE3 of canonical bytes over ad-hoc
@@ -88,6 +99,14 @@ Gate: any cmov/branch on a secret-derived value in the audited window, or
   across calls.
 - Pass pre-allocated scratch buffers as `&mut [T]` parameters instead of
   allocating inside hot loops.
+- **Path sorts:** `Path`'s `Ord` compares component-by-component — slow when
+  sorting many paths. Sort by raw bytes first
+  (`path.as_os_str().as_encoded_bytes()`), build the `BTreeSet`/ordered
+  container from that nearly-sorted list (~15% on a 1M-event read), and drop
+  any sort whose order nobody reads. Byte order ≠ `Path` component order
+  (`.`/`..` components, trailing separators) — swap only where the order is
+  internal (dedup keys, set identity), never where a consumer reads the
+  sorted sequence's path semantics.
 
 ### Allocation discipline
 - Pre-build lookup tables and cached data in config structs via a builder.
@@ -158,6 +177,20 @@ classify the domain first:
   contention.
 - **Pre-completion gate:** `cargo clippy --all-targets -- -D warnings`
   (zero warnings), then `cargo clean` if you want a pristine state.
+- **Fast local rebuilds — a separate profile, never shipped:** Cargo turns
+  `incremental` OFF for release profiles, so small edits recompile the whole
+  crate (~28 s). Keep `[profile.release]` for what you ship; give the dev
+  loop:
+  ```toml
+  [profile.fast-release]
+  inherits = "release"
+  opt-level = 2
+  codegen-units = 256
+  lto = false
+  incremental = true
+  ```
+  ~28 s → <5 s rebuilds. Build-time fast, runtime slower (opt 2, no fat LTO)
+  — benches, receipts and shipped artifacts stay `--release`.
 - **Suppressions must explain themselves and expire:** prefer
   `#[expect(clippy::name, reason = "why")]` over `#[allow]` — `expect`
   warns when the lint stops firing, so stale suppressions surface instead of

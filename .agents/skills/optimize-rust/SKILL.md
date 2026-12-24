@@ -45,6 +45,8 @@ If you only summarized what you read without changing code, say "no optimization
 11. **Perf diagnosis**: ship an in-process perf overlay (`sysinfo` for CPU/RAM + Bevy's `Time::delta()` for FPS) inside the GUI itself — external `ps` sampling misses focused-window swings and requires keeping a terminal attached
 12. **Sorted indexes & scans** (see § Sorted Indexes & Scans for details): seek to a prefix (never skip-walk), visitor/borrowing scans (0 alloc), bulk insert via sorted merge, order maintained at mutation not per-read, sort keys computed once, early-exit bounded scans
 13. **Borrow-checker appeasement** (audit AI-ported code especially): `std::mem::take(&mut self.field)` check-out/check-in pairs (the field is EMPTY during the window — nested reads see nothing), `.clone()`/`.to_vec()`/`.collect()` immediately before loops that mutate `self` (the clone only drops a borrow — fix with index loops or disjoint sub-struct splits), `thread::spawn`/`scope` inside per-frame/per-item functions (build the pool once), per-send `Arc` clones of large buffers (move or recycle through a bounded pool), dense-id `HashMap`/`HashSet` (flat slot-indexed array)
+14. **Build config**: dev loop = a local `[profile.fast-release]` (inherits release; opt-level 2, `codegen-units = 256`, `lto = false`, `incremental = true`) — `release` disables `incremental`, so small edits recompile the whole crate (~28 s → <5 s); ship/bench from `release`. `sha2` needs its `asm` feature on `aarch64` macOS (~3.4×, digests identical) — see § Build Config
+15. **Path sorts**: sort by raw bytes (`as_os_str().as_encoded_bytes()`) before `Path` `Ord` / building a `BTreeSet` from the nearly-sorted list; drop sorts nobody reads (see § Sorted Indexes & Scans)
 
 ## Rules
 
@@ -104,6 +106,7 @@ Patterns measured on the riir-neuron-db LocalKv / ShardIndex / Bm25 wave (2026-1
 - **Fast-path the n=1 batch.** A batch API's single-entry arm skips the batch machinery the common call doesn't need (`put_batch_durable`).
 - **Cache derived aggregates incrementally.** `chain_commitment_cache`: cache the root, check per-TX divergence against it in O(1), rebuild in parallel on miss — **22x** at N=1e5 (riir-chain issue 166, promoted default).
 - **Batch I/O under the receiver's queue cap.** Emitting DTLS outputs every 16 datagrams (under the peer's 30-deep rx queue) batched SACKs into burst steps and killed 150-250 ms stalls from per-pair dribbles + silently-dropped `Err`s (mmorpg-remake issue 119). Bounded batches also make the emission count auditable via census counters.
+- **Sort paths by bytes, not components.** `Path`'s `Ord` walks components; for large path sets sort by `as_os_str().as_encoded_bytes()` first and build the ordered container (`BTreeSet`/binary-search table) from the nearly-sorted list — ~15% on a 1M-event read — and delete any sort whose order nobody reads. Byte order ≠ component order (`.`, `..`, trailing separators), so swap only where the order is internal (dedup keys, set identity), never where a consumer reads the sorted sequence's path semantics; upstream verified answers unchanged over 3,000 recordings.
 
 ### Manifold / Cell-Complex Geometry
 
@@ -196,6 +199,25 @@ pool.install(|| { /* parallel code here */ });
 
 - Compute once per position/context, not per-sample-per-position (N×M → M calls)
 - Pre-compute values that don't change across samples (entropy, base path, threshold)
+
+### Build Config (profiles & crate features)
+
+- **Dev-loop release profile.** Cargo disables `incremental` for release profiles, so every small change recompiles the whole crate (~28 s). Keep `[profile.release]` for what you ship; add a local-work profile:
+  ```toml
+  [profile.fast-release]
+  inherits = "release"
+  opt-level = 2
+  codegen-units = 256
+  lto = false
+  incremental = true
+  ```
+  ~28 s → <5 s rebuilds. Build-time fast, runtime slower (opt 2, no fat LTO) — benches, receipts and shipped artifacts stay `--release`.
+- **sha2 on Apple Silicon needs its `asm` feature.** sha2 0.10 uses the ARMv8 SHA extension instructions only behind `asm`; without it the portable software path runs — ~3.4× slower, digests identical (3.1 s → 0.9 s hashing a big folder):
+  ```toml
+  [target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+  sha2 = { version = "0.10", features = ["asm"] }
+  ```
+  Target tables ADD features to the base declaration; on other targets the feature is inert. Prefer `blake3` for new hashing — this is for surfaces pinned to SHA-256 (compat, digest verification).
 
 ### Bevy / Real-time Loop
 
