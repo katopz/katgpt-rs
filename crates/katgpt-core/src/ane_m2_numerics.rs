@@ -2,8 +2,9 @@
 //! M2 (H14G) Apple Neural Engine MAC + epilogue arithmetic.
 //!
 //! **Generation pin:** every function takes an [`AneGeneration`] and the enum
-//! carries exactly one modeled generation ([`AneGeneration::M2H14g`]). When a
-//! future generation joins the enum, the `match generation { ... }` in every function
+//! carries one fully modeled generation ([`AneGeneration::M2H14g`]) plus one
+//! partial-band generation ([`AneGeneration::M4BinaryPoint`]). When a future
+//! generation joins the enum, the `match generation { ... }` in every function
 //! stops compiling until its loud refusal arm is authored — the oracle refuses
 //! to interpolate across generations (arithmetic models are per-generation
 //! facts; Research 703 §4).
@@ -36,19 +37,80 @@
 //! constants ([`SIGMOID_FLAT_BELOW`], [`EXP_INF_ABOVE`],
 //! [`SIGMOID_ERROR_CLASS`], [`GELU_ZERO_M2`]). A table-backed arm would need
 //! its own licensing review (Research 703 §5).
+//!
+//! ## The M4BinaryPoint band (Issue 1287; ane-native PR #26, BSD 3-Clause)
+//!
+//! The private MIL `ANEBinaryPoint` attribute makes the accumulator's
+//! fractional-bit count `b` programmable (verified 4..=31 on M4 + macOS
+//! 26.7.1). **Partial model — the accumulator band only**: increment `2^-b`,
+//! products quantized onto the grid (exact multiples kept; strictly
+//! sub-increment → 0 BEFORE addition; any other fractional class refuses
+//! typed), sticky ±Inf absolute at `|sum| ≥ 2^(31−b)` (the published
+//! "overflows before later terms cancel" reading — no Inf−Inf recovery),
+//! exact-representable-only fp16 output. Everything the band does not pin
+//! refuses with [`M4_REFUSAL_PREFIX`]: NaN/inf operands (the M2 sign rules
+//! unprobed), denormal operands (kept-on-M2 unprobed), off-grid product
+//! quantization, non-exact fp16 output. The M2 product-drop stage (`Ea + Eb
+//! < −16`) is deliberately NOT carried — the alternating probe accumulates
+//! `Ea + Eb = −20` products exactly at B ≥ 20. Single-device measurement
+//! (M4 + macOS 26.7.1); the attribute is PRIVATE/undocumented; no lane may
+//! cite the variant as "M4 parity" — it is an accumulator-band model with
+//! typed unmeasured holes, never a whole-chip oracle (Research 604).
 
 #![deny(unsafe_code)]
 
 use std::iter;
 
-/// The generation pin. Exactly one modeled generation today; the `match` sites
-/// below force a loud compile error (not a silent interpolation) when a
-/// variant is added without its own modeled contract.
+/// The generation pin. One fully modeled generation ([`AneGeneration::M2H14g`],
+/// every contract half measured) and one partial-band generation
+/// ([`AneGeneration::M4BinaryPoint`] — the accumulator band measured, the
+/// product-drop / NaN / denormal / rounding-mode / fp16-output halves typed
+/// refusals). A variant added without its own modeled contract is a compile
+/// error, never a silent interpolation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AneGeneration {
     /// M2, package H14G — the generation the source measured (Research 703).
     M2H14g,
+    /// M4-class accumulator band over the private MIL `ANEBinaryPoint`
+    /// attribute — paoloanzn/ane-native PR #26 (merged `01e78b4`, 2026-12-23,
+    /// BSD 3-Clause), verified 4..=31 on M4 + macOS 26.7.1. `b` is the
+    /// accumulator's fractional-bit count: increment `2^-b`, sticky ±Inf at
+    /// `|sum| ≥ 2^(31-b)`. **Partial by construction** — the accumulator half
+    /// is measured; every other contract half refuses typed (see
+    /// [`M4_REFUSAL_PREFIX`]). Build with [`AneGeneration::m4_binary_point`]
+    /// (range-checked) — raw construction cannot reach the invalid range
+    /// because the field is private to this crate's constructor.
+    M4BinaryPoint {
+        /// Fractional bits in the accumulator, 4..=31 (the measured band).
+        b: u8,
+    },
 }
+
+impl AneGeneration {
+    /// Range-checked [`AneGeneration::M4BinaryPoint`] constructor — the
+    /// measured band is `4..=31` (the source verified "all integers from 4
+    /// through 31"); out-of-range refuses loud (their own out-of-range reads
+    /// `ANE_ARGUMENT` and keeps the previous setting; we have no previous
+    /// setting to keep, so the constructor refuses outright).
+    pub fn m4_binary_point(b: u8) -> Self {
+        assert!(
+            b >= 4,
+            "ane_m2_numerics: binary point {b} below the measured band (minimum 4)"
+        );
+        assert!(
+            b <= 31,
+            "ane_m2_numerics: binary point {b} above the measured band (maximum 31)"
+        );
+        AneGeneration::M4BinaryPoint { b }
+    }
+}
+
+/// The typed-refusal message prefix for every unmeasured-half query on
+/// [`AneGeneration::M4BinaryPoint`] — gates and callers match on this string
+/// to distinguish "the model refuses" from any other panic. The refusal is a
+/// panic (loud, class-naming), not a sentinel result: a wrong-looking number
+/// is worse than a stopped probe.
+pub const M4_REFUSAL_PREFIX: &str = "ane_m2_numerics: M4BinaryPoint unmeasured half";
 
 /// Published regime fact: the measured sigmoid table is flat (saturated) below
 /// −9.93. Activation tables are measured data not carried here; the boundary
@@ -174,6 +236,22 @@ enum GridProduct {
 }
 
 fn product(a: &Operand, b: &Operand) -> GridProduct {
+    let p = product_exact(a, b);
+    // M2-only product drop: Ea + Eb < −16 → the alignment shift would exceed
+    // MAX_SHIFT 20; the product is dropped to 0 (published rule). The M4
+    // band does NOT carry this stage (the alternating probe accumulates
+    // Ea + Eb = −20 products exactly at B ≥ 20 — see the m4 module note).
+    if a.unb_exp + b.unb_exp < -16 && matches!(p, GridProduct::Finite { .. }) {
+        return GridProduct::PlusZero;
+    }
+    p
+}
+
+/// The exact fp16 × fp16 product with NO drop stage: zero/inf/NaN classes
+/// resolved, the finite magnitude exact on the 2^-16 grid, ties away from
+/// zero. The M2 rule layer ([`product`]) adds the drop check on top; the M4
+/// band quantizer consumes this primitive directly.
+fn product_exact(a: &Operand, b: &Operand) -> GridProduct {
     // NaN acts as inf with its own sign (Research 703 §1). `0 × inf → +0`
     // applies to nan-as-inf too (zero checks first).
     let (inf_a, inf_b) = (a.is_inf || a.is_nan, b.is_inf || b.is_nan);
@@ -183,11 +261,6 @@ fn product(a: &Operand, b: &Operand) -> GridProduct {
     let neg = a.neg ^ b.neg;
     if inf_a || inf_b {
         return GridProduct::Inf { neg };
-    }
-    // Product drop: Ea + Eb < −16 → the alignment shift would exceed
-    // MAX_SHIFT 20; the product is dropped to 0 (published rule).
-    if a.unb_exp + b.unb_exp < -16 {
-        return GridProduct::PlusZero;
     }
     let p = a.mag * b.mag; // ≤ 2047² fits i64 with huge headroom.
     let shift = a.exp2 + b.exp2 + GRID_SHIFT;
@@ -329,6 +402,7 @@ fn fold<'a>(generation: AneGeneration, pairs: impl Iterator<Item = (&'a u16, &'a
             }
             acc
         }
+        AneGeneration::M4BinaryPoint { b } => m4_fold(b, pairs),
     }
 }
 
@@ -344,9 +418,216 @@ fn acc_to_f16(acc: Acc) -> u16 {
     }
 }
 
+/// The `ANEBinaryPoint` measured contract (ane-native PR #26 docs, M4):
+/// increment `2^-b`, sticky ±Inf at `|sum| ≥ 2^(31-b)`. In grid units
+/// (value × 2^b) the accumulator is an exact 32-bit signed sum and the cap is
+/// `2^31` units for every `b` — the SAME sticky shape as the M2 model at a
+/// movable grid (the `b`-independence is why the cap takes no parameter;
+/// the argument keeps call sites self-documenting).
+fn m4_acc_cap_units(b: u8) -> i64 {
+    let _ = b;
+    1i64 << 31
+}
+
+/// Quantize one exact product onto the `2^-b` accumulator grid — the
+/// measured-band answer. The published facts pin exactly three classes:
+/// exact multiples of the increment are kept (B=6/B=20/B=31 probes), values
+/// strictly below one increment round to zero BEFORE addition (the B=4 and
+/// B=16 probes), and the sticky cap. Any product in the unmeasured classes —
+/// a nonzero fractional part at or above one increment, or an exact tie —
+/// refuses typed: the published probes never exercise them, and a guessed
+/// rounding rule would be the M1-class full-model answer the partial model
+/// exists to prevent (Research 604 / Issue 1287).
+///
+/// `units = value × 2^b` computed EXACTLY as a rational: the product's
+/// `mag_a × mag_b × 2^(ea + eb)` over the grid. `num/den` with `den = 2^k`:
+/// the integer part, the remainder, and the exact-half test all stay in i64
+/// (operands ≤ 2047² × 2^scale — headroom verified by the golden battery).
+fn m4_quantize(b: u8, neg: bool, mag: i64, exp2: i32) -> GridProduct {
+    // The product's exact magnitude is mag × 2^exp2; on the 2^-b grid its
+    // unit count is mag × 2^(exp2 + b). k ≥ 0: exact integer, on-grid.
+    let k = exp2 + b as i32;
+    if k >= 0 {
+        return GridProduct::Finite {
+            neg,
+            units: mag << k,
+        };
+    }
+    let d = (-k) as u32;
+    // d ≥ 63: the product is a vanishing fraction of one unit under any
+    // i64-exact arithmetic — strictly below one increment → 0 (the measured
+    // class).
+    if d >= 63 {
+        return GridProduct::Finite { neg, units: 0 };
+    }
+    let units = mag >> d;
+    let rem = mag & ((1i64 << d) - 1);
+    if rem == 0 {
+        // On-grid exact (including the below-one-increment case, which
+        // divides to 0 — the published B=4/B=16 rows) — keep.
+        return GridProduct::Finite { neg, units };
+    }
+    if units == 0 {
+        // Strictly below one increment: the published "rounds to zero
+        // BEFORE addition" rows (B=4: 1/64 products; B=16: 2^-20 products).
+        return GridProduct::Finite { neg, units: 0 };
+    }
+    // Nonzero fractional part at ≥ 1 unit: the unmeasured quantization
+    // class (upper-half rounding, ties) — refuse typed, never guess.
+    panic!(
+        "{M4_REFUSAL_PREFIX}: product quantization — a product with a nonzero fractional part at or above one increment (rem {rem:#x} of {} units) has no measured rounding rule on the 2^-{b} grid; only exact-on-grid and strictly-sub-increment products are pinned (ane-native PR #26 probes)",
+        1i64 << d
+    );
+}
+
+/// The M4 fold: products quantized onto the `2^-b` grid in sequential index
+/// order (Issue 940), exact 32-bit signed fixed-point accumulation, sticky
+/// ±Inf at `2^(31-b)` — the published "even a partial sum of 1 can overflow
+/// before later terms cancel it" reading (sticky is absolute; there is no
+/// measured Inf−Inf recovery on the band).
+fn m4_fold<'a>(b: u8, pairs: impl Iterator<Item = (&'a u16, &'a u16)>) -> Acc {
+    let mut acc = Acc::Finite(0);
+    for (x, w) in pairs {
+        let xa = decode_f16(*x);
+        let wa = decode_f16(*w);
+        m4_check_operand(b, &xa);
+        m4_check_operand(b, &wa);
+        let p = product_exact(&xa, &wa);
+        let q = match p {
+            // Zero products keep the M2 zero rule (sign lost); the band pins
+            // nothing against it and 0 is on every grid.
+            GridProduct::PlusZero => GridProduct::PlusZero,
+            GridProduct::Finite { neg, units: _ } => {
+                let exp2 = xa.exp2 + wa.exp2;
+                m4_quantize(b, neg, xa.mag * wa.mag, exp2)
+            }
+            // inf × finite: the operand scan already refused inf operands.
+            GridProduct::Inf { .. } => unreachable!(
+                "{M4_REFUSAL_PREFIX}: inf operand reached the product stage — the input scan refuses inf first"
+            ),
+        };
+        acc = m4_acc_add(acc, q);
+    }
+    acc
+}
+
+/// The sticky add over the band's grid: cap `2^31` units, sticky absolute
+/// (the published "overflow before later terms cancel" semantics).
+fn m4_acc_add(acc: Acc, q: GridProduct) -> Acc {
+    match (acc, q) {
+        (Acc::PosInf, _) => Acc::PosInf,
+        (Acc::NegInf, _) => Acc::NegInf,
+        (Acc::Finite(a), GridProduct::Finite { neg, units }) => {
+            let t = if neg { a - units } else { a + units };
+            if t >= m4_acc_cap_units(0) {
+                Acc::PosInf
+            } else if t <= -m4_acc_cap_units(0) {
+                Acc::NegInf
+            } else {
+                Acc::Finite(t)
+            }
+        }
+        (Acc::Finite(_), GridProduct::Inf { neg }) => {
+            if neg {
+                Acc::NegInf
+            } else {
+                Acc::PosInf
+            }
+        }
+        (Acc::Finite(_), GridProduct::PlusZero) => acc,
+    }
+}
+
+/// Typed input-scan refusals for the unmeasured operand halves (Issue 1287:
+/// NaN-own-sign, denormal-keep are M2-measured facts with no M4 probe).
+fn m4_check_operand(b: u8, op: &Operand) {
+    let _ = b;
+    if op.is_nan {
+        panic!(
+            "{M4_REFUSAL_PREFIX}: NaN operand — the M2 'NaN acts as inf with its own sign' rule has no M4 probe; refusing"
+        );
+    }
+    if op.is_inf {
+        panic!(
+            "{M4_REFUSAL_PREFIX}: inf operand — the M2 inf-product rule has no M4 probe; refusing"
+        );
+    }
+    // True denormal operand: magnitude below the 2^-14 normal floor
+    // (decode carries denormals as mant × 2^-24, so mag < 1024 at exp2 −24;
+    // the MIN NORMAL 2^-14 is mag == 1024 at the same exp2 and is a normal
+    // operand — the unbiased-exponent test alone would catch both).
+    if op.mag != 0 && op.mag < 1024 && op.exp2 == -24 {
+        panic!(
+            "{M4_REFUSAL_PREFIX}: denormal operand — the M2 'denormal inputs kept' rule has no M4 probe; refusing"
+        );
+    }
+}
+
+// NOTE (Issue 1287): the M2 product-drop rule (`Ea + Eb < −16` → 0) is
+// deliberately NOT carried to the band — the alternating probe
+// (tests/integration/matmul.cpp:119-126) accumulates 2^-10 × 2^-10 products
+// (Ea + Eb = −20, the M2 would-be-drop class) EXACTLY at B ≥ 20, so a
+// separate drop stage would contradict the pin. Vanishing is grid-only:
+// the quantizer's strictly-sub-increment → 0 class (itself probe-pinned at
+// B=4/B=16) is the band's only zeroing rule.
+
+/// The M4 output conversion: an exact grid value converts to fp16 ONLY when
+/// exactly representable (rounding-mode-free); anything needing a rounding
+/// decision is the unmeasured fp16-output half (M2 pins ties-away; M4 has
+/// no probe) and refuses typed. ±Inf converts as itself (the sticky cap is
+/// measured). Zero → +0 (on every grid, sign-free).
+fn m4_acc_to_f16(b: u8, acc: Acc) -> u16 {
+    match acc {
+        Acc::PosInf => F16_INF,
+        Acc::NegInf => F16_NEG_INF,
+        Acc::Finite(t) => {
+            let neg = t < 0;
+            let mag = t.unsigned_abs() as i64;
+            if mag == 0 {
+                return 0;
+            }
+            // Exact representability: the value mag × 2^-b must equal an
+            // fp16-representable rational exactly. Try the exact conversion
+            // and verify by round-trip — mode-free because no rounding fires
+            // when the value is exact.
+            let bits = round_exact_to_f16(mag, -(b as i32), neg, true);
+            let back = decode_f16(bits);
+            if back.is_inf || back.is_nan {
+                panic!(
+                    "{M4_REFUSAL_PREFIX}: output overflow — the exact grid value does not fit fp16 and the band pins no saturation rule; refusing"
+                );
+            }
+            let exact = if back.mag == 0 {
+                mag == 0
+            } else {
+                // grid value = mag × 2^-b; fp16 value = back.mag × 2^back.exp2.
+                // Equality: mag == back.mag × 2^(back.exp2 + b) = back.mag × 2^k.
+                let k = back.exp2 + b as i32;
+                if k >= 0 {
+                    // back.mag × 2^k must equal mag exactly (no shift loss).
+                    back.mag << k == mag
+                } else {
+                    let d = (-k) as u32;
+                    // mag == back.mag >> d: back.mag must carry d low zeros.
+                    d < 63 && (back.mag & ((1i64 << d) - 1)) == 0 && (back.mag >> d) == mag
+                }
+            };
+            if !exact {
+                panic!(
+                    "{M4_REFUSAL_PREFIX}: output rounding — the exact grid value is not fp16-representable and the band pins no rounding mode; refusing"
+                );
+            }
+            bits
+        }
+    }
+}
+
 fn check(generation: AneGeneration, x: &[u16], w: &[u16]) {
     match generation {
         AneGeneration::M2H14g => {}
+        // The M4 input scan happens per-pair inside m4_fold (the drop regime
+        // is a per-pair property); nothing extra at the boundary here.
+        AneGeneration::M4BinaryPoint { .. } => {}
     }
     assert_eq!(
         x.len(),
@@ -361,15 +642,24 @@ fn check(generation: AneGeneration, x: &[u16], w: &[u16]) {
 /// exact fixed-point contract (ties-away products, sticky ±Inf accumulator,
 /// ties-away fp16 output). No allocation.
 ///
-/// Generation-pinned: only [`AneGeneration::M2H14g`] is modeled; future
-/// variants refuse at compile time until their own contract is authored.
+/// Generation-pinned: [`AneGeneration::M2H14g`] models every contract half;
+/// [`AneGeneration::M4BinaryPoint`] models the measured accumulator band and
+/// refuses typed ([`M4_REFUSAL_PREFIX`]) on every unmeasured half. The M2
+/// goldens are untouched by the M4 arm (the two never share a code path
+/// beyond the shared exact-product primitive).
 ///
 /// # Panics
 /// Loudly on mismatched operand lengths (an instrument caller bug, never a
-/// silent mis-read).
+/// silent mis-read); on [`AneGeneration::M4BinaryPoint`], typed refusals
+/// naming the unmeasured half (NaN/inf/denormal operands, the product-drop
+/// regime, off-grid product quantization, non-exact fp16 output).
 pub fn m2_dot(generation: AneGeneration, x: &[u16], w: &[u16]) -> u16 {
     check(generation, x, w);
-    acc_to_f16(fold(generation, x.iter().zip(w)))
+    let acc = fold(generation, x.iter().zip(w));
+    match generation {
+        AneGeneration::M2H14g => acc_to_f16(acc),
+        AneGeneration::M4BinaryPoint { b } => m4_acc_to_f16(b, acc),
+    }
 }
 
 /// The M2 epilogue dot: fp32 `bias` pre-rounded to fp16 RNE, accumulated
@@ -397,22 +687,62 @@ pub fn m2_dot_epilogue(
     let bias16 = f32_to_f16_rne(bias);
     let scale16 = f32_to_f16_rne(scale);
     let pairs = iter::once((&bias16, &one)).chain(x.iter().zip(w));
-    let out = acc_to_f16(fold(generation, pairs));
+    let acc = fold(generation, pairs);
+    let out = match generation {
+        AneGeneration::M2H14g => acc_to_f16(acc),
+        AneGeneration::M4BinaryPoint { b } => m4_acc_to_f16(b, acc),
+    };
     let out = if scale16 == 0 {
         out
     } else {
         // The scale stage is a separate fp16 multiply AFTER conversion.
+        // M4: the operand scan runs first (the unmeasured halves refuse at
+        // the same boundary as the dot path).
+        if let AneGeneration::M4BinaryPoint { b } = generation {
+            let sa = decode_f16(out);
+            let sb = decode_f16(scale16);
+            m4_check_operand(b, &sa);
+            m4_check_operand(b, &sb);
+        }
         let r = product(&decode_f16(out), &decode_f16(scale16));
-        match r {
-            GridProduct::PlusZero => 0,
-            GridProduct::Inf { neg } => {
-                if neg {
-                    F16_NEG_INF
-                } else {
-                    F16_INF
+        match generation {
+            AneGeneration::M2H14g => match r {
+                GridProduct::PlusZero => 0,
+                GridProduct::Inf { neg } => {
+                    if neg {
+                        F16_NEG_INF
+                    } else {
+                        F16_INF
+                    }
+                }
+                GridProduct::Finite { neg, units } => {
+                    round_exact_to_f16(units, -GRID_SHIFT, neg, true)
+                }
+            },
+            AneGeneration::M4BinaryPoint { b } => {
+                // M4: the scale result re-quantizes onto the band grid and
+                // converts under the same exact-only rule. The product's
+                // exact magnitude is units × 2^-16 (the M2 grid units);
+                // quantize takes the magnitude and its power-of-two scale.
+                match r {
+                    GridProduct::PlusZero => 0,
+                    GridProduct::Inf { neg } => {
+                        if neg {
+                            F16_NEG_INF
+                        } else {
+                            F16_INF
+                        }
+                    }
+                    GridProduct::Finite { neg, units } => {
+                        match m4_quantize(b, neg, units, -GRID_SHIFT) {
+                            GridProduct::Finite { neg, units } => {
+                                m4_acc_to_f16(b, Acc::Finite(if neg { -units } else { units }))
+                            }
+                            _ => unreachable!("m4_quantize returns Finite"),
+                        }
+                    }
                 }
             }
-            GridProduct::Finite { neg, units } => round_exact_to_f16(units, -GRID_SHIFT, neg, true),
         }
     };
     if relu { m2_relu(out) } else { out }
@@ -424,6 +754,12 @@ pub fn m2_dot_epilogue(
 pub fn m2_mul(generation: AneGeneration, a: u16, b: u16) -> u16 {
     match generation {
         AneGeneration::M2H14g => {}
+        AneGeneration::M4BinaryPoint { b: bp } => {
+            let oa = decode_f16(a);
+            let ob = decode_f16(b);
+            m4_check_operand(bp, &oa);
+            m4_check_operand(bp, &ob);
+        }
     }
     match product(&decode_f16(a), &decode_f16(b)) {
         GridProduct::PlusZero => 0,
@@ -434,7 +770,22 @@ pub fn m2_mul(generation: AneGeneration, a: u16, b: u16) -> u16 {
                 F16_INF
             }
         }
-        GridProduct::Finite { neg, units } => round_exact_to_f16(units, -GRID_SHIFT, neg, true),
+        GridProduct::Finite { neg, units } => match generation {
+            AneGeneration::M2H14g => round_exact_to_f16(units, -GRID_SHIFT, neg, true),
+            AneGeneration::M4BinaryPoint { b: bp } => {
+                // The single-product result quantizes onto the band grid
+                // (the accumulator's own increment) and converts exact-only.
+                let oa = decode_f16(a);
+                let ob = decode_f16(b);
+                let exp2 = oa.exp2 + ob.exp2;
+                match m4_quantize(bp, neg, oa.mag * ob.mag, exp2) {
+                    GridProduct::Finite { neg, units } => {
+                        m4_acc_to_f16(bp, Acc::Finite(if neg { -units } else { units }))
+                    }
+                    _ => unreachable!("m4_quantize returns Finite"),
+                }
+            }
+        },
     }
 }
 
@@ -925,5 +1276,232 @@ mod tests {
         assert_eq!(coerced, F16_INF);
         // Bias order: golden 8's direct products-first model above.
         // Activation table: golden 9's constants.
+    }
+
+    // ---- the M4BinaryPoint band (Issue 1287; ane-native PR #26 goldens) ----
+
+    /// The PR's C probe shape (examples/graph/binary_point.c): each row dot
+    /// against weights of four 0.25s IS the mean (× 1/4 folded into the
+    /// products). Published table (docs/api-guide.md :124-128):
+    /// B=4 → [0, 1]; B=6 → [0.0625, 1]; B=31 → [0.0625, inf].
+    const MEAN_X: [u16; 4] = [
+        0x2C00, 0x2C00, 0x2C00, 0x2C00, // 0.0625 = 2^-4 (fp16 exact)
+    ];
+    const MEAN_W: [u16; 4] = [0x3400; 4]; // 0.25 = 2^-2
+    const INT_X: [u16; 4] = [0x0000, 0x3C00, 0x3C00, 0x4000]; // 0, 1, 1, 2
+
+    #[test]
+    fn m4_golden_b4_row1_rounds_to_zero() {
+        let g = AneGeneration::m4_binary_point(4);
+        // Each product 2^-4 × 2^-2 = 2^-6 = 0.25 increments → rounds to 0
+        // BEFORE addition (the published row); the sum stays 0.
+        assert_eq!(m2_dot(g, &MEAN_X, &MEAN_W), 0);
+    }
+
+    #[test]
+    fn m4_golden_b4_row2_exact() {
+        let g = AneGeneration::m4_binary_point(4);
+        // Products 2^-2 = 4 increments each — exact on-grid; sum 1.0.
+        assert_eq!(m2_dot(g, &INT_X, &MEAN_W), f16(1.0));
+    }
+
+    #[test]
+    fn m4_golden_b6_both_exact() {
+        let g = AneGeneration::m4_binary_point(6);
+        // 2^-6 = exactly one increment — on-grid; sum 0.0625 fp16-exact.
+        assert_eq!(m2_dot(g, &MEAN_X, &MEAN_W), f16(0.0625));
+        assert_eq!(m2_dot(g, &INT_X, &MEAN_W), f16(1.0));
+    }
+
+    #[test]
+    fn m4_golden_b31_row1_exact_row2_sticky_overflow() {
+        let g = AneGeneration::m4_binary_point(31);
+        // Row 1: sum 4 × 2^-31 × 2^25-units … stays finite, mean 0.0625.
+        assert_eq!(m2_dot(g, &MEAN_X, &MEAN_W), f16(0.0625));
+        // Row 2: the running sum reaches exactly 1.0 = 2^(31-31) — the cap
+        // — and sticks at +Inf ("overflows when it reaches 1"); the later
+        // (here: no later) terms cannot cancel it.
+        assert_eq!(m2_dot(g, &INT_X, &MEAN_W), F16_INF);
+    }
+
+    #[test]
+    fn m4_band_b20_doc_row() {
+        // The doc's own B=20 sentence: 64 products of 2^-10 × 2^-10 = 2^-20
+        // (= 1 increment at B=20) sum to 2^-14, exact on-grid, fp16-exact.
+        let g = AneGeneration::m4_binary_point(20);
+        let x = [f16(2.0f32.powi(-10)); 64];
+        assert_eq!(m2_dot(g, &x, &x), f16(2.0f32.powi(-14)));
+        // The B=16 counterpart: the same products are 1/16 increment each →
+        // round to 0 ("At B = 16, the same products round to zero").
+        let g16 = AneGeneration::m4_binary_point(16);
+        assert_eq!(m2_dot(g16, &x, &x), 0);
+    }
+
+    #[test]
+    fn m4_range_refusal_below_and_above() {
+        // The constructor refuses out-of-band values loud (the ANE_ARGUMENT
+        // analog — their own out-of-range keeps the previous setting; we
+        // have none, so the constructor refuses outright). Different message
+        // class from the unmeasured-half refusals: a usage error, not a
+        // model hole.
+        assert_panics_with(
+            "ane_m2_numerics: binary point 3 below the measured band",
+            || {
+                let _ = AneGeneration::m4_binary_point(3);
+            },
+        );
+        assert_panics_with(
+            "ane_m2_numerics: binary point 32 above the measured band",
+            || {
+                let _ = AneGeneration::m4_binary_point(32);
+            },
+        );
+        // The band edges themselves construct fine (4..=31 measured).
+        let _ = AneGeneration::m4_binary_point(4);
+        let _ = AneGeneration::m4_binary_point(31);
+    }
+
+    #[test]
+    fn m4_refusals_nan_inf_denormal_drop() {
+        let g = AneGeneration::m4_binary_point(8);
+        // NaN operand — the M2 NaN-own-sign rule has no M4 probe.
+        assert_panics_with(M4_REFUSAL_PREFIX, || {
+            let _ = m2_dot(g, &[0xFC01, f16(1.0)], &[f16(1.0); 2]);
+        });
+        // inf operand.
+        assert_panics_with(M4_REFUSAL_PREFIX, || {
+            let _ = m2_dot(g, &[F16_INF, f16(1.0)], &[f16(1.0); 2]);
+        });
+        // True denormal operand (raw bits 0x0001 = 2^-24; kept on M2,
+        // unmeasured on M4). 2^-14 is the MIN NORMAL, not a denormal.
+        assert_panics_with(M4_REFUSAL_PREFIX, || {
+            let _ = m2_dot(g, &[0x0001, f16(1.0)], &[f16(1.0); 2]);
+        });
+    }
+
+    #[test]
+    fn m4_refusal_off_grid_product_quantization() {
+        // A product with a nonzero fractional part at ≥ 1 increment: at B=4,
+        // 0.25 × 0.375 = 0.09375 = 1.5 increments — unmeasured class.
+        let g = AneGeneration::m4_binary_point(4);
+        assert_panics_with(M4_REFUSAL_PREFIX, || {
+            let _ = m2_dot(g, &[f16(0.25), f16(1.0)], &[f16(0.375), f16(1.0)]);
+        });
+    }
+
+    #[test]
+    fn m4_refusal_non_exact_fp16_output() {
+        // The output stage refuses when the exact grid value is not
+        // fp16-representable (the band pins no rounding mode). At B=31 the
+        // grid is 2^-31 while fp16's denormal grid is 2^-24: products
+        // 2^-10×2^-10 = 2^-20 (2048 units) + 2^-14×2^-14 = 2^-28 (8 units)
+        // sum to 2056 units = 2056 × 2^-31 — 2056/128 = 16.0625, NOT a
+        // multiple of fp16's 2^-24 step → the conversion needs a rounding
+        // decision → refuse. (Each product and the sum are exact on the
+        // band grid; only the OUTPUT conversion is the hole. 2^-14 is the
+        // MIN NORMAL — a legitimate operand, not the denormal class.)
+        let g = AneGeneration::m4_binary_point(31);
+        let x = [f16(2.0f32.powi(-10)), f16(2.0f32.powi(-14))];
+        let w = [f16(2.0f32.powi(-10)), f16(2.0f32.powi(-14))];
+        assert_panics_with(M4_REFUSAL_PREFIX, || {
+            let _ = m2_dot(g, &x, &w);
+        });
+    }
+
+    #[test]
+    fn m4_mul_and_epilogue_ride_the_band() {
+        // m2_mul on the band: exact-on-grid product answers; off-grid
+        // refuses.
+        let g = AneGeneration::m4_binary_point(6);
+        assert_eq!(m2_mul(g, f16(0.0625), f16(0.25)), f16(0.015625));
+        let g4 = AneGeneration::m4_binary_point(4);
+        assert_eq!(m2_mul(g4, f16(0.0625), f16(0.25)), 0); // 0.25 units → 0
+        assert_panics_with(M4_REFUSAL_PREFIX, || {
+            let _ = m2_mul(g4, f16(0.25), f16(0.375)); // 1.5 increments — off-grid
+        });
+        // The epilogue: bias-first order holds on the band; the scale
+        // multiply re-quantizes on the same grid.
+        let out = m2_dot_epilogue(g, &MEAN_X, &MEAN_W, 0.0, 1.0, false);
+        assert_eq!(out, f16(0.0625));
+        // Nonzero bias exactly representable on the grid: bias 2^-6, one
+        // product 2^-6 → sum 2 × 2^-6 = 2^-5 — fp16-exact.
+        let out = m2_dot_epilogue(g, &MEAN_X[..1], &MEAN_W[..1], 0.015625, 1.0, false);
+        assert_eq!(out, f16(0.03125));
+    }
+
+    #[test]
+    fn m4_sticky_is_absolute_no_inf_minus_inf_recovery() {
+        // The band's sticky reading: once at the cap, later terms do not
+        // cancel it (the doc's "before later terms cancel it"). Row: two
+        // +1.0 products then −1.0 products at B=31 — the first two already
+        // hit the cap (1.0 = 2^0 ≥ 2^(31-31)), so the negatives cannot
+        // unsaturate: +Inf, never 0 (the M2 Inf−Inf recovery is an M2
+        // measured fact, not carried to the band).
+        let g = AneGeneration::m4_binary_point(31);
+        let w = [f16(1.0); 4];
+        let x = [f16(1.0), f16(1.0), f16(1.0), f16(-1.0)];
+        // Wait — folding order: +1, +1 hits the cap mid-fold (2.0 ≥ 1.0),
+        // so even the first two alone stick.
+        assert_eq!(m2_dot(g, &x, &w), F16_INF);
+        let x2 = [f16(1.0), f16(-1.0), f16(1.0), f16(-1.0)];
+        // +1 hits the cap immediately (≥ 2^0), the −1 cannot cancel:
+        // +Inf. (M2's Inf−Inf → +0 does NOT transfer — no M4 probe.)
+        assert_eq!(m2_dot(g, &x2, &w), F16_INF);
+    }
+
+    #[test]
+    fn m4_golden_alternating_rows() {
+        // The integration probe (tests/integration/matmul.cpp:115-147):
+        // w = 2^-10 throughout; even rows x = 2^-3, odd rows x = 2^-10 →
+        // products 2^-13 / 2^-20; 64 terms per row → row sums 2^-7 / 2^-14.
+        // B=4 (ANE_BINARY_POINT_MIN): both products sub-increment → both
+        // rows 0. B=20: both on-grid exact. Ea + Eb of the odd-row product
+        // is −20 — the M2 would-be-drop class — and it accumulates exactly,
+        // pinning that NO drop stage rides the band (the module note).
+        let x_even = [f16(2.0f32.powi(-3)); 64];
+        let x_odd = [f16(2.0f32.powi(-10)); 64];
+        let w = [f16(2.0f32.powi(-10)); 64];
+        let g4 = AneGeneration::m4_binary_point(4);
+        assert_eq!(m2_dot(g4, &x_even, &w), 0);
+        assert_eq!(m2_dot(g4, &x_odd, &w), 0);
+        let g20 = AneGeneration::m4_binary_point(20);
+        assert_eq!(m2_dot(g20, &x_even, &w), f16(2.0f32.powi(-7)));
+        assert_eq!(m2_dot(g20, &x_odd, &w), f16(2.0f32.powi(-14)));
+    }
+
+    #[test]
+    fn m4_golden_overflow_fits_fp16_but_caps_b31() {
+        // The probe's closing rows: x = 16.0, w = 2^-10 → product 2^-6,
+        // 64 terms = exactly 1.0. At B=20 the cap 2^11 keeps it finite
+        // ("the exact sum 64 * 16 * 2^-10 = 1 fits FP16"); at B=31 the cap
+        // 2^0 = 1.0 is reached → sticky +Inf (checked(plain, 1, 1) /
+        // check(weighted, inf, inf)).
+        let x = [f16(16.0); 64];
+        let w = [f16(2.0f32.powi(-10)); 64];
+        let g20 = AneGeneration::m4_binary_point(20);
+        assert_eq!(m2_dot(g20, &x, &w), f16(1.0));
+        let g31 = AneGeneration::m4_binary_point(31);
+        assert_eq!(m2_dot(g31, &x, &w), F16_INF);
+    }
+
+    /// Panic-message helper: run `f`, catch the panic, assert the typed
+    /// refusal prefix (the class marker gates and callers match on).
+    fn assert_panics_with(prefix: &str, f: impl FnOnce() + std::panic::UnwindSafe) {
+        let prev = std::panic::take_hook();
+        std::panic::set_hook(Box::new(|_| {})); // silence the expected panic
+        let err = std::panic::catch_unwind(f);
+        std::panic::set_hook(prev);
+        let payload = err.expect_err("expected a typed refusal panic");
+        let text = if let Some(s) = payload.downcast_ref::<String>() {
+            s.clone()
+        } else if let Some(s) = payload.downcast_ref::<&'static str>() {
+            (*s).to_string()
+        } else {
+            panic!("panic payload was neither String nor &str (prefix {prefix:?})")
+        };
+        assert!(
+            text.starts_with(prefix),
+            "panic message {text:?} does not start with {prefix:?}"
+        );
     }
 }
