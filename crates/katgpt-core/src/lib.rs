@@ -1346,6 +1346,15 @@ pub mod loop_alignment_probe;
 #[cfg(feature = "shaping_monitor")]
 pub mod shaping_monitor;
 
+/// Issue 1288 — the Fisher-Rao sqrt-bridge for categorical beliefs + the
+/// self-normalized vMF log-ratio readout (Research 723 / Sphere-WM; the
+/// bounded-contamination hardening of the promoted additive belief kernel
+/// against stuck-sensor manufactured certainty). Zero-dep, zero-alloc,
+/// Issue-940 deterministic folds; unarmed builds compile the lane to
+/// nothing (G3).
+#[cfg(feature = "fisher_rao_bridge")]
+pub mod fisher_rao;
+
 #[cfg(feature = "diagnostics")]
 pub mod regime_probe;
 #[cfg(feature = "diagnostics")]

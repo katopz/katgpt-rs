@@ -145,6 +145,19 @@ emeans_poc = []
 # (the pattern_fit precedent); unarmed builds compile the lane to nothing.
 shaping_monitor = []
 
+# fisher_rao_bridge (Issue 1288, from Research 723 / Sphere-WM, Zenodo DOI
+# 10.5281/zenodo.25522652): the Fisher-Rao sqrt-bridge for categorical
+# beliefs (u = 2√p isometry, the tangent-projection → replicator identity)
+# + the self-normalized vMF log-ratio readout whose load-bearing property
+# is BOUNDED contamination of the posterior by a degenerate stream (bit-
+# exact zero in the frozen-buffer steady state under the max-shifted form;
+# the streaming EMA path carries the tolerance) vs UNBOUNDED accumulation
+# in a plain-vMF likelihood (the T3-iii falsifier). Zero deps, zero alloc,
+# Issue-940 deterministic ascending folds. Opt-in leaf — the consumer is
+# the T5 stretch arm over evolve_belief_additive (katgpt-sense) and the
+# riir-ai 1375 surgery POC; unarmed builds compile the lane to nothing.
+fisher_rao_bridge = []
+
 # lthash (Issue 807, 2026-09-16): incremental homomorphic multiset hash
 # (lattice hash) — LtHash [u16; N] (default N=1024, wrapping add mod 2^16;
 # the Bellare–Micciancio MSet-Add construction as instantiated by eprint
@@ -960,6 +973,17 @@ required-features = ["diagnostics"]
 [[test]]
 name = "i1277_shaping_monitor_gates"
 required-features = ["shaping_monitor"]
+
+# Issue 1288 — the Fisher-Rao sqrt-bridge + self-normalized vMF readout
+# gate battery (T1 Prop-1 identity + negative control, T2 MLE/Lloyd pins,
+# T3 zero-contribution battery: the frozen-buffer bit-exact pin, the
+# changed-stream control, the plain-vMF falsifier, the EMA convergence +
+# shift invariance, the freeze catch-up bound; T4 G4 alloc + the #[ignore]d
+# G2 latency cell). required-features protects the reader; the file
+# carries no #![cfg] (the green-zero rule).
+[[test]]
+name = "i1288_fisher_rao_gates"
+required-features = ["fisher_rao_bridge"]
 
 # Plan 644 — the fused chained conditional head's hermetic gate battery
 # (G1 exactness band fused-vs-staged on the three shapes + the pre-registered
