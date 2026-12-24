@@ -1053,6 +1053,14 @@ git fetch origin && py ../katgpt-rs/scripts/dual_allocation_gate.py
 `develop` is the working branch. Don't create feature branches; commit
 directly on `develop` per the global rule.
 
+**Git-dep consumers pin `branch = "main"`** (riir-neuron-db, riir-chain):
+keep `main` a periodic fast-forward mirror of `develop` — a lagging main
+breaks bare-clone/standalone CI at origin the moment a consumer's feature
+chain needs a feature that only exists on develop (the 2026-12-25 FF after
+1339 commits of lag unblocked `katgpt-core/snowball` for riir-neuron-db's
+default `bm25_facet`). The push fires the main-only workflows — that is
+the promote lane running; expected, not an accident.
+
 ## Models
 - riir-train/data/gemma-2-2b-it-f16.gguf — RETIRED locally 2026-10-07 (riir-train Issue 617);
   restore with `./scripts/data_backup.sh pull
