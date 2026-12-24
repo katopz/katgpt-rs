@@ -40,8 +40,8 @@ mod common;
 mod ab_timing;
 
 use katgpt_core::chained_head::{
-    ChainedHead, ChainedHeadError, ChainedHeadMode, HeadScratch, SplitMix64, MAX_ALPHABET,
-    MAX_STAGES, MAX_TABLE_BYTES,
+    ChainedHead, ChainedHeadError, ChainedHeadMode, HeadScratch, MAX_ALPHABET, MAX_STAGES,
+    MAX_TABLE_BYTES, SplitMix64,
 };
 use std::hint::black_box;
 
@@ -717,10 +717,11 @@ fn cache_roundtrip_adopts_and_mismatches_refuse() {
     adopted
         .forward_scored_into(&fx.hidden, &classes, &mut s2, &mut l2)
         .expect("adopted head");
-    assert!(l1
-        .iter()
-        .zip(&l2)
-        .all(|(&x, &y)| x.to_bits() == y.to_bits()));
+    assert!(
+        l1.iter()
+            .zip(&l2)
+            .all(|(&x, &y)| x.to_bits() == y.to_bits())
+    );
 
     // Wrong-shape cache refuses.
     let mut short = cached.clone();

@@ -24,8 +24,8 @@
 mod common;
 
 use katgpt_core::fisher_rao::{
-    from_sphere_into, natural_gradient_into, tangent_project_into, to_sphere_into, BeliefReadout8,
-    FisherRaoError, FisherRaoReadout, BUFFER_LEN, MAX_DIM,
+    BUFFER_LEN, BeliefReadout8, FisherRaoError, FisherRaoReadout, MAX_DIM, from_sphere_into,
+    natural_gradient_into, tangent_project_into, to_sphere_into,
 };
 use std::hint::black_box;
 use std::sync::atomic::Ordering;
@@ -483,7 +483,7 @@ fn t3_frozen_steady_state_bit_exact() {
     // a prior summing to 1.0 exactly
     let prior = [0.25f64, 0.75];
     let c = [1.0f64, 0.0, 0.0, 0.0]; // the constant stream embedding
-                                     // fill BOTH rings with the same constant
+    // fill BOTH rings with the same constant
     for _ in 0..BUFFER_LEN {
         ro.ingest(&c).expect("ingest c");
     }
