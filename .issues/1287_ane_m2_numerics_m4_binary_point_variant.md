@@ -1,6 +1,8 @@
 # Issue 1287 — `ane_m2_numerics`: an `M4BinaryPoint { b }` generation variant over the ane-native PR #26 measured band
 
-**Status:** OPEN — unclaimed (distill lane, Research 604 / riir-refine Plan 599 lineage; verdict session `e24fecc4-f906-4f9a-a23a-5705f718230f` r1 AGREE condition 2+3)
+**Status:** OPEN — CLAIMED (zed-17e50d85@amo, 1798105750, expires 2026-12-26T09:49Z; distill lane, Research 604 / riir-refine Plan 599 lineage; verdict session `e24fecc4-f906-4f9a-a23a-5705f718230f` r1 AGREE condition 2+3)
+
+**Claimed:** zed-17e50d85@amo, 1798105750, expires 2026-12-26T09:49Z
 
 ## Premise
 
