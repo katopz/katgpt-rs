@@ -1059,7 +1059,11 @@ breaks bare-clone/standalone CI at origin the moment a consumer's feature
 chain needs a feature that only exists on develop (the 2026-12-25 FF after
 1339 commits of lag unblocked `katgpt-core/snowball` for riir-neuron-db's
 default `bm25_facet`). The push fires the main-only workflows — that is
-the promote lane running; expected, not an accident.
+the promote lane running; expected, not an accident. A wide FF window
+(1339 commits measured) also reds the required-features touched gate
+with `REFUSE: N selected > --max-rows` — the gate refusing the too-wide
+window by design, not a row defect; adjudicate by the count, never by
+reverting.
 
 ## Models
 - riir-train/data/gemma-2-2b-it-f16.gguf — RETIRED locally 2026-10-07 (riir-train Issue 617);
