@@ -84,6 +84,22 @@ Rules:
    cold codegen-heavy builds, not the dev loop the rungs measure. Fleet pins
    (≤1.99.0) also sit below forge's prebuilt toolchains (1.100.1) — the blaze-class
    gate, untested. Re-open = a class change only.
+   *The cargo-replacing hybrid distilled out too (2026-12-25):* whizzler
+   (WhizzleWhizzle/whizzler @ `19d72905`, Apache-2.0 — drop-in cargo wrapper +
+   depot cache + own clean-room no-LLVM backend + `whizzlerd-v2` daemon with a
+   118–196 ms zero-Cargo delta-patch lane; distill verdict riir-refine
+   `764ac4318`: `.research/612` + `.plans/607` staged, queue row landed) — gates, decisive first: **NO wasm32-unknown-unknown target**
+   (only wasm-bindgen-family host-code crates in their top-1000 table; our wasm
+   lanes — katgpt-rs Layer 2b, seal web, tactics WebGPU — are load-bearing, so it
+   cannot replace cargo regardless); nightly `-Zcodegen-backend` backend measured
+   on `nightly-2026-11-13` vs our 1.99.0 ×9 pins (the forge gate again); beta
+   with LLVM/vendor SIMD intrinsic fallbacks live exactly on our SIMD-heavy hot
+   paths; their published numbers (cold release 3.75×, arena Levenshtein 2.99×
+   vs LLVM — the axis forge lost at 0.844×) are THEIR paired suites, never
+   evidence, and the rung-4 pilot bar (edit→test-green warm) is where forge
+   taught ~parity for backend swaps. Pilot-only if ever, not worth the pilot
+   today. Their multi_tool suite benchmarking Kache 2.5.1 + Forge v0.2.3 is
+   independent pressure on the kache axis — advisory, no action.
 4. **Measure the LOOP, not the build half.** The metric is edit→first-frame
    (GUI) or edit→test-green (headless): stimulus apply → incremental build →
    observed result. Interleaved A→B pairs, per-arm isolated `CARGO_TARGET_DIR`,
