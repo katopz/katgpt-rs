@@ -1,0 +1,20 @@
+# mmorpg-tactics (on-disk name seal-tactics) OWN legacy-collision ratchet —
+# the per-repo channel collision_pins_for() reads (katgpt-rs issue 1208,
+# landed 2026-11-13). The SHARED number_collisions_expected.txt
+# legacy_ratchet is katgpt-rs's own pre-gate archive count; without this
+# file the gate prints a permanent re-pin-DOWN advisory this repo cannot
+# act on and the GROWTH direction is blind (a first legacy re-spend here
+# would stay green against the shared value forever).
+#
+# Measured 2026-12-25 at develop 18c2f18 (the m3 boundary-guard housekeeping
+# lane, `numbering_gate.py ../seal-tactics` run): 0 historical collision(s)
+# over 376 number(s), 0 above the era boundary, families clean
+# (0 collision / 0 rename-residue / 0 hand-read). The warning that named
+# this channel: "legacy collisions 0 < ratchet 60 — re-pin DOWN in this
+# commit" — the 60 was the shared fallback leaking onto this repo's
+# verdict, exactly the Issue-1208 shape.
+#
+# A NEW legacy collision here breaches this ratchet and reds the gate —
+# the commit that grows the count re-pins UP with the reason, per the
+# legacy_ratchet discipline.
+legacy_ratchet = 0
