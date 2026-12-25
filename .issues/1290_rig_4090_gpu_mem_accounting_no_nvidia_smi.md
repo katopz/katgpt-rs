@@ -1,7 +1,7 @@
 # Issue 1290 — 4090 rig daemon reports no GPU capacity: nvidia-smi not on the rig daemon PATH
 
 **Status:** OPEN — filed 2026-12-25T06:3xZ from the i1371 T2 lane (Puli@amo).
-**Claimed:** unowned — needs a 4090 rig-daemon restart window (3 jobs were running at filing time; a restart would orphan them — do NOT restart mid-jobs, wait for quiet or coordinate with the boss lane).
+Unowned: needs a 4090 rig-daemon restart window (3 jobs were running at filing time; a restart would orphan them — do NOT restart mid-jobs, wait for quiet or coordinate with the boss lane).
 
 ## Evidence
 - `agent-mail rig run 4090 --shared --gpu-mem 16 ...` → refused: `rig reports no GPU capacity (not macOS unified memory, no nvidia-smi on PATH) — a --gpu-mem ask would wait forever`.
