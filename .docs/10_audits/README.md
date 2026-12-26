@@ -14,6 +14,17 @@ worktrees and dirty paths. Unchecked peer refs and missing remotes require
 separate verification. Only a confirmed missing upstream head can qualify
 for targeted stale cleanup. Preserve unmerged tips and active work.
 
+Since `59751c831`, inspect `totals.review` and each dirty path’s `review`
+field before retiring scratch files. An `index-only-delta` means the
+working file matches HEAD while the index holds a different version.
+Preserve both and notify the holder.
+
+For confirmed disposable untracked files, run the guard’s `scratch`
+command with the owning lease boards and closure evidence. The default
+run assesses the file. With `--delete`, the guard moves eligible files
+to `~/.local/state/sweep-ledger/recovery`. Verify the receipt and the
+source path’s absence. Restore only to a vacant original path.
+
 In `6bc4d894d`, the guard began checking numbered documents inside loose
 scratch trees. Supply each owning lease board. A neutral parent directory
 can contain a leased plan even when its own name carries no ticket number.
