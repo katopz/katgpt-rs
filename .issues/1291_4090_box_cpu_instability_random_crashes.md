@@ -1,0 +1,38 @@
+# Issue 1291 — the 4090 box crashes at random: 13th-gen Intel CPU on pre-fix microcode
+
+**Status:** OPEN — filed 2026-12-26 (katgpt-rs-d7@amo). T1 needs a person at the box (BIOS flash); nothing here can be fixed over ssh.
+
+## What was measured (2026-12-26, Windows event logs, last 60 days)
+
+| evidence | reading |
+|---|---|
+| CPU / microcode / BIOS | i7-13700K, microcode `0x113`, Gigabyte Z790 GAMING X BIOS F5a (2023-03-31) |
+| RAM | 2 x 16 GB at 6000 MT/s, its rated XMP speed |
+| `rustc` access violations | 30 crashes on 16 days, 26 different fault addresses |
+| `rustc` illegal instruction (`c000001d`) | 2 |
+| other programs, `c0000005` | `git` 5, `zed` 8, Defender `MsMpEng` 4, `CL.exe` 4 (4 addresses, 4 modules) |
+| kernel bugchecks | 11-29 `0x7E` with `c000001d`; 12-18 `0x1E` with `c0000005` |
+| unclean reboots | 9 listed since 11-29, six of them 12-15 to 12-18; latest 12-25 23:10 |
+
+A software bug faults at the same place each time. Unrelated programs and the kernel faulting at scattered addresses points at the hardware.
+
+## Diagnosis and its confidence
+
+- **Likely:** Intel's 13th/14th-gen "Vmin Shift" instability. Intel's mitigations are microcode 0x125, 0x129 and 0x12B, with 0x12F as a supplement, and 0x12B must be loaded by a BIOS update. `0x113` predates all of them.
+- **Not excluded:** memory instability at the 6000 MT/s XMP setting; power supply or cabling for the unclean reboots (some may also be deliberate power cycles). T2 separates these.
+- Microcode prevents further degradation; it does not repair a CPU that has already degraded. If crashes continue after T1 and T2, the CPU needs replacing.
+
+## What this puts in doubt
+
+- "Transient rustc `0xc0000005`, retry" (riir-train 673, 678) and Bench 806's `-j 6` cap and `C1001` rows are plausibly this.
+- zed `.docs/039` Quirk 5 (thin-LTO link crash, called deterministic) and sprint!609 (called a blake3 build-script crash) are plausibly this.
+- A CPU that faults can also compute a wrong value without crashing. No wrong result has been observed; treat a surprising single-run CPU-side result from this box as needing a second run or a second box.
+
+## Tasks
+
+- [ ] T1 — at the box: update the BIOS to a version carrying microcode 0x12B or later, and select Intel Default Settings. Take the file and version from Gigabyte's support page for this exact board revision. Wait for a window with no running jobs.
+- [ ] T2 — run a memory test at XMP; if it fails, retest at the JEDEC default speed.
+- [ ] T3 — re-read the same event-log counts 14 days after T1. Pass = zero `rustc`/`git`/`CL.exe` access violations at comparable build load (baseline: 30 `rustc` crashes in 60 days, about 7 per 14 days).
+- [ ] T4 — if T3 fails, request a replacement CPU from Intel, then retire the workarounds listed above.
+
+Optional until T1: `powercfg` maximum processor state 99 % disables turbo and lowers peak voltage. Not applied: it slows every CPU timing on the box and would silently shift running lanes' numbers.
