@@ -139,3 +139,7 @@ serde_json = "1"
 name = "bench_628_f0_g2"
 harness = false
 required-features = ["span_pointer", "typed_parsers", "temper", "extraction_estimate"]
+
+[[test]]
+name = "occupancy_forecast_floor"
+required-features = ["extraction_estimate"]
