@@ -41,7 +41,15 @@ push and the malformed shape dies at birth. Exit 0 = the file carries only
 clean leases / templates / prose; exit 1 = a malformed claim line (the exact
 reshape is printed for the writer to apply — report-only, never auto-edited)
 or AMBIGUOUS multiple distinct leases in one file (the scanner's other blind
-class) or an unreadable path. NOT a parser weakening: the strict loud
+class) or an unreadable path.
+
+ONE LEASE SLOT PER FILE (2026-12-26, measured riir-game-sdk 072/076): two
+scoped live `**Claimed:**` lines on one file read AMBIGUOUS — the grammar
+holds a single base lease (renewal rows supersede by max-epoch) and two
+holders cannot share it. The lawful shape for parallel scoped lanes on one
+parent issue: each side claim lives in its OWN issue file carrying its lease
+alone, with a pointer row on the parent's task naming it (the sdk 072→076
+pair is the record; the parent's Status line names the split). NOT a parser weakening: the strict loud
 MALFORMED read-time verdict stays.
 
 An EMBEDDED claim (2026-11-25, the mmorpg-sprints 141/082 findings) is claim
