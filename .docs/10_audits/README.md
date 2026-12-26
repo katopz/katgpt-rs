@@ -4,6 +4,21 @@
 > decision. These are historical records, not living API docs — kept here so the
 > reasoning behind a refactor or rubric stays traceable.
 
+## Workspace cleanup audit
+
+The [leftover sweep](../../.agents/skills/leftover-sweep/SKILL.md) gained a
+read-only inventory and targeted origin tracking cleanup in `9af093164`.
+Run `python3 .agents/skills/leftover-sweep/tools/sweep_guard.py survey --live origin`
+from the repository root. Each checkout reports its comparison base, refs,
+worktrees and dirty paths. Unchecked peer refs and missing remotes require
+separate verification. Only a confirmed missing upstream head can qualify
+for targeted stale cleanup. Preserve unmerged tips and active work.
+
+In `6bc4d894d`, the guard began checking numbered documents inside loose
+scratch trees. Supply each owning lease board. A neutral parent directory
+can contain a leased plan even when its own name carries no ticket number.
+The self-test covers both the nested refusal and a harmless numbered log.
+
 ## Cross-platform worktree verification
 
 Issue 1278 closed with Zed `89215ae99b1`. The remote worktree probe selects

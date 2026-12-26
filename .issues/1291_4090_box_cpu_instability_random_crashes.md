@@ -1,6 +1,6 @@
 # Issue 1291 — the 4090 box crashes at random: 13th-gen Intel CPU on pre-fix microcode
 **Status:** OPEN — filed 2026-12-26 (katgpt-rs-d7@amo). T1 needs a person at the box (BIOS flash); nothing here can be fixed over ssh.
-**Claimed:** codex-maint-m3, 1798268363, expires 2026-12-28T06:59:23Z
+**Lease closed:** codex-maint-m3, 1798268363, was expires 2026-12-28T06:59:23Z — guidance review only (0a857107e). T1–T4 remain open.
 
 ## What was measured (2026-12-26, Windows event logs, last 60 days)
 
@@ -14,13 +14,13 @@
 | kernel bugchecks | 11-29 `0x7E` with `c000001d`; 12-18 `0x1E` with `c0000005` |
 | unclean reboots | 9 listed since 11-29, six of them 12-15 to 12-18; latest 12-25 23:10 |
 
-A software bug faults at the same place each time. Unrelated programs and the kernel faulting at scattered addresses points at the hardware.
+Failures across unrelated programs and the kernel warrant hardware diagnostics. The addresses alone cannot distinguish hardware faults from intermittent software faults.
 
 ## Diagnosis and its confidence
 
 - **Likely:** Intel's 13th/14th-gen "Vmin Shift" instability. Intel's mitigations are microcode 0x125, 0x129 and 0x12B, with 0x12F as a supplement, and 0x12B must be loaded by a BIOS update. `0x113` predates all of them.
 - **Not excluded:** memory instability at the 6000 MT/s XMP setting; power supply or cabling for the unclean reboots (some may also be deliberate power cycles). T2 separates these.
-- Microcode prevents further degradation; it does not repair a CPU that has already degraded. If crashes continue after T1 and T2, the CPU needs replacing.
+- Treat the firmware update as mitigation. Persistent failures warrant further diagnosis before replacing hardware.
 
 ## What this puts in doubt
 
@@ -30,7 +30,7 @@ A software bug faults at the same place each time. Unrelated programs and the ke
 
 ## Tasks
 
-- [ ] T1 — at the box: update the BIOS to a version carrying microcode 0x12B or later, and select Intel Default Settings. Take the file and version from Gigabyte's support page for this exact board revision. Wait for a window with no running jobs.
+- [ ] T1 — At the box, confirm the exact motherboard model and PCB revision. Wait for a window with no running jobs. Follow [Intel’s guidance](https://www.intel.com/content/www/us/en/support/articles/000102331/processors.html) to install the latest matching BIOS with microcode **0x12F or later** and select Intel Default Settings. The [Gigabyte Z790 GAMING X rev. 1.0 page](https://www.gigabyte.com/Motherboard/Z790-GAMING-X-rev-10/support) applies only if that revision matches. Record the installed BIOS, microcode and date before T2.
 - [ ] T2 — run a memory test at XMP; if it fails, retest at the JEDEC default speed.
 - [ ] T3 — re-read the same event-log counts 14 days after T1. Pass = zero `rustc`/`git`/`CL.exe` access violations at comparable build load (baseline: 30 `rustc` crashes in 60 days, about 7 per 14 days).
 - [ ] T4 — if T3 fails, request a replacement CPU from Intel, then retire the workarounds listed above.
