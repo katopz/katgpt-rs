@@ -1,6 +1,6 @@
 # Issue 1291 — the 4090 box crashes at random: 13th-gen Intel CPU on pre-fix microcode
-
 **Status:** OPEN — filed 2026-12-26 (katgpt-rs-d7@amo). T1 needs a person at the box (BIOS flash); nothing here can be fixed over ssh.
+**Claimed:** codex-maint-m3, 1798268363, expires 2026-12-28T06:59:23Z
 
 ## What was measured (2026-12-26, Windows event logs, last 60 days)
 
