@@ -1,0 +1,11 @@
+# seal-tactics's per-repo legacy-collision ratchet channel (Issue 1208's
+# per-repo scalar mechanism — the shared count is katgpt-rs's own and
+# never leaks into a foreign repo's verdict).
+# Measured 2026-12-26 by the numbering gate on seal-tactics at commit
+# f3c61ab (issue 012's fold: the closed issue file removed, the record
+# carried to seal-tactics HISTORY.md — the fleet's standard fold): the gate
+# counts 1 historical collision on the number (the removed issue's
+# allocation history), below the era boundary, so this repo's own ratchet
+# is 1 — growth above 1 reds (a NEW legacy collision must re-pin UP with
+# its reason in the growing commit).
+legacy_ratchet = 1
