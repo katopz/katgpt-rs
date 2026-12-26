@@ -97,7 +97,7 @@ Q1 fails ⇒ **GAIN**, with the extraction program as the output. **MOAT gate:**
 
 ## 7. Filed artifacts (this verdict)
 
-- `katgpt-rs/.issues/1288_spherewm_sqrt_belief_zero_contribution_poc.md` — sqrt-bridge + self-normalized readout + zero-contribution fixture battery (proof path: T3 fixtures; falsifier: non-self-normalized negative control; pre-registered gate: T4 bars).
+- katgpt-rs Issue 1288 T1–T4 landed in `aea946feb`. See [the feature catalog](../.docs/09_feature_catalog/opt_in_features.md) §176 for the zero-contribution tests and deferred consumer checks.
 - `riir-ai/.issues/1375_spherewm_zero_grad_edge_surgery_poc.md` — surgery POC (planted-brick rig, idempotence bookkeeping, no-forgetting bit-identity, gated real-boot GOAT cell).
 - `riir-train/.plans/772_nextlat_controllability_probe_demand_anchored_retrain.md` — Path 0.5 (probe-first; self-demotes if the probe reads clean; GMM head parked — consumer lane removed).
 

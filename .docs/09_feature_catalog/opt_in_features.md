@@ -7051,10 +7051,14 @@ patterns — `m2_dot`, `m2_dot_epilogue`, `m2_mul`, `m2_relu`, `m2_matmul(_into)
   **scale = separate ties-away fp16 multiply AFTER conversion**, zero loses
   its sign; ReLU on the fp16 output.
 
-**Generation pin:** every function takes `AneGeneration` — one modeled
-generation (`M2H14g`); the exhaustive `match` sites force a loud compile error
-when a future variant joins without its own modeled contract. Arithmetic
-models are per-generation facts, never carried across (Research 703 §4).
+**Generation pin.** `M2H14g` models the full M2 arithmetic described above.
+For M4, `AneGeneration::m4_binary_point(b)` accepts 4 through 31 fractional
+bits (Issue 1287, `b6e45187e`). The model keeps exact grid products and
+drops products smaller in magnitude than one increment, `2^(-b)`. Overflow
+at `|sum| >= 2^(31-b)` sticks even if later terms would cancel. The output
+must be exactly representable in fp16. Unsupported inputs and rounding
+cases return a refusal marked by `M4_REFUSAL_PREFIX`. The M2 checks below
+do not establish full M4 parity.
 
 **Why (the fusion):** every ANE parity rule in the riir-refine corpora names a
 host reference — and for MAC-class claims the host is structurally the wrong
@@ -7138,3 +7142,22 @@ with no serving consumer; the fitness evidence lives in the consumers' census la
 riir-infer Bench / Issue 1360's tokenizer-census rows, riir-neuron-db Issue 656's BM25
 recall rows). Re-open trigger for wider coverage: other Snowball languages on demand,
 same feature umbrella (explicit non-goal at landing).
+
+## 176. fisher_rao_bridge — categorical belief geometry (Issue 1288, Research 723)
+
+Enable `katgpt-core/fisher_rao_bridge` to use `katgpt_core::fisher_rao`
+(`aea946feb`, opt-in). `to_sphere_into` maps probabilities to `2√p` on
+the radius-two sphere. `from_sphere_into` reverses that map.
+`natural_gradient_into` applies the chain rule before tangent projection.
+The direct projection alone gives a different update.
+
+`FisherRaoReadout` compares each observation with a window of prior
+component scores. A constant score contributes exactly zero once the
+window holds that same score. Two moving averages cannot recover the
+raw history required for the log mean of exponentials.
+
+The regression target `i1288_fisher_rao_gates` covers the mapping,
+the negative control and steady-state allocation. The first consumer
+still needs to test composition with `evolve_belief_additive`.
+The sphere-HMM needs a consumer and the distractor projection needs
+a logged embedding/action corpus. The primitive remains opt-in.
