@@ -372,7 +372,7 @@ never copied — two copies drift).
 
 [riir-refine Issue 289](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md)
 (filed in riir-refine `0e8d96ec1`) adapts the conditional classifier from
-[riir-rethink Issue 073](../../riir-rethink/.issues/073_bytepatch_esc_veto.md).
+`riir-rethink Issue 073`.
 The offline experiment asks whether bytes recover verified rule matches missed
 by the existing matcher at a fixed review budget. It counts new sites separately
 from ranking improvements and compares against character n-grams and normalized
