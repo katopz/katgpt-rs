@@ -119,6 +119,27 @@ A tracking ref may be the last copy of work or a handle used by a script.
   removal. Keep unexplained work and contact the owning lane.
   Never send an origin delete for a cached-only ref.
 
+### Follow through on merged refs held by leases
+
+A merged ticket can still appear under origin in an editor after the server
+branch is gone. Reconcile every merged ticket from the survey with a deletion
+receipt or a named reason for retention. A successful survey alone leaves all
+refs in place.
+
+- On LEASE, read the merge parents, ticket commit message, owning board at
+  origin and renewal chain. A number can match both an issue and a separate
+  plan. A parent ticket can also cover several branches in different repos.
+- Ask the live holder about the exact repo, branch and tip during this pass.
+  Record the reply ID and the scope still in use. Never close someone else's
+  lease or infer a release from the merge. Keep any unresolved match.
+- For a released subtask, document which boards own the remaining work.
+  Reassess the exact ref through the guard with the applicable boards.
+  Keep all active protections. Never bypass a refusal on an applicable board.
+- Verify absence on both sides after cleanup. For a stale ref, require
+  `git ls-remote --exit-code --heads origin "refs/heads/$branch"` exit 2
+  and `git show-ref --verify --quiet "refs/remotes/origin/$branch"` exit 1.
+  Report remote deletion and local tracking cleanup separately.
+
 ## Delete
 
 Use the guard commands above for local and live origin ticket branches.
