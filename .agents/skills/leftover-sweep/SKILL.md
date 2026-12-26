@@ -451,6 +451,12 @@ is LEASE-BLIND under the default unless the board is passed too:
 
     --lease-repo ~/git/seal-sprints --lease-repo ~/git/riir-refine
 
+The freshness walk also checks numbered Markdown in nested `.plans`,
+`.issues` and `.proposals` folders inside loose scratch trees. A parent
+named `scaffold` can contain a leased plan. Supply the owning board even
+when the parent has no number. Checkout roots use their path and branch
+because a checkout includes unrelated tracked board documents.
+
 The 12-21 pass only survived this because the owner-terminal check was done
 by hand (i1348) — make the boards explicit whenever the candidate set spans
 more than the sprint board. `--min-age-h` (default 24) only RAISES freshness.

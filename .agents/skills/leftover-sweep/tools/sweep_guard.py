@@ -86,7 +86,7 @@ def _git(repo: str, *args: str, timeout: float = 120.0):
 
 # ---------------------------------------------------------------- checks
 
-def newest_fresh(root: Path, min_age_s: float, budget_s: float):
+def newest_fresh(root: Path, min_age_s: float, budget_s: float, board_numbers: set[int]):
     """('fresh', path, age_s) on the first entry younger than min_age_s,
     ('quiet', newest_age_s) when none, ('unknown', why) over budget."""
     cutoff = time.time() - min_age_s
@@ -100,20 +100,30 @@ def newest_fresh(root: Path, min_age_s: float, budget_s: float):
     newest = st.st_mtime
     if st.st_mtime > cutoff:
         return ("fresh", str(root), time.time() - st.st_mtime)
+    # A checkout carries the whole tracked board. Its unrelated tickets are
+    # not evidence of lane ownership. Loose scratch copies are different.
+    checkout = (root / ".git").exists()
+    if root.is_file():
+        return ("quiet", time.time() - newest)
     while stack:
         if time.monotonic() > deadline:
             return ("unknown", f"walk over {budget_s:.0f}s budget")
         d = stack.pop()
         try:
             it = os.scandir(d)
-        except OSError:
-            continue
+        except OSError as exc:
+            return ("unknown", f"scandir: {exc}")
+        board = not checkout and os.path.basename(d) in {".plans", ".issues", ".proposals"}
         with it:
             for e in it:
+                if board and e.name.endswith(".md"):
+                    match = re.match(r"^([0-9]+)_", e.name)
+                    if match:
+                        board_numbers.add(int(match.group(1)))
                 try:
                     m = e.stat(follow_symlinks=False).st_mtime
-                except OSError:
-                    continue
+                except OSError as exc:
+                    return ("unknown", f"stat: {exc}")
                 if m > cutoff:
                     return ("fresh", e.path, time.time() - m)
                 newest = max(newest, m)
@@ -247,7 +257,8 @@ def assess_path(raw: str, ctx: dict, holders: dict | None) -> dict:
         return rec
     ref = rec["refusals"]
     # FRESH
-    fr = newest_fresh(p, ctx["min_age_s"], ctx["budget_s"])
+    nums = name_numbers(p.name)
+    fr = newest_fresh(p, ctx["min_age_s"], ctx["budget_s"], nums)
     if fr[0] == "fresh":
         ref.append(f"FRESH: {fr[1]} modified {fr[2] / 3600:.1f}h ago "
                    f"(< {ctx['min_age_s'] / 3600:.0f}h)")
@@ -293,7 +304,7 @@ def assess_path(raw: str, ctx: dict, holders: dict | None) -> dict:
             elif dirty:
                 ref.append("DIRTY: tracked or untracked changes in the worktree")
     # LEASE
-    nums = name_numbers(p.name, branch)
+    nums.update(name_numbers(branch))
     for repo, f, n, sess, exp in ctx["leases"]:
         if n in nums:
             ref.append(f"LEASE: {repo}/{f} live claim {sess} expires {exp}")
@@ -687,7 +698,11 @@ def self_test() -> int:
             "# x\n\n**Status:** OPEN\n**Claimed:** lane-a, 1796892746, expires 2999-01-01T00:00:00Z\n",
             encoding="utf-8")
         past = time.time() - 3 * 86400
-        for root in (merged, unmerged, leased, old, live):
+        nested = base / "scaffold"
+        (nested / "draft" / ".plans").mkdir(parents=True)
+        (nested / "draft" / ".plans" / "777_copy.md").touch()
+        (old / "777_output.log").touch()
+        for root in (merged, unmerged, leased, nested, old, live):
             for dp, dns, fns in os.walk(root):
                 for n in fns + dns:
                     os.utime(os.path.join(dp, n), (past, past), follow_symlinks=False)
@@ -695,7 +710,7 @@ def self_test() -> int:
         proc = subprocess.Popen(["sleep", "60"], cwd=str(live))
         try:
             ns = argparse.Namespace(verb="assess", paths=[str(x) for x in (
-                merged, unmerged, leased, fresh, old, live)], min_age_h=24.0,
+                merged, unmerged, leased, nested, fresh, old, live)], min_age_h=24.0,
                 walk_budget=60.0, lease_repo=[str(board)], ledger=str(base / "ledger"),
                 session="selftest", bundle=None)
             ctx = make_ctx(ns)
@@ -714,6 +729,7 @@ def self_test() -> int:
         expect("wt-merged", "CLEAR")
         expect("scratch-old", "CLEAR")
         expect("wt-unmerged", "REFUSED", "UNMERGED")
+        expect("scaffold", "REFUSED", "LEASE")
         expect("s777-mirror", "REFUSED", "LEASE")
         expect("scratch-fresh", "REFUSED", "FRESH")
         expect("scratch-live", "REFUSED", "LIVE")
