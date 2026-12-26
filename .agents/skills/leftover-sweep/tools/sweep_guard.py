@@ -286,9 +286,12 @@ def assess_path(raw: str, ctx: dict, holders: dict | None) -> dict:
                 else:
                     ref.append(f"UNMERGED: tip {gi['head'][:12]} on no remote ref"
                                " (override: --bundle <verified bundle> + >= 7d quiet)")
-            rc, dirty, _ = _git(str(p), "status", "--porcelain", "--untracked-files=no")
-            if rc == 0 and dirty.strip():
-                ref.append("DIRTY: tracked modifications in the worktree")
+            rc, dirty, _ = _git(str(p), "--no-optional-locks", "status",
+                                "--porcelain", "--untracked-files=normal")
+            if rc:
+                ref.append("UNKNOWN(git): status failed")
+            elif dirty:
+                ref.append("DIRTY: tracked or untracked changes in the worktree")
     # LEASE
     nums = name_numbers(p.name, branch)
     for repo, f, n, sess, exp in ctx["leases"]:
@@ -298,6 +301,24 @@ def assess_path(raw: str, ctx: dict, holders: dict | None) -> dict:
     return rec
 
 
+def absent_origin_ticket(repo: str, branch: str) -> bool:
+    rc, mappings, _ = _git(repo, "config", "--get-all", "remote.origin.fetch")
+    if rc or mappings.strip() != "+refs/heads/*:refs/remotes/origin/*":
+        return False
+    # Never remove an alias or a tracking name used as origin's default.
+    ref = "refs/remotes/origin/" + branch
+    if _git(repo, "symbolic-ref", "-q", ref)[0] != 1:
+        return False
+    rc, default, _ = _git(repo, "symbolic-ref", "-q", "refs/remotes/origin/HEAD")
+    if rc not in (0, 1) or default.strip() == ref:
+        return False
+    if _git(repo, "check-ref-format", "refs/heads/" + branch)[0]:
+        return False
+    rc, out, _ = _git(repo, "ls-remote", "--exit-code", "--heads", "origin",
+                      "refs/heads/" + branch)
+    return rc == 2 and not out
+
+
 def assess_branch(repo: str, branch: str, remote: bool, ctx: dict) -> dict:
     rec = {"kind": "branch", "target": f"{repo}:{branch}", "remote": remote,
            "refusals": [], "notes": []}
@@ -305,12 +326,23 @@ def assess_branch(repo: str, branch: str, remote: bool, ctx: dict) -> dict:
     if branch in PROTECTED_BRANCHES or branch in INFRA_BRANCHES:
         ref.append(f"PROTECTED: {branch} is an integration/infrastructure branch")
     integ = ctx["integration"]
-    if _git(repo, "fetch", "-q", "origin", timeout=300)[0] != 0:
+    if ctx.get("stale"):
+        rec["stale"] = True
+        remote = True
+        if not re.fullmatch(r"(?:fix|feature|chore|sprint[^/]*)/.+", branch) or branch == integ:
+            ref.append("PROTECTED: outside the ticket namespace")
+        if ctx.get("bundle"):
+            ref.append("PROTECTED: stale cleanup never accepts an unmerged override")
+        if not absent_origin_ticket(repo, branch):
+            ref.append("UNKNOWN: upstream live, nonstandard fetch mapping or lookup failed")
+    if _git(repo, "fetch", "-q", "--no-prune", "origin", timeout=300)[0] != 0:
         ref.append("UNKNOWN(git): fetch origin failed - a stale ref lies")
     sha_ref = f"refs/remotes/origin/{branch}" if remote else f"refs/heads/{branch}"
     rc, sha, _ = _git(repo, "rev-parse", "-q", "--verify", sha_ref)
     if rc != 0:
-        rec["verdict"] = "ABSENT"
+        if rc != 1:
+            ref.append("UNKNOWN(git): ref lookup failed")
+        rec["verdict"] = "REFUSED" if ref else "ABSENT"
         return rec
     sha = sha.strip()
     rec["tip"] = sha
@@ -329,7 +361,9 @@ def assess_branch(repo: str, branch: str, remote: bool, ctx: dict) -> dict:
             ref.append(f"UNMERGED: {sha[:12]} not an ancestor of origin/{integ}"
                        " (override: --bundle <verified bundle> + >= 7d tip age)")
     rc, wl, _ = _git(repo, "worktree", "list", "--porcelain")
-    if rc == 0 and f"branch refs/heads/{branch}\n" in wl + "\n":
+    if rc:
+        ref.append("UNKNOWN(git): worktree list failed")
+    elif f"branch refs/heads/{branch}\n" in wl + "\n":
         ref.append("LIVE: the branch is checked out in a worktree (tear that down first)")
     for r, f, n, sess, exp in ctx["leases"]:
         if n in name_numbers(branch):
@@ -366,6 +400,12 @@ def delete_path(rec: dict) -> str:
 
 
 def delete_branch(rec: dict, repo: str, branch: str) -> str:
+    if rec.get("stale"):
+        if not absent_origin_ticket(repo, branch):
+            return "tracking prune FAILED: upstream absence no longer confirmed"
+        rc, _, err = _git(repo, "update-ref", "--no-deref", "-d",
+                          "refs/remotes/origin/" + branch, rec["tip"])
+        return "tracking prune ok" if rc == 0 else f"tracking prune FAILED: {err.strip()[:160]}"
     if rec["remote"]:
         rc, _, err = _git(repo, "push", "origin", "--delete", branch, timeout=300)
         return "push --delete ok" if rc == 0 else f"push --delete FAILED: {err.strip()[:160]}"
@@ -375,6 +415,110 @@ def delete_branch(rec: dict, repo: str, branch: str) -> str:
     rc, _, err = _git(repo, "branch", flag, branch)
     ok = f"branch {flag} ok" + (" (bundle-carried tip)" if rec.get("bundle_clear") else "")
     return ok if rc == 0 else f"branch {flag} FAILED: {err.strip()[:160]}"
+
+
+# ---------------------------------------------------------------- read-only inventory
+
+def inventory(repo: str, live: set[str], integration: str | None = None) -> dict:
+    def git(*args):
+        rc, out, _ = _git(repo, "--no-optional-locks", *args)
+        if rc:
+            raise RuntimeError(f"{args[0]} failed ({rc})")
+        return out
+
+    remotes = sorted(git("remote").splitlines(), key=len, reverse=True)
+    fields = "%(refname)%09%(objectname)%09%(committerdate:iso-strict)%09%(symref)"
+    refs = [line.split("\t") for line in git(
+        "for-each-ref", "--format=" + fields, "refs/heads", "refs/remotes").splitlines()]
+    names = {row[0] for row in refs}
+    bases = [integration] if integration else ["develop", "main", "master"]
+    base = next(("refs/remotes/origin/" + b for b in bases
+                 if "refs/remotes/origin/" + b in names), None)
+    merged = set(git("for-each-ref", "--merged=" + base, "--format=%(refname)",
+                     "refs/heads", "refs/remotes").splitlines()) if base else set()
+    errors = [] if base else ["missing integration ref"]
+    heads = {}
+    for remote in sorted(live.intersection(remotes)):
+        try:
+            rows = git("ls-remote", "--heads", "--", remote).splitlines()
+            heads[remote] = {ref.removeprefix("refs/heads/"): oid
+                             for oid, ref in (line.split("\t") for line in rows)}
+        except (RuntimeError, ValueError):
+            errors.append(f"{remote} heads unavailable")
+
+    branches = []
+    for ref, oid, date, sym in refs:
+        local = ref.startswith("refs/heads/")
+        tail = ref.removeprefix("refs/heads/" if local else "refs/remotes/")
+        remote = None if local else next((r for r in remotes if tail.startswith(r + "/")),
+                                         tail.partition("/")[0])
+        name = tail if local else tail[len(remote) + 1:]
+        state = "local" if local else "unchecked"
+        if sym:
+            state = "symbolic"
+        elif not local and remote not in remotes:
+            state = "unconfigured"
+        elif remote in heads:
+            actual = heads[remote].pop(name, None)
+            state = "stale" if actual is None else "live" if actual == oid else "changed"
+        protected = bool(sym or name in PROTECTED_BRANCHES | INFRA_BRANCHES
+                         or ref == base or name == integration)
+        branches.append(dict(ref=ref, tip=oid, date=date, remote=remote, state=state,
+                             protected=protected, merged=ref in merged if base else None))
+    # -z preserves whitespace and embedded newlines. Disable renames so each
+    # record describes exactly one path, including both halves of a move.
+    dirty = []
+    # Text-mode subprocesses normalize CRLF and replace undecodable bytes.
+    try:
+        status = subprocess.check_output(
+            ["git", "--no-optional-locks", "-C", repo, "status", "--porcelain=v1",
+             "-z", "--no-renames", "--untracked-files=all"], timeout=120)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError("status failed") from exc
+    for row in os.fsdecode(status).split("\0"):
+        if row:
+            dirty.append(dict(xy=row[:2], path=row[3:]))
+    trees = git("worktree", "list", "--porcelain", "-z").split("\0\0")
+    return dict(repo=repo, base=base, branches=branches, dirty=dirty, errors=errors,
+                worktrees=[t.split("\0") for t in trees if t],
+                live_only={r: h for r, h in heads.items() if h})
+
+
+def survey(args) -> int:
+    from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
+
+    repos = args.repo
+    errors = []
+    if not repos:
+        scripts = Path(__file__).resolve().parents[4] / "scripts"
+        sys.path.insert(0, str(scripts))
+        from fetch_contract_repos import population
+        from skill_repo_set_gate import read_snapshot
+        expected = set(read_snapshot())
+        found = dict(population(scripts.parent.parent))
+        if expected != found.keys():
+            errors.append(f"population mismatch {sorted(expected.symmetric_difference(found))}")
+        repos = [str(p) for p in found.values()]
+
+    def check(repo):
+        try:
+            return inventory(repo, set(args.live), args.integration)
+        except (RuntimeError, ValueError) as exc:
+            return dict(repo=repo, errors=[str(exc)])
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        rows = list(pool.map(check, repos))
+    counts = Counter(b["state"] for row in rows for b in row.get("branches", []))
+    changes = Counter(d["xy"] for row in rows for d in row.get("dirty", []))
+    incomplete = not rows or bool(errors) or any(row["errors"] for row in rows)
+    json.dump(dict(repositories=rows, errors=errors, incomplete=incomplete,
+                   totals=dict(repos=len(rows), refs=sum(counts.values()), states=counts,
+                               dirty=sum(changes.values()), xy=changes,
+                               worktrees=sum(len(r.get("worktrees", [])) for r in rows))),
+              sys.stdout, indent=2)
+    print()
+    return 2 if incomplete else 0
 
 
 def make_ctx(args) -> dict:
@@ -403,6 +547,7 @@ def make_ctx(args) -> dict:
 
 def run(args) -> int:
     ctx = make_ctx(args)
+    ctx["stale"] = getattr(args, "stale", False)
     session = os.environ.get("AGENT_MAIL_NAME") or args.session or "unknown"
     head = {"ts": datetime.now(timezone.utc).isoformat(), "host": socket.gethostname(),
             "session": session, "verb": args.verb, "cwd": os.getcwd(),
@@ -446,6 +591,8 @@ def run(args) -> int:
             else:
                 repo, branch = r["target"].split(":", 1)
                 act = delete_branch(r, repo, branch)
+            if "FAILED" in act or "INCOMPLETE" in act:
+                rc = 1
             print(f"         -> {act}")
             ledger_append(Path(args.ledger), {"phase": "action", "ts":
                           datetime.now(timezone.utc).isoformat(), "session": session,
@@ -472,13 +619,39 @@ def self_test() -> int:
         sh("git", "init", "-q", "--bare", "-b", "develop", str(origin))
         clone = base / "clone"
         sh("git", "clone", "-q", str(origin), str(clone))
-        for k, v in (("user.email", "t@t"), ("user.name", "t")):
+        for k, v in (("user.email", "t@t"), ("user.name", "t"), ("commit.gpgSign", "false")):
             sh("git", "-C", str(clone), "config", k, v)
         sh("git", "-C", str(clone), "checkout", "-q", "-b", "develop")
         (clone / "a").write_text("a\n", encoding="utf-8")
         sh("git", "-C", str(clone), "add", "a")
         sh("git", "-C", str(clone), "commit", "-q", "-m", "a")
         sh("git", "-C", str(clone), "push", "-q", "origin", "develop")
+        sh("git", "-C", str(clone), "remote", "add", "peer", str(origin))
+        for ref in ("refs/remotes/peer/wip/foo", "refs/remotes/origin/fix/old",
+                    "refs/heads/feat/kept"):
+            sh("git", "-C", str(clone), "update-ref", ref, "HEAD")
+        odd = clone / "two words"
+        odd.write_text("x", encoding="utf-8")
+        report = inventory(str(clone), {"origin", "peer"})
+        states = {b["ref"]: b["state"] for b in report["branches"]}
+        if (report["errors"] or states.get("refs/remotes/peer/wip/foo") != "stale"
+                or states.get("refs/heads/feat/kept") != "local"
+                or states.get("refs/remotes/origin/develop") != "live"
+                or report["dirty"] != [{"xy": "??", "path": odd.name}]
+                or len(report["worktrees"]) != 1):
+            fails.append(f"inventory mismatch {report}")
+        if not any(x.startswith("DIRTY") for x in assess_path(
+                str(clone), dict(min_age_s=86400, budget_s=60, leases=[]), {})["refusals"]):
+            fails.append("untracked worktree was not refused")
+        odd.unlink()
+        sh("git", "-C", str(clone), "symbolic-ref", "refs/remotes/origin/fix/alias",
+           "refs/remotes/origin/fix/old")
+        stale_ctx = dict(integration="develop", leases=[], stale=True)
+        for name, expected in (("develop", "REFUSED"), ("fix/alias", "REFUSED"), ("fix/old", "CLEAR")):
+            result = assess_branch(str(clone), name, False, stale_ctx)
+            if result["verdict"] != expected:
+                fails.append(f"stale {name}: {result}")
+        sh("git", "-C", str(clone), "symbolic-ref", "--delete", "refs/remotes/origin/fix/alias")
         merged = base / "wt-merged"
         sh("git", "-C", str(clone), "worktree", "add", "-q", "--detach", str(merged), "develop")
         unmerged = base / "wt-unmerged"
@@ -575,6 +748,14 @@ def self_test() -> int:
                                       remote=False, delete=False, integration="develop",
                                       min_age_h=24.0, walk_budget=60.0, lease_repo=[str(board)],
                                       ledger=str(base / "ledger"), session="selftest", bundle=bundle)
+        stale_ns = branch_ns(None)
+        stale_ns.branch = ["fix/old"]
+        stale_ns.delete = stale_ns.stale = True
+        if (run(stale_ns) or _git(str(clone), "show-ref", "--verify", "--quiet",
+                                  "refs/remotes/origin/fix/old")[0] != 1
+                or _git(str(clone), "show-ref", "--verify", "--quiet",
+                        "refs/remotes/peer/wip/foo")[0]):
+            fails.append("targeted tracking prune failed or removed a peer ref")
         got_ok = assess_branch(str(clone), "fix/x", False, make_ctx(branch_ns(str(bnd))))
         if got_ok["verdict"] != "CLEAR" or not got_ok.get("bundle_clear"):
             fails.append(f"branch+bundle: {got_ok['verdict']} {got_ok['refusals']} notes={got_ok['notes']}")
@@ -621,12 +802,22 @@ def main() -> int:
     bp = sub.add_parser("branch")
     bp.add_argument("--repo", action="append", required=True)
     bp.add_argument("--branch", action="append", required=True)
-    bp.add_argument("--remote", action="store_true", help="the origin branch, not the local one")
+    mode = bp.add_mutually_exclusive_group()
+    mode.add_argument("--stale", action="store_true",
+                      help="only prune an absent, merged origin tracking ref")
+    mode.add_argument("--remote", action="store_true", help="the origin branch, not the local one")
     bp.add_argument("--delete", action="store_true")
     bp.add_argument("--bundle", help="verified bundle carrying an unmerged tip")
     bp.add_argument("--integration", default="develop")
+    inv = sub.add_parser("survey", help="read-only JSON inventory, all contract repos by default")
+    inv.add_argument("--repo", action="append")
+    inv.add_argument("--live", action="append", default=[], metavar="REMOTE",
+                     help="compare cached heads with this remote, repeatable")
+    inv.add_argument("--integration")
     sub.add_parser("self-test")
     args = ap.parse_args()
+    if args.verb == "survey":
+        return survey(args)
     if args.verb == "self-test":
         return self_test()
     if args.min_age_h < DEFAULT_MIN_AGE_H:

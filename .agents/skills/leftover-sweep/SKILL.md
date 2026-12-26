@@ -75,60 +75,55 @@ python3 $G self-test
 
 ## Survey (fetch first)
 
-```sh
-git -R <repo> fetch origin --quiet
-git -R <repo> worktree list
-git -R <repo> for-each-ref --format='%(refname:short)' refs/heads/   # minus protected
-git -R <repo> ls-remote --heads origin | grep -E 'refs/heads/(fix|feature|chore)/'
-```
-
-Classify each candidate: `git merge-base --is-ancestor <branch>
-origin/<integration> && echo MERGED`. Record tip + last-commit date beside
-every verdict so the report explains itself.
-
-### Stale remote-tracking refs (survey step 4, gap found 2026-12-12 m3)
-
-The two steps above see LOCAL branches and LIVE remote heads only — a
-`refs/remotes/origin/*` whose upstream was deleted is invisible to both and
-accumulates in every clone that fetches without `--prune` (13 found on m3
-across 6 repos in one pass; editors show them, lanes resolve them BY NAME —
-the s385 instrument's `cell_s385_capture.sh` read `REF=origin/fix/s385-capture-cell`).
-Reconcile after the fetch:
+After the session origin refresh, run the complete read-only inventory.
+The default population uses the contract registry and local aliases.
+Use a private temporary report and remove it after verification.
 
 ```sh
-live=$(git -R <repo> ls-remote --heads origin | awk '{print $2}' | sed 's|refs/heads/||')
-git -R <repo> for-each-ref --format='%(refname:short)' refs/remotes/origin/ \
-  | grep -E 'origin/(fix|feature|chore|docs)/' | sed 's|origin/||' \
-  | while read ref; do echo "$live" | grep -qx "$ref" || echo "STALE $ref"; done
+G=~/git/katgpt-rs/.agents/skills/leftover-sweep/tools/sweep_guard.py
+python3 "$G" survey --live origin
+python3 "$G" survey --repo . --live origin --live upstream
 ```
 
-Classification before ANY prune — a stale ref is either residue or the last
-copy of work whose upstream deletion may itself be the drift (the sb-develop
-class, issue 1262; s385-capture-cell was restored to origin from m3's stale
-ref 2026-12-12 because the closure record retained it and a script resolved
-it by name):
+- Check exit status and `incomplete`. A failed lookup, missing comparison
+  base or registry mismatch requires investigation. Cached-only remotes
+  remain unchecked. Repeat `--live` for relevant configured remotes.
+  A cached ref with no configured remote is unconfigured, never proof of deletion.
+- Count every local and tracking ref before applying the ticket policy.
+  Include symbolic refs, infrastructure, alternate prefixes and peer remotes
+  in the accounting. Report live-only heads separately. Compare ref names
+  with `git -C "$repo" for-each-ref --format='%(refname)' refs/heads refs/remotes`
+  after the sweep. Report the tip, date, comparison base and reason for keeps.
+  The default comparison prefers origin/develop then main then master.
+  Verify the integration branch against repo policy before acting.
+- Review every registered worktree and the selected checkout's dirty paths.
+  XY is Git porcelain status (index then worktree, ?? untracked).
+  Use `--repo` on linked checkouts for their own dirty paths.
+  Dirty entries are evidence to preserve. Never reset, stash or clean them.
+- Discovery never grants deletion rights. Only apply the ticket rules above
+  after checking the owning boards. Keep nonstandard names for review.
+  Peer and upstream namespaces are report-only.
 
-- **MERGED + stale** → drop via `git fetch --prune origin` (zero unique
-  content; the `# minus protected`/infra-name set is checked first).
-- **UNMERGED + stale** → the tip lives ONLY in the tracking ref on this box
-  (GC eats it after prune). Check content-presence on develop first (the
-  branch is often superseded — squash-landed or evolved past; e.g.
-  `feature/shop-chaos-lane`'s shop_chaos.sh was an OLDER draft of develop's).
-  Then `git tag archive/<branch> <tip>` BEFORE pruning — a tag survives
-  `fetch --prune`, a tracking ref does not. Unexplained unmerged work with no
-  supersession evidence → KEEP the ref and mail the owning lane; upstream
-  deletion of retained work is a drift finding, not sweep fodder.
-- **Never blanket `fetch.prune=true`** — it would have silently destroyed the
-  s385 instrument handle. Classify, then prune, per repo.
+### Stale remote-tracking refs
+
+Reconcile live origin heads before pruning. Never enable blanket pruning.
+A tracking ref may be the last copy of work or a handle used by a script.
+
+- Merged stale origin ticket with no consumers or leases — pass
+  `branch --repo "$repo" --branch "$branch" --stale` to the guard with
+  the relevant lease boards. Add `--delete` only after review.
+  This removes just the checked local tracking ref, requires the standard
+  fetch mapping and verifies absence again before comparing the old tip.
+- Unmerged stale ref — preserve it and check for supersession. Archive
+  confirmed superseded tips under `archive/<branch>` before considering
+  removal. Keep unexplained work and contact the owning lane.
+  Never send an origin delete for a cached-only ref.
 
 ## Delete
 
-- Local merged branch: `git branch -d <branch>` (it refuses unmerged).
-- Remote merged branch: `git merge-base --is-ancestor <branch>
-  origin/<integration> && git push origin --delete <branch>` — check ancestry
-  BEFORE every remote delete; a stale remote-tracking ref lies.
-- Landed branch checked out in its own worktree: remove the worktree first
-  (below), prune, then `git branch -d`.
+Use the guard commands above for local and live origin ticket branches.
+Remove a landed linked checkout through the guard before its branch.
+Check the action result and re-run the survey to account for all changes.
 
 ## The default-branch block
 
@@ -147,7 +142,7 @@ Then read the repo's own branch law (AGENTS.md / README "Branch" section):
   or a PAT with repo admin):
   ```sh
   gh api repos/<org>/<repo> --method PATCH -f default_branch=<integration>
-  git push origin --delete <branch>
+  python3 "$G" branch --repo . --branch "$branch" --remote --delete
   ```
 - No working token on the box → **owner-gated, park it**: report the finding
   with the exact commands above and stop. Verify a candidate token first with
@@ -165,9 +160,10 @@ For a landed (merged) ticket's leftovers:
    dir before deleting anything.
 2. Liveness: `lsof +D <dir>` must be empty; check the fleet status for
    contenders on this box.
-3. `git worktree remove <wt>` — when untracked bulk (`target/`) makes it
-   refuse, `rm -rf <dir>` then `git worktree prune` in the parent repo. For
-   linked worktrees, prune EVERY parent repo that owns a member of the mirror.
+3. Run the guard on each linked checkout separately. A directory containing
+   multiple checkouts cannot establish their individual Git state. Preserve
+   ignored assets and release builds before teardown. A dirty or unknown
+   result stops deletion. Check each parent for stale registrations afterward.
 4. Sweep the known scratch classes: `../<slug>-mirror` / `<plan>-mirror` dirs,
    `merge-*` worktrees, detached-HEAD merge worktrees of landed branches,
    `/tmp/<plan>*` target dirs and gate logs (after preserving anything the
@@ -301,7 +297,9 @@ never from $HOME; the job's verify line errored harmlessly (the bundle
 itself verified fine in-repo: `is okay`, 128 refs, complete history,
 holdout tip b5b16400 carried at `worktrees/mmorpg-remake/HEAD`).
 
-## Standing batch payload (recovered 2026-12-10, exec lane)
+## Historical batch (completed 2026-12-10)
+
+The following records are historical only. Never execute old deletion loops.
 
 The 14-path batch payload lived only in the wake-text chain (recovered this
 date from the delivered wake mail `01a25c61` after the chain's earlier arms
