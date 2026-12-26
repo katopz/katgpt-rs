@@ -16,7 +16,15 @@ max_hand_read = 0
 # _the_authoritys_own_trjr (removed 99e363d 2026-11-17). The re-pin-to-0 was
 # measured at a pre-close state; growth past 1 reds again. Per Issue 1208
 # the per-repo scalar decouples sdk from the shared value (katgpt-rs's own 60).
-legacy_ratchet = 1
+# Re-pinned UP to 2 on 2026-12-26 (account-login@m3, honest up-pin class — the
+# growing commits never re-pinned): the 073 number was allocated TWICE, both
+# holders since removed — 073_boundary_fsm_dep_row (added 011e633 2026-12-24,
+# boundary: root riir-fsm dep lacks its May-depend row) ×
+# 073_retire_webgl2_transcode_targets (added 57c6741 2026-12-25, owner decree
+# webgpu only) — same-number cross-day dual allocation, both verified in full
+# history (git log --diff-filter=A -- .issues/073_*). The 055 row above stays
+# the ratchet's first event.
+legacy_ratchet = 2
 
 # The 055 collision row REMOVED 2026-11-14 per the gate's STALE-pin verdict
 # (the walk no longer classifies the group — one holder LIVE, the loser
