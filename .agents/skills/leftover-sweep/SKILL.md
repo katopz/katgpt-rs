@@ -1,6 +1,6 @@
 ---
 name: leftover-sweep
-description: Sweep landed and leftover git branches, worktrees, mirrors and scratch after ticket landings - delete merged branches local and remote, tear down landed worktrees and target dirs, handle default-branch-blocked deletes, with live-lane safety checks and disk accounting. Use after landing a ticket branch, when a repo's branch or worktree list has grown noisy, when a lane stopped with its teardown undone, or when disk reclaim is wanted.
+description: Classify dirty Git paths, recover retired untracked scratch and sweep landed and leftover git branches, worktrees, mirrors and scratch after ticket landings - delete merged branches local and remote, tear down landed worktrees and target dirs, handle default-branch-blocked deletes, with live-lane safety checks and disk accounting. Use after landing a ticket branch, when a repo's branch or worktree list has grown noisy, when a lane stopped with its teardown undone, or when disk reclaim is wanted.
 ---
 
 # Leftover sweep
@@ -99,10 +99,46 @@ python3 "$G" survey --repo . --live origin --live upstream
 - Review every registered worktree and the selected checkout's dirty paths.
   XY is Git porcelain status (index then worktree, ?? untracked).
   Use `--repo` on linked checkouts for their own dirty paths.
-  Dirty entries are evidence to preserve. Never reset, stash or clean them.
+  Preserve tracked edits and the index. Never run reset, stash or git clean.
+  Complete the dirty-file pass below even when branch cleanup succeeded.
 - Discovery never grants deletion rights. Only apply the ticket rules above
   after checking the owning boards. Keep nonstandard names for review.
   Peer and upstream namespaces are report-only.
+
+### Dirty files and recovery
+
+Account for every dirty row, including untracked files inside directories.
+Use the survey’s `totals.review` and per-path `review` fields. A branch-only
+result leaves this pass incomplete.
+
+1. Keep tracked changes, staged changes, links, private state and unknown
+   paths in place. For staged and unstaged edits to one file preserve both.
+   An `index-only-delta` means the file matches HEAD but a commit would
+   publish the staged edits. Notify the owning lane. Never read secrets. Identify the owning lane and any upstream copy.
+2. For empty or old untracked files check consumers, terminal board evidence,
+   active jobs and leases. Confirm duplicate bytes against a durable commit.
+   Ask the holder when a shared branch or plan is still active. Keep unique
+   scripts, fixtures, signoffs and unconfirmed outputs.
+3. Retire only named, verified disposable files in this pass. Use physical
+   paths, all applicable lease boards and a reason identifying the closure
+   or release receipt. The floor is 48 hours for nonempty files, 24 hours
+   for empty scratch. Always pass at least 48 for another lane’s staging.
+   The directory delete verb refuses individual files.
+
+```sh
+python3 "$G" --lease-repo "$board" --min-age-h 48 scratch "$file" --reason "$evidence"
+python3 "$G" --lease-repo "$board" --min-age-h 48 scratch "$file" --reason "$evidence" --delete
+```
+
+4. Require an action receipt and verify absence at the source. The guard
+   rechecks Git status and identity before moving the file into a unique
+   private directory under `~/.local/state/sweep-ledger/recovery`. To restore,
+   check the recorded original path is vacant, then move the preserved file
+   back without overwriting. Never purge recovery as part of the sweep.
+5. Re-run the survey. Report counts by repository and disposition, recovery
+   paths, owner holds, fresh files and any concurrent changes. Distinguish
+   generated outputs covered by narrow ignore rules from files removed.
+   Never hide WIP with ignore rules.
 
 ### Stale remote-tracking refs
 

@@ -27,6 +27,7 @@ be removed after
 Verbs:
   assess  <path>...                      record + verdict, deletes nothing
   delete  <path>...                      record, then delete only CLEAR paths
+  scratch <file>... --reason TEXT [--delete]   recover reviewed untracked scratch
   branch  --repo R --branch B [--remote] [--delete] [--bundle F]
                                          same for a branch; F carries an
                                          unmerged tip whose commit is >= 7d old
@@ -49,6 +50,7 @@ import os
 import re
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -248,20 +250,106 @@ def bundle_carries(bundle: str, repo: str, sha: str) -> bool:
 
 # ---------------------------------------------------------------- assess
 
+# Classification is advisory. Only the explicit scratch verb can retire
+# an individual file. Never read the contents of untracked files.
+PRIVATE_PATH = re.compile(
+    r"(?i)(?:^|/)(?:\.git|\.aws|\.ssh|\.wrangler|\.env[^/]*|quest-lane|"
+    r"[^/]*(?:secret|credential|password|token|private[_-]?key)[^/]*|"
+    r"[^/]+\.(?:db|sqlite\d*|key|pem|p12)|wal\.log|lineage\.bin)(?:/|$)")
+
+
+def scratch_floor(size: int) -> float:
+    # Empty scratch placeholders carry no payload. Another lane's staging
+    # always requires --min-age-h 48, including any empty marker files.
+    return 48.0 if size else DEFAULT_MIN_AGE_H
+
+
+def file_review(path: Path, xy: str, now: float) -> dict:
+    if xy != "??":
+        return dict(review="tracked" if xy[0] == " " else "index")
+    if PRIVATE_PATH.search(path.as_posix()):
+        return dict(review="private-or-runtime")
+    try:
+        st = path.lstat()
+    except OSError:
+        return dict(review="unknown")
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        return dict(review="link-or-special")
+    age = (now - st.st_mtime) / 3600
+    return dict(review="fresh" if age < scratch_floor(st.st_size) else "empty" if not st.st_size else "check-owner",
+                hours=round(age, 2), size=st.st_size)
+
+
+def scratch_identity(path: Path) -> list:
+    # An exact literal ?? row excludes staged, ignored, tracked, nested
+    # checkout entries and paths outside a worktree. Fail closed on odd bytes.
+    rc, out, _ = _git(str(path.parent), "--no-optional-locks", "--literal-pathspecs",
+                      "status", "--porcelain=v1", "-z", "--untracked-files=all",
+                      "--", path.name)
+    if rc or not out.startswith("?? ") or out.count("\0") != 1:
+        raise ValueError("expected one untracked file")
+    rel = out[3:-1]
+    if Path(rel).name != path.name or PRIVATE_PATH.search(rel) or PRIVATE_PATH.search(str(path)):
+        raise ValueError("private or ambiguous path")
+    st = path.lstat()
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        raise ValueError("expected single-link regular file")
+    return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
+
+
+def retire_scratch(rec: dict) -> str:
+    # Same-filesystem rename preserves bytes and mode, including on a crash.
+    # The unique recovery location is already in the fsynced assessment.
+    path, dest = Path(rec["real"]), Path(rec["recovery"])
+    try:
+        if dest.exists() or dest.is_symlink() or scratch_identity(path) != rec["identity"]:
+            return "scratch FAILED: changed since assessment"
+        path.rename(dest)
+        if dest.lstat().st_ino != rec["identity"][1]:
+            return f"scratch FAILED: changed during move, retained at {dest}"
+        return f"scratch preserved at {dest}"
+    except (OSError, ValueError) as exc:
+        return f"scratch FAILED: {exc}"
+
+
 def assess_path(raw: str, ctx: dict, holders: dict | None) -> dict:
     p = Path(os.path.realpath(raw))
     rec = {"kind": "path", "target": raw, "real": str(p), "refusals": [],
            "notes": []}
+    if Path(raw).is_symlink():
+        rec["refusals"].append("PROTECTED: symlink")
+        rec["verdict"] = "REFUSED"
+        return rec
     if not p.exists():
         rec["verdict"] = "ABSENT"
         return rec
     ref = rec["refusals"]
+    # Directory removal cannot retire individual files.
+    min_age_s = ctx["min_age_s"]
+    scratch = ctx.get("scratch")
+    if scratch:
+        try:
+            if Path(raw).absolute() != p:
+                raise ValueError("use the physical path without symlink components")
+            rec["identity"] = scratch_identity(p)
+            min_age_s = max(min_age_s, 3600 * scratch_floor(rec["identity"][2]))
+            rec["reason"] = scratch
+        except (ValueError, OSError) as exc:
+            ref.append(f"PROTECTED: {exc}")
+    elif not p.is_dir():
+        ref.append("PROTECTED: individual files require scratch review")
     # FRESH
     nums = name_numbers(p.name)
-    fr = newest_fresh(p, ctx["min_age_s"], ctx["budget_s"], nums)
+    if scratch:
+        rc, prefix, _ = _git(str(p.parent), "rev-parse", "--show-prefix")
+        if rc:
+            ref.append("UNKNOWN(git): checkout prefix unavailable")
+        else:
+            nums.update(name_numbers(prefix))
+    fr = newest_fresh(p, min_age_s, ctx["budget_s"], nums)
     if fr[0] == "fresh":
         ref.append(f"FRESH: {fr[1]} modified {fr[2] / 3600:.1f}h ago "
-                   f"(< {ctx['min_age_s'] / 3600:.0f}h)")
+                   f"(< {min_age_s / 3600:.0f}h)")
     elif fr[0] == "unknown":
         ref.append(f"UNKNOWN(mtime): {fr[1]}")
     else:
@@ -397,6 +485,8 @@ def ledger_append(ledger_dir: Path, obj: dict) -> Path:
 
 def delete_path(rec: dict) -> str:
     p = rec["real"]
+    if "recovery" in rec:
+        return retire_scratch(rec)
     gi = rec.get("git")
     if gi and gi.get("linked"):
         parent = str(Path(gi["common"]).parent)
@@ -479,6 +569,7 @@ def inventory(repo: str, live: set[str], integration: str | None = None) -> dict
     # -z preserves whitespace and embedded newlines. Disable renames so each
     # record describes exactly one path, including both halves of a move.
     dirty = []
+    now = time.time()
     # Text-mode subprocesses normalize CRLF and replace undecodable bytes.
     try:
         status = subprocess.check_output(
@@ -486,9 +577,22 @@ def inventory(repo: str, live: set[str], integration: str | None = None) -> dict
              "-z", "--no-renames", "--untracked-files=all"], timeout=120)
     except (OSError, subprocess.SubprocessError) as exc:
         raise RuntimeError("status failed") from exc
+    top = Path(git("rev-parse", "--show-toplevel").rstrip("\n"))
     for row in os.fsdecode(status).split("\0"):
         if row:
-            dirty.append(dict(xy=row[:2], path=row[3:]))
+            name = row[3:]
+            review = file_review(top / name, row[:2], now)
+            if row[:2] == "MM":
+                # The index can carry a reversal even when the file on disk
+                # already matches HEAD. Never collapse this to clean.
+                rc, _, _ = _git(str(top), "--no-optional-locks", "--literal-pathspecs",
+                                "diff", "--quiet", "--no-ext-diff", "--no-textconv",
+                                "HEAD", "--", name)
+                if rc == 0:
+                    review["review"] = "index-only-delta"
+                elif rc != 1:
+                    raise RuntimeError("HEAD comparison failed")
+            dirty.append(dict(xy=row[:2], path=name, **review))
     trees = git("worktree", "list", "--porcelain", "-z").split("\0\0")
     return dict(repo=repo, base=base, branches=branches, dirty=dirty, errors=errors,
                 worktrees=[t.split("\0") for t in trees if t],
@@ -526,6 +630,7 @@ def survey(args) -> int:
     json.dump(dict(repositories=rows, errors=errors, incomplete=incomplete,
                    totals=dict(repos=len(rows), refs=sum(counts.values()), states=counts,
                                dirty=sum(changes.values()), xy=changes,
+                               review=Counter(d["review"] for row in rows for d in row.get("dirty", [])),
                                worktrees=sum(len(r.get("worktrees", [])) for r in rows))),
               sys.stdout, indent=2)
     print()
@@ -559,6 +664,10 @@ def make_ctx(args) -> dict:
 def run(args) -> int:
     ctx = make_ctx(args)
     ctx["stale"] = getattr(args, "stale", False)
+    if args.verb == "scratch":
+        if not args.reason.strip():
+            raise SystemExit("scratch requires terminal ownership evidence")
+        ctx["scratch"] = args.reason
     session = os.environ.get("AGENT_MAIL_NAME") or args.session or "unknown"
     head = {"ts": datetime.now(timezone.utc).isoformat(), "host": socket.gethostname(),
             "session": session, "verb": args.verb, "cwd": os.getcwd(),
@@ -581,7 +690,14 @@ def run(args) -> int:
                 r["refusals"].append("UNKNOWN(lease): scan blind - "
                                      + "; ".join(ctx["lease_blind"][:3]))
                 r["verdict"] = "REFUSED"
-    acting = args.verb == "delete" or (args.verb == "branch" and args.delete)
+    acting = args.verb == "delete" or (args.verb in ("branch", "scratch") and args.delete)
+    if acting and args.verb == "scratch":
+        for rec in recs:
+            if rec["verdict"] == "CLEAR":
+                root = DEFAULT_LEDGER / "recovery"
+                root.mkdir(parents=True, exist_ok=True, mode=0o700)
+                folder = Path(tempfile.mkdtemp(dir=root))
+                rec["recovery"] = str(folder / Path(rec["real"]).name)
     head["acting"] = acting
     head["records"] = recs
     try:
@@ -648,15 +764,70 @@ def self_test() -> int:
         if (report["errors"] or states.get("refs/remotes/peer/wip/foo") != "stale"
                 or states.get("refs/heads/feat/kept") != "local"
                 or states.get("refs/remotes/origin/develop") != "live"
-                or report["dirty"] != [{"xy": "??", "path": odd.name}]
+                or [(d["xy"], d["path"], d["review"]) for d in report["dirty"]]
+                != [("??", odd.name, "fresh")]
                 or len(report["worktrees"]) != 1):
             fails.append(f"inventory mismatch {report}")
         if not any(x.startswith("DIRTY") for x in assess_path(
                 str(clone), dict(min_age_s=86400, budget_s=60, leases=[]), {})["refusals"]):
             fails.append("untracked worktree was not refused")
+        ctx = dict(min_age_s=172800, budget_s=60, leases=[], scratch="fixture")
+        def assess_file(file):
+            return assess_path(str(file.parent.resolve() / file.name), ctx, {})
+        if assess_file(odd)["verdict"] != "REFUSED":
+            fails.append("fresh scratch accepted")
+        test_age = time.time() - 36 * 3600
+        os.utime(odd, (test_age, test_age))
+        ctx["min_age_s"] = 86400
+        if assess_file(odd)["verdict"] != "REFUSED":
+            fails.append("nonempty scratch below 48 hours accepted")
+        empty = clone / "empty.txt"
+        empty.touch()
+        os.utime(empty, (test_age, test_age))
+        if assess_file(empty)["verdict"] != "CLEAR":
+            fails.append("old empty placeholder refused")
+        ctx["min_age_s"] = 172800
+        if assess_file(empty)["verdict"] != "REFUSED":
+            fails.append("explicit age floor violated")
+        empty.unlink()
+        old_time = time.time() - 200000
+        os.utime(odd, (old_time, old_time))
+        rec = assess_file(odd)
+        dest = base / "recovered"
+        rec["recovery"] = str(dest)
+        sh("git", "-C", str(clone), "add", "--", odd.name)
+        if "FAILED" not in retire_scratch(rec) or assess_file(odd)["verdict"] != "REFUSED":
+            fails.append("staged scratch accepted")
+        sh("git", "-C", str(clone), "rm", "--cached", "--", odd.name)
+        if assess_file(odd)["verdict"] != "CLEAR" or "FAILED" in retire_scratch(rec):
+            fails.append("old scratch not recoverable")
+        if not dest.exists() or dest.read_bytes() != b"x" or odd.exists():
+            fails.append("scratch recovery mismatch")
+        if file_review(clone / "quest-lane/lane_secret", "??", time.time())["review"] != "private-or-runtime":
+            fails.append("runtime secret not protected")
+        link = clone / "link"
+        link.symlink_to(dest)
+        if assess_file(link)["verdict"] != "REFUSED":
+            fails.append("symlink scratch accepted")
+        link.unlink()
+        odd.write_bytes(b"old")
+        os.utime(odd, (old_time, old_time))
+        rec = assess_file(odd)
+        rec["recovery"] = str(base / "must-not-move")
+        odd.write_bytes(b"replacement")
+        if "FAILED" not in retire_scratch(rec) or not odd.exists():
+            fails.append("changed scratch accepted")
         odd.unlink()
         sh("git", "-C", str(clone), "symbolic-ref", "refs/remotes/origin/fix/alias",
            "refs/remotes/origin/fix/old")
+        original = clone / "a"
+        original.write_bytes(b"staged\n")
+        sh("git", "-C", str(clone), "add", "a")
+        original.write_bytes(b"a\n")
+        if inventory(str(clone), set())["dirty"] != [
+                {"xy": "MM", "path": "a", "review": "index-only-delta"}]:
+            fails.append("staged reversal missed")
+        sh("git", "-C", str(clone), "add", "a")
         stale_ctx = dict(integration="develop", leases=[], stale=True)
         for name, expected in (("develop", "REFUSED"), ("fix/alias", "REFUSED"), ("fix/old", "CLEAR")):
             result = assess_branch(str(clone), name, False, stale_ctx)
@@ -707,6 +878,21 @@ def self_test() -> int:
                 for n in fns + dns:
                     os.utime(os.path.join(dp, n), (past, past), follow_symlinks=False)
                 os.utime(dp, (past, past))
+        # Exercise actual CLI dispatch, including --delete and both ledger phases.
+        probe = clone.resolve() / "scratch-cli"
+        probe.write_bytes(b"recoverable")
+        os.utime(probe, (past, past))
+        sandbox = base / "private"
+        env = dict(os.environ, HOME=str(sandbox))
+        cmd = [sys.executable, str(Path(__file__).resolve()), "--lease-repo", str(board),
+               "scratch", str(probe), "--reason", "closed fixture"]
+        sh(*cmd, env=env)
+        if not probe.exists():
+            fails.append("dry run moved scratch")
+        sh(*cmd, "--delete", env=env)
+        backups = list(sandbox.rglob("scratch-cli"))
+        if probe.exists() or len(backups) != 1 or backups[0].read_bytes() != b"recoverable":
+            fails.append("scratch CLI did not move file into recovery")
         proc = subprocess.Popen(["sleep", "60"], cwd=str(live))
         try:
             ns = argparse.Namespace(verb="assess", paths=[str(x) for x in (
@@ -815,6 +1001,10 @@ def main() -> int:
         sp = sub.add_parser(v)
         sp.add_argument("paths", nargs="+")
         sp.add_argument("--bundle", help="verified bundle carrying an unmerged tip")
+    sp = sub.add_parser("scratch", help="assess named untracked files or move them to private recovery")
+    sp.add_argument("paths", nargs="+")
+    sp.add_argument("--reason", required=True, help="closed ticket or release receipt and recoverability")
+    sp.add_argument("--delete", action="store_true")
     bp = sub.add_parser("branch")
     bp.add_argument("--repo", action="append", required=True)
     bp.add_argument("--branch", action="append", required=True)
@@ -836,7 +1026,7 @@ def main() -> int:
         return survey(args)
     if args.verb == "self-test":
         return self_test()
-    if args.min_age_h < DEFAULT_MIN_AGE_H:
+    if not (DEFAULT_MIN_AGE_H <= args.min_age_h < float("inf")):
         print("sweep_guard: --min-age-h below the 24h floor is refused", file=sys.stderr)
         return 2
     return run(args)
