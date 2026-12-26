@@ -14,7 +14,11 @@
 # commit" — the 60 was the shared fallback leaking onto this repo's
 # verdict, exactly the Issue-1208 shape.
 #
-# A NEW legacy collision here breaches this ratchet and reds the gate —
-# the commit that grows the count re-pins UP with the reason, per the
-# legacy_ratchet discipline.
-legacy_ratchet = 0
+# RE-PINNED UP 2026-12-26 at seal-tactics f3c61ab (katgpt-rs-d6@m3): the
+# fold of issue 012 (the DIY audit CLOSED — every row landed, T4b rode
+# plan 001 P2 `65c500b`; the closed issue file removed, the record carried
+# to seal-tactics HISTORY.md — the fleet's standard fold) created the
+# repo's FIRST historical collision: the gate counts 1 on the number at
+# the fold. The growth re-pins this ratchet UP with the reason, per the
+# legacy_ratchet discipline; growth above 1 reds again.
+legacy_ratchet = 1
