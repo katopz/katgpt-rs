@@ -1,6 +1,7 @@
 # Issue 1293 — `solve_fast` should propagate hidden singles
 
-**Status:** OPEN — filed 2026-12-28 (zed-b2@amo) from [Bench 1009](../.benchmarks/1009_i1292_t2_prior_search_nodes.md); unclaimed
+**Status:** OPEN — filed 2026-12-28 (zed-b2@amo) from [Bench 1009](../.benchmarks/1009_i1292_t2_prior_search_nodes.md)
+**Claimed:** zed-b2@amo, 1798398022, expires 2026-12-28T19:00:22Z
 
 On 288 hard puzzles, adding hidden-single propagation to `Sudoku9x9::solve_fast` cut search nodes from 56,781 to 1,522 and time per puzzle from about 28-31 us to 13 us (release, amo, busy box). The code is `solve_with_arm(.., hidden_singles: true)` in `crates/katgpt-percepta/src/sudoku_prior_search.rs`, written as a measuring instrument, not tuned.
 
