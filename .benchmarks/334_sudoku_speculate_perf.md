@@ -145,6 +145,7 @@ features (`SudokuPruner::new_mrv()` + `SudokuPruner::latent_marginals()`):
   backtracking, which dominates wall time. `speculate_mrv_cp` ties backtrack
   (~2.5 ms) but cannot beat it, because the primitive rebuilds a tree per
   round instead of cascading in-place.
+- **Later (2026-12-28):** the opt-in `solve_fast_hidden` solves Inkala 2.5x faster than `solve_fast` ([Bench 1010](1010_i1293_hidden_single_solve_fast.md)).
 - **`solve_fast` (367 µs, 1,851 steps) remains the modelless GOAT.** Its
   recursive naked-singles propagation is structurally beyond what the 8-deep
   `u128`-capped DDTree primitive can express.

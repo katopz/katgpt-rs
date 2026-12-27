@@ -17,3 +17,4 @@
 - **Mined and authored tables order every search the same way**, as T0-b predicted.
 - **Why the deduction wins:** both tables mostly encode "a hidden single is the answer". Used as a hint it only reorders the one cell being branched on. Used as a rule it fires everywhere, about 37 times fewer nodes (geometric mean) and about 2.2 to 2.4 times faster. Once it runs, no candidate at a branch is a hidden single, so the core table gives every candidate of the cell the same prior.
 - **Limits:** one generator class (hill-climbed, 24+ clues), selected for at least 12 guesses by the same solver the baseline is.
+- **Follow-up:** hidden-single propagation was timed properly in [Bench 1010](1010_i1293_hidden_single_solve_fast.md); it is opt-in, not the default.

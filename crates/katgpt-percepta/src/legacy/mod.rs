@@ -380,7 +380,9 @@ impl Sudoku9x9 {
 
     /// `solve_fast` that also fills hidden singles (a digit with one place
     /// left in a row, column or box), but only where it would otherwise
-    /// guess, so a board that naked singles finish pays nothing for it.
+    /// guess, so a board that naked singles finish runs no extra scan. Faster on
+    /// puzzles that need guessing (2.5x on Inkala); not the default because it
+    /// missed the easy-puzzle bar (Bench 1010).
     pub fn solve_fast_hidden(&mut self) -> (bool, usize) {
         self.solve_mrv::<true>()
     }
