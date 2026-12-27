@@ -32,3 +32,18 @@ legacy_ratchet = 13
 # a same-day double-file for two distinct subjects, both closed same day, no live
 # ambiguity (dup 0); the 12-09 re-pin pass counted 12 with this pair already landing —
 # its walk missed it, the finder up-pins at measured.
+
+# 13 -> 16 2026-12-27 (zed-a41cc2af@m3, the bmo post-reboot issue-156 landing):
+# three more legacy pairs measured live while filing .issues/156 —
+# 143: provider_routed_free_agent (added dae699f4894 12-18) x
+# boss_renewal_and_minute_expiry (added efa3e6667cd 12-17);
+# 144: auto_prompt_cap_by_agent_type (added ab4384bc75d 12-20) x
+# rig_run_register_time_est_loss_placeholder_starvation (added 18f95c01c5d 12-17);
+# 151: boss_lane_leader_election (added 35474cef32 12-25) x
+# worktree_probe_hardcodes_home_git_4090_repos_unresolvable (added 30e9a59090
+# 12-23). All six holders REMOVED; same-day/near-day double allocations after
+# the 12-10 pin — the three-box highwater race class again (boxes allocating
+# without fetch + a fresh .highwater read). No live ambiguity (dup 0, all
+# holders gone); citation weight not owed. Ratchet re-pinned at MEASURED 16;
+# a further legacy re-spend reds again.
+legacy_ratchet = 16
