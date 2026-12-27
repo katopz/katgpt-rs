@@ -16,8 +16,8 @@
 # weight_audit_zoo_baseline, two disjoint plans' cells sharing one serial;
 # the landing session grew the population without this re-pin — repaired
 # after the fact in the commit that carries it, one record two media with
-# the sweep row's max_hand 7→8; 8→9 2026-12-01 zed-abf1ad74@4090, the .benchmarks/1281 twin re-pin — caps equality-synced with the floors row; 9→10 2026-12-09 zed-9ad661cf@m3, the .benchmarks/1313 twin re-pin (i1262_t1d_attention_resident_census x i1268_bonsai_pair_ternary_cell, the 1209/1281 precedent class — caps equality-synced with the floors row).
-max_hand_read = 10
+# the sweep row's max_hand 7→8; 8→9 2026-12-01 zed-abf1ad74@4090, the .benchmarks/1281 twin re-pin — caps equality-synced with the floors row; 9→10 2026-12-09 zed-9ad661cf@m3, the .benchmarks/1313 twin re-pin (i1262_t1d_attention_resident_census x i1268_bonsai_pair_ternary_cell, the 1209/1281 precedent class — caps equality-synced with the floors row; 10→11 2026-12-27 zed@m3, the 1377-H1-repair pass's honest up-pin: the eleventh hand-read group is .benchmarks/1375 — i1364_t5_kept_throughput_cell x i1371_bonsai_bfcl_v4_minus_websearch_cell, two disjoint lanes' cells sharing one serial (both landed 2026-12-27, both live, both cited); the 1209/1281/1313 precedent class — caps equality-synced with the floors row.
+max_hand_read = 11
 
 # Legacy-collision ratchet (Issue 1208's per-repo channel): riir-infer
 # measures ZERO legacy collisions — its one historical event (.issues 1151)
@@ -30,3 +30,7 @@ legacy_ratchet = 0
 # One above-boundary historical event, both holders verified in full history
 # (fresh citation_weight re-run 2026-11-12 reproduces the recorded verdict):
 collision = .issues 1151 production_posture_aggregate_single_home (added 559be00 2026-10-28 — the promoted serving posture has no single home; landed 80ff665, removed f6b3b6a same-day per noise-reduction) x plan623_t34_gpu_comm_sync (added 148f22d 2026-10-29 — the allocator read the counter's VALUE not value+1, the recycled-number slip; removed 726cec7, records live in Bench 929 + plan 623 + AGENTS) — citation_weight AWARDS production_posture 11-5 of 17 decided (6 UNRESOLVED, 26%) = first allocation; both holders removed, nothing live to renumber; disambiguated in riir-infer HISTORY.md at 12eb24e (the riir-neuron-db ca71723 precedent); the sweep floors row's max_hist 1 ratchet carries the same event
+
+# Second above-boundary historical event (both holders verified in full history,
+# citation_weight re-run 2026-12-27):
+collision = .issues 1375 dense_session_readback_laundering (removed; recovered from git history) x muse_glimmer_cuda_forward_integration_lane (LIVE — claimed katgpt-rs-64@amo through 2026-12-31, the i1365 T6 option C) — citation_weight AWARDS muse_glimmer 7-1 over 8 decided sites (6 UNRESOLVED, 33%) = the live holder keeps 1375; the dense_session holder is the removed loser, nothing to renumber; found by numbering_gate's removed-by-number walk during the 1377-H1-repair pass 2026-12-27 [1375_dense_session_readback_laundering x 1375_muse_glimmer_cuda_forward_integration_lane]
