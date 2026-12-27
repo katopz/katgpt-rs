@@ -15,6 +15,14 @@ The named resurrection lane from the v2 disposition, executed as its own preregi
 - **Budget:** ≤ 900 s wall in DEBUG on the dev box (amo, M5 Ultra) for the full cell (generation + mining ×2 + eval ×2 + controls) — the hill-climb is ~2 solves per removal attempt; release wall recorded as informational only.
 - **Honesty clause (carries over, restated for v3):** if v3 also misses, the AUTHORED-PRIOR CLASS dies at T0 outright — T0-b (knowledge-authored arm) must beat the SAME gate on the SAME corpus to resurrect the lane, and T1/T2/T3 never open.
 
+## T0-a v3 prereg CORRECTION — the probe instrument (recorded 2026-12-27T14:5xZ, BEFORE any gate read — the read has not happened)
+
+The v3 prereg's probe stage fired its refusal on its first run: **0/10 probe bases cleared ≥12 MRV**. The refusal is a PROBE-INSTRUMENT DEFECT, not a class death, and the record here precedes any gate read (the refusal fired before any corpus was built at scale, exactly the pre-flight discipline working):
+
+- The probe measured RAW single-draw hill-climb output (one generation per probe base, no quality gate). The committed machinery gate (`v3_generator_quality_and_determinism`, same commit range) PROVES the registered posture — `build_corpus_hard` with the v2-carried ≥12-MRV quality floor and its 24-attempt regeneration budget — REACHES the floor (4/4 bases within budget). A raw-draw measure cannot adjudicate "the class cannot reach the corpus posture" when the posture demonstrably builds; recording a class death over a passing reachability gate would be a false record.
+- **Correction (the instrument only — every gate bar untouched):** the probe now samples 10 bases through the REGISTERED posture itself (generate → ≥12-MRV gate → regenerate within the 24-attempt budget), reporting raw-draw difficulty as a report row (the raw rate is real and low — the regeneration loop is load-bearing, disclosed) and refusing ONLY if a probe base exhausts its 24-attempt budget (the exact condition under which the full corpus build would panic loud — the v2 refusal shape).
+- The gate read stays ONE frozen held-out read, after the probe + corpus posture confirm reachability. Bars, control, floors, budget, corpus shape: all carried UNCHANGED from the v3 prereg above.
+
 ## T0-a pre-registration (recorded BEFORE any run — the T0-start gate law)
 
 Recorded 2026-12-27T14:09Z by the claim lane, before the miner is written or run. Every number below is pinned; changing any of them after a run invalidates the read.

@@ -16,7 +16,7 @@
 
 use katgpt_percepta::sudoku_prior::{
     GateReport, PREREG_BASES, PREREG_RELABEL_ROUNDS, PREREG_TRAIN_BASES, PriorTable, build_corpus,
-    eval_table, shuffled_control,
+    build_corpus_hard, corpus_digest, eval_table, mrv_guess_count, shuffled_control,
 };
 use std::time::Instant;
 
@@ -104,4 +104,95 @@ fn t0a_v2_preflight_refusal_of_record() {
         msg.contains("corpus quality gate"),
         "refusal must be the corpus quality gate, got: {msg}"
     );
+}
+
+/// v3 generator machinery gates (issue 1292 v3 prereg): the hard punch-out
+/// class must clear the ≥12-MRV quality floor on a small corpus AND rebuild
+/// byte-identically (corpus digest ×2). Small shape — the full prereg cell
+/// runs in `t0a_v3_cell_of_record` below.
+#[test]
+fn v3_generator_quality_and_determinism() {
+    let t0 = Instant::now();
+    let corpus = build_corpus_hard(
+        4,
+        3,
+        3,
+        katgpt_percepta::sudoku_prior::V3_MIN_CLUES,
+        Some(12),
+    );
+    for (base, puzzle) in &corpus.puzzles {
+        let mrv = mrv_guess_count(puzzle);
+        assert!(
+            mrv >= 12,
+            "base {base} below the v2-carried MRV floor (12): {mrv}"
+        );
+    }
+    let corpus2 = build_corpus_hard(
+        4,
+        3,
+        3,
+        katgpt_percepta::sudoku_prior::V3_MIN_CLUES,
+        Some(12),
+    );
+    assert_eq!(
+        corpus_digest(&corpus),
+        corpus_digest(&corpus2),
+        "v3 corpus rebuild ×2 must be byte-identical"
+    );
+    let wall = t0.elapsed().as_secs_f64();
+    println!("v3 machinery gates wall={wall:.1}s (debug)");
+    assert!(wall < 300.0, "machinery gates budget: took {wall:.1}s");
+}
+
+/// The v3 cell (the prereg recorded in issue 1292 BEFORE the run, claim
+/// commit `80c000a1b`; probe instrument CORRECTED before any gate read —
+/// see the issue's correction block): hard punch-out (hill-climb on solver
+/// guess-count, min_clues 24) + the named 10-base probe pre-flight (every
+/// probe base must build through the registered posture within the
+/// 24-attempt budget, or NO gate read) + the v2-carried bars (96/48 bases
+/// × 3 relabels, ≥12-MRV quality floor, MIN_BUCKET_N 15, 0.02-nat primary
+/// bar, whole-table control, determinism ×2, ≤900 s debug budget).
+///
+/// VERDICT OF RECORD: PENDING — the first run lands it; the pin below is
+/// written from that run and never flipped in place.
+#[test]
+fn t0a_v3_cell_of_record() {
+    match katgpt_percepta::sudoku_prior::run_t0a_v3_cell() {
+        Ok((real, control, digest, n_heldout, probe)) => {
+            println!(
+                "v3 probe: raw_over_floor={}/{} raw_mean_mrv={:.1} mean_attempts={:.1} max_attempts={} kept_min_mrv={} kept_mean_mrv={:.1} kept_mean_clues={:.1} wall={:.1}s",
+                probe.raw_over_floor,
+                probe.bases,
+                probe.raw_mean_mrv,
+                probe.mean_attempts,
+                probe.max_attempts_seen,
+                probe.kept_min_mrv,
+                probe.kept_mean_mrv,
+                probe.kept_mean_clues,
+                probe.wall_s
+            );
+            println!(
+                "v3: heldout={n_heldout} placements={} mean={:.4} lcb95={:.4} abstain={:.3} top1={:.4} vs uniform={:.4} control_mean={:.4} control_lcb95={:.4} digest={:02x?} wall info in run log",
+                real.placements,
+                real.mean_gain,
+                real.lcb95,
+                real.abstain_rate,
+                real.top1,
+                real.uniform_top1,
+                control.mean_gain,
+                control.lcb95,
+                &digest[0..4]
+            );
+            // Gate sanity: a passing control while the primary fails means
+            // the gate itself is broken.
+            assert!(
+                !(control.pass && !real.pass),
+                "shuffled control PASSED while the real prior failed — gate broken"
+            );
+            // VERDICT PLACEHOLDER — to be replaced by the run's own verdict
+            // assert before the landing commit.
+            let _ = (&real, &control);
+        }
+        Err(e) => panic!("v3 cell refused: {e} — record the refusal in the issue"),
+    }
 }

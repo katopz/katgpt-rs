@@ -32,6 +32,7 @@
 // (Sudoku9x9 is imported in the test module only — the lib-side miner works
 // on raw `[[u8; 9]; 9]` grids and the Puzzle struct.)
 use blake3::Hasher;
+use std::time::Instant;
 
 // ── deterministic RNG (no rand dep in this crate) ──────────────────────
 
@@ -321,6 +322,71 @@ fn punch_out(
     Puzzle { clues, solution }
 }
 
+/// The v3 difficulty metric: MRV guess-count — non-naked-single placements in
+/// the surviving path (0 if unsolvable). Same quantity the corpus quality
+/// gate floors at ≥12; the hill-climb optimizes it directly.
+pub fn mrv_guess_count(puzzle: &Puzzle) -> usize {
+    solve_recording(puzzle)
+        .map(|path| path.iter().filter(|p| !p.naked_single).count())
+        .unwrap_or(0)
+}
+
+/// Hard punch-out (issue 1292 v3 arm): hill-climb removals where the
+/// objective is the solver's MRV guess-count. From a seeded complete grid,
+/// repeat removal passes (cells in seeded order); a removal is KEPT only if
+/// the puzzle stays unique-solution AND the guess-count does not decrease —
+/// equal is kept (it still descends clue count). Passes repeat until no
+/// single removal helps or `min_clues` is reached. The objective is solver
+/// difficulty, never the gate's gain — the gate read stays frozen.
+fn punch_out_hard(complete: &[[u8; 9]; 9], rng: &mut SplitMix64, min_clues: usize) -> Puzzle {
+    let solution = *complete;
+    let mut clues = solution;
+    let mut remaining = 81usize;
+    let mut cur_guesses = 0usize; // a complete grid needs no guesses
+    loop {
+        if remaining <= min_clues {
+            break;
+        }
+        let mut order: Vec<(usize, usize)> = Vec::with_capacity(remaining);
+        // Same lockstep-2D shape as candidate_masks (see its allow note).
+        #[allow(clippy::needless_range_loop)]
+        for r in 0..9 {
+            for c in 0..9 {
+                if clues[r][c] != 0 {
+                    order.push((r, c));
+                }
+            }
+        }
+        rng.shuffle(&mut order);
+        let mut kept_any = false;
+        for &(r, c) in &order {
+            if remaining <= min_clues {
+                break;
+            }
+            let saved = clues[r][c];
+            clues[r][c] = 0;
+            if count_solutions_at_most(&clues, 2) != 1 {
+                clues[r][c] = saved; // removal breaks uniqueness — restore
+                continue;
+            }
+            let guesses = solve_recording(&Puzzle { clues, solution })
+                .map(|path| path.iter().filter(|p| !p.naked_single).count())
+                .unwrap_or(0);
+            if guesses >= cur_guesses {
+                cur_guesses = guesses;
+                remaining -= 1;
+                kept_any = true;
+            } else {
+                clues[r][c] = saved; // difficulty would drop — restore
+            }
+        }
+        if !kept_any {
+            break; // no single removal helps — the climb has plateaued
+        }
+    }
+    Puzzle { clues, solution }
+}
+
 /// Fixed digit relabeling: digit i+1 maps to `perm[i]`. A relabel of a
 /// unique-solution puzzle stays unique-solution and relabels the solution
 /// pointwise — the structural signal is preserved, the digit identity is not.
@@ -370,15 +436,61 @@ pub fn build_corpus_arm(
     punch_passes: usize,
     min_mrv: Option<usize>,
 ) -> Corpus {
+    build_corpus_with(
+        n_bases,
+        n_train_bases,
+        relabel_rounds,
+        min_mrv,
+        0x1292_0000_0000_0001,
+        &mut |rng| {
+            let complete = complete_grid(rng).expect("complete grid always exists");
+            punch_out(&complete, rng, min_clues, punch_passes)
+        },
+    )
+}
+
+/// The v3 corpus arm (issue 1292 v3 prereg): the SAME quality-gated
+/// regeneration loop, swapped to the hard punch-out generator.
+pub fn build_corpus_hard(
+    n_bases: usize,
+    n_train_bases: usize,
+    relabel_rounds: usize,
+    min_clues: usize,
+    min_mrv: Option<usize>,
+) -> Corpus {
+    build_corpus_with(
+        n_bases,
+        n_train_bases,
+        relabel_rounds,
+        min_mrv,
+        0x1292_0000_0000_0003,
+        &mut |rng| {
+            let complete = complete_grid(rng).expect("complete grid always exists");
+            punch_out_hard(&complete, rng, min_clues)
+        },
+    )
+}
+
+/// The shared corpus loop: per base, generate candidates until one clears
+/// the MRV quality floor (bounded attempts, loud refusal), then emit the
+/// relabel rounds. The generator closure is the swapped seam (v2 random vs
+/// v3 hard punch-out); the seed pins the arm.
+fn build_corpus_with(
+    n_bases: usize,
+    n_train_bases: usize,
+    relabel_rounds: usize,
+    min_mrv: Option<usize>,
+    seed: u64,
+    generator: &mut dyn FnMut(&mut SplitMix64) -> Puzzle,
+) -> Corpus {
     assert!(n_train_bases <= n_bases);
-    let mut rng = SplitMix64::new(0x1292_0000_0000_0001);
+    let mut rng = SplitMix64::new(seed);
     let mut puzzles = Vec::with_capacity(n_bases * relabel_rounds.max(1));
     const MAX_BASE_ATTEMPTS: usize = 24;
     for base in 0..n_bases {
         let mut puzzle = None;
         for _attempt in 0..MAX_BASE_ATTEMPTS {
-            let complete = complete_grid(&mut rng).expect("complete grid always exists");
-            let candidate = punch_out(&complete, &mut rng, min_clues, punch_passes);
+            let candidate = generator(&mut rng);
             match min_mrv {
                 None => {
                     puzzle = Some(candidate);
@@ -1021,6 +1133,182 @@ pub fn run_t0a_v2_cell() -> Option<(GateReport, GateReport, [u8; 32], usize)> {
     let control = eval_table_with_floor(&shuffled_control(&table), &heldout, V2_MIN_BUCKET_N)?;
     let n_heldout = heldout.len();
     Some((real, control, digest, n_heldout))
+}
+
+/// The v3 T0-a cell (issue 1292 v3 prereg — the named resurrection lane):
+/// the hard-punch-out corpus generator (hill-climb on solver guess-count).
+/// EVERYTHING else carries over from v2 unchanged (96/48 bases × 3 relabels,
+/// ≥12-MRV per-base quality floor, MIN_BUCKET_N 15, the 0.02-nat bar, the
+/// whole-table control, determinism ×2).
+pub const V3_MIN_CLUES: usize = 24;
+pub const V3_PROBE_BASES: usize = 10;
+/// The probe's pre-flight bar (the CORRECTED instrument, recorded in the
+/// issue BEFORE any gate read): every probe base must build through the
+/// REGISTERED posture (the quality gate + its 24-attempt regeneration
+/// budget) — a probe base exhausting the budget refuses the lane, no gate
+/// read. The raw single-draw rate is a report row only: the raw hill-climb
+/// clears the MRV floor on a fraction of draws, and the regeneration loop
+/// (the v2-carried corpus machinery) is what makes the posture reachable.
+pub const V3_MAX_BASE_ATTEMPTS: usize = 24;
+pub const V3_BUDGET_S: f64 = 900.0;
+
+/// The calibration probe's difficulty row (report-only — it tunes nothing;
+/// every parameter is already pinned).
+#[derive(Clone, Copy, Debug)]
+pub struct HardProbeRow {
+    pub bases: usize,
+    /// Bases that cleared the MRV floor on their FIRST raw draw (report row).
+    pub raw_over_floor: usize,
+    /// Mean raw-draw MRV (report row).
+    pub raw_mean_mrv: f64,
+    /// Attempts the registered posture consumed per built base.
+    pub mean_attempts: f64,
+    pub max_attempts_seen: usize,
+    /// MRV of the KEPT (floor-clearing) bases.
+    pub kept_min_mrv: usize,
+    pub kept_mean_mrv: f64,
+    pub kept_mean_clues: f64,
+    pub wall_s: f64,
+}
+
+/// The named probe stage (the corrected instrument): sample `bases` bases
+/// through the REGISTERED corpus posture — generate, quality-gate,
+/// regenerate within the attempt budget — and read difficulty + attempt
+/// statistics. Never touches the gate. `Err` = a probe base exhausted its
+/// attempt budget (the class is dead again; the full build would panic at
+/// the same gate).
+pub fn probe_hard_generator(
+    bases: usize,
+    min_clues: usize,
+    min_mrv: usize,
+) -> Result<HardProbeRow, String> {
+    let t0 = Instant::now();
+    let mut rng = SplitMix64::new(0x1292_0000_0000_00BE);
+    let mut raw_mrvs = Vec::with_capacity(bases);
+    let mut attempts_seen = Vec::with_capacity(bases);
+    let mut kept_mrvs = Vec::with_capacity(bases);
+    let mut kept_clues = Vec::with_capacity(bases);
+    for _ in 0..bases {
+        let complete = complete_grid(&mut rng).expect("complete grid always exists");
+        let mut attempts = 0usize;
+        let mut kept = None;
+        let mut raw_seen = None;
+        while attempts < V3_MAX_BASE_ATTEMPTS {
+            let candidate = punch_out_hard(&complete, &mut rng, min_clues);
+            let mrv = mrv_guess_count(&candidate);
+            if attempts == 0 {
+                raw_seen = Some(mrv);
+            }
+            attempts += 1;
+            if mrv >= min_mrv {
+                kept = Some((candidate, mrv));
+                break;
+            }
+        }
+        raw_mrvs.push(raw_seen.unwrap_or(0));
+        let Some((puzzle, mrv)) = kept else {
+            return Err(format!(
+                "v3 pre-flight refusal: a probe base exhausted its {}-attempt budget \
+                 without clearing the >= {min_mrv} MRV floor — the posture is unreachable, NO gate read",
+                V3_MAX_BASE_ATTEMPTS
+            ));
+        };
+        attempts_seen.push(attempts);
+        kept_mrvs.push(mrv);
+        let mut clues_n = 0usize;
+        for row in &puzzle.clues {
+            for &d in row {
+                clues_n += usize::from(d != 0);
+            }
+        }
+        kept_clues.push(clues_n);
+    }
+    let wall = t0.elapsed().as_secs_f64();
+    let n = bases.max(1);
+    Ok(HardProbeRow {
+        bases,
+        raw_over_floor: raw_mrvs.iter().filter(|&&m| m >= min_mrv).count(),
+        raw_mean_mrv: raw_mrvs.iter().sum::<usize>() as f64 / n as f64,
+        mean_attempts: attempts_seen.iter().sum::<usize>() as f64 / n as f64,
+        max_attempts_seen: attempts_seen.iter().copied().max().unwrap_or(0),
+        kept_min_mrv: kept_mrvs.iter().copied().min().unwrap_or(0),
+        kept_mean_mrv: kept_mrvs.iter().sum::<usize>() as f64 / n as f64,
+        kept_mean_clues: kept_clues.iter().sum::<usize>() as f64 / n as f64,
+        wall_s: wall,
+    })
+}
+
+/// BLAKE3 over the corpus in order (base id + clue bytes + solution bytes) —
+/// the rebuild ×2 pin.
+pub fn corpus_digest(corpus: &Corpus) -> [u8; 32] {
+    let mut h = Hasher::new();
+    for (base, p) in &corpus.puzzles {
+        h.update(&(*base as u32).to_le_bytes());
+        for grid in [&p.clues, &p.solution] {
+            for row in grid {
+                for &d in row {
+                    h.update(&[d]);
+                }
+            }
+        }
+    }
+    *h.finalize().as_bytes()
+}
+
+/// The full v3 cell: probe (pre-flight) → corpus (×2 rebuild pin) → split →
+/// mine (×2) → ONE frozen held-out read + the whole-table control. Typed
+/// Err = the named pre-flight/budget refusals; a corpus-quality-gate panic
+/// is the loud unreachable-corpus refusal (the v2 shape).
+pub fn run_t0a_v3_cell() -> Result<(GateReport, GateReport, [u8; 32], usize, HardProbeRow), String>
+{
+    let t0 = Instant::now();
+    let probe = probe_hard_generator(V3_PROBE_BASES, V3_MIN_CLUES, V2_MIN_MRV)?;
+    let corpus = build_corpus_hard(
+        V2_BASES,
+        V2_TRAIN_BASES,
+        V2_RELABEL_ROUNDS,
+        V3_MIN_CLUES,
+        Some(V2_MIN_MRV),
+    );
+    let corpus2 = build_corpus_hard(
+        V2_BASES,
+        V2_TRAIN_BASES,
+        V2_RELABEL_ROUNDS,
+        V3_MIN_CLUES,
+        Some(V2_MIN_MRV),
+    );
+    let cd1 = corpus_digest(&corpus);
+    let cd2 = corpus_digest(&corpus2);
+    if cd1 != cd2 {
+        return Err("v3 corpus rebuild ×2 diverged".to_string());
+    }
+    let mut train = Vec::with_capacity(V2_TRAIN_BASES * V2_RELABEL_ROUNDS);
+    let mut heldout = Vec::with_capacity((V2_BASES - V2_TRAIN_BASES) * V2_RELABEL_ROUNDS);
+    for (base, puzzle) in &corpus.puzzles {
+        if *base < V2_TRAIN_BASES {
+            train.push((*base, puzzle.clone()));
+        } else {
+            heldout.push((*base, puzzle.clone()));
+        }
+    }
+    let table = PriorTable::mine(&train);
+    let table2 = PriorTable::mine(&train);
+    if table.blake3() != table2.blake3() {
+        return Err("v3 table rebuild ×2 diverged".to_string());
+    }
+    let digest = table.blake3();
+    let real =
+        eval_table_with_floor(&table, &heldout, V2_MIN_BUCKET_N).ok_or("v3 held-out eval empty")?;
+    let control = eval_table_with_floor(&shuffled_control(&table), &heldout, V2_MIN_BUCKET_N)
+        .ok_or("v3 control eval empty")?;
+    let n_heldout = heldout.len();
+    let wall = t0.elapsed().as_secs_f64();
+    if wall > V3_BUDGET_S {
+        return Err(format!(
+            "v3 budget bust: {wall:.1}s > {V3_BUDGET_S} s — the read is invalid by the prereg"
+        ));
+    }
+    Ok((real, control, digest, n_heldout, probe))
 }
 
 // ── tests ───────────────────────────────────────────────────────────────
