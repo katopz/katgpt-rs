@@ -1,7 +1,19 @@
 # Issue 1292 — authored weight-prior families for the sudoku drafter/PUCT stack (the WSP proving ground)
 
-**Status:** OPEN (T0-b/T1–T5 closed behind T0 per the v2 honesty clause; the lane re-opens only via the hard-puzzle corpus generator lane) — filed 2026-12-27 from katgpt-rs Research 724 (weightsmith distill) + the owner's fusion directive ("percepta/drafter/pruner/teacher + moka puct — fusion that wins in many aspects"). Filing lane: zed@m3 research session. T0-a EXECUTED to BOTH verdicts (below) — the lease is folded.
+**Status:** OPEN (T0-b/T1–T5 closed behind T0 per the v2 honesty clause; the lane re-opens only via the hard-puzzle corpus generator lane — v3 CLAIMED + PRE-REGISTERED below) — filed 2026-12-27 from katgpt-rs Research 724 (weightsmith distill) + the owner's fusion directive ("percepta/drafter/pruner/teacher + moka puct — fusion that wins in many aspects"). Filing lane: zed@m3 research session. T0-a EXECUTED to BOTH verdicts (below) — the lease is folded.
 **Lease closed:** zed-f7574a08@m3, epoch 1798380570, was expires 2026-12-29T14:09:00Z (T0-a terminal: v1 eval-dead + v2 pre-flight refused, both verdicts of record landed at d29745c35; machinery stays as the standing authoring surface).
+**Claimed:** riir-refine-623@amo, 1798381990, expires 2026-12-29T14:33:10Z
+
+## T0-a v3 PRE-REGISTRATION — the hard-puzzle corpus generator lane (recorded 2026-12-27T14:35Z, BEFORE the generator is written or run — the claim lane riir-refine-623@amo)
+
+The named resurrection lane from the v2 disposition, executed as its own preregistered arm. Every number below is pinned; changing any of them after a run invalidates the read. **The named arm change is the GENERATOR CLASS only** — everything else carries over from the v2 registration UNCHANGED (96/48 bases × 3 relabels, ≥12-MRV per-base quality floor, MIN_BUCKET_N 15, the 0.02-nat primary bar, the whole-table control, rebuild-determinism ×2).
+
+- **Generator arm v3:** hill-climb punch-out on solver difficulty — from a seeded complete grid, repeat removal passes (cells in seeded order); a removal is KEPT only if (a) the puzzle stays unique-solution (count≤1 guard) AND (b) the solver's MRV guess-count (non-naked-single placements in the surviving path) does NOT DECREASE — equal is kept (it still descends clue count). Passes repeat until no single removal improves (or `min_clues` reached). **min_clues = 24** (part of the generator arm; Inkala-grade is ≈22–26). The generator's objective is DIFFICULTY (guess-count), never the gate's gain — the hidden-single feature surface is not optimized, and the gate read stays frozen.
+- **Corpus quality gate (carried UNCHANGED from v2):** every kept base must yield ≥ 12 non-single MRV placements in its solve, else the base is regenerated (deterministic, bounded attempts — the corpus build fails loud if unreachable).
+- **Calibration probe (named stage, BEFORE the frozen cell):** a 10-base generator probe (hill-climb at min_clues 24) reads ONLY difficulty statistics (clues, MRV placements, generation wall) — it tunes NOTHING (all params already pinned) and never touches the gate. Its purpose is the v2 lesson: a loud pre-flight difficulty read before the corpus is committed. If the probe shows the class cannot reach ≥12 MRV on ≥8/10 bases, the lane records a pre-flight refusal (the class is dead again) WITHOUT any gate read.
+- **Primary bar unchanged:** held-out mean gain − 1.645·SE > **0.02 nats**, ONE frozen read. **Control unchanged:** whole-table seeded shuffle must FAIL the same bar. **Determinism unchanged:** corpus + table rebuild ×2 byte-identical (BLAKE3).
+- **Budget:** ≤ 900 s wall in DEBUG on the dev box (amo, M5 Ultra) for the full cell (generation + mining ×2 + eval ×2 + controls) — the hill-climb is ~2 solves per removal attempt; release wall recorded as informational only.
+- **Honesty clause (carries over, restated for v3):** if v3 also misses, the AUTHORED-PRIOR CLASS dies at T0 outright — T0-b (knowledge-authored arm) must beat the SAME gate on the SAME corpus to resurrect the lane, and T1/T2/T3 never open.
 
 ## T0-a pre-registration (recorded BEFORE any run — the T0-start gate law)
 
