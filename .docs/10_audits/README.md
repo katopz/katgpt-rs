@@ -4,6 +4,20 @@
 > decision. These are historical records, not living API docs — kept here so the
 > reasoning behind a refactor or rubric stays traceable.
 
+## Lease timestamp audit
+
+The newest claim epoch decides which renewal wins. A clock set ahead can
+therefore hide a later renewal. Since `a965be07e`, running
+`python3 scripts/claim_lease_check.py --lint <file>` rejects an epoch more
+than one hour ahead of the checker’s clock (`FUTURE-EPOCH`). A read-only
+scan also flags a lease spanning more than 49 hours (`OVERLONG`, including
+one hour of clock tolerance on a 48-hour lease).
+
+Neither warning releases a live lease. Coordinate with the holder before
+changing the row. Use `date +%s` for the replacement epoch, set expiry in
+UTC and lint the file before pushing. Run the checker with `--self-test`
+to verify both thresholds and the live-lease behavior.
+
 ## Workspace cleanup audit
 
 The [leftover sweep](../../.agents/skills/leftover-sweep/SKILL.md) gained a
