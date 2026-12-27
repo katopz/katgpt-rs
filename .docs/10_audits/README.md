@@ -74,6 +74,13 @@ lagged upstream in paths covered by the sweep, so the result covers only
 the tested revisions of mmorpg-sprints, riir-mmorpg-examples, riir-refine
 and riir-train.
 
+## Archived training references (2026-12-27)
+
+riir-train retired Plans 084 and 401 in `12d9929b`. The last tree containing
+both plans is `0f1d3e7f`. [Research 463](../../.research/463_moka_freeze_thaw_lever_audit.md)
+now links to the Go training example. [Research 554](../../.research/554_PC_ALM_Ballistic_Dual_Wave_Credit_Propagation.md)
+links to Bench 597 for the PC-ALM result. Neither change alters a feature default.
+
 ## Note
 
 These are kept under `.docs/` rather than `.research/` because each documents a

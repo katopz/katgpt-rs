@@ -1,6 +1,6 @@
 # Research 554: PC-ALM — Ballistic Dual-Wave Credit Propagation (Augmented Lagrangian Predictive Coding)
 
-> **Status:** Active — **Gain/GOAT** (modelless wave-mode dual primitive → [Issue 775](../HISTORY.md)) + training track ([riir-train Plan 401](../../riir-train/.plans/401_pcalm_nextlat_local_training_ab.md)) + healer consumer ([riir-clippy Issue 105](../../riir-refine/HISTORY.md)) + game consumer (`riir-ai Issue 952`). **NOT Super-GOAT — Q3 fails** (§3.1). Not a PASS — new-to-stack mechanism with closed-form laws (§2).
+> **Status:** Active — **Gain/GOAT** (modelless wave-mode dual primitive → [Issue 775](../HISTORY.md)) + training track (riir-train Plan 401, [Bench 597](../../riir-train/.benchmarks/597_plan401_phase2_goat_gate.md)) + healer consumer ([riir-clippy Issue 105](../../riir-refine/HISTORY.md)) + game consumer (`riir-ai Issue 952`). **NOT Super-GOAT — Q3 fails** (§3.1). Not a PASS — new-to-stack mechanism with closed-form laws (§2).
 > **Source:** Seely & Gould — "Augmented Lagrangian Predictive Coding" (Sakana AI), [arXiv:2605.31022](https://arxiv.org/abs/2605.31022), 2026-05-29. Code: github.com/SakanaAI/pc-alm @ `660747f61a8a7e547c0ecd2c48c8883380a7d1f6` (MIT, JAX).
 > **Date:** 2026-09-14
 > **Related Research:** **438 (Sheaf-ADMM — the SAME FIRST AUTHOR'S SIBLING PAPER**, arXiv:2605.31005 → 31022, 17 numbers apart, both Sakana May-2026; R438's substrate is what this note diffs against)**, 219 (DEC substrate), 296 (Stokes vocabulary crosswalk), 354 (set attention — crowd single-state prior art)
