@@ -194,3 +194,28 @@ fn t0a_v3_cell_of_record() {
         Err(e) => panic!("v3 cell refused: {e} — record the refusal in the issue"),
     }
 }
+
+/// TEMP DIAGNOSTIC (removed before landing): raw hill-climb floor-clearing
+/// rate over 50 draws at the pinned min_clues.
+#[test]
+fn temp_v3_raw_rate_diagnostic() {
+    let mut rng = katgpt_percepta::sudoku_prior::SplitMix64::new(0xD1A6);
+    let mut over = 0usize;
+    let mut mrvs = Vec::new();
+    let t0 = Instant::now();
+    for _ in 0..50 {
+        let complete = katgpt_percepta::sudoku_prior::complete_grid(&mut rng).expect("grid");
+        let p = katgpt_percepta::sudoku_prior::punch_out_hard(&complete, &mut rng, 24);
+        let m = mrv_guess_count(&p);
+        if m >= 12 {
+            over += 1;
+        }
+        mrvs.push(m);
+    }
+    let wall = t0.elapsed().as_secs_f64();
+    mrvs.sort_unstable();
+    println!(
+        "diag: over12={over}/50 min={} p50={} p90={} max={} wall={wall:.1}s",
+        mrvs[0], mrvs[25], mrvs[45], mrvs[49]
+    );
+}

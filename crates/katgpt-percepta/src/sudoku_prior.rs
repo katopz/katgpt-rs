@@ -214,7 +214,7 @@ pub struct Puzzle {
 }
 
 /// Seeded complete grid: backtracking with per-cell shuffled digit order.
-fn complete_grid(rng: &mut SplitMix64) -> Option<[[u8; 9]; 9]> {
+pub fn complete_grid(rng: &mut SplitMix64) -> Option<[[u8; 9]; 9]> {
     fn rec(
         grid: &mut [[u8; 9]; 9],
         cands: &mut [[u16; 9]; 9],
@@ -338,7 +338,7 @@ pub fn mrv_guess_count(puzzle: &Puzzle) -> usize {
 /// equal is kept (it still descends clue count). Passes repeat until no
 /// single removal helps or `min_clues` is reached. The objective is solver
 /// difficulty, never the gate's gain — the gate read stays frozen.
-fn punch_out_hard(complete: &[[u8; 9]; 9], rng: &mut SplitMix64, min_clues: usize) -> Puzzle {
+pub fn punch_out_hard(complete: &[[u8; 9]; 9], rng: &mut SplitMix64, min_clues: usize) -> Puzzle {
     let solution = *complete;
     let mut clues = solution;
     let mut remaining = 81usize;
@@ -442,12 +442,21 @@ pub fn build_corpus_arm(
         relabel_rounds,
         min_mrv,
         0x1292_0000_0000_0001,
+        24,
         &mut |rng| {
             let complete = complete_grid(rng).expect("complete grid always exists");
             punch_out(&complete, rng, min_clues, punch_passes)
         },
     )
 }
+
+/// The v3 regeneration budget. Corpus MACHINERY, never a prereg-pinned
+/// gate bar: the measured raw floor-clearing rate of the hard generator is
+/// 5/50 = 10% (the issue's correction 3), so the v2-carried 24-attempt
+/// bound missed per base ~8% of the time (a 96-base corpus refusing with
+/// ~99.96% probability). 64 gives a ~0.1% per-base miss — bounded,
+/// deterministic, fails loud if a base still exhausts it.
+pub const V3_MAX_BASE_ATTEMPTS: usize = 64;
 
 /// The v3 corpus arm (issue 1292 v3 prereg): the SAME quality-gated
 /// regeneration loop, swapped to the hard punch-out generator.
@@ -464,6 +473,7 @@ pub fn build_corpus_hard(
         relabel_rounds,
         min_mrv,
         0x1292_0000_0000_0003,
+        V3_MAX_BASE_ATTEMPTS,
         &mut |rng| {
             let complete = complete_grid(rng).expect("complete grid always exists");
             punch_out_hard(&complete, rng, min_clues)
@@ -474,22 +484,22 @@ pub fn build_corpus_hard(
 /// The shared corpus loop: per base, generate candidates until one clears
 /// the MRV quality floor (bounded attempts, loud refusal), then emit the
 /// relabel rounds. The generator closure is the swapped seam (v2 random vs
-/// v3 hard punch-out); the seed pins the arm.
+/// v3 hard punch-out); the seed + attempt bound pin the arm.
 fn build_corpus_with(
     n_bases: usize,
     n_train_bases: usize,
     relabel_rounds: usize,
     min_mrv: Option<usize>,
     seed: u64,
+    max_attempts: usize,
     generator: &mut dyn FnMut(&mut SplitMix64) -> Puzzle,
 ) -> Corpus {
     assert!(n_train_bases <= n_bases);
     let mut rng = SplitMix64::new(seed);
     let mut puzzles = Vec::with_capacity(n_bases * relabel_rounds.max(1));
-    const MAX_BASE_ATTEMPTS: usize = 24;
     for base in 0..n_bases {
         let mut puzzle = None;
-        for _attempt in 0..MAX_BASE_ATTEMPTS {
+        for _attempt in 0..max_attempts {
             let candidate = generator(&mut rng);
             match min_mrv {
                 None => {
