@@ -1,8 +1,7 @@
 # Issue 1292 — authored weight-prior families for the sudoku drafter/PUCT stack (the WSP proving ground)
 
-**Status:** T0-a v3 GATE PASS (2026-12-27 — the resurrection lane landed a corpus AND the telemetry-mined arm beat the gate on it; the class is RESURRECTED, T0-b/T1/T2/T3 re-open unclaimed) — filed 2026-12-27 from katgpt-rs Research 724 (weightsmith distill) + the owner's fusion directive ("percepta/drafter/pruner/teacher + moka puct — fusion that wins in many aspects"). Filing lane: zed@m3 research session.
-**Lease closed:** zed-f7574a08@m3, epoch 1798380570, was expires 2026-12-29T14:09:00Z (T0-a terminal: v1 eval-dead + v2 pre-flight refused, both verdicts of record landed at d29745c35; machinery stays as the standing authoring surface).
-**Claimed:** riir-refine-623@amo, 1798381990, expires 2026-12-29T14:33:10Z
+**Status:** T0-a v3 GATE PASS + T0-b GATE PASS (2026-12-27 — the corpus lane resurrected the class and BOTH proposer arms beat the gate on the same corpus; T1/T2/T3 re-open UNCLAIMED, T4 recorded intent) — filed 2026-12-27 from katgpt-rs Research 724 (weightsmith distill) + the owner's fusion directive ("percepta/drafter/pruner/teacher + moka puct — fusion that wins in many aspects"). Filing lane: zed@m3 research session; execution lane: riir-refine-623@amo.
+**Lease closed:** riir-refine-623@amo, epoch 1798381990, was expires 2026-12-29T14:33:10Z (T0-a v3 + T0-b terminal: both verdicts of record landed at 3cd56e336/this commit; the v3+T0-b cells are standing verdict pins).
 
 ## T0-a v3 PRE-REGISTRATION — the hard-puzzle corpus generator lane (recorded 2026-12-27T14:35Z, BEFORE the generator is written or run — the claim lane riir-refine-623@amo)
 
@@ -39,6 +38,12 @@ The verbatim-posture probe fired a third refusal — and this one is the POSTURE
 - **Correction:** the v3 corpus builder's bound is calibrated to the measured rate — **`V3_MAX_BASE_ATTEMPTS = 64`** (per-base miss 0.9⁶⁴ ≈ 0.12%; worst-case build cost 96 × 64 × ~6 ms ≈ 37 s debug per build, inside the 900 s budget even at rebuild ×2). Still bounded, still deterministic (the bound is part of the corpus definition — rebuild ×2 stays byte-identical), still fails loud if a base exhausts it. The v2 arm's bound stays 24 byte-identically (the bound is now a parameter of the shared loop).
 - If even 64 attempts refuse a probe base, the class IS dead at T0 and the honesty clause applies — no further calibration.
 - **Generator-weakness finding of record** (for any future lane): the monotone-threshold hill-climb (`keep iff guesses ≥ cur`) stalls at low difficulty — the raw distribution's median is 6 MRV placements. The corpus posture compensates with restart selection (the regeneration loop); a future generator lane (if ever needed) should attack the within-run climb, not the restart budget.
+
+## T0-b VERDICT OF RECORD — GATE PASS, the proposer ledger (executed 2026-12-27T15:5xZ, same corpus/split/gate as v3)
+
+- **GATE PASS.** The knowledge-authored arm (the textbook hidden-single deduction — "a candidate that is the hidden single of ANY of its cell's units is PROVABLY the cell's digit" — written directly into the same table shape, 990/1000 forced buckets, exactly-uniform otherwise; table digest `7b8b786c…`): held-out 1,881 placements, mean gain **+0.0385 nats**, LCB95 **+0.0348 > floor 0.02**; top1 0.5726; abstain 0.000. Control: mean +0.0000, LCB95 +0.0000 — the shuffled authored table reads EXACTLY uniform (the deduction's advantage is flag-aligned, so permuting destroys it completely) and fails.
+- **The proposer ledger of record (671 F2):** mined (v3) +0.0422/LCB +0.0381 vs authored (T0-b) +0.0385/LCB +0.0348 — **the textbook rule carries ~91% of the mined table's gain; mining's residual is +0.0037 mean (bucket shading beyond the deduction)**. And **top1 is IDENTICAL (0.5726) on both arms** — the two tables make the same argmax on every held-out placement; mining buys log-score sharpness only, never a pick flip on this corpus.
+- **T2 design consequence of record:** at fusion time the two tables are behaviorally identical at pick level; the marginal fusion lane should not expect pick-level differences between proposer tables — its own G-gate (fused > CP-only, paired LCB95 > 0) is the bar that matters.
 
 ## T0-a v3 VERDICT OF RECORD — GATE PASS (executed 2026-12-27T15:4xZ, the corrected-gate frozen read)
 

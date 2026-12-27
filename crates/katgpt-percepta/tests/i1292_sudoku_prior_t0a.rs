@@ -204,3 +204,41 @@ fn t0a_v3_cell_of_record() {
     );
     assert_eq!(n_heldout, 144, "held-out puzzle count of record");
 }
+
+/// The T0-b cell (the knowledge-authored arm over the SAME corpus/split/gate
+/// as v3 — the proposer-comparison ledger row). First run reads the verdict;
+/// the pin below is written from that run and never flipped in place.
+#[test]
+fn t0b_cell_of_record() {
+    let (real, control, digest, n_heldout) =
+        katgpt_percepta::sudoku_prior::run_t0b_cell().expect("t0b cell of record");
+    println!(
+        "t0b: heldout={n_heldout} placements={} mean={:.4} lcb95={:.4} abstain={:.3} top1={:.4} vs uniform={:.4} control_mean={:.4} control_lcb95={:.4} digest={:02x?}",
+        real.placements,
+        real.mean_gain,
+        real.lcb95,
+        real.abstain_rate,
+        real.top1,
+        real.uniform_top1,
+        control.mean_gain,
+        control.lcb95,
+        &digest[0..4]
+    );
+    // Gate sanity.
+    assert!(
+        !(control.pass && !real.pass),
+        "shuffled control PASSED while the real prior failed — gate broken"
+    );
+    // VERDICT OF RECORD (2026-12-27 — never flipped in place): the authored
+    // hidden-single arm PASSED — mean +0.0385, LCB95 +0.0348 > 0.02, top1
+    // 0.5726 == the mined arm's top1 (identical argmaxes on this corpus);
+    // the control reads exactly uniform (mean 0.0000, LCB 0.0000) and fails.
+    assert!(real.pass, "T0-b verdict of record: PASS (see module doc)");
+    assert!(!control.pass, "the shuffled control must NOT pass");
+    assert!(
+        (real.lcb95 - 0.0348).abs() < 1e-4,
+        "LCB95 of record, got {}",
+        real.lcb95
+    );
+    assert_eq!(n_heldout, 144, "held-out puzzle count of record");
+}

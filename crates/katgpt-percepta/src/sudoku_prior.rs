@@ -1313,6 +1313,77 @@ pub fn run_t0a_v3_cell() -> Result<(GateReport, GateReport, [u8; 32], usize, Har
     Ok((real, control, digest, n_heldout, probe))
 }
 
+/// The T0-b AUTHORED arm (issue 1292): the knowledge-authored prior written
+/// directly into the SAME table shape the miner fills. Rule of record
+/// (authored, never mined, never tuned): a candidate d carrying a
+/// hidden-single flag in ANY unit of its cell is PROVABLY the cell's digit
+/// (unit U must contain d; only this cell in U admits d) — its bucket reads
+/// 990/1000 (a conservative certainty statement). Every other bucket reads
+/// exactly its unconditional rate (P = 1/n_cands) — post-normalization those
+/// placements score exactly uniform, so the arm's ENTIRE gain comes from
+/// the hidden-single deduction. Relabel-invariant by construction (the rule
+/// reads flags/counts only).
+pub fn authored_prior_table() -> PriorTable {
+    let mut t = PriorTable::empty();
+    // n = 1000 everywhere: a uniform confidence statement; the core level
+    // never abstains (1000 ≥ MIN_BUCKET_N).
+    const N: u32 = 1000;
+    const FORCED_HITS: u32 = 990;
+    for nc in 0..8usize {
+        let n_cands = (nc + 2) as f64;
+        for hr in 0..2usize {
+            for hc in 0..2usize {
+                for hb in 0..2usize {
+                    let idx = nc * 8 + hr * 4 + hc * 2 + hb;
+                    let hits = if hr + hc + hb > 0 {
+                        FORCED_HITS
+                    } else {
+                        ((N as f64) / n_cands) as u32
+                    };
+                    t.core[idx] = BucketStat { n: N, hits };
+                }
+            }
+        }
+    }
+    for ha in 0..2usize {
+        for mc in 0..4usize {
+            let idx = ha * 4 + mc;
+            let hits = if ha == 1 { FORCED_HITS } else { N / 3 }; // fallback: inert (core never abstains), filled with the same rule shape
+            t.fallback[idx] = BucketStat { n: N, hits };
+        }
+    }
+    t
+}
+
+/// The T0-b cell: the AUTHORED table over the SAME corpus and split as the
+/// v3 mined cell, ONE frozen held-out read + the whole-table control at the
+/// same floor. The proposer-comparison ledger row (671 F2).
+pub fn run_t0b_cell() -> Option<(GateReport, GateReport, [u8; 32], usize)> {
+    let corpus = build_corpus_hard(
+        V2_BASES,
+        V2_TRAIN_BASES,
+        V2_RELABEL_ROUNDS,
+        V3_MIN_CLUES,
+        Some(V2_MIN_MRV),
+    );
+    let mut heldout = Vec::with_capacity((V2_BASES - V2_TRAIN_BASES) * V2_RELABEL_ROUNDS);
+    for (base, puzzle) in &corpus.puzzles {
+        if *base >= V2_TRAIN_BASES {
+            heldout.push((*base, puzzle.clone()));
+        }
+    }
+    let table = authored_prior_table();
+    let table2 = authored_prior_table();
+    if table.blake3() != table2.blake3() {
+        return None; // authored rebuild ×2 must be trivially identical
+    }
+    let digest = table.blake3();
+    let real = eval_table_with_floor(&table, &heldout, V2_MIN_BUCKET_N)?;
+    let control = eval_table_with_floor(&shuffled_control(&table), &heldout, V2_MIN_BUCKET_N)?;
+    let n_heldout = heldout.len();
+    Some((real, control, digest, n_heldout))
+}
+
 // ── tests ───────────────────────────────────────────────────────────────
 
 #[cfg(test)]
