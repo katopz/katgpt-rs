@@ -27,3 +27,14 @@ Procedure for agent lanes adding or tuning a speculative-decoding lane (draft/ve
 - Determinism: any sampling noise keyed for replay must be keyed on (seed, position, id) shared by draft and verify — the corpus's `gumbel-noise-keyed-seed-position-id-shared-draft-verify` law.
 - Lossy draft levers (lower precision, shared experts, sparse attention) are legitimate ONLY under exact verification; retention is per-family and measured, never assumed.
 - Claimed-but-stopped lanes and speedup claims route through the standing lease + verdict gates like any other perf claim.
+
+## Exactness falsifier designs (permalloy @ `1f271380469ae04d461389d03a1b9ee9104951c8`, MIT — three tests + one law, added 2026-12-27, gate session `8e28c8d0`)
+
+Permalloy (0xbyt4's Zig/Metal fork of mote) carries four specdec-exactness shapes none of the eleven gates above pin. Transcribe the DESIGNS, never the source:
+
+1. **Guesser-drafter exactness test.** Run 300+ trials where the DRAFTER is an unrelated random guesser; the plain and drafted token slices must be equal (`expectEqualSlices`), AND a liveness floor must hold (`stood > 1000` — the test ran forwards of several tokens, never a green zero). This proves distribution-exactness INDEPENDENT of drafter quality — a trained-drafter test can pass for the wrong reason.
+2. **Drop-bias chi-square negative.** The biasing side must be PROVEN, not asserted: 300k trials with a deliberate post-draw exclusion (drop drafts below a chance cut) reads chi² > 16.3 (the 0.999 point at 3 dof), the exact side < 16.3. A negative test that fails to detect the violation is a broken oracle.
+3. **The scheduling law — schedule on the distribution, never the drawn sample.** Verbatim (permalloy `state.zig`, the `draftStepwise` tail): "Drafts drawn for speculative sampling all go into the forward. A draft left out for its value (its chance under the head, or the drafts after it) would bias the tokens: the acceptance rule is exact only for a draft that is verified whatever it is. Whether to draw one more may depend on the drafts before; leaving one out may not." Scope: this binds SPECULATIVE SAMPLING only — greedy drafts, and drafts that stand only when the row's own draw gives them, may be dropped.
+4. **Runtime acceptance audit = bench-build only.** The per-row `p(draft)·q(draft)·min(p,q)·stood` audit (`PERMALLOY_PQLOG` shape — over many rows the stood share must match the mean of min(p,q) under the exact rule) belongs in a BENCH build that reads tuning knobs, never the shipped product: the product binary stays measurement-free by construction (permalloy's two-build split).
+
+Pair with gate 5 (sampling controls): a lenient acceptance knob must refuse under an exact profile (permalloy: "Under `--profile exact` only 1 is allowed") and print its measured distortion beside itself when enabled (their TV-distance bound: the lenient rule's added standing chance equals the TV distance, exactly).
