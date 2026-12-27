@@ -92,6 +92,15 @@ both shapes now read identically. `--renewal-sweep` censuses the phantom
 shape (base expiry < latest renewal expiry) over the workspace pools,
 report-only, so holding lanes can canonicalize their base lines.
 
+A FUTURE EPOCH (2026-12-27, riir-infer 1356) defeats the max-epoch pick: the
+epoch is the instant the row was WRITTEN, so a row dated ahead of the clock
+outranks every honest renewal or re-claim until that date passes (1356's
+chain ran 16 days ahead; 6 of 69 live leases fleet-wide carried one).
+`--lint` refuses it at birth (exit 1). Read time keeps the row LIVE and
+annotates it, as it does an OVERLONG lease (expiry more than 48 h past the
+epoch, 16 of 69): both are disclosed, neither reads as expired, because
+stripping a holder's lease is the reader's judgement and not the parser's.
+
 Template placeholders (`Claimed: <session>, <epoch>, ...` spelled in prose)
 contain `<...>` and are ignored — a spec file that QUOTES the convention
 must not red the repo that defines it.
@@ -125,6 +134,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -173,6 +183,8 @@ EPOCH_TOKEN_RE = re.compile(r"\b(\d{9,})\b")
 # 928c1cc4 defective-claim reshape both parsed LIVE under the holder name
 # "UNCLAIMED". The grammar is not widened: the token is classified.
 PLACEHOLDER_HOLDER = "unclaimed"
+LEASE_SPAN_S = 48 * 3600  # the contract's lease length, epoch -> expiry
+EPOCH_SKEW_S = 3600       # rig clock drift + hand-rounded expiries
 
 # The EMBEDDED-CLAIM class (2026-11-25, the mmorpg-sprints 141/082 findings):
 # claim fields inside a line the claim grammar cannot anchor. The detector
@@ -433,7 +445,39 @@ def renewal_reshape_hint(line: str) -> str:
     return f"**Claim renewal:** {holder}, {epoch}, expires {expiry}"
 
 
-def lint_file(path: Path) -> list[str] | None:
+def epoch_ahead(lease: tuple[str, int, datetime], now: datetime) -> bool:
+    """The row claims to have been written later than the clock allows."""
+    return lease[1] > now.timestamp() + EPOCH_SKEW_S
+
+
+def lease_notes(lease: tuple[str, int, datetime], now: datetime) -> str:
+    """The read-time disclosure suffix for a LIVE lease ("" = in contract).
+    A future epoch suppresses the span note: a span measured from a date
+    that has not happened says nothing."""
+    _session, epoch, expiry = lease
+    if epoch_ahead(lease, now):
+        hours = (epoch - now.timestamp()) / 3600
+        return (f" ⚠ FUTURE-EPOCH — dated {hours:.0f}h ahead of the clock; it "
+                f"outranks every honest renewal until then")
+    span = expiry.timestamp() - epoch
+    if span > LEASE_SPAN_S + EPOCH_SKEW_S:
+        return (f" ⚠ OVERLONG — {span / 3600:.0f}h from epoch to expiry "
+                f"(the contract is {LEASE_SPAN_S // 3600}h)")
+    return ""
+
+
+def future_epoch_finding(path: Path, lineno: int, line: str,
+                         lease: tuple[str, int, datetime],
+                         now: datetime) -> str:
+    return (f"  ⛔ LINT {path}:{lineno} FUTURE-EPOCH — epoch {lease[1]} is "
+            f"ahead of the clock ({int(now.timestamp())}); the max-epoch pick "
+            f"lets this row outrank every honest renewal or re-claim until "
+            f"that date:\n"
+            f"      {line.strip()}\n"
+            f"      reshape → the epoch is the write time: use `date +%s`")
+
+
+def lint_file(path: Path, now: datetime | None = None) -> list[str] | None:
     """The write-time guard (P92): findings for one file, or None if
     unreadable. Findings = malformed claim lines (each with the exact
     reshape, base AND renewal rows) + the AMBIGUOUS classes (>1 distinct
@@ -445,6 +489,7 @@ def lint_file(path: Path) -> list[str] | None:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return None
+    now = now or datetime.now(timezone.utc)
     findings: list[str] = []
     base_leases: list[tuple[str, int, datetime]] = []
     renewals: list[tuple[str, int, datetime]] = []
@@ -476,6 +521,9 @@ def lint_file(path: Path) -> list[str] | None:
                 f"      reshape → {fold_hint(line)}")
         elif isinstance(parsed, tuple) and parsed not in base_leases:
             base_leases.append(parsed)
+            if epoch_ahead(parsed, now):
+                findings.append(
+                    future_epoch_finding(path, lineno, line, parsed, now))
         elif parsed is None:
             rparsed = parse_renewal_line(line)
             if rparsed == "malformed":
@@ -494,6 +542,10 @@ def lint_file(path: Path) -> list[str] | None:
                     f"      reshape → delete the row")
             elif isinstance(rparsed, tuple) and rparsed not in renewals:
                 renewals.append(rparsed)
+                if (epoch_ahead(rparsed, now)
+                        and not is_closed(rparsed, closed)):
+                    findings.append(
+                        future_epoch_finding(path, lineno, line, rparsed, now))
             elif rparsed is None:
                 emb = embedded_claim_fields(line)
                 if emb is not None:
@@ -575,7 +627,9 @@ def classify(repo: Path, now: datetime) -> tuple[list[dict], list[str]]:
                     state = "LIVE" if expiry > now else "EXPIRED"
                     rows.append({"file": rel, "state": state,
                                  "session": session, "epoch": epoch,
-                                 "expiry": expiry})
+                                 "expiry": expiry,
+                                 "note": (lease_notes(lease, now)
+                                          if state == "LIVE" else "")})
     return rows, blind
 
 
@@ -735,6 +789,50 @@ def selftest() -> list[str]:
     if not isinstance(near, tuple):
         fails.append(f"a session containing 'unclaimed' lost its lease: "
                      f"{near!r}")
+    # the 1356 class: a future epoch and an overlong span are annotated on
+    # a LIVE lease, and neither fires inside the skew allowance.
+    t0 = int(now.timestamp())
+
+    def note(ahead_s: int, span_s: int) -> str:
+        ep = t0 + ahead_s
+        return lease_notes(("s", ep, datetime.fromtimestamp(
+            ep + span_s, timezone.utc)), now)
+    for why, got, want in (
+            ("in contract", note(0, LEASE_SPAN_S), ""),
+            ("inside the skew", note(EPOCH_SKEW_S,
+                                     LEASE_SPAN_S + EPOCH_SKEW_S), ""),
+            ("epoch past the skew", note(EPOCH_SKEW_S + 1, 0), "FUTURE-EPOCH"),
+            ("span past the skew", note(0, LEASE_SPAN_S + EPOCH_SKEW_S + 1),
+             "OVERLONG"),
+            ("future epoch hides its span", note(EPOCH_SKEW_S + 1, 10**7),
+             "FUTURE-EPOCH")):
+        if (want not in got) if want else got:
+            fails.append(f"lease_notes {why}: want {want!r}, got {got!r}")
+    with tempfile.TemporaryDirectory() as td:
+        repo_f = Path(td)
+        (repo_f / ".issues").mkdir()
+        ff = repo_f / ".issues" / "1356_future.md"
+        honest = f"**Claimed:** s, {t0 - 60}, expires 2099-01-01T00:00:00Z\n"
+        ahead = f"s, {t0 + 10**6}, expires 2099-01-02T00:00:00Z\n"
+        for why, body, want_n in (
+                ("honest base", honest, 0),
+                ("future base", "**Claimed:** " + ahead, 1),
+                ("future renewal", honest + "**Claim renewal 1:** " + ahead, 1),
+                ("future renewal, closed",
+                 honest.replace(" s,", " r,") + "**Claim renewal 1:** " + ahead
+                 + f"**Lease closed:** s, {t0 + 10**6}\n", 0)):
+            ff.write_text(body, encoding="utf-8")
+            got_l = [h for h in lint_file(ff, now) or []
+                     if "FUTURE-EPOCH" in h]
+            if len(got_l) != want_n:
+                fails.append(f"lint {why}: want {want_n} FUTURE-EPOCH, "
+                             f"got {got_l}")
+        ff.write_text("**Claimed:** " + ahead, encoding="utf-8")
+        frow = classify(repo_f, now)[0][0]
+        if frow["state"] != "LIVE" or "FUTURE-EPOCH" not in warn_line(
+                frow, "1356", None):
+            fails.append(f"a future-epoch lease must stay LIVE and say so: "
+                         f"{frow}")
     for bad in ("Claimed: a, notanumber, expires 2099-01-01T00:00:00Z",
                 "Claimed: a, 12345678, expires maybe-tomorrow",
                 "Claimed: a, 12345678",
@@ -791,7 +889,6 @@ def selftest() -> list[str]:
             and boundary[2] <= now):
         fails.append("an expiry equal to `now` must classify expired (>)")
     # scan/classify arms over a temp tree, including the Issue-825 shape.
-    import tempfile
     with tempfile.TemporaryDirectory() as td:
         repo = Path(td)
         (repo / ".issues").mkdir()
@@ -1109,7 +1206,6 @@ def prove_fires() -> list[str]:
     mocks. Fixture named for the recorded two-session account (AGENTS.md,
     the Issue-825 block)."""
     fails: list[str] = []
-    import tempfile
     now = datetime.now(timezone.utc)
 
     def plant(root: Path) -> Path:
@@ -1234,7 +1330,7 @@ def warn_line(row: dict, item: str, own_epoch: int | None) -> str:
         return (f"⚠ WARN: item {item} is LIVE-LEASED by {row['session']} "
                 f"(epoch {row['epoch']}, expires {row['expiry'].isoformat()}) "
                 f"— read {row['file']}, coordinate or yield; the push stays "
-                f"the arbiter")
+                f"the arbiter{row.get('note', '')}")
     if row["state"] == "EXPIRED":
         return (f"— item {item}: lease EXPIRED "
                 f"({row['session']}, expired {row['expiry'].isoformat()}) — "
@@ -1544,7 +1640,8 @@ def main() -> int:
         left = r["expiry"] - now
         hours = int(left.total_seconds()) // 3600
         print(f"  LIVE     {r['file']}  {r['session']} epoch={r['epoch']} "
-              f"expires={r['expiry'].isoformat()} ({hours}h left)")
+              f"expires={r['expiry'].isoformat()} ({hours}h left)"
+              f"{r['note']}")
     for r in bad:
         print(f"  ⛔ MALFORMED {r['file']} — a claim-shaped line that cannot "
               f"parse (want `**Claimed:** session, <epoch digits>, expires "

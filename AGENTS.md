@@ -929,6 +929,10 @@ REWRITING it on renewal (the riir-train `621737064` shape; renewal rows
 stay as history) — both shapes read identically now. Phantom census:
 `py ../katgpt-rs/scripts/claim_lease_check.py --renewal-sweep`
 (report-only, workspace-wide).
+**The epoch is the WRITE time (`date +%s`), never a planned date (2026-12-27,
+riir-infer 1356):** a future epoch wins the max-epoch pick and blocks every
+honest re-claim until it passes — `--lint` reds it (FUTURE-EPOCH); a live
+lease longer than 48 h reads OVERLONG (disclosed, never expired).
 **The check also
 freshness-checks the enclosing dir's `.highwater` (Issue 1240): a counter
 below the dir's max allocated number — or a populated dir with no counter
