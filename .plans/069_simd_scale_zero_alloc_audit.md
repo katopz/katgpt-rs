@@ -1,6 +1,6 @@
 # Plan 069: Hot-Path SIMD Scale + Zero-Alloc Audit
+**Status:** Complete. The initial audit landed in `822ef50bb`. T6 uses the shared transpose kernel from `c3e3d42d5`.
 
-> **Status**: Active
 > **Depends On**: Plan 060 (SIMD Matmul HLA), Issue 057 (simd_dot_f32 foundation)
 > **Issue**: 058_softmax_simd_scale_extract_paths.md
 

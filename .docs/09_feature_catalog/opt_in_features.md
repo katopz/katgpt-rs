@@ -7057,7 +7057,7 @@ bits (Issue 1287, `b6e45187e`). The model keeps exact grid products and
 drops products smaller in magnitude than one increment, `2^(-b)`. Overflow
 at `|sum| >= 2^(31-b)` sticks even if later terms would cancel. The output
 must be exactly representable in fp16. Unsupported inputs and rounding
-cases return a refusal marked by `M4_REFUSAL_PREFIX`. The M2 checks below
+cases panic with a message beginning with `M4_REFUSAL_PREFIX`. The M2 checks below
 do not establish full M4 parity.
 
 **Why (the fusion):** every ANE parity rule in the riir-refine corpora names a

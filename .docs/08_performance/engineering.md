@@ -307,6 +307,16 @@ The benchmarks progress from individual components to full pipelines. Benchmark 
 
 ### Raven RSM (O(1) Routing Slot Memory)
 
+[Plan 068](../../.plans/068_raven_readout_incremental_dequant.md) introduced
+[`raven_readout_into`](../../src/transformer/raven.rs) in `9d0aff77c`. Callers
+provide at least `num_slots` score entries and `kv_dim` output entries. The
+[comparison harness](../../tests/bench_068_raven_readout_incremental.rs) also
+covers incremental TurboQuant dequantization.
+
+[Plan 069](../../.plans/069_simd_scale_zero_alloc_audit.md) tracks related
+allocation and SIMD work. The [HLA kernel](../../crates/katgpt-hla/src/kernel.rs)
+uses `simd_transpose_matvec_into` for the row-vector product (`c3e3d42d5`).
+
 | Benchmark | What it does | Why it matters |
 |-----------|-------------|----------------|
 | **forward_raven (16 slots)** | Forward pass through `RavenKVCache` — 16 fixed routing slots, O(1) attention. | Proves Raven is faster than flat forward (0.62 vs 0.83 μs). Slot memory wins. |

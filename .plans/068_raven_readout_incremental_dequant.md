@@ -1,6 +1,6 @@
 # Plan 068: Raven Readout Zero-Alloc + TurboQuant Incremental Dequant
+**Status:** Complete. Benchmark results recorded in `99f206584`.
 
-> **Status**: Active
 > **Depends On**: Plan 028 (Hot-Path Optimization), Plan 051 (TurboQuant Zero-Alloc)
 
 ## Objective
