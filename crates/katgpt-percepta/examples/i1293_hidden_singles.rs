@@ -1,4 +1,4 @@
-//! Issue 1293 T1 — is `solve_fast` faster with hidden-single propagation?
+//! Issue 1293 T1, round 2 — is `solve_fast` faster with hidden-single propagation?
 //! The bars and the statistic were registered in the issue before the first
 //! timed run. `--check` verifies answers and node counts without timing.
 
@@ -7,7 +7,6 @@ use katgpt_percepta::sudoku_prior::{
     V2_BASES, V2_MIN_MRV, V2_RELABEL_ROUNDS, V2_TRAIN_BASES, V3_MIN_CLUES, build_corpus_arm,
     build_corpus_hard_bounded,
 };
-use katgpt_percepta::sudoku_prior_search::{BranchOrder, SearchArm, solve_with_arm};
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -25,23 +24,11 @@ fn current(clues: &Grid) -> (Grid, usize) {
     (board.grid, nodes)
 }
 
-fn arm(clues: &Grid, hidden_singles: bool) -> (Grid, usize) {
-    let mut grid = *clues;
-    let arm = SearchArm {
-        order: BranchOrder::Natural,
-        hidden_singles,
-    };
-    let (solved, nodes) = solve_with_arm(&mut grid, arm);
-    assert!(solved);
-    (grid, nodes)
-}
-
-fn harness_only(clues: &Grid) -> (Grid, usize) {
-    arm(clues, false)
-}
-
 fn hidden(clues: &Grid) -> (Grid, usize) {
-    arm(clues, true)
+    let mut board = Sudoku9x9::new(*clues);
+    let (solved, nodes) = board.solve_fast_hidden();
+    assert!(solved);
+    (board.grid, nodes)
 }
 
 fn batch_us(solver: Solver, set: &[Grid], repeats: usize) -> f64 {
@@ -99,8 +86,9 @@ fn main() {
     .into_iter()
     .map(|(_, puzzle)| puzzle.clues)
     .collect();
-    let clues_36: Vec<Grid> = build_corpus_arm(288, 288, 1, EASY_CLUES, 1, None)
+    let clues_36: Vec<Grid> = build_corpus_arm(576, 576, 1, EASY_CLUES, 1, None)
         .puzzles
+        .split_off(288) // the first 288 were read by round 1 (`e78fe565a`)
         .into_iter()
         .map(|(_, puzzle)| puzzle.clues)
         .collect();
@@ -132,11 +120,7 @@ fn main() {
         return;
     }
     for (name, set, bar) in &sets {
-        for (arm, solver) in [
-            ("control", current as Solver),
-            ("harness", harness_only),
-            ("hidden", hidden),
-        ] {
+        for (arm, solver) in [("control", current as Solver), ("hidden", hidden)] {
             let (ratio, low, high, baseline) = paired_ratio(solver, set);
             let verdict = match (arm, bar.is_finite()) {
                 ("hidden", true) if high < *bar => " PASS",

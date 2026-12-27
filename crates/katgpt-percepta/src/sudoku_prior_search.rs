@@ -238,7 +238,8 @@ mod tests {
     use super::*;
     use crate::legacy::Sudoku9x9;
     use crate::sudoku_prior::{
-        V2_MIN_BUCKET_N, V3_MIN_CLUES, authored_prior_table, build_corpus_hard, solve_recording,
+        V2_MIN_BUCKET_N, V3_MIN_CLUES, authored_prior_table, build_corpus_arm, build_corpus_hard,
+        solve_recording,
     };
 
     #[test]
@@ -255,6 +256,34 @@ mod tests {
             assert_eq!(solve_with_arm(&mut grid, arm), (solved, steps));
             assert_eq!(grid, fast.grid);
         }
+    }
+
+    /// Unique solutions, so filling a wrong digit cannot go unnoticed; and
+    /// boards that naked singles finish must cost no extra node.
+    #[test]
+    fn hidden_single_solver_agrees_with_solve_fast() {
+        let mut fewer = 0;
+        for corpus in [
+            build_corpus_hard(6, 6, 3, V3_MIN_CLUES, None),
+            build_corpus_arm(48, 48, 1, 36, 1, None),
+        ] {
+            for (_, puzzle) in &corpus.puzzles {
+                let mut fast = Sudoku9x9::new(puzzle.clues);
+                let mut hidden = Sudoku9x9::new(puzzle.clues);
+                let (_, fast_nodes) = fast.solve_fast();
+                let (solved, hidden_nodes) = hidden.solve_fast_hidden();
+                assert!(solved);
+                assert_eq!(hidden.grid, puzzle.solution);
+                assert!(fast_nodes > 1 || hidden_nodes == 1);
+                fewer += usize::from(hidden_nodes < fast_nodes);
+            }
+        }
+        assert!(fewer > 0);
+
+        let mut unsolvable = [[0u8; 9]; 9];
+        unsolvable[0] = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+        unsolvable[1][8] = 9;
+        assert!(!Sudoku9x9::new(unsolvable).solve_fast_hidden().0);
     }
 
     #[test]

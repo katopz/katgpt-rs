@@ -16,5 +16,9 @@ Not known: easy puzzles, where the extra scan may cost more than it saves, and A
   - Validity: `solve_fast` against itself must have a median within 1% of 1.0 on every set, or the run is void and repeated once.
   - One isolated run on bmo decides (binary only). If easy fails, a cheaper form of the rule may be tried under a new registration, on fresh easy puzzles.
 
+**T1 round 1 result (bmo, `e78fe565a`, exclusive but sharing the box with one other job): FAIL on easy.** Median new/old time, 95% interval: hard 0.454 [0.454, 0.454] pass; Inkala 0.890 [0.770, 0.911] pass; easy 1.217 [0.874, 1.331] fail. Controls within 0.4%. Cause by reading, not measured: that solver rescans for hidden singles after every propagation, including on a finished board.
+
+**T1 round 2 registration (before any timed run of it).** Challenger `Sudoku9x9::solve_fast_hidden`: scan only where the solver would otherwise guess, all 27 units in one pass, one generic body shared with `solve_fast`. Same sets, statistic, bars and validity rule, except the easy puzzles are fresh (the next 288 of the same stream) and the run is booked isolated so nothing shares the box. No round 3 on these puzzles.
+
 - [ ] T2 — if it passes, make it the default `solve_fast` and keep the old rule reachable: Issue 1292's T0 and T2 tests replay `solve_fast`'s exact step counts, and `solve_recording` mirrors it.
 - [ ] T3 — re-measure bench 334 and the bench-374 sudoku rows in the same change, since the baseline moves.

@@ -375,6 +375,17 @@ impl Sudoku9x9 {
     /// Modelless: pure deterministic rules engine, no training. Satisfies the
     /// modelless-first mandate (Issue 005 Option A+B).
     pub fn solve_fast(&mut self) -> (bool, usize) {
+        self.solve_mrv::<false>()
+    }
+
+    /// `solve_fast` that also fills hidden singles (a digit with one place
+    /// left in a row, column or box), but only where it would otherwise
+    /// guess, so a board that naked singles finish pays nothing for it.
+    pub fn solve_fast_hidden(&mut self) -> (bool, usize) {
+        self.solve_mrv::<true>()
+    }
+
+    fn solve_mrv<const HIDDEN: bool>(&mut self) -> (bool, usize) {
         // Candidate bitmask per cell: bit (d-1) set ⇒ digit d is a candidate.
         // 0b111111111 = all 9 digits valid.
         let mut cands = [[0u16; 9]; 9];
@@ -393,78 +404,92 @@ impl Sudoku9x9 {
             }
         }
         let mut steps = 0usize;
-        let solved = self.solve_fast_rec(&mut cands, &mut steps);
+        let solved = self.solve_mrv_rec::<HIDDEN>(&mut cands, &mut steps);
         (solved, steps)
     }
 
-    /// Recursive core for `solve_fast`. Uses full-snapshot backtrack:
+    /// Recursive core for `solve_mrv`. Uses full-snapshot backtrack:
     /// snapshots `cands` and `grid` at entry, restores both on any false return.
     /// 162 bytes (cands) + 81 bytes (grid) per frame is trivial vs. the perf win.
-    fn solve_fast_rec(&mut self, cands: &mut [[u16; 9]; 9], steps: &mut usize) -> bool {
+    fn solve_mrv_rec<const HIDDEN: bool>(
+        &mut self,
+        cands: &mut [[u16; 9]; 9],
+        steps: &mut usize,
+    ) -> bool {
         *steps += 1;
 
-        // ── Naked-singles propagation: fill every cell with exactly 1 candidate. ──
-        // This cascades (filling one single often creates new singles). Loop until
-        // no progress. Any dead cell (0 candidates) aborts this branch.
-        loop {
-            let mut filled_one = false;
-            let mut dead = false;
+        let (row, col, mask) = loop {
+            // ── Naked-singles propagation: fill every cell with exactly 1 candidate. ──
+            // This cascades (filling one single often creates new singles). Loop until
+            // no progress. Any dead cell (0 candidates) aborts this branch.
+            loop {
+                let mut filled_one = false;
+                let mut dead = false;
+                for r in 0..9 {
+                    for c in 0..9 {
+                        if self.grid[r][c] != 0 {
+                            continue;
+                        }
+                        let mask = cands[r][c];
+                        if mask == 0 {
+                            dead = true;
+                            break;
+                        }
+                        if mask.is_power_of_two() {
+                            let d = mask.trailing_zeros() as u8 + 1;
+                            self.grid[r][c] = d;
+                            Self::eliminate(cands, r, c, d);
+                            filled_one = true;
+                        }
+                    }
+                    if dead {
+                        break;
+                    }
+                }
+                if dead {
+                    return false;
+                }
+                if !filled_one {
+                    break;
+                }
+            }
+
+            // ── Find the MRV cell: empty cell with fewest candidates. ──
+            let mut best: Option<(usize, usize, u16)> = None; // (r, c, mask)
+            // multi-array scan: self.grid[r][c] and cands[r][c] read in lockstep,
+            // and (r,c) is captured into `best` for the branching phase below.
+            #[allow(clippy::needless_range_loop)]
             for r in 0..9 {
                 for c in 0..9 {
                     if self.grid[r][c] != 0 {
                         continue;
                     }
                     let mask = cands[r][c];
-                    if mask == 0 {
-                        dead = true;
-                        break;
+                    let n = mask.count_ones();
+                    if n == 0 {
+                        return false; // dead cell
                     }
-                    if mask.is_power_of_two() {
-                        let d = mask.trailing_zeros() as u8 + 1;
-                        self.grid[r][c] = d;
-                        Self::eliminate(cands, r, c, d);
-                        filled_one = true;
+                    if best.is_none_or(|(_, _, bm)| n < bm.count_ones()) {
+                        best = Some((r, c, mask));
+                        if n == 2 {
+                            break; // can't beat 2 candidates; early-exit the scan
+                        }
                     }
                 }
-                if dead {
-                    break;
-                }
             }
-            if dead {
-                return false;
-            }
-            if !filled_one {
-                break;
-            }
-        }
 
-        // ── Find the MRV cell: empty cell with fewest candidates. ──
-        let mut best: Option<(usize, usize, u16)> = None; // (r, c, mask)
-        // multi-array scan: self.grid[r][c] and cands[r][c] read in lockstep,
-        // and (r,c) is captured into `best` for the branching phase below.
-        #[allow(clippy::needless_range_loop)]
-        for r in 0..9 {
-            for c in 0..9 {
-                if self.grid[r][c] != 0 {
-                    continue;
-                }
-                let mask = cands[r][c];
-                let n = mask.count_ones();
-                if n == 0 {
-                    return false; // dead cell
-                }
-                if best.is_none_or(|(_, _, bm)| n < bm.count_ones()) {
-                    best = Some((r, c, mask));
-                    if n == 2 {
-                        break; // can't beat 2 candidates; early-exit the scan
-                    }
+            let Some(cell) = best else {
+                // No empty cells left → solved.
+                return true;
+            };
+            if HIDDEN {
+                match self.fill_hidden_singles(cands) {
+                    None => return false,
+                    Some(0) => {}
+                    Some(_) => continue,
                 }
             }
-        }
-
-        let Some((row, col, mask)) = best else {
-            // No empty cells left → solved.
-            return true;
+            break cell;
         };
 
         // ── Branch on the MRV cell's candidates. ──
@@ -484,7 +509,7 @@ impl Sudoku9x9 {
             self.grid[row][col] = d;
             Self::eliminate(cands, row, col, d);
 
-            if self.solve_fast_rec(cands, steps) {
+            if self.solve_mrv_rec::<HIDDEN>(cands, steps) {
                 return true;
             }
 
@@ -493,6 +518,49 @@ impl Sudoku9x9 {
             self.grid = grid_snap;
         }
         false
+    }
+
+    /// Fills every hidden single visible in one scan of the board and returns
+    /// how many; `None` when a cell is the only place for two digits.
+    fn fill_hidden_singles(&mut self, cands: &mut [[u16; 9]; 9]) -> Option<usize> {
+        // Per unit: digits seen in at least one, and in at least two, cells.
+        let (mut rows, mut cols, mut boxes) =
+            ([(0u16, 0u16); 9], [(0u16, 0u16); 9], [(0u16, 0u16); 9]);
+        for (r, (grid_row, cand_row)) in self.grid.iter().zip(cands.iter()).enumerate() {
+            for (c, (&digit, &mask)) in grid_row.iter().zip(cand_row).enumerate() {
+                if digit == 0 {
+                    for (once, twice) in [&mut rows[r], &mut cols[c], &mut boxes[r / 3 * 3 + c / 3]]
+                    {
+                        *twice |= *once & mask;
+                        *once |= mask;
+                    }
+                }
+            }
+        }
+        let single = |(once, twice): (u16, u16)| once & !twice;
+        let mut filled = 0;
+        for r in 0..9 {
+            for c in 0..9 {
+                if self.grid[r][c] != 0 {
+                    continue;
+                }
+                // Read against the live mask: a fill earlier in this pass may
+                // have taken the digit, and then the cell no longer holds it.
+                let forced = cands[r][c]
+                    & (single(rows[r]) | single(cols[c]) | single(boxes[r / 3 * 3 + c / 3]));
+                if forced == 0 {
+                    continue;
+                }
+                if !forced.is_power_of_two() {
+                    return None;
+                }
+                let digit = forced.trailing_zeros() as u8 + 1;
+                self.grid[r][c] = digit;
+                Self::eliminate(cands, r, c, digit);
+                filled += 1;
+            }
+        }
+        Some(filled)
     }
 
     /// Eliminate digit `d` from the candidates of all peers (row, col, box) of
