@@ -1,7 +1,7 @@
 # Issue 1292 — authored weight-prior families for the sudoku drafter/PUCT stack (the WSP proving ground)
 
-**Status:** OPEN — filed 2026-12-27 from katgpt-rs Research 724 (weightsmith distill) + the owner's fusion directive ("percepta/drafter/pruner/teacher + moka puct — fusion that wins in many aspects"). Filing lane: zed@m3 research session. T0-a CLAIMED (the fast cheap-die cell, CPU-only).
-**Claimed:** zed-f7574a08@m3, 1798380570, expires 2026-12-29T14:09:00Z
+**Status:** OPEN (T0-b/T1–T5 closed behind T0 per the v2 honesty clause; the lane re-opens only via the hard-puzzle corpus generator lane) — filed 2026-12-27 from katgpt-rs Research 724 (weightsmith distill) + the owner's fusion directive ("percepta/drafter/pruner/teacher + moka puct — fusion that wins in many aspects"). Filing lane: zed@m3 research session. T0-a EXECUTED to BOTH verdicts (below) — the lease is folded.
+**Lease closed:** zed-f7574a08@m3, epoch 1798380570, was expires 2026-12-29T14:09:00Z (T0-a terminal: v1 eval-dead + v2 pre-flight refused, both verdicts of record landed at d29745c35; machinery stays as the standing authoring surface).
 
 ## T0-a pre-registration (recorded BEFORE any run — the T0-start gate law)
 
