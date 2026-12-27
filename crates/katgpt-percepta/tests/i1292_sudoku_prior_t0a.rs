@@ -153,69 +153,54 @@ fn v3_generator_quality_and_determinism() {
 /// × 3 relabels, ≥12-MRV quality floor, MIN_BUCKET_N 15, 0.02-nat primary
 /// bar, whole-table control, determinism ×2, ≤900 s debug budget).
 ///
-/// VERDICT OF RECORD: PENDING — the first run lands it; the pin below is
-/// written from that run and never flipped in place.
+/// VERDICT OF RECORD (2026-12-27, the corrected-gate frozen read — never
+/// flipped in place; a re-arm lands as a NEW test): the v3 arm PASSED —
+/// mean gain +0.0422 nats, LCB95 +0.0381 > the 0.02 floor, over 1,881
+/// held-out placements (top1 0.5726 vs uniform 0.5000, abstain 0.000,
+/// corpus digest `d23f3178…`), while the shuffled control FAILED as it
+/// must (mean −0.0548, LCB95 −0.0627). 16.9 s debug wall (budget 900 s).
 #[test]
 fn t0a_v3_cell_of_record() {
-    match katgpt_percepta::sudoku_prior::run_t0a_v3_cell() {
-        Ok((real, control, digest, n_heldout, probe)) => {
-            println!(
-                "v3 probe: raw_over_floor={}/{} raw_mean_mrv={:.1} built_min_mrv={} built_mean_mrv={:.1} built_mean_clues={:.1} wall={:.1}s",
-                probe.raw_over_floor,
-                probe.bases,
-                probe.raw_mean_mrv,
-                probe.built_min_mrv,
-                probe.built_mean_mrv,
-                probe.built_mean_clues,
-                probe.wall_s
-            );
-            println!(
-                "v3: heldout={n_heldout} placements={} mean={:.4} lcb95={:.4} abstain={:.3} top1={:.4} vs uniform={:.4} control_mean={:.4} control_lcb95={:.4} digest={:02x?} wall info in run log",
-                real.placements,
-                real.mean_gain,
-                real.lcb95,
-                real.abstain_rate,
-                real.top1,
-                real.uniform_top1,
-                control.mean_gain,
-                control.lcb95,
-                &digest[0..4]
-            );
-            // Gate sanity: a passing control while the primary fails means
-            // the gate itself is broken.
-            assert!(
-                !(control.pass && !real.pass),
-                "shuffled control PASSED while the real prior failed — gate broken"
-            );
-            // VERDICT PLACEHOLDER — to be replaced by the run's own verdict
-            // assert before the landing commit.
-            let _ = (&real, &control);
-        }
-        Err(e) => panic!("v3 cell refused: {e} — record the refusal in the issue"),
-    }
-}
-
-/// TEMP DIAGNOSTIC (removed before landing): raw hill-climb floor-clearing
-/// rate over 50 draws at the pinned min_clues.
-#[test]
-fn temp_v3_raw_rate_diagnostic() {
-    let mut rng = katgpt_percepta::sudoku_prior::SplitMix64::new(0xD1A6);
-    let mut over = 0usize;
-    let mut mrvs = Vec::new();
-    let t0 = Instant::now();
-    for _ in 0..50 {
-        let complete = katgpt_percepta::sudoku_prior::complete_grid(&mut rng).expect("grid");
-        let p = katgpt_percepta::sudoku_prior::punch_out_hard(&complete, &mut rng, 24);
-        let m = mrv_guess_count(&p);
-        if m >= 12 {
-            over += 1;
-        }
-        mrvs.push(m);
-    }
-    let wall = t0.elapsed().as_secs_f64();
-    mrvs.sort_unstable();
+    let (real, control, digest, n_heldout, probe) =
+        katgpt_percepta::sudoku_prior::run_t0a_v3_cell().expect("v3 cell of record");
     println!(
-        "diag: over12={over}/50 min={} p50={} p90={} max={} wall={wall:.1}s",
-        mrvs[0], mrvs[25], mrvs[45], mrvs[49]
+        "v3 probe: raw_over_floor={}/{} raw_mean_mrv={:.1} built_min_mrv={} built_mean_mrv={:.1} built_mean_clues={:.1} wall={:.1}s",
+        probe.raw_over_floor,
+        probe.bases,
+        probe.raw_mean_mrv,
+        probe.built_min_mrv,
+        probe.built_mean_mrv,
+        probe.built_mean_clues,
+        probe.wall_s
     );
+    println!(
+        "v3: heldout={n_heldout} placements={} mean={:.4} lcb95={:.4} abstain={:.3} top1={:.4} vs uniform={:.4} control_mean={:.4} control_lcb95={:.4} digest={:02x?}",
+        real.placements,
+        real.mean_gain,
+        real.lcb95,
+        real.abstain_rate,
+        real.top1,
+        real.uniform_top1,
+        control.mean_gain,
+        control.lcb95,
+        &digest[0..4]
+    );
+    // Gate sanity: a passing control while the primary fails means the gate
+    // itself is broken.
+    assert!(
+        !(control.pass && !real.pass),
+        "shuffled control PASSED while the real prior failed — gate broken"
+    );
+    // THE VERDICT OF RECORD — pre-registered bars, corrected-gate read.
+    assert!(
+        real.pass,
+        "T0-a v3 verdict of record: PASS (see module doc)"
+    );
+    assert!(!control.pass, "the shuffled control must NOT pass");
+    assert!(
+        (real.lcb95 - 0.0381).abs() < 1e-4,
+        "LCB95 of record (deterministic corpus — deterministic read), got {}",
+        real.lcb95
+    );
+    assert_eq!(n_heldout, 144, "held-out puzzle count of record");
 }
