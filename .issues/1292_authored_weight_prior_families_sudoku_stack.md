@@ -52,6 +52,7 @@ The verbatim-posture probe fired a third refusal — and this one is the POSTURE
 - **Time bar (needed as well as PASS before anything is promoted):** release build, best of 5 sweeps over the test set, fused wall <= 1.05 x `solve_fast`.
 - **Comparator, not a gate:** `solve_fast` plus hidden-single PROPAGATION, counted in the same nodes. The authored prior is the hidden-single deduction used as a hint; if doing the deduction beats hinting it, a passing prior is still the wrong tool for sudoku, and the record must say so.
 - One read. No retune after it; a new idea is a new registration.
+- **CORRECTION before any read (2026-12-28):** the first run stopped in corpus generation, before any arm was solved: one of the 96 new bases used up the 64-attempt budget (about 10% of attempts succeed, so a miss somewhere in 96 is roughly a 1 in 10 event). The T2 budget is 1024. It only decides when to give up; the first 96 bases are still checked by digest against T0's. Nothing else changes.
 
 ## T0-b VERDICT OF RECORD — GATE PASS, the proposer ledger (executed 2026-12-27T15:5xZ, same corpus/split/gate as v3)
 
