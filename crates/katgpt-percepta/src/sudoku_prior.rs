@@ -1032,7 +1032,12 @@ pub fn eval_table_with_floor(
                 }
                 idx += 1;
             }
-            gains.push((1.0 / n as f64).ln() - p_true.ln());
+            // Issue 1292 correction 4: the gain direction — log-loss gained
+            // vs uniform. The prereg's pinned form (log(1/n) − log p̃) read
+            // NEGATIVE for an informative prior and was indicted by its own
+            // control (the shuffled table "passed" while a top1-0.573 vs
+            // 0.50 prior failed); positive = beats uniform.
+            gains.push(p_true.ln() - (1.0 / n as f64).ln());
             hits += usize::from(best_is_true);
             uniform_hits += 1.0 / n as f64;
         }
