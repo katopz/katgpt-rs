@@ -241,3 +241,24 @@ legacy_ratchet = 12
 # lives in the zed repo now. 542 not reusable below the era boundary. Re-pinned UP
 # to the measured 13 by the lane that tripped the wall (the 508 precedent).
 legacy_ratchet = 13
+
+# ── pair 16 (2026-12-27, found by numbering_gate on the zed@m3 Research-315 stamp
+# lane during its sprint!643 filing gate — the stale-counter + same-day re-spend
+# class, the 126/484/508/542 family's 16th member): .issues/641 — 641_sibling_
+# worktree_lockfile_collision (allocated by zed-4a372486@amo fadfa9b4, epoch
+# 1798353200; FOLDED + REMOVED same session fae75307 "641 file removed, its number
+# stays consumed" — the content lives on as 640_seal_land_verb_env_threading's
+# Section 2) × 641_sprint602_t3_breaking_point_runs (allocated ~2h later by
+# zed-13b15181@amo 27272461, epoch 1798367457, LIVE — the sprint!602 T3 split's
+# lease file). The counter tangle is the load-bearing part: 2f92f9f8 (same amo
+# session, 13:30Z) had ALREADY bumped 641->642 for the 579_cost_projection renumber;
+# fadfa9b4 (whose epoch says 11:53Z but which landed AFTER 2f92f9f8 in git order)
+# wrote the counter back to 641 — the stale-allocator clobber, the counter
+# regression class — and 27272461 then spent 641 again off the regressed view.
+# Net at HEAD: counter 641 under live holders 642 + 641_sprint602; repaired to 643
+# by the discovering lane's filing commit (seal-sprints, the 643_framed_after_seq_
+# wal_read_route filing, same day) — the Issue-1240 stale counter also self-answered
+# by that bump. Live holder keeps 641 (508/250/542 precedent); the removed holder
+# is folded prose in 640. 641 not reusable below the era boundary. Ratchet at
+# measured.
+legacy_ratchet = 14
