@@ -23,6 +23,14 @@ The v3 prereg's probe stage fired its refusal on its first run: **0/10 probe bas
 - **Correction (the instrument only — every gate bar untouched):** the probe now samples 10 bases through the REGISTERED posture itself (generate → ≥12-MRV gate → regenerate within the 24-attempt budget), reporting raw-draw difficulty as a report row (the raw rate is real and low — the regeneration loop is load-bearing, disclosed) and refusing ONLY if a probe base exhausts its 24-attempt budget (the exact condition under which the full corpus build would panic loud — the v2 refusal shape).
 - The gate read stays ONE frozen held-out read, after the probe + corpus posture confirm reachability. Bars, control, floors, budget, corpus shape: all carried UNCHANGED from the v3 prereg above.
 
+## T0-a v3 prereg CORRECTION 2 — the probe consumes the posture CODE PATH (recorded 2026-12-27T15:0xZ, still BEFORE any gate read)
+
+The corrected probe fired a second refusal: "a probe base exhausted its 24-attempt budget". Second instrument divergence, same discipline:
+
+- The hand-replicated probe attempt loop pinned ONE complete grid per probe base and drew 24 punch-outs of it. The REGISTERED posture (`build_corpus_hard`'s generator closure) draws a **fresh complete grid per attempt** — the reachability distributions differ, and one structurally-limited complete grid can starve a fixed-grid probe that the posture would clear on its next draw. A hand-replica of a loop is an instrument, and this instrument diverged from the thing it measures.
+- **Correction (instrument only — every gate bar still untouched):** the probe's reachability half now CALLS `build_corpus_hard` verbatim (catch_unwind converts the loud corpus-quality-gate panic into the typed refusal — the exact condition the full build would die at); the raw-draw difficulty half stays as a separate report row on its own seed stream. Lesson recorded: a probe must consume the measured code path, never a replica of it.
+- No gate read has happened (both refusals fired pre-corpus). The ONE frozen held-out read rule is intact.
+
 ## T0-a pre-registration (recorded BEFORE any run — the T0-start gate law)
 
 Recorded 2026-12-27T14:09Z by the claim lane, before the miner is written or run. Every number below is pinned; changing any of them after a run invalidates the read.

@@ -1143,13 +1143,13 @@ pub fn run_t0a_v2_cell() -> Option<(GateReport, GateReport, [u8; 32], usize)> {
 pub const V3_MIN_CLUES: usize = 24;
 pub const V3_PROBE_BASES: usize = 10;
 /// The probe's pre-flight bar (the CORRECTED instrument, recorded in the
-/// issue BEFORE any gate read): every probe base must build through the
-/// REGISTERED posture (the quality gate + its 24-attempt regeneration
-/// budget) — a probe base exhausting the budget refuses the lane, no gate
+/// issue BEFORE any gate read): the 10 probe bases must build through the
+/// REGISTERED posture CODE PATH ITSELF (`build_corpus_hard` — the quality
+/// gate + its fresh-complete-grid-per-attempt regeneration); any base
+/// exhausting the attempt budget panics loud and refuses the lane, no gate
 /// read. The raw single-draw rate is a report row only: the raw hill-climb
 /// clears the MRV floor on a fraction of draws, and the regeneration loop
 /// (the v2-carried corpus machinery) is what makes the posture reachable.
-pub const V3_MAX_BASE_ATTEMPTS: usize = 24;
 pub const V3_BUDGET_S: f64 = 900.0;
 
 /// The calibration probe's difficulty row (report-only — it tunes nothing;
@@ -1161,67 +1161,56 @@ pub struct HardProbeRow {
     pub raw_over_floor: usize,
     /// Mean raw-draw MRV (report row).
     pub raw_mean_mrv: f64,
-    /// Attempts the registered posture consumed per built base.
-    pub mean_attempts: f64,
-    pub max_attempts_seen: usize,
-    /// MRV of the KEPT (floor-clearing) bases.
-    pub kept_min_mrv: usize,
-    pub kept_mean_mrv: f64,
-    pub kept_mean_clues: f64,
+    /// MRV of the posture-BUILT bases (every one cleared the floor).
+    pub built_min_mrv: usize,
+    pub built_mean_mrv: f64,
+    pub built_mean_clues: f64,
     pub wall_s: f64,
 }
 
-/// The named probe stage (the corrected instrument): sample `bases` bases
-/// through the REGISTERED corpus posture — generate, quality-gate,
-/// regenerate within the attempt budget — and read difficulty + attempt
-/// statistics. Never touches the gate. `Err` = a probe base exhausted its
-/// attempt budget (the class is dead again; the full build would panic at
-/// the same gate).
+/// The named probe stage (the corrected instrument): the reachability half
+/// calls the REGISTERED posture verbatim (`build_corpus_hard` — the second
+/// correction; a hand-replicated attempt loop diverged from the posture by
+/// pinning one complete grid per probe base, where the posture draws a fresh
+/// grid every attempt), and the raw half reports one un-gated draw per base.
+/// Never touches the gate. `Err` = the posture build panicked unreachable
+/// (converted from the loud panic; the full corpus build would die at the
+/// same gate).
 pub fn probe_hard_generator(
     bases: usize,
     min_clues: usize,
     min_mrv: usize,
 ) -> Result<HardProbeRow, String> {
     let t0 = Instant::now();
+    // The raw report row: one un-gated hill-climb draw per probe base (own
+    // stream — the posture builder seeds itself).
     let mut rng = SplitMix64::new(0x1292_0000_0000_00BE);
     let mut raw_mrvs = Vec::with_capacity(bases);
-    let mut attempts_seen = Vec::with_capacity(bases);
-    let mut kept_mrvs = Vec::with_capacity(bases);
-    let mut kept_clues = Vec::with_capacity(bases);
     for _ in 0..bases {
         let complete = complete_grid(&mut rng).expect("complete grid always exists");
-        let mut attempts = 0usize;
-        let mut kept = None;
-        let mut raw_seen = None;
-        while attempts < V3_MAX_BASE_ATTEMPTS {
-            let candidate = punch_out_hard(&complete, &mut rng, min_clues);
-            let mrv = mrv_guess_count(&candidate);
-            if attempts == 0 {
-                raw_seen = Some(mrv);
-            }
-            attempts += 1;
-            if mrv >= min_mrv {
-                kept = Some((candidate, mrv));
-                break;
-            }
-        }
-        raw_mrvs.push(raw_seen.unwrap_or(0));
-        let Some((puzzle, mrv)) = kept else {
-            return Err(format!(
-                "v3 pre-flight refusal: a probe base exhausted its {}-attempt budget \
-                 without clearing the >= {min_mrv} MRV floor — the posture is unreachable, NO gate read",
-                V3_MAX_BASE_ATTEMPTS
-            ));
-        };
-        attempts_seen.push(attempts);
-        kept_mrvs.push(mrv);
+        let candidate = punch_out_hard(&complete, &mut rng, min_clues);
+        raw_mrvs.push(mrv_guess_count(&candidate));
+    }
+    // The reachability half: the registered posture, verbatim.
+    let built =
+        std::panic::catch_unwind(|| build_corpus_hard(bases, bases, 1, min_clues, Some(min_mrv)))
+            .map_err(|_| {
+            format!(
+                "v3 pre-flight refusal: a probe base exhausted its regeneration budget without \
+             clearing the >= {min_mrv} MRV floor — the posture is unreachable, NO gate read"
+            )
+        })?;
+    let mut built_mrvs = Vec::with_capacity(bases);
+    let mut built_clues = Vec::with_capacity(bases);
+    for (_, p) in &built.puzzles {
+        built_mrvs.push(mrv_guess_count(p));
         let mut clues_n = 0usize;
-        for row in &puzzle.clues {
+        for row in &p.clues {
             for &d in row {
                 clues_n += usize::from(d != 0);
             }
         }
-        kept_clues.push(clues_n);
+        built_clues.push(clues_n);
     }
     let wall = t0.elapsed().as_secs_f64();
     let n = bases.max(1);
@@ -1229,11 +1218,9 @@ pub fn probe_hard_generator(
         bases,
         raw_over_floor: raw_mrvs.iter().filter(|&&m| m >= min_mrv).count(),
         raw_mean_mrv: raw_mrvs.iter().sum::<usize>() as f64 / n as f64,
-        mean_attempts: attempts_seen.iter().sum::<usize>() as f64 / n as f64,
-        max_attempts_seen: attempts_seen.iter().copied().max().unwrap_or(0),
-        kept_min_mrv: kept_mrvs.iter().copied().min().unwrap_or(0),
-        kept_mean_mrv: kept_mrvs.iter().sum::<usize>() as f64 / n as f64,
-        kept_mean_clues: kept_clues.iter().sum::<usize>() as f64 / n as f64,
+        built_min_mrv: built_mrvs.iter().copied().min().unwrap_or(0),
+        built_mean_mrv: built_mrvs.iter().sum::<usize>() as f64 / n as f64,
+        built_mean_clues: built_clues.iter().sum::<usize>() as f64 / n as f64,
         wall_s: wall,
     })
 }

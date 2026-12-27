@@ -160,15 +160,13 @@ fn t0a_v3_cell_of_record() {
     match katgpt_percepta::sudoku_prior::run_t0a_v3_cell() {
         Ok((real, control, digest, n_heldout, probe)) => {
             println!(
-                "v3 probe: raw_over_floor={}/{} raw_mean_mrv={:.1} mean_attempts={:.1} max_attempts={} kept_min_mrv={} kept_mean_mrv={:.1} kept_mean_clues={:.1} wall={:.1}s",
+                "v3 probe: raw_over_floor={}/{} raw_mean_mrv={:.1} built_min_mrv={} built_mean_mrv={:.1} built_mean_clues={:.1} wall={:.1}s",
                 probe.raw_over_floor,
                 probe.bases,
                 probe.raw_mean_mrv,
-                probe.mean_attempts,
-                probe.max_attempts_seen,
-                probe.kept_min_mrv,
-                probe.kept_mean_mrv,
-                probe.kept_mean_clues,
+                probe.built_min_mrv,
+                probe.built_mean_mrv,
+                probe.built_mean_clues,
                 probe.wall_s
             );
             println!(
