@@ -267,6 +267,21 @@ KARC integration pattern (Plan 340 Phase 2 T2.2).
 
 ---
 
+### Hourly room occupancy
+
+The [occupancy test](../../crates/katgpt-extract/tests/occupancy_forecast_floor.rs)
+keeps the conformal-naive baseline for hourly head counts (commit `9e05b91f7`,
+riir-ai Plan 667 G5). It checks 50 synthetic seeds per scenario. A challenger
+must improve CRPS or Winkler by more than 5% on a daily cycle, with no loss
+beyond the allowed margins on that cycle, a flat count or a halved daily peak.
+
+Neither challenger qualified. When the peak halved, KARC's Winkler score
+was 1.065 times the baseline and coverage fell from 91% to 83%. The same-hour
+pool also failed the gate. Recorded room traffic remains untested.
+
+Run `cargo test -p katgpt-extract --features extraction_estimate --test occupancy_forecast_floor`
+to check both decisions and the baseline self-comparison.
+
 ## What is NOT in this crate
 
 - **KARC forecaster** (`karc_forecaster` feature, Plan 308) — separate
