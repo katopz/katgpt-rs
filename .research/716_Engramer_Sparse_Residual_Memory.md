@@ -1,5 +1,5 @@
 # Research 716 — Engramer sparse residual memory for frozen language models
-**Status:** Distilled on 18 December 2026. Engineering gain in the Rust port. Generalization and generation speed remain unproven.
+**Status:** Distilled on 18 December 2026. Engineering gain in the Rust port. Generation speed measured negative 2026-12-19; generalization measured 2026-12-27 (engramer-rs `20adde9`) — recall transfer is total, repeated-window foil flips are structural, and the count floor removes singleton-driven flips at no recall cost.
 
 ## TL;DR
 
@@ -127,10 +127,20 @@ No new KatGPT default, dependency or feature is warranted.
 | [AVX2 probe](https://github.com/katopz/engramer-rs/blob/main/.docs/001_runtime.md#avx2-evidence) | Dot products improved on the measured CPU. The mass reduction missed the 1.05× threshold at width 1,537. Keep explicit SIMD in the probe. |
 | [SQLite](https://github.com/katopz/engramer-rs/blob/main/bench/README.md#sqlite-lookup-allocations) | Borrowing both blobs and using a small stack key reduced Rust allocations per 64-candidate hit from five to two. SQLite's native allocations are outside this counter. |
 | [Native generation](https://github.com/katopz/engramer-rs/blob/main/bench/native/README.md) | Median times for 12 tokens were 44.33 ms uncorrected, 44.59 ms host-corrected and 44.34 ms Metal-corrected. No acceleration demonstrated. |
+| [Generalization](https://github.com/katopz/engramer-rs/blob/main/bench/generalization.json) | Commit `20adde9`, eight-cell grid over repeats × count floor. Transfer 1.000; foil flips 1.000 wherever a shared-suffix row survives; `min_count` removes singleton flips at zero recall cost; unseen sequences decline 1.000. The memory boundary alone does not separate a recalled correction from a flip-prone one (identical 9.181 top weights). |
 
-**Weakest point.** One familiar continuation tests recall on one prompt.
-It cannot settle the paper's near-miss problem. The decisive comparison
-would match recall while reducing foil flips on unseen wording.
+**Weakest point — answered 2026-12-27** (engramer-rs `20adde9`,
+[generalization cell](https://github.com/katopz/engramer-rs/blob/main/bench/README.md#generalization-foils-on-unseen-wording)).
+One familiar continuation tests recall on one prompt and cannot settle the
+paper's near-miss problem; the cell now measures it. Recall transfer is
+total (1.000): lookup keys on the final suffix only, so unseen wording
+before the decisive tail changes nothing. The same locality is the failure
+mode — probes sharing a trained suffix with a different question fire the
+trained target every time (foil flip 1.000) wherever the row survives, and
+the `fit_with` count floor removes exactly the singleton-driven flips
+(no recall cost on repeated windows) while repeated-window flips stay
+1.000: suffix-only memory cannot distinguish questions by suffix alone.
+Unseen sequences decline everywhere (1.000 in all eight cells).
 
 [Port notes](https://github.com/katopz/engramer-rs/blob/main/.research/001_Engramer.md)
 and [implementation history](https://github.com/katopz/engramer-rs/blob/main/.docs/001_runtime.md).
