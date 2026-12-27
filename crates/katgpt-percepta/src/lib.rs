@@ -30,6 +30,7 @@ pub mod legacy;
 /// T0-a): seeded corpus, recording solver, the two-level prior table and the
 /// pre-registered held-out gate. Always compiled — std + blake3 only.
 pub mod sudoku_prior;
+pub mod sudoku_prior_search;
 
 /// Shared types for the CHT Hull KV Cache: `HullMeta`, `TieBreak`, `Vec2` (f64).
 #[cfg(feature = "percepta")]

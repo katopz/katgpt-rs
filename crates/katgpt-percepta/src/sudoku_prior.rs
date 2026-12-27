@@ -467,13 +467,34 @@ pub fn build_corpus_hard(
     min_clues: usize,
     min_mrv: Option<usize>,
 ) -> Corpus {
+    build_corpus_hard_bounded(
+        n_bases,
+        n_train_bases,
+        relabel_rounds,
+        min_clues,
+        min_mrv,
+        V3_MAX_BASE_ATTEMPTS,
+    )
+}
+
+/// [`build_corpus_hard`] with its regeneration budget as a parameter. The
+/// budget only decides when to give up, so bases a smaller one reaches are
+/// identical under a larger one.
+pub fn build_corpus_hard_bounded(
+    n_bases: usize,
+    n_train_bases: usize,
+    relabel_rounds: usize,
+    min_clues: usize,
+    min_mrv: Option<usize>,
+    max_attempts: usize,
+) -> Corpus {
     build_corpus_with(
         n_bases,
         n_train_bases,
         relabel_rounds,
         min_mrv,
         0x1292_0000_0000_0003,
-        V3_MAX_BASE_ATTEMPTS,
+        max_attempts,
         &mut |rng| {
             let complete = complete_grid(rng).expect("complete grid always exists");
             punch_out_hard(&complete, rng, min_clues)
@@ -892,6 +913,26 @@ impl PriorTable {
         (b.hits as f64 + 1.0) / (b.n as f64 + 2.0)
     }
 
+    /// Prior of one candidate digit from its features: whether it is a hidden
+    /// single of its row, column and box, and (read only when the core bucket
+    /// is sparse) its smallest per-unit place count. `None` = abstain.
+    pub fn candidate_prior(
+        &self,
+        n_cands: u32,
+        hidden: [bool; 3],
+        min_count: impl FnOnce() -> usize,
+        floor_n: u32,
+    ) -> Option<f64> {
+        let [row, col, boxed] = hidden.map(u8::from);
+        let core = core_index(n_cands.clamp(2, 9) as u8, row, col, boxed);
+        if self.core[core].n >= floor_n {
+            return Some(self.core_p(core));
+        }
+        let hidden_any = u8::from(hidden.contains(&true));
+        let fallback = fallback_index(hidden_any, min_count().clamp(1, 4) as u8);
+        (self.fallback[fallback].n >= floor_n).then(|| self.fallback_p(fallback))
+    }
+
     /// Prior for one placement: returns p(d) for each candidate digit of the
     /// placement's mask, ascending digit order; None entries = abstain
     /// (both levels sparse) — the caller treats those as uniform. `floor_n`
@@ -912,20 +953,12 @@ impl PriorTable {
             let hsb_row = u8::from(cnt_row == 1);
             let hsb_col = u8::from(cnt_col == 1);
             let hsb_box = u8::from(cnt_box == 1);
-            let nc = n_cands.clamp(2, 9) as u8;
-            let cidx = core_index(nc, hsb_row, hsb_col, hsb_box);
-            let pr = if self.core[cidx].n >= floor_n {
-                Some(self.core_p(cidx))
-            } else {
-                let hsb_any = u8::from(hsb_row == 1 || hsb_col == 1 || hsb_box == 1);
-                let min_cnt = cnt_row.min(cnt_col).min(cnt_box);
-                let fidx = fallback_index(hsb_any, min_cnt.clamp(1, 4) as u8);
-                if self.fallback[fidx].n >= floor_n {
-                    Some(self.fallback_p(fidx))
-                } else {
-                    None // abstain
-                }
-            };
+            let pr = self.candidate_prior(
+                n_cands,
+                [hsb_row == 1, hsb_col == 1, hsb_box == 1],
+                || cnt_row.min(cnt_col).min(cnt_box),
+                floor_n,
+            );
             out.push(pr);
         }
         out.shrink_to_fit();
