@@ -16,6 +16,9 @@ publish = false  # dev/examples aggregator subtree — only katgpt-core ships to
 ordered-float = { version = "4", optional = true }
 # log: used by scheduler + specialize (both behind percepta_compile). Always-on, matches root crate.
 log = "0.4"
+# Issue 1292 T0-a: the prior table's rebuild-determinism digest (BLAKE3, the
+# workspace-wide hashing convention). Already resolved in the workspace lock.
+blake3 = "1"
 
 # good_lp: MILP solver — scheduling (TG-D), highs primary + microlp fallback. Optional, gated by
 # `percepta_compile`. NATIVE-ONLY (Issue 1245 T2): highs-sys's cmake child cannot configure for

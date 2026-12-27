@@ -26,6 +26,11 @@
 /// Always compiled — no optional dependencies.
 pub mod legacy;
 
+/// Telemetry-mined authored prior families for the sudoku stack (Issue 1292
+/// T0-a): seeded corpus, recording solver, the two-level prior table and the
+/// pre-registered held-out gate. Always compiled — std + blake3 only.
+pub mod sudoku_prior;
+
 /// Shared types for the CHT Hull KV Cache: `HullMeta`, `TieBreak`, `Vec2` (f64).
 #[cfg(feature = "percepta")]
 pub mod types;

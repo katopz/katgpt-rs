@@ -1770,6 +1770,7 @@ dependencies = [
 name = "katgpt-percepta"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "good_lp",
  "log",
  "ordered-float",
