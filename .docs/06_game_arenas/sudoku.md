@@ -35,6 +35,12 @@ found a gain on Inkala and the hard set. The easy-set measurements could
 not rule out a slowdown beyond the registered 5% limit, so the extra scan
 remains opt-in (`6dba117b8`, decision `c06570ec7`).
 
+[Benchmark 1009](../../.benchmarks/1009_i1292_t2_prior_search_nodes.md)
+tested a separate way to order guesses. Across 288 puzzles the authored
+prior reduced search nodes by 2.7%, but the runs took 6–14% longer on a
+busy machine. The prior stayed experimental (issue 1292, `1c2548a8b`).
+The benchmark records the preregistration and the timing limitations.
+
 ### Reference Puzzle (Arto Inkala, 21 clues)
 ```
 8 . . | . . . | . . .
