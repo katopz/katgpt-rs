@@ -3,7 +3,7 @@
 ## Overview
 Sudoku serves as the proof-of-concept domain for Deterministic Validator — demonstrating that a deterministic rules engine can validate LLM-drafted tokens inside the speculative decoding loop. The 9×9 solver with streaming output matches the web-demo experience from the Percepta blog.
 
-## Sudoku9x9 (`percepta/legacy.rs`)
+## Sudoku9x9 (`crates/katgpt-percepta/src/legacy/mod.rs`)
 
 ```rust
 pub struct Sudoku9x9 {
@@ -21,6 +21,19 @@ pub struct Sudoku9x9 {
 - `is_solved() -> bool`
 - `next_empty() -> Option<(usize, usize)>` — find next empty cell
 - `display() -> String` — pretty-printed grid with box separators
+
+### Choosing a fast solver
+
+Both methods return `(solved, steps)`, where steps count recursive entries.
+Use `solve_fast()` by default. It tries the cell with the fewest candidates
+first. For puzzles that require guessing, `solve_fast_hidden()` checks
+whether a digit has only one possible position in a row, column or box
+before branching.
+
+[Benchmark 1010](../../.benchmarks/1010_i1293_hidden_single_solve_fast.md)
+found a gain on Inkala and the hard set. The easy-set measurements could
+not rule out a slowdown beyond the registered 5% limit, so the extra scan
+remains opt-in (`6dba117b8`, decision `c06570ec7`).
 
 ### Reference Puzzle (Arto Inkala, 21 clues)
 ```
@@ -42,7 +55,7 @@ pub struct Sudoku9x9 {
 - 7 hull vertices → 7079.9× compression via convex hull
 - O(49559) → O(log 7) ≈ O(3) attention speedup
 
-## StreamingSolver (`percepta/legacy.rs`)
+## StreamingSolver (`crates/katgpt-percepta/src/legacy/mod.rs`)
 
 Emits `SolveEvent`s during solve for real-time visualization:
 
