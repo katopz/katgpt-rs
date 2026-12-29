@@ -33,6 +33,7 @@ use katgpt_core::cce::{
     CceLp, CcePrimalDual, Deviation, DeviationClass, ExternalRegret, HeterogeneousPayoff,
     OccupationMeasure, PayoffTensor, PerPlayerGame,
 };
+use katgpt_core::ols::ols_slope_r2;
 
 /// Per-player payoff table: small deterministic perturbation around a base.
 struct PerturbedPlayer {
@@ -192,14 +193,10 @@ fn g3c_convergence_rate_is_one_over_sqrt_n() {
         "G3c FAIL: need ≥2 sample points, got {}",
         gaps.len()
     );
-    let n_pts = gaps.len() as f64;
-    let sum_x: f64 = gaps.iter().map(|(x, _)| *x).sum();
-    let sum_y: f64 = gaps.iter().map(|(_, y)| *y).sum();
-    let sum_xy: f64 = gaps.iter().map(|(x, y)| x * y).sum();
-    let sum_x2: f64 = gaps.iter().map(|(x, _)| x * x).sum();
-    let denom = n_pts * sum_x2 - sum_x * sum_x;
-    assert!(denom.abs() > 1e-12, "G3c FAIL: singular least-squares fit");
-    let slope = (n_pts * sum_xy - sum_x * sum_y) / denom;
+    let (log_n, log_gap): (Vec<f64>, Vec<f64>) = gaps.iter().copied().unzip();
+    let slope = ols_slope_r2(&log_n, &log_gap)
+        .expect("G3c FAIL: singular least-squares fit")
+        .slope;
     eprintln!(
         "G3c: fitted log-log slope = {slope:.4} (paper upper bound: -0.5; steeper is better)"
     );

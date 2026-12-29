@@ -33,6 +33,7 @@ use katgpt_core::cce::{
     CceLp, CcePrimalDual, Deviation, DeviationClass, ExternalRegret, OccupationMeasure,
     PayoffTensor,
 };
+use katgpt_core::ols::{OlsFit, ols_slope_r2};
 
 /// Emission-abatement cost matrix. Rows = states (price signals 0..4),
 /// cols = actions (abatement levels 0..4). The firm minimizes cost.
@@ -165,14 +166,8 @@ fn g2c_convergence_rate_is_one_over_sqrt_n() {
 
     // Fit a line log(gap) = slope · log(n) + intercept via least squares.
     if gaps.len() >= 2 {
-        let n_pts = gaps.len() as f64;
-        let sum_x: f64 = gaps.iter().map(|(x, _)| *x).sum();
-        let sum_y: f64 = gaps.iter().map(|(_, y)| *y).sum();
-        let sum_xy: f64 = gaps.iter().map(|(x, y)| x * y).sum();
-        let sum_x2: f64 = gaps.iter().map(|(x, _)| x * x).sum();
-        let denom = n_pts * sum_x2 - sum_x * sum_x;
-        if denom.abs() > 1e-12 {
-            let slope = (n_pts * sum_xy - sum_x * sum_y) / denom;
+        let (log_n, log_gap): (Vec<f64>, Vec<f64>) = gaps.iter().copied().unzip();
+        if let Some(OlsFit { slope, .. }) = ols_slope_r2(&log_n, &log_gap) {
             eprintln!(
                 "G2c: fitted log-log slope = {slope:.4} (paper upper bound: -0.5; steeper is better)"
             );

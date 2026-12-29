@@ -23,6 +23,7 @@
 #![cfg(feature = "funcattn")]
 
 use katgpt_core::funcattn::{FuncAttnConfig, FuncAttnScratch, funcattn_forward};
+use katgpt_core::ols::ols_slope_r2;
 use katgpt_core::tiled_attention_forward;
 use std::time::{Duration, Instant};
 
@@ -124,23 +125,6 @@ impl FuncAttnFixture {
     }
 }
 
-/// Ordinary-least-squares slope of `y` vs `x` (both logged externally).
-fn ols_slope(xs: &[f64], ys: &[f64]) -> f64 {
-    assert_eq!(xs.len(), ys.len());
-    assert!(xs.len() >= 2, "need at least 2 points for slope");
-    let n = xs.len() as f64;
-    let mean_x = xs.iter().sum::<f64>() / n;
-    let mean_y = ys.iter().sum::<f64>() / n;
-    let mut num = 0.0;
-    let mut den = 0.0;
-    for (x, y) in xs.iter().zip(ys.iter()) {
-        num += (x - mean_x) * (y - mean_y);
-        den += (x - mean_x) * (x - mean_x);
-    }
-    assert!(den > 0.0, "degenerate: all xs equal");
-    num / den
-}
-
 fn main() {
     let d = 128usize;
     let k = 64usize;
@@ -229,7 +213,9 @@ fn main() {
     println!();
     println!("--- Log-log slope (linear-in-n gate) ---");
     println!("    fit window: n ∈ {{2048, 8192, 32768}} (skip n=512, fixed-cost dominated)");
-    let slope = ols_slope(&fit_ns, &fit_best_us);
+    let slope = ols_slope_r2(&fit_ns, &fit_best_us)
+        .expect("three distinct n with finite timings")
+        .slope;
     println!("    slope of log(time) vs log(n) = {slope:.4}");
     println!("    target: ∈ [0.85, 1.15] (1.0 = perfectly linear in n)");
 

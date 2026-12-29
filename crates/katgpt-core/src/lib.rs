@@ -1389,6 +1389,10 @@ pub use katgpt_types::depth_invariance::{
 
 pub mod linalg;
 
+// Unweighted (x, y) line fit with typed refusal. Pure arithmetic, no deps, no
+// feature gate; consumed by tests/benches here and by riir-train-engine.
+pub mod ols;
+
 pub mod karc;
 pub use karc::{
     BSplineBasis, ChebyshevBasis, DelayRing, FitError, FourierBasis, KarcBasis, KarcForecaster,

@@ -23,6 +23,7 @@
 //! module docs prescribe; the kernel itself stays neutral.
 #![cfg(feature = "latent_geometry")]
 
+use katgpt_core::ols::{OlsFit, ols_slope_r2};
 use katgpt_core::qsg_gossip::{
     MessageMode, QsgConfig, UniformStream, qsg_blend_listener_into, qsg_disagreement_v,
     qsg_draw_categorical, qsg_gossip_run_into, qsg_gossip_step_into, qsg_init_uniform_into,
@@ -123,23 +124,8 @@ fn g1a_consensus_time_scales_quadratically_in_population() {
     // Log-log linear fit: slope ≈ 2.
     let lx: Vec<f64> = ns.iter().map(|n| (*n as f64).ln()).collect();
     let ly: Vec<f64> = medians.iter().map(|t| t.ln()).collect();
-    let n_f = lx.len() as f64;
-    let sx: f64 = lx.iter().sum();
-    let sy: f64 = ly.iter().sum();
-    let sxx: f64 = lx.iter().map(|x| x * x).sum();
-    let sxy: f64 = lx.iter().zip(&ly).map(|(x, y)| x * y).sum();
-    let slope = (n_f * sxy - sx * sy) / (n_f * sxx - sx * sx);
-    let mean_y = sy / n_f;
-    let ss_tot: f64 = ly.iter().map(|y| (y - mean_y) * (y - mean_y)).sum();
-    let ss_res: f64 = lx
-        .iter()
-        .zip(&ly)
-        .map(|(x, y)| {
-            let pred = slope * x + (sy - slope * sx) / n_f;
-            (y - pred) * (y - pred)
-        })
-        .sum();
-    let r2 = 1.0 - ss_res / ss_tot;
+    let OlsFit { slope, r2, .. } =
+        ols_slope_r2(&lx, &ly).expect("four distinct N with positive medians");
 
     assert!(
         (1.85..=2.15).contains(&slope),
