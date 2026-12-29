@@ -1,3 +1,15 @@
+# 2026-12-30 — Issue 1294 CLOSED — shared `ols_slope_r2` landed; 5 hand-rolled fits migrated, 4 sites keep their own
+
+`katgpt_core::ols` (`a809910e5`): unweighted f64 fit, ungated, `None` on undefined input. "No x spread" is tested as all-equal, not through Sxx, because the mean of equal values can round and leave a tiny non-zero spread.
+Gate, fixed beforehand: old and new formulas within 1e-9 relative on the site's own data, assertions unchanged. **Migrated:** `cce_convergence`, `heterogeneous_g3`, `funcattn_scaling_bench`, `bench_703` (worst 1.1e-13), and riir-train `diagnostic_llc` (riir-train `fa5ac5dee`, bit-identical on its five ladder fits; a diverged ladder now reads NaN for R², was 0.0).
+**Not migrated:**
+- riir-train `compute_multiplier::ols_ln`: the intercept differs by 1.03 relative on 3 of 15 direct fits and 6,000 of 20,000 bootstrap refits. The planted curve has ln k = 0, so that ratio is rounding noise over zero; slope and R² agree within 1.2e-13. The bar was relative, so it failed. A re-try needs an absolute bar for zero intercepts, agreed before measuring.
+- `bench_612`: unmeasured. Its fit runs only with `PYRAMID_612_FULL_DIR` set. `a809910e5` migrated it by mistake; `2de611ff6` put it back.
+- `bench_294` `linreg`: f32 arithmetic, 1.5e-7 to 6.2e-7 relative.
+- riir-train `noisy_quadratic.rs` stage 1 (missed by the issue's census): streaming sums and an absolute determinant cutoff that decides which γ are skipped.
+Other hits of the wider grep are different estimators: two-variable (`breakeven`, `plan401_pcalm_sweep`), ridge prior (`carve`), through-origin (`plan339`), endpoint difference (`analogy`), Pearson (`issue_698`), multi-output (`tetris_10`).
+Full text: `git log --follow -- .issues/1294_ols_loglog_slope_helper_consolidation.md`. Session: katgpt-rs-1b@amo, epoch 1798576962.
+
 # 2026-12-26 — Issue 1290 CLOSED — 4090 `--gpu-mem` bookings work; the cause was a missing `.exe`, not the daemon PATH
 
 The filed diagnosis (rig daemon PATH lacks the CUDA dir) was wrong: `nvidia-smi.exe` sits in `System32`, on every PATH. `rig::command_on_path` looked for a file named exactly `nvidia-smi`, so every Windows rig read as GPU-incapable from zed `066a147587` on, while `rig status` spawned the tool and let the OS resolve the suffix. Fix: zed `a1839ea660` + `4e16cca96c` (one shared `executable_in`, also used by the relaunch pre-flight, which had the same bug). No daemon restart was needed. Verified on the 4090: 5 target tests pass natively, `--gpu-mem 1` queued and ran (job `01a2afd5-3386`, exit 0), `--gpu-mem 99` never started. The in-script VRAM guard is no longer the only protection for server-carrying jobs.
