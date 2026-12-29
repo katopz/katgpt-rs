@@ -394,6 +394,7 @@ missing workspace rows added, retirement flags added, the stale riir-train
 branch lines corrected to the table's develop row).
 
 | Date | Scope | Verdict | Record (primary fix commits) |
+|---|---|---|---|
 | 2026-12-29 | boundary-1270th pairing (amo, codex-352a2073df40) | All 37 docs checks passed at 4c1ee7507. The Sudoku guide already covers Bench 1010. | riir-refine 4cbe3d5c records the manual_async_fn guard lifetime probe. |
 | 2026-12-29 | boundary-1269th pairing (amo, codex-d56681e1cd5c) | katgpt-rs 37/37 gates, 35 workspace members mentioned, audit counts refreshed. | riir-refine 43cb1082 records the manual_assert shadowing probe. |
 | 2026-12-29 | boundary-1268th pairing (m3, codex-002c1eb56faf) | katgpt-rs docs gate passed 37/37. No Rust changes since the last book update. | riir-refine 4c43fdfd1 records the manual_take path-resolution counterexample in Research 640 and the verification guide. |
@@ -409,8 +410,6 @@ branch lines corrected to the table's develop row).
 | 2026-12-28 | katgpt-rs, 35 members and 1,591 tracked crate source files | Sudoku prior decision linked, closed issue 1292 retired | 1c2548a8b, 6ee98d872 |
 | 2026-12-28 | boundary-1256th pairing (amo, seal-sprints@amo, the plan-008 T6(ii) custody-arc continuation's housekeeping pass, epoch 1798395320): the pass's records self-land — the plan-008 fold-in reshape IS the seal-sprints record (4aa518e7, one-line deletion, the retired claim line folded into its Lease closed row), the T6(ii) HISTORY row IS the seal-remake record (5c5f4b9e docs merge — the develop-commit hook refused the direct form, branch + no-ff merge the sanctioned road), the two scoped boundary runs are the boundary-1256th row's own evidence; 0 numbered allocations → numbering gates n/a but RUN anyway on both touched repos (numbered-file-work session law): seal-sprints PASS [273 files, 0 stale allocators, claim lint clean] + katgpt-rs PASS [1775 files, 0 stale allocators, claim lint clean]; trip checked post-append | pairing recorded; 1 reshape + 1 HISTORY row; 0 surface owed | seal-sprints 4aa518e7 + seal-remake 5c5f4b9e + katgpt-rs (this row, this commit) |
 | 2026-12-27 | boundary-1255th pairing (4090, zed-e7e637d5@4090, the fleet queue sweep overflow continuation's housekeeping pass, epoch 1798389510): the pass's records self-land — the i1291 T1 box-identity row IS the katgpt-rs record (ca5de821b, issue-file edit, zero capability doc owed), the 1255th boundary row IS this file's paired record (this row, this commit); window movers zero at the doc surface [i1292 arcs self-record in-issue per the 1254th pairing's read]; 0 numbered allocations, but the katgpt-rs numbering gate RUN anyway (numbered-file-work session law): PASS [1775 files, 0 stale allocators, claim lint clean]; trip checked post-append | pairing recorded; 0 surface owed | katgpt-rs (this row, this commit) |
-|---|---|---|---|
-|---|---|---|---|
 
 
 ## TL;DR
