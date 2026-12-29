@@ -1,6 +1,6 @@
 # Doc-Status Auditors — Feature-Gate vs Doc-Label Drift
 
-Status: **living** (katgpt-rs checked 2026-12-15, 90 labels and 370 manifest comments matched, one crate-scoped claim skipped)
+Status: **living** (katgpt-rs checked 2026-12-29 at `1206cebae`). All 89 labels checked across 608 documents and all 371 manifest comments matched. The auditors skipped one crate-scoped claim and excluded one untracked manifest (outside the Git population)
 Origin: `Issue 180` (now removed per noise-reduction rule)
 Design record of the 2026-09-01 rewrite (dialect tokenizer, `(package, feature)` reachability closure, `on by transitive default`, sibling cadence): [`sibling_doc_drift_auditors.md`](sibling_doc_drift_auditors.md) (Issue 702, closed + removed)
 
