@@ -1,5 +1,6 @@
 # Issue 1294 — shared `ols_slope_r2` / log-log fit helper: consolidate the duplicated hand-rolled slope sites (POC)
-**Status:** OPEN — filed 2026-12-29 (research 725 consumer cell, rewritten at verdict round 1 — the original curve-portfolio POC had no confirmed valid site — and census-corrected at round 2). Unclaimed: run the lease check before implementing.
+**Status:** OPEN — filed 2026-12-29 (research 725 consumer cell, rewritten at verdict round 1 — the original curve-portfolio POC had no confirmed valid site — and census-corrected at round 2). Claimed 2026-12-30.
+**Claimed:** katgpt-rs-1b@amo, 1798574913, expires 2026-12-31T19:08:33Z
 
 ## Premise
 
