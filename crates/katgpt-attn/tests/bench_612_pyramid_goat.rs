@@ -79,7 +79,6 @@ use katgpt_attn::dash_attn::pyramid_topk::{
     FORCED_LEAF_SLOTS, PYRAMID_BLOCK_SIZE, PyramidKeyHierarchy, PyramidLevels, PyramidScoreMode,
     PyramidScorer, PyramidScratch, coarse_to_fine_select,
 };
-use katgpt_core::ols::ols_slope_r2;
 
 const TOP_K: usize = 8;
 /// Non-trivial family floor: enough leaves that K + forced ≠ everything.
@@ -870,9 +869,16 @@ fn g2_latency_slope_and_crossover() {
     let fit = |sel: &dyn Fn(&LatRow) -> f64| -> f64 {
         let xs: Vec<f64> = rows.iter().map(|r| (r.0 as f64).log2()).collect();
         let ys: Vec<f64> = rows.iter().map(|r| (sel(r) * r.0 as f64).log2()).collect();
-        ols_slope_r2(&xs, &ys)
-            .expect("distinct N with positive latencies")
-            .slope
+        let n = xs.len() as f64;
+        let mx = xs.iter().sum::<f64>() / n;
+        let my = ys.iter().sum::<f64>() / n;
+        let sxy = xs
+            .iter()
+            .zip(ys.iter())
+            .map(|(x, y)| (x - mx) * (y - my))
+            .sum::<f64>();
+        let sxx = xs.iter().map(|x| (x - mx) * (x - mx)).sum::<f64>();
+        sxy / sxx
     };
     let slope_p = fit(&|r| r.1);
     let slope_sl = fit(&|r| r.2);
