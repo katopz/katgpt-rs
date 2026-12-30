@@ -78,7 +78,7 @@ distillation targets, not last resorts):
 Do all seven before creating any file (the count drifts — read them, don't trust a typed number):
 
 1. **`read_file` the product-set READMEs (the 7) + `riir-ai/.docs/README.md` + the AGENTS.md of `riir-refine` (rulewright — fusion priority #2), `riir-infer`, `riir-reflex`, `riir-instinct`, `riir-rethink` (the ladder split — these two separate a reflex public comparison lane from a rethink private serving arm), `riir-react` (the desktop body — when the paper touches acting/UI surfaces) + (training papers) `riir-train/.docs/02_pipelines/training_data_pipeline.md`** — defines scope boundaries. Skipping = the #1 cause of false Super-GOAT claims + false PASS on training papers.
-2. **`list_directory` every `.research/` folder in the workspace** — derive it (`ls -d /Users/katopz/git/*/.research`); never trust a typed count (15 today, derived — enumerations rot); create missing ones on first use.
+2. **`list_directory` every `.research/` folder in the workspace** — derive it (`ls -d /Users/katopz/git/*/.research`); never trust a typed count (15 today, derived — enumerations rot); create missing ones on first use. Each folder's `WAITING.md` (§1.56) is read with it when present.
 3. **`list_directory` the 6 runtime/chain/db/substrate/serving src trees** — module names are vocab. Skipping = #2 cause of false Super-GOATs.
 4. **`web_search` for published prior art** on the paper's headline technique (see §4). Skipping = #4 false-novelty failure mode. **Internal-first rule (GRAM/058 lesson, 2026-09-25): before any web search, grep every workspace `.research/` folder for the paper's arXiv ID AND its title verbatim** — a prior distillation is the controlling constraint, and a content grep that stops at page 1 of matches does not find it (Research 058 was missed this way at note-590 round 1; caught only by the verdict reviewer).
 5. **`grep` ALL repos for existing training/model-based/self-adaptive code** — the system is three-track, not modelless-only. Skipping = #5 false-PASS mode (measured: a survey was PASSed on a riir-train-only check, missing the in-repo training pipelines below). Grep patterns: `*_training.rs|*_train*.rs|LoRA|SFT|GRPO|DPO|ternary|TernaryDraftModel|self_evolve|with_weights|\.bits` across `riir-ai/crates/**/src/`, `riir-refine/src/`, `riir-neuron-db/src/`. Training pipelines ship OUTSIDE riir-train — the three tracks are: (a) modelless inference, (b) self-adaptive runtime latent updates, (c) model-based trained weights.
@@ -140,7 +140,7 @@ The highest-value latent Super-GOATs cluster in the module trees below. `list_di
 
 ## Workflow
 
-Every path through this workflow terminates at **§5 — the Claude verdict ping-pong** — before anything commits. §1.5 / §1.55 / §1.6 grade the verdict; §5 is what makes it final.
+Every path through this workflow terminates at **§5 — the Claude verdict ping-pong** — before anything commits; §1.5 / §1.55 / §1.6 grade, §5 finalizes.
 
 ### 0. Read & classify
 
@@ -222,7 +222,7 @@ Score all four:
 PASS = no new research/plan files. Gain = files. Scan the paper for actionable improvements before verdict.
 
 - Ships + actionable improvements → **Gain** (create `.issues/` per AGENTS.md "Create issue at .issues for poc, proof, optimization or refactor task, do not create plan", and/or plan behind feature flag).
-- Ships + no actionable → **Pass** (verdict + one-line reason + closest shipped cousin, in conversation only; no files).
+- Ships + no actionable → **Pass** (verdict + one-line reason + closest shipped cousin, in conversation; no files beyond PASS-Redirects and any §1.56 WAITING row — a row never upgrades a PASS to Gain).
 - Doesn't ship + modelless → **Gain** or higher.
 - Doesn't ship + training-only → run §3.5 Path 0.5. Applicable → Plan in `riir-train/.plans/`. Out of scope → one-line redirect with explicit justification.
 
@@ -231,6 +231,10 @@ PASS = no new research/plan files. Gain = files. Scan the paper for actionable i
 > **PASS-Redirects (synthesis):** <Author> [arXiv:XXXX.XXXXX "<Full Title>"] — <one-line reason>.
 ```
 Must include arxiv ID AND full title (so `grep arxiv:ID` AND `grep "Title"` hit). **Prevents paper-number invisibility** — without this, a future session greps the arxiv ID, finds nothing, re-distills from scratch.
+
+### 1.56. The WAITING registry — full law in `katgpt-rs/.research/WAITING.md`
+
+A distilled mechanism with conditional value and no live consumer writes one typed row in the consumer repo's unnumbered `<repo>/.research/WAITING.md` (states UNWIRED → CONSUMABLE → CONSUMED/RETIRED; a fired trigger owes its Flip that session; built-but-unconsumed code stays with goat-audit / feature-gate-audit; a row never upgrades a PASS to Gain).
 
 ### 1.57. Implementation-readiness audit for plans (T3 — Issue 977 / EGM plan-readiness)
 
@@ -369,13 +373,9 @@ Before claiming a mechanism "already ships", achieves "parity", or "covers" the 
 
 **Re-run after corrections:** discovering prior art in a later pass is NOT complete until you've (a) updated novelty verdict, (b) re-checked surviving novelty claim, (c) committed the correction. Don't leave notes in overclaimed state.
 
-### 4.5. Optional deeper search
-
-If §4 surfaces a dense landscape, use web search to explore specific papers/authors/follow-ups. Not mandatory.
-
 ### 5. Final verdict — Claude ping-pong (MANDATORY before any commit)
 
-**A verdict is not DONE until the Claude reviewer has seen it.** The gates above (§1.5 / §1.55 / §1.6) are your self-grade. Before anything commits, negotiate the verdict against the Claude reviewer sub-agent. This is the research-side merge gate and it operationalizes the standing owner rule — *ask Claude for verdict and make decision for any owner gated*. A self-graded verdict that never met the reviewer is the research analogue of an unreviewed merge.
+**A verdict is not DONE until the Claude reviewer has seen it.** §1.5 / §1.55 / §1.6 are your self-grade; before anything commits, negotiate against the reviewer — the research-side merge gate operationalizing *ask Claude for verdict and make decision for any owner gated*. A self-graded verdict that never met the reviewer is an unreviewed merge.
 
 **Availability premise:** the reviewer rides the harness tool `request_verdict` (round cap `agent.verdict_max_rounds`, default 3), cited to a WORKED RUN (mmorpg-editor Proposal 007 — two rounds to the cap). No `request_verdict` in the toolset does NOT skip the gate — run the same negotiation through a generic sub-agent reviewer with the same Summary + `#Verdict:` contract; an equal verdict, never provisional. The note records which path ran.
 
@@ -393,14 +393,14 @@ If §4 surfaces a dense landscape, use web search to explore specific papers/aut
 - **Mandatory:** Super-GOAT and GOAT verdicts · every `riir-train` Plan filing (Path 0.5) · every verdict that creates or rewrites a `.research/` note, `.plans/` file, or architectural guide · every advocate-finding discard (§3.5) · every "already ships"/parity claim granted without the PoC (§3.6 exemptions) · every owner-gated call (feature promotion/demotion, default-on flips, §1.6 tier re-routing).
 - **Optional (encouraged):** a plain PASS whose §4 sweep found zero redirect-worthy cousins — a checkable claim, since the searches are in the Summary and auditable next round; a routing call the owner already made in-conversation this session.
 
-**What the reviewer checks — hand it the hooks:** the per-family fusion-map rows (refine · rethink · instinct · reflex, grep + one-line verdict each; missing row = REVISE) · novelty claim vs the §4 searches actually cited (never asserted) · §3.6 signal-diffs on every coverage dismissal · routing vs the MOAT table + fusion priority ladder · **public/private tier check** — a public-repo destination carrying rethink-class content (serving arms, vessel/hosted-only posture, ESC enforcement, economy planes) is a REVISE; default private on any doubt · per-track separation (no cascade from a training-track kill) · discard reasons surviving mechanism-level scrutiny (§3.5) · file hygiene (numbers from `.highwater`, PASS-Redirects lines present, no "candidate" escape-hatch wording) · live-state citations (every open/blocked claim verified this session) · stationary-surface discipline (dynamics signals name their mutated state) · proof-path presence (every GOAT+ filing carries fixture + falsification arm + pre-registered gate).
+**What the reviewer checks — hand it the hooks:** the per-family fusion-map rows (refine · rethink · instinct · reflex, grep + one-line verdict each; missing row = REVISE) · novelty claim vs the §4 searches actually cited (never asserted) · §3.6 signal-diffs on every coverage dismissal · routing vs the MOAT table + fusion priority ladder · **public/private tier check** — a public-repo destination carrying rethink-class content (serving arms, vessel/hosted-only posture, ESC enforcement, economy planes) is a REVISE; default private on any doubt · per-track separation (no cascade from a training-track kill) · discard reasons surviving mechanism-level scrutiny (§3.5) · file hygiene (numbers from `.highwater`, PASS-Redirects lines present, no "candidate" escape-hatch wording) · live-state citations (every open/blocked claim verified this session) · stationary-surface discipline (dynamics signals name their mutated state) · proof-path presence (every GOAT+ filing carries fixture + falsification arm + pre-registered gate) · WAITING rows (§1.56): legal states, live-verified triggers, scope disjointness, CONSUMABLE never left un-flipped.
 
 **Standing failure modes (how this gate dies quietly — pre-registered, not yet measured):**
 
-- **Self-AGREE drift** — summarizing your way to AGREE by omitting the weak axis. The Summary must name the weakest point explicitly; an omission voids the verdict, and a re-opened verdict after files shipped costs a renumber + citation rewrite (the exact cost the numbering rules exist to price).
+- **Self-AGREE drift** — summarizing your way to AGREE by omitting the weak axis. The Summary must name the weakest point explicitly; an omission voids the verdict, and a re-opened verdict after files shipped costs a renumber + citation rewrite.
 - **Cap-racing** — burning rounds re-arguing instead of producing evidence. Each REVISE round must ADD something checkable; a round that adds nothing is a round the user now has to arbitrate.
 - **Post-AGREE drift** — editing a verdict-bearing section after AGREE without re-running the gate. A material post-AGREE edit re-opens the negotiation on the SAME `session_id` before the next commit; the commit after a `final_round` close is byte-frozen to what was agreed.
-- **Reviewer-unavailable** — no `request_verdict` in the toolset? Run the SAME negotiation through a generic sub-agent reviewer (a fresh reviewer that cannot see your context, whatever the local spelling) with the same Summary + `#Verdict:` reply contract — an equal verdict, never a weaker one; record which path ran and never label a fallback verdict provisional (a permanently-provisional gate is an unexecutable mandatory).
+- **Reviewer-unavailable** — covered by the Availability premise; the fallback verdict is never provisional.
 - **Reviewer-failed ≠ reviewed (T2: never count a reviewer with zero findings)** — a round returning NO parseable verdict (tool error, empty reply, no `#Verdict:` prefix) is retried ONCE on the same `session_id`; a second failure is recorded **`not run`** with the failure mode named — never an AGREE, never a silent pass: the verdict stays PENDING and the file commits only as `wip:`.
 - **Reviewer-session expiry** — a `verdict reviewer session expired` error is a lifecycle event, NOT a T2 failed round: restart WITHOUT `session_id` carrying the complete Summary + every amendment (the fresh reviewer re-adjudicates with a FRESH cap — a post-AGREE amendment must be re-adjudicated anyway). Record both session ids + the expiry in the note's provenance.
 
