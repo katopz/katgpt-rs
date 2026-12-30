@@ -4,6 +4,15 @@
 > decision. These are historical records, not living API docs — kept here so the
 > reasoning behind a refactor or rubric stays traceable.
 
+## Least-squares migration audit (2026-12-30)
+
+Issue 1294 closed in `1846d695b`. Five callers adopted the
+[shared fit](../01_orientation/overview.md#least-squares-fit) from `a809910e5`
+after comparison against their previous results at a relative tolerance of
+`1e-9`. Bench 612 still uses its original calculation (`2de611ff6`).
+Its comparison requires the full dataset selected by `PYRAMID_612_FULL_DIR`.
+See [the migration record](../../HISTORY.md) for the individual decisions.
+
 ## Lease timestamp audit
 
 The newest claim epoch decides which renewal wins. A clock set ahead can

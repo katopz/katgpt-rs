@@ -89,6 +89,15 @@ A from-scratch Rust implementation of a GPT-2 style transformer with speculative
 - Closed-Unit Compaction Gate (CUCG): generic rubric-gated trajectory compaction primitive (SelfCompact, arxiv 2606.23525) — fires at structurally-safe moments instead of fixed token thresholds. evaluate() 8.91ns, 112.9M/s. Super-GOAT: trajectory compaction and shard freeze are the same primitive (G7). Default-on (Plan 333, 2026-06-25).
 - Phase Separation Probe: per-entity minimum circular distance on a phase circle, distilled from the Lonely Runner Conjecture (Plan 571, arxiv 0710.4495). O(N log N) production path (`phase_separation_sorted`). LRC guarantees (proven N≤7) every entity cycles through `phase_separation ≥ 1/N` — a coverage guarantee no existing primitive provides. Think-brain primitive for zone-attention routing / curiosity / coverage scoring. Default-on (Plan 571, 2026-08-07, G1–G4 ALL PASS).
 
+### Least-squares fit
+
+[`katgpt_core::ols::ols_slope_r2`](../../crates/katgpt-core/src/ols.rs)
+fits an unweighted line to two paired `&[f64]` slices. It is available without
+a feature flag. The returned `OlsFit` contains the slope, intercept and R².
+Constant y gives R² of zero. The function returns `None` for unequal lengths,
+fewer than two pairs, constant x, non-finite inputs or non-finite arithmetic.
+For a log-log fit, transform both slices first. The caller sets acceptance thresholds.
+
 ## Module Structure
 
 > **Snapshot caveat (2026-07-04):** the per-module listing below is a frozen

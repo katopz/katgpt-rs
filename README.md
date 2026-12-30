@@ -45,6 +45,8 @@ Inspired by [Andrej Karpathy's microgpt](https://karpathy.github.io/2026/02/12/m
 
 ## 🏗️ Architecture
 
+For benchmark trend lines, see the [shared least-squares fit](.docs/01_orientation/overview.md#least-squares-fit).
+
 Matching the talos-vs-macbook reference model:
 
 | Parameter | Value |
