@@ -18,6 +18,10 @@ exclude = [
   "tests-ios/**",
 ]
 
-[dev-dependencies.objc_test_utils]
-version = "0.0"
-path = "test_utils"
+# The upstream [dev-dependencies.objc_test_utils] row (version 0.0,
+# path = "test_utils") is REMOVED in this fork: the test_utils/ directory
+# was never vendored (only the patched src/ was carried), so the row was
+# unresolvable dead weight — and the fleet's mirror-closure staging check
+# (zed issue 160's walk) correctly refuses a job whose staged manifests
+# name a dep manifest that does not exist. Dev-deps of a [patch] target
+# build only under `cargo test -p block`, which this workspace never runs.
