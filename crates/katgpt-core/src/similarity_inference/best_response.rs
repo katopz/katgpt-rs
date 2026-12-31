@@ -17,7 +17,7 @@ use crate::similarity_inference::SimilarityError;
 ///
 /// # Why not reuse `riir-games-shared::PayoffTable<N>`?
 ///
-/// The existing `PayoffTable<N>` (riir-ai/crates/riir-games-shared/src/payoff/)
+/// The existing `PayoffTable<N>` (riir-games/crates/riir-games-shared/src/payoff/)
 /// is **combat-specific**: it stores `UnitSpec` per row (armor class, cost, hp,
 /// dps) and computes payoffs from combat uptime assumptions. It's the wrong
 /// shape for abstract game-theoretic matrices (Prisoner's Dilemma, Battle of

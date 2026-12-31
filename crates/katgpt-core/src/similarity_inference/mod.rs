@@ -112,7 +112,7 @@
 //! - **Searched for:** `SimilarityPosterior`, `similarity_inference`,
 //!   `embedded_best_response`, `JointActionHistory` across `*.rs` in all 7
 //!   repos → zero hits (no prior implementation).
-//! - **PayoffTable<N>:** exists in `riir-ai/crates/riir-games-shared/src/payoff/`
+//! - **PayoffTable<N>:** exists in `riir-games/crates/riir-games-shared/src/payoff/`
 //!   but is **combat-specific** (f64, `UnitSpec`, armor classes). Wrong shape
 //!   for abstract normal-form games. Plan T1.6 explicitly says "grep first per
 //!   substrate-first"; the existing type is domain-bound (combat) — the
