@@ -48,7 +48,7 @@
 katgpt-rs                        400          300             28  # 27->28 2026-10-22: the gate pinned sync_bank_goat::g2b_readout_latency_d8_cheap (49fa7aa17, measured 59.8 ns/pair); now asserted equal to the gate row count
 katgpt-web                         0            0              0
 mmorpg-remake                     25            0              0
-riir-ai                          600          400             15  # 16->15 2026-10-22: riir-ai d2f534eb8 defended bench_618 bench_admit + bench_lookup
+riir-ai                          600 400 16  # — pre-carve at riir-ai 9df2220b0, riir-ai f08792797 shop_seek warm-up has a literal 1000 bound, measured tick arms black_box their results and lack a zero guard # 16->15 2026-10-22: riir-ai d2f534eb8 defended bench_618 bench_admit + bench_lookup
 riir-auth                          0            0              0
 riir-chain                       120           30              6
 riir-music                 0 0 0  # registered 2026-12-12 (owner directive, m3 birth session): the generic music-generation lane (ACE-Music-V1-Flash harness + provenance catalog; generic mandate per mmorpg-sprints Proposal 003); 0 scanned .rs, 0 timed regions
@@ -99,4 +99,5 @@ engramer-rs               35 0 0  # registered 2026-12-19 (the katgpt-rs repo_se
 riir-infer-watch          3 0 0  # registered 2026-12-19 (m3 birth session, local repo 892c997, no remote yet): the Pack-of-Pups-on-Apple-Watch streaming-inference POC (katgpt-rs Research 718); measured at registration 3 src .rs / 0 py / 4 md / 2 numbered docs (plan 001 + research 001), all ceilings 0 at a clean tree
 riir-retro             2 0 0  # registered 2026-12-20 (m3 birth session, plan 001, develop 41ba82c): the 2D retro/pixel-game toolkit - R-HRC 2D GI (crates/rhrc, verbatim port of OrionReed/radiance rhrc.ts 524c2ac, f16-fork upstream UNLICENSED -> PROVENANCE.md publish=false) + voxel sprite-stack 3D rotation (crates/spritestack) + the combined GI POC bin; measured at registration (clean f26b602+highwater tree): 11 src .rs / 0 py / 11 md / 5 numbered docs (plan 001 + issues 001-004)
 mmorpg-tactics            4 1 0 # registered 2026-12-22 (mmorpg-tactics 42nd-contract registration rows, re-landed by the m3 sweep zed-a67fea7c@m3 after the 1227d reset --hard incident — the original registration lanes' rows were lost uncommitted; measured at seal-tactics develop 9281389->ff origin/develop, clean tree: 54 src .rs / 7 py / 19 md / 9 numbered docs / 15 nums; exposed=1 adjudicated read-not-absorbed: scripts/serve.sh trap 'kill $relay' EXIT with set -euo pipefail and no sentinel — a local play launcher whose abort mid-window reports 0, cosmetic, the fix belongs to the tactics lane at its next touch)
+riir-games             11 5 0  # riir-ai Proposal 072, game workspace
 riir-sec 0 0 0  # registered 2026-12-31 (m3 mint session): docs-only birth - 0 .rs / 0 py; floors conservative at the measured birth state, re-measure at each landing
