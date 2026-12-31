@@ -43,6 +43,7 @@ riir-reflexer
 riir-reframe
 riir-repack
 riir-retro
+riir-sec
 riir-rethink
 riir-shader
 riir-train
