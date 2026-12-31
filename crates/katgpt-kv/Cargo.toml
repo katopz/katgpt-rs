@@ -140,6 +140,16 @@ mi_probe = ["kvarn", "katgpt-core/diagnostics"]
 name = "bench_694_mi_quant_fidelity_probe"
 required-features = ["mi_probe"]
 
+# Issue 1295 / Bench 1011 — real-codec pipe filter for the deployed-path run.
+[[example]]
+name = "shard_gauge_filter"
+required-features = ["shard_kv"]
+
+# Issue 1295 — the ShardKV gauge arms on a planted-carrier fixture.
+[[test]]
+name = "shard_gauge"
+required-features = ["shard_kv"]
+
 [[test]]
 name = "radix_prefix_cache_tests"
 required-features = ["radix_prefix_cache"]

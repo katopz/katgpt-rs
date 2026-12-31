@@ -11,11 +11,16 @@
 //!
 //! Reuses spectralquant's `SpectralRotation`, `LloydMaxQuantizer`, `BitAllocator`,
 //! and `waterfill_bits` for the K path.
+//!
+//! [`gauge`] adds an optional per-channel mean / scale removal in front of both
+//! paths and fits every codebook on real calibration rows (Issue 1295).
 
+pub mod gauge;
 pub mod kv_cache;
 pub mod rope;
 pub mod types;
 
+pub use gauge::{GaugeConfig, LaneConfig, LayerSamples, ValueCodebook, e8_256};
 pub use kv_cache::ShardKVCache;
 pub use rope::{RopeFreqs, reapply_rope, undo_rope};
 pub use types::{ShardCalibration, ShardConfig, ShardLayer, VqCodebook};

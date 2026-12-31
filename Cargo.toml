@@ -3304,6 +3304,14 @@ path = "benches/kv_cache_flatten_bench.rs"
 harness = false
 required-features = ["turboquant", "planar_quant", "iso_quant", "octopus", "hybrid_oct_pq", "kvarn", "spectral_quant", "shard_kv"]
 
+# Issue 1295 / Bench 1011 — ShardKV gauge ladder on real captured K/V rows.
+# Lives in the root crate because the competing codecs sit in katgpt-quant.
+[[bench]]
+name = "bench_1011_shard_gauge_ladder"
+path = "benches/bench_1011_shard_gauge_ladder.rs"
+harness = false
+required-features = ["shard_kv", "hybrid_oct_pq"]
+
 # Plan 397 Phase 2 — HGA GOAT gate (G2-proxy NIAH routing + G4 alloc-free + G5 latency).
 # Lives in root tests/ because it needs both katgpt_rs::dash_attn (for entmax)
 # and katgpt_core::hga (for the HGA primitives).

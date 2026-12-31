@@ -514,6 +514,31 @@ pub fn marginal_gain(eigenvalues: &[f64], bits: &[u8]) -> Vec<f64> {
         .collect()
 }
 
+/// `n` unit-norm rows in the eigenbasis, coordinate `j` drawn with variance
+/// `λ_j`: what a codec's codebooks see after normalize + rotate. Flat,
+/// row-major, `[n × eigenvalues.len()]`.
+///
+/// Fit rotated codebooks on this, never on isotropic noise. Noise gives every
+/// coordinate the same range, so the few coordinates that hold a real row's
+/// energy clip (Bench 1011: more error than returning the mean).
+pub fn spectral_unit_rows(
+    eigenvalues: &[f32],
+    n: usize,
+    rng: &mut katgpt_core::types::Rng,
+) -> Vec<f32> {
+    let dim = eigenvalues.len();
+    let sigma: Vec<f32> = eigenvalues.iter().map(|l| l.max(0.0).sqrt()).collect();
+    let mut rows = Vec::with_capacity(n * dim);
+    for _ in 0..n {
+        let start = rows.len();
+        rows.extend(sigma.iter().map(|s| s * rng.normal()));
+        let row = &mut rows[start..];
+        let norm = katgpt_core::simd::simd_sum_sq(row, dim).sqrt().max(1e-8);
+        katgpt_core::simd::simd_scale_inplace(row, 1.0 / norm);
+    }
+    rows
+}
+
 // ── Lloyd-Max Quantizer ────────────────────────────────────────────────
 
 /// Lloyd-Max scalar quantizer.

@@ -28,10 +28,13 @@
 //!   - Last `window_tokens` positions: FP16 (recency window)
 //!   - Everything in between: compressed via K/V paths above
 
+use super::gauge::ShardGauge;
 use super::rope::RopeFreqs;
 use super::types::{ShardCalibration, ShardConfig, ShardLayer};
 use katgpt_core::simd::{simd_scale_inplace, simd_sum_sq};
-use katgpt_spectral::spectral::{BitAllocator, LloydMaxQuantizer, waterfill_bits};
+use katgpt_spectral::spectral::{
+    BitAllocator, LloydMaxQuantizer, spectral_unit_rows, waterfill_bits,
+};
 use katgpt_spectral::spectral_rotation::SpectralRotation;
 use katgpt_spectral::types::LloydMaxCodebook;
 
@@ -46,9 +49,8 @@ pub struct ShardKVCache {
     /// buffer sizes, not from this field post-init).
     #[allow(dead_code)]
     n_layers: usize,
-    kv_dim: usize,
-    #[allow(dead_code)]
-    head_dim: usize,
+    pub(super) kv_dim: usize,
+    pub(super) head_dim: usize,
     max_seq_len: usize,
     sink_tokens: usize,
     window_tokens: usize,
@@ -62,7 +64,9 @@ pub struct ShardKVCache {
     // ── Pre-built rotations (avoid clone per call) ──
     k_rotations: Vec<SpectralRotation>,
     /// Pre-allocated RoPE frequencies for undo/reapply (avoids Vec alloc per call).
-    rope_freqs: RopeFreqs,
+    pub(super) rope_freqs: RopeFreqs,
+    /// Per-layer pre-quantization gauges (`from_samples`); empty = none.
+    pub(super) gauges: Vec<ShardGauge>,
 
     // ── Compressed storage for interior tokens (flat buffers) ──
     /// Packed K indices: flat `[layer * max_seq_len + pos] * kv_dim` byte array.
@@ -98,6 +102,8 @@ impl ShardKVCache {
     ///
     /// Fits Lloyd-Max codebooks by generating synthetic data from the
     /// eigenvalue distribution for K, and from unit-sphere samples for V.
+    /// With real calibration rows at hand, [`Self::from_samples`] is better: a
+    /// spectrum cannot say that a coordinate is not centred on zero.
     pub fn from_calibration(config: &ShardConfig, k_calibrations: &[ShardCalibration]) -> Self {
         let n_layers = config.n_layers;
         let kv_dim = config.kv_dim;
@@ -196,38 +202,21 @@ impl ShardKVCache {
             .collect();
 
         // Fit codebooks from synthetic data matching the actual pipeline.
-        // K path: random unit-norm vector → rotate by V^T → fit codebooks.
+        // K path: unit-norm rows drawn from the calibrated spectrum → fit codebooks.
         // V path: random unit-norm vector → Hadamard → fit codebook.
         let n_synthetic = 512;
         for (layer_idx, layer) in layers.iter_mut().enumerate() {
             let d_eff = layer.d_eff;
-            let eigenvectors = &layer.calibration.k_eigenvectors;
             let mut rng =
                 katgpt_core::types::Rng::new(config.seed.wrapping_add(layer_idx as u64 * 31));
 
-            // Generate K-path synthetic data: normalize → rotate by V^T
-            let k_synthetic: Vec<Vec<f32>> = (0..n_synthetic)
-                .map(|_| {
-                    let mut x: Vec<f32> = (0..head_dim).map(|_| rng.normal()).collect();
-                    let norm = x.iter().map(|v| v * v).sum::<f32>().sqrt().max(1e-8);
-                    for v in x.iter_mut() {
-                        *v /= norm;
-                    }
-                    let mut rotated = vec![0.0f32; head_dim];
-                    for j in 0..head_dim {
-                        let mut sum = 0.0f32;
-                        for i in 0..head_dim {
-                            sum += x[i] * eigenvectors[i * head_dim + j];
-                        }
-                        rotated[j] = sum;
-                    }
-                    rotated
-                })
-                .collect();
+            // K-path synthetic rows, already in the calibrated eigenbasis.
+            let k_synthetic =
+                spectral_unit_rows(&layer.calibration.k_eigenvalues, n_synthetic, &mut rng);
 
             // Fit K tail codebook
             let k_tail_data: Vec<f32> = k_synthetic
-                .iter()
+                .chunks_exact(head_dim)
                 .flat_map(|s| s.iter().skip(d_eff).copied())
                 .collect();
             let mut k_tail_q = LloydMaxQuantizer::new(
@@ -241,7 +230,7 @@ impl ShardKVCache {
             // Fit K semantic codebook(s)
             if let Some(ref mut cb) = layer.k_semantic_codebook {
                 let sem_data: Vec<f32> = k_synthetic
-                    .iter()
+                    .chunks_exact(head_dim)
                     .flat_map(|s| s.iter().take(d_eff).copied())
                     .collect();
                 let mut sem_q = LloydMaxQuantizer::new(
@@ -254,7 +243,8 @@ impl ShardKVCache {
             } else if let Some(ref mut per_dim) = layer.k_per_dim_codebooks {
                 let bits = layer.k_bits_per_dim.as_ref();
                 for (dim, cb) in per_dim.iter_mut().enumerate() {
-                    let dim_data: Vec<f32> = k_synthetic.iter().map(|s| s[dim]).collect();
+                    let dim_data: Vec<f32> =
+                        k_synthetic.chunks_exact(head_dim).map(|s| s[dim]).collect();
                     let bits_for_dim = bits
                         .and_then(|b| b.get(dim).copied())
                         .unwrap_or(layer.k_b_high)
@@ -352,6 +342,7 @@ impl ShardKVCache {
             layers,
             k_rotations,
             rope_freqs,
+            gauges: Vec::new(),
             key_indices,
             key_norms,
             val_indices,
@@ -419,22 +410,25 @@ impl ShardKVCache {
             return;
         }
 
-        // 1. Compute and store norm
-        let norm = simd_norm(key);
-        let n_off = self.norm_off(layer, pos);
-        if norm < 1e-8 {
-            self.key_norms[n_off] = 0.0;
-            return;
-        }
-        self.key_norms[n_off] = norm;
-
-        // 2. Normalize
-        let inv_norm = 1.0 / norm;
-        self.scratch_normalized[..self.kv_dim].copy_from_slice(key);
-        simd_scale_inplace(&mut self.scratch_normalized, inv_norm);
-
         // Check if decode streaming (post-prefill)
         let is_decode = self.prefill_len > 0 && pos >= self.prefill_len;
+        self.scratch_normalized[..self.kv_dim].copy_from_slice(key);
+
+        // 0. Gauge (prefill only): the carrier lives in the pre-RoPE frame.
+        let gauge = self.gauges.get(layer).filter(|_| !is_decode);
+        if let Some(g) = gauge {
+            self.rope_freqs
+                .apply(&mut self.scratch_normalized, pos, true);
+            g.key.remove(&mut self.scratch_normalized);
+        }
+        let gauged = gauge.is_some();
+
+        // 1-2. Store the norm, normalize
+        let n_off = self.norm_off(layer, pos);
+        self.key_norms[n_off] = normalize(&mut self.scratch_normalized, gauged);
+        if self.key_norms[n_off] == 0.0 {
+            return;
+        }
 
         if is_decode {
             // Decode streaming: Hadamard + 8-bit Lloyd-Max (data-oblivious, no drift)
@@ -455,8 +449,10 @@ impl ShardKVCache {
             let k_b_low = layer_state.k_b_low.max(1);
 
             // 3. Undo RoPE (uses cached RopeFreqs — no allocation)
-            self.rope_freqs
-                .apply(&mut self.scratch_normalized, pos, true);
+            if !gauged {
+                self.rope_freqs
+                    .apply(&mut self.scratch_normalized, pos, true);
+            }
 
             // 4. PCA rotation (use pre-built rotation, no clone)
             let rotation = &self.k_rotations[layer];
@@ -519,26 +515,25 @@ impl ShardKVCache {
         }
 
         let layer_state = &self.layers[layer];
+        // Decode streaming (post-prefill) or prefill VQ
+        let is_decode = self.prefill_len > 0 && pos >= self.prefill_len;
+        self.scratch_normalized[..self.kv_dim].copy_from_slice(value);
 
-        // 1. Compute and store norm
-        let norm = simd_norm(value);
+        // 0. Gauge (prefill only)
+        let gauge = self.gauges.get(layer).filter(|_| !is_decode);
+        if let Some(g) = gauge {
+            g.value.remove(&mut self.scratch_normalized);
+        }
+
+        // 1-2. Store the norm, normalize
         let n_off = self.norm_off(layer, pos);
-        if norm < 1e-8 {
-            self.val_norms[n_off] = 0.0;
+        self.val_norms[n_off] = normalize(&mut self.scratch_normalized, gauge.is_some());
+        if self.val_norms[n_off] == 0.0 {
             return;
         }
-        self.val_norms[n_off] = norm;
-
-        // 2. Normalize
-        let inv_norm = 1.0 / norm;
-        self.scratch_normalized[..self.kv_dim].copy_from_slice(value);
-        simd_scale_inplace(&mut self.scratch_normalized, inv_norm);
 
         // 3. Hadamard rotation
         hadamard_transform_inplace(&mut self.scratch_normalized);
-
-        // 4. Check if decode streaming (post-prefill) or prefill VQ
-        let is_decode = self.prefill_len > 0 && pos >= self.prefill_len;
 
         if is_decode {
             // Decode streaming: 8-bit Lloyd-Max per coordinate (guaranteed lossless)
@@ -618,7 +613,7 @@ impl ShardKVCache {
 
         let norm = self.key_norms[self.norm_off(layer, pos)];
 
-        if norm < 1e-8 {
+        if norm == 0.0 {
             out.fill(0.0);
             return;
         }
@@ -683,6 +678,15 @@ impl ShardKVCache {
             let rotation = &self.k_rotations[layer];
             rotation.unrotate(&self.scratch_rotated, &mut self.scratch_unrotated);
 
+            if let Some(g) = self.gauges.get(layer) {
+                // The gauge sits between the norm and RoPE.
+                out.copy_from_slice(&self.scratch_unrotated);
+                simd_scale_inplace(out, norm);
+                g.key.restore(out);
+                self.rope_freqs.apply(out, pos, false);
+                return;
+            }
+
             // Reapply RoPE (uses cached RopeFreqs — no allocation)
             self.rope_freqs
                 .apply(&mut self.scratch_unrotated, pos, false);
@@ -712,7 +716,7 @@ impl ShardKVCache {
         let layer_state = &self.layers[layer];
         let norm = self.val_norms[self.norm_off(layer, pos)];
 
-        if norm < 1e-8 {
+        if norm == 0.0 {
             out.fill(0.0);
             return;
         }
@@ -752,6 +756,9 @@ impl ShardKVCache {
         // Scale by norm → output
         out.copy_from_slice(&self.scratch_rotated);
         simd_scale_inplace(out, norm);
+        if !is_decode && let Some(g) = self.gauges.get(layer) {
+            g.value.restore(out);
+        }
     }
 
     /// Reset cache for a new sequence.
@@ -858,11 +865,23 @@ fn simd_norm(v: &[f32]) -> f32 {
     simd_sum_sq(v, v.len()).sqrt()
 }
 
+/// Scale `x` to unit norm and return the norm to store. 0 means "nothing
+/// stored": the slot reads back as zeros. A gauged row never returns 0, since a
+/// zero residual still has to read back as its mean.
+fn normalize(x: &mut [f32], gauged: bool) -> f32 {
+    let norm = simd_norm(x);
+    if norm < 1e-8 {
+        return if gauged { f32::MIN_POSITIVE } else { 0.0 };
+    }
+    simd_scale_inplace(x, 1.0 / norm);
+    norm
+}
+
 /// In-place Walsh-Hadamard transform.
 ///
 /// Recursively applies H₂ = [[1,1],[1,-1]]/√2 to power-of-2 length vectors.
 /// For non-power-of-2 lengths, falls back to identity (no rotation).
-fn hadamard_transform_inplace(x: &mut [f32]) {
+pub(super) fn hadamard_transform_inplace(x: &mut [f32]) {
     let n = x.len();
     if n == 0 || n == 1 {
         return;
@@ -931,7 +950,7 @@ fn dequantize_idx(idx: u8, centroids: &[f32]) -> f32 {
 ///
 /// Returns `k × dims` centroids (flattened row-major).
 /// Data is `n_points × dims`, flattened row-major.
-fn kmeans_fit(
+pub(super) fn kmeans_fit(
     data: &[f32],
     n_points: usize,
     dims: usize,

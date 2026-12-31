@@ -8,7 +8,8 @@
 //! Reconstruction: unpack → dequantize → inverse rotate → rescale.
 
 use super::spectral::{
-    BitAllocator, LloydMaxQuantizer, generate_selective_qjl_signs, waterfill_bits,
+    BitAllocator, LloydMaxQuantizer, generate_selective_qjl_signs, spectral_unit_rows,
+    waterfill_bits,
 };
 use super::types::{
     LloydMaxCodebook, SpectralQuantCalibration, SpectralQuantKVCacheConfig, SpectralQuantLayer,
@@ -236,6 +237,7 @@ impl SpectralQuantKVCache {
         // by using a random rotation instead of the degenerate identity rotation.
         // Identity rotation = no decorrelation = all coordinates in narrow range = poor quantization.
         // Random rotation spreads coordinates ~ N(0, 1/d), giving codebooks much better coverage.
+        let mut uncalibrated = vec![false; layers.len()];
         for (layer_idx, layer) in layers.iter_mut().enumerate() {
             if is_identity_matrix(&layer.calibration.eigenvectors, layer.calibration.head_dim) {
                 let random_rot = generate_random_rotation(
@@ -243,19 +245,15 @@ impl SpectralQuantKVCache {
                     config.seed.wrapping_add(layer_idx as u64 * 7919),
                 );
                 layer.calibration.eigenvectors = random_rot;
+                uncalibrated[layer_idx] = true;
             }
         }
 
-        // Fit codebooks from the actual normalize→rotate→quantize pipeline.
-        //
-        // The quantize path is: normalize(x) → V^T * x_norm → quantize.
-        // So codebooks must be fitted for data that has been normalized to unit norm
-        // and rotated by eigenvectors. Generating N(0, λ_i) was wrong because:
-        //   1. Data is normalized BEFORE rotation, so ‖x_rotated‖ = 1, not N(0, λ_i)
-        //   2. The N(0, λ_i) assumption only holds for unnormalized data in expectation
-        //
-        // Fix: generate random unit-norm vectors, rotate by V^T, then fit codebooks.
-        // This matches the Python pipeline exactly (K_normed @ PiT → quantize_regime).
+        // Fit codebooks on what the store path produces: normalize(x) → V^T · x →
+        // quantize. Rows are drawn from the calibrated spectrum and THEN scaled to
+        // unit norm; plain N(0, λ_i) misses the norm, and isotropic rows miss the
+        // spectrum. A layer that got a random rotation above has no spectrum of its
+        // own in that basis, so its rows are isotropic.
         let n_synthetic = config.calibration_samples.max(256);
         for (layer_idx, layer) in layers.iter_mut().enumerate() {
             let d_eff = layer.d_eff;
@@ -264,46 +262,10 @@ impl SpectralQuantKVCache {
             let b_low = layer.b_low;
             let mut rng =
                 katgpt_core::types::Rng::new(config.seed.wrapping_add(layer_idx as u64 * 31));
-            let eigenvectors = &layer.calibration.eigenvectors;
-
-            // Generate synthetic data matching the actual pipeline:
-            //   1. Random vector ~ N(0, I)
-            //   2. Normalize to unit norm (‖x‖ = 1)
-            //   3. Rotate by V^T (eigenvector transpose)
-            //
-            // Pre-allocate scratch buffers outside the loop to avoid per-iteration alloc.
-            let mut scratch_x = vec![0.0f32; head_dim];
-            let mut scratch_rotated = vec![0.0f32; head_dim];
-            // Flat storage: a single Vec<f32> of length n_synthetic * head_dim,
-            // row-major. Each synthetic sample occupies a contiguous
-            // head_dim-element row. Avoids n_synthetic separate allocations
-            // (one per Vec<Vec<f32>> inner) and the per-iteration
-            // `scratch_rotated.clone()` memcpy + alloc.
-            let mut synthetic_rotated: Vec<f32> = Vec::with_capacity(n_synthetic * head_dim);
-            for _ in 0..n_synthetic {
-                // Step 1: random vector
-                for v in scratch_x.iter_mut() {
-                    *v = rng.normal();
-                }
-                // Step 2: normalize to unit norm
-                let norm = katgpt_core::simd::simd_sum_sq(&scratch_x, head_dim)
-                    .sqrt()
-                    .max(1e-8);
-                katgpt_core::simd::simd_scale_inplace(&mut scratch_x, 1.0 / norm);
-                // Step 3: rotate by V^T — output[j] = Σ_i x[i] * V[i*head_dim+j]
-                // Same transpose-and-accumulate pattern as SpectralRotation::rotate().
-                scratch_rotated.fill(0.0);
-                for i in 0..head_dim {
-                    let xi = scratch_x[i];
-                    let row = &eigenvectors[i * head_dim..i * head_dim + head_dim];
-                    for j in 0..head_dim {
-                        scratch_rotated[j] += row[j] * xi;
-                    }
-                }
-                // Append the rotated sample to the flat buffer (one memcpy,
-                // zero allocations — capacity is pre-reserved).
-                synthetic_rotated.extend_from_slice(&scratch_rotated);
-            }
+            let synthetic_rotated = match uncalibrated[layer_idx] {
+                true => spectral_unit_rows(&vec![1.0; head_dim], n_synthetic, &mut rng),
+                false => spectral_unit_rows(&layer.calibration.eigenvalues, n_synthetic, &mut rng),
+            };
 
             // Fit tail codebook from tail dims (d_eff..head_dim).
             // Pre-allocate the flat tail buffer up front: each synthetic sample

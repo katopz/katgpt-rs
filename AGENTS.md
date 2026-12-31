@@ -846,6 +846,10 @@ NOT claimed: the real-corpus GOAT cell is not honestly runnable until a
 consumer calls `suspicions()` on REAL lookups (Issue 983 closed
 `f3b993f49`; re-open trigger in HISTORY.md).
 
+## ShardKV on real rows — `crates/katgpt-kv/src/shard_kv/gauge.rs` (Bench 1011)
+
+`ShardKVCache::from_samples` removes the per-channel mean and fits basis, bits and codebooks on real calibration rows; prefer it to `from_calibration` when rows exist. Never judge a KV codec on i.i.d. noise: a real pre-RoPE key is 38% to 99.8% one constant row, and noise hid a codebook defect in two codecs. Fit rotated codebooks with `spectral_unit_rows`. Capture real rows with `scripts/kv_capture/qwen_kv_capture.py`; run the codec inside the model with `scripts/kv_capture/deployed_retention.py`.
+
 ## Feature Flag Discipline
 
 Every new primitive ships behind a feature flag (opt-in). Promotion to

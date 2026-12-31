@@ -1,7 +1,7 @@
 # GOAT Benchmark: ShardKV — Plan 147
 
 **Date:** 2026-05-26
-**Status:** CONDITIONAL — not promoted to default
+**Status:** CONDITIONAL — not promoted to default. The rows below are isotropic noise; on real keys see [Bench 1011](1011_i1295_shardkv_gauge_ladder.md), which also repaired the key codebooks.
 
 ---
 
