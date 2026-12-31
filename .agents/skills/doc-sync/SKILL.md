@@ -121,7 +121,12 @@ enter the census; a repo absent from the running box is UNVERIFIABLE, not correc
 | `riir-reframe` | flat numbered FILES (001_how_it_works_flow + its SVG figures) | yes | same | develop |
 | `engramer-rs` | flat numbered FILES (001_runtime) | yes | .issues/.docs/.plans (no .benchmarks highwater) | main |
 | `riir-infer-watch` | no `.docs/` — plans, research and benchmarks | yes | .plans/.research/.benchmarks | develop (origin HEAD is main, initial commit only as of 2026-12-20) |
-| `riir-retro` | shape UNSEEN from amo (not cloned here; registered 2026-12-20 `baa15d713`, riir-retro plan 001) — the first pass on a box carrying it fills this row | yes | UNSEEN | develop (private — PROVENANCE.md gate) |
+| `riir-retro` | flat numbered FILES (001…007) | yes | same | develop (private — PROVENANCE.md gate) |
+| `riir-builder` | no `.docs/`, no numbered dirs | yes | none | develop |
+| `riir-repack` | no `.docs/` | yes | `.issues` only | develop |
+| `riir-music` | flat numbered FILES (001…004) | yes | same | develop (origin HEAD is main) |
+| `riir-sec` | no `.docs/` — AGENTS.md/BOUNDARY.md-centric (private; neutral wording only in public files) | yes | .issues/.plans/.proposals | develop (origin HEAD is main) |
+| `mmorpg-tactics` | flat numbered FILES (001…005) | yes | same | develop |
 
 ## The sync workflow (per repo)
 
@@ -395,6 +400,7 @@ branch lines corrected to the table's develop row).
 
 | Date | Scope | Verdict | Record (primary fix commits) |
 |---|---|---|---|
+| 2026-12-31 | riir-sec + riir-infer (m3, katgpt-rs-fb-56d8) | FIXED: riir-sec docs still described the docs-only birth; the riir-infer Alderson row covered v1 only. Census: 5 missing rows added, riir-retro filled. | riir-sec `657db2b`; riir-infer Issue 1395 |
 | 2026-12-31 | Boundary 1279, katgpt-rs at `9332128b2` | 37/37 checks passed in `072d157b` | Since `5ad1f431f`, only skill records and the vendored block manifest cleanup `8e7a6cf6d` landed. No feature or benchmark verdict changed. |
 | 2026-12-31 | boundary-1278th pairing (m3, zed-f5bddfe1@m3, the post-i1305-ack housekeeping continuation's pass, epoch 1798670326): the pass's records self-land — the scoped katgpt-rs contract EXIT 0 [1 repo/0 edges, /tmp/bc_katgpt_hkpass.log kept] is the boundary-1278th row's own evidence; the train plan-361 takeover claim IS the riir-train record (739f07b82: lease-closed fold + new lease + staged order; claim lint clean ×2); ai 1310 + infer 1305 re-verified resolved at origin [stale-local reads, no surface owed]; katgpt-rs doc surface CLEAN by construction [nothing landed in-repo beyond these skill rows — HEAD pre-append = the 1277th pairing row, baseline range EMPTY]; 0 numbered allocations → numbering gate RUN anyway [PASS post-append]; trip checked post-append [56.7KB→under the 60KB bar, no prune owed] | pairing recorded; 1 takeover claim + 1 scoped run; 0 surface owed | riir-train 739f07b82 + katgpt-rs (this row, this commit) |
 | 2026-12-31 | boundary-1277th pairing (m3, zed-17660813@m3, the post-1392-lane housekeeping continuation's pass, epoch 1798664006): the pass's records self-land — the scoped riir-infer contract EXIT 0 [1 repo/15 edges, /tmp/bc_rinfer_hk.log kept] is the boundary-1277th row's own evidence; riir-infer doc surface CLEAN by construction [HEAD 2afa67cc = the lane's own docs commit, baseline range EMPTY; the 1392 T5+verdict arc self-records in the AGENTS lane row + bench 1414 + the 1394 renumber — the .docs flat-file convention carries lane POC docs, no gap; numbered-file work this session (bench 1414 renumber + issue 1392 removal) → riir-infer numbering gate RUN anyway PASS 475 files, claim lint clean]; the ai-1310 stale-local catch IS the origin-verify discipline's record [origin carries the full adjudication incl. the after-census 3539/2]; 0 numbered allocations in katgpt-rs beyond the skill rows → numbering gate RUN anyway [post-append]; trip checked post-append | pairing recorded; 1 scoped run + 1 stale-local correction; 0 surface owed | katgpt-rs (this row, this commit) |
