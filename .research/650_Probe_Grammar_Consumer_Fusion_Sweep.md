@@ -54,7 +54,7 @@ held everywhere tested; rethink's ESC lane carries **exactly ONE armed escalate 
   spot-checking the facts each verdict leans on.
 - Consumers read per brief: `riir-refine/.docs/README.md` + the retrieval / self_evolve /
   score-bench / escalation-chain / fix_verify trees; `riir-rethink/README.md` +
-  `escalating_backend.rs` + `esc_voi.rs` + `esc_audit.rs` + `arsenal.toml`.
+  its private ESC plane (backend, value observer, audit) + `arsenal.toml`.
 - Both vocab sets grepped per fusion (649 words: `gate scan|wire slope|CircuitBinding|
   EditForm|strength grid|dose sweep|probe_circuit`; plus each candidate's own words)
   across `katgpt-rs/.research`, `riir-refine/src`, `riir-rethink/src`, and the relevant
@@ -67,14 +67,14 @@ held everywhere tested; rethink's ESC lane carries **exactly ONE armed escalate 
 | # | candidate | verdict | consumer aim | the deciding check |
 |---|---|---|---|---|
 | 1 | LEAP Strategy (Plan 215) | **ISSUE** → `riir-refine/.issues/205` | refine fixer lane | strong: the shipped `RefusalTally` taxonomy + the fix_verify loop ARE the grammar's gate keys and the dose-sweep referee; campaign EMA admissible in-campaign (non-stationary world: every edit changes state) |
-| 2 | NS-CSG (Plan 243) | **NOTE** | rethink ESC (blocked) | per-region records are a real shape (the polytope region lifts 649 caveat 3's band-on-one-scalar limit), but the only referee (`esc_voi` value legs) is receipts-only blind; refine side disclaimed by 649 §5 itself + `kernel_route_narrow` measured negative (Bench 126: p50 45.8 ms > flat 36.3 ms) |
+| 2 | NS-CSG (Plan 243) | **NOTE** | rethink ESC (blocked) | per-region records are a real shape (the polytope region lifts 649 caveat 3's band-on-one-scalar limit), but the only referee (the ESC value observer's value legs) is receipts-only blind; refine side disclaimed by 649 §5 itself + `kernel_route_narrow` measured negative (Bench 126: p50 45.8 ms > flat 36.3 ms) |
 | 3 | Dynamic Pair LoRA (Plan 260) | PASS | — | stationary test fails both consumers (refine retrieval has no target/state axis to condition; rethink has N=1 armed arm) AND the pair scorer's only action point sits behind Bench 018's representation ceiling — `RerankMode::Structural` (visitor-firing evidence) already occupies the rerank slot with a strictly stronger signal |
 | 4 | LatCal fixed-point (Plans 258/265) | PASS | — | no commit customer: every value crossing a commit edge in either consumer is already a string digest, an integer counter, or an ad-hoc fixed-point (`taint_composite_256`, ×256 u32 — the pattern in miniature, shipped); 649's binding record already rides its own BLAKE3 envelope |
 | 5 | OFT / Orbit (Research 362) | PASS | — | double-conditional: no documented weight-repairable degeneracy in either consumer (refine's ρ/W classes are routing/parse pathologies; the L4 adapter measured 0/60 degenerate; rethink's Bench 062/079/0057 degeneracies are threshold/mask-shaped at the gate layer), AND OFT has zero kernels anywhere; rotation-as-EditForm forced (1 probe scalar vs d(d−1)/2 rotation params) |
 | 6 | MoA / Attention Matching (Plan 297) | PASS | — | the seed premise is factually broken: AM's head-importance "by-product" is `measure_sensitivity_stub` (synthetic curves; real per-head sensitivity deferred to Plan 297 Phase D/E, unstarted); rethink's documented degeneracies are gate-layer not head-shaped; head-importance→head-edit is published (CAP ICLR 2026, Voita, AT2) |
 | 7 | LEO All-Goals (Plan 155) | **NOTE** | rethink ESC re-arm | the three-stage shape already landed by hand (plan 016 §8-A2: the 6-rung cal sweep = the dose sweep; the committed-before-read rho* pin = the grammar record; the one frozen read + G-RATE/G-WORTH/G1/G2 = behavior disposes); the all-goals no-regression referee holds BY CONSTRUCTION (per-suite `ESC_GATE_RHOS` + the §7 lockstep arming pins); plan 016 §6's prereg law ("no second read, no threshold iteration against test") forbids the autonomous loop |
 | 8 | Latent Prediction / ILC (Research 025) | **ISSUE** → `riir-refine/.issues/206` | refine corpus | ILC leg redundant (k-means over embeddings refine already has); the durable finding is the verified-empty seam — no deterministic telemetry→corpus writer exists; vocab restricted to the two probe-derivable arms (templated `context_notes` append; blueprint-named demote execution) |
-| 9 | Conformal Predictive UQ (Plan 340) | PASS | — | bound-class redundancy: every finite-sample acceptance in both consumers already carries the CORRECT bound for its statistic (Wilson in `esc_audit`, Beta-LCB in `frontier_report`/instinct T2, paired LCB95 in 649's own P3); the one unbounded acceptance (649 `emit_word`) is a one-shot sweep over a static pool — precisely the shape CRC's own impossibility line disclaims (no residual stream, non-monotone exchangeability) |
+| 9 | Conformal Predictive UQ (Plan 340) | PASS | — | bound-class redundancy: every finite-sample acceptance in both consumers already carries the CORRECT bound for its statistic (Wilson in the ESC audit, Beta-LCB in `frontier_report`/instinct T2, paired LCB95 in 649's own P3); the one unbounded acceptance (649 `emit_word`) is a one-shot sweep over a static pool — precisely the shape CRC's own impossibility line disclaims (no residual stream, non-monotone exchangeability) |
 | 10 | Phase Separation LRC (Plan 571) | PASS | — | stationary kill: LRC phases need periodic per-entity state (cycle speed × tick); refine mining is agent-session-driven with zero in-binary cadence, refine retry is deadline-capped event-driven, rethink's rate guard is a rolling event window with N=1 armed suites — nothing cycles |
 
 ## 3. The two ISSUE filings
@@ -170,7 +170,7 @@ region-conditional.
   not weights"), and the nearest region-keyed fan-out cousin measured negative
   (`kernel_route_narrow`, Bench 126). Record Bench 126 as the standing refutation for
   region-keyed fan-out in refine.
-- **Blocked on rethink:** `esc_voi`'s value legs are receipts-only blind until the
+- **Blocked on rethink:** the ESC value observer's value legs are receipts-only blind until the
   decstat outcome join; region-heterogeneity is unmeasured at N=1 armed row.
 - **Smallest consumer-free step — RUN 2026-11-05, bar met (Bench 979):** the Bench-978
   MLP extended to TWO disjoint band-gates in two half-space regions; the classifier
@@ -182,7 +182,7 @@ region-conditional.
   broken one; cyclic region flow would need a joint sweep, not a sequence); (2) the
   shared-gap-row scoping (one readout surface — a region-conditional gap row needs a
   per-region readout, out of scope for the smallest step).
-- **Unblock triggers (unchanged):** (a) the decstat outcome join lands (esc_voi unblinds);
+- **Unblock triggers (unchanged):** (a) the decstat outcome join lands (the ESC value observer unblinds);
   (b) a second suite re-arms (the rethink issue-023 family) — then region-keyed
   rho/margin fitting becomes measurable against the global fit. What Bench 979 changed:
   the region-conditional pipeline is demonstrated end to end at the smallest scale —
@@ -192,7 +192,7 @@ region-conditional.
 
 The honest finding is that the fusion's pipeline **already exists, hand-run**: rethink
 plan 016 §8-A2 landed the 6-rung cal sweep (the dose sweep), the rho* pin committed
-BEFORE the frozen read (the grammar record — verified at `escalating_backend.rs`
+BEFORE the frozen read (the grammar record — verified in the private ESC plane at
 `ESC_GATE_RHOS = &[("emotion_syn", 0.22)]` with the "committed BEFORE the frozen read"
 comment), and the one-shot frozen read + G-RATE/G-WORTH/G1/G2 (behavior disposes). The
 LEO all-goals referee holds by construction: per-suite gate params + the §7 lockstep
@@ -254,7 +254,7 @@ own discipline working, not a gap.
    probe source") is factually broken: `katgpt-attn-match/src/head_budget/measure.rs`
    ships only `measure_sensitivity_stub` (synthetic `(1−r)^1.5` curves); the real
    per-head sensitivity is Plan 297 Phase D/E, unstarted. Rethink's served scorer
-   (`instinct_laya_head.rs`) is an MLP over cached marker rows — attention lives in
+   (private) is an MLP over cached marker rows — attention lives in
    riir-infer-laya — and its documented degeneracies (Bench 062 gate-abstain, 079
    class-mask, 0057 production-seat abstain) are threshold/mask-shaped at the gate
    layer, already repaired gate-side; none is head-shaped, so 649 §8's veto holds.
@@ -265,13 +265,13 @@ own discipline working, not a gap.
    §8's own consumer-gated path, not a new fusion.
 5. **Conformal UQ × 649 — PASS.** The signals don't align on any live leg. Every
    finite-sample acceptance in both consumers already carries the correct bound class
-   for its statistic: `esc_audit` uses Wilson bounds (golden-pinned) on a Bernoulli
+   for its statistic: the ESC audit uses Wilson bounds (golden-pinned) on a Bernoulli
    proportion — the correct finite-sample instrument; `frontier_report` uses Beta-LCB
    (`best_belief_score`); instinct's T2 uses paired non-inferiority + Beta-LCB; 649's
    own P3 uses paired LCB95. The one unbounded acceptance (649's `emit_word`) is a
    one-shot dose sweep over a static episode pool — no residual ring, no
    calibration/deployment split, strengths dependent (monotone dose): the exact shape
-   Conformal Risk Control's impossibility line disclaims. The esc_voi value leg has a
+   Conformal Risk Control's impossibility line disclaims. The ESC value observer's leg has a
    stream but is REPORT-ONLY and its deciding quantity is the realized delta mean (the
    row-2/3 failure shape: direct observation dominates). The house conformal floor is
    referenced as doctrine (`Report the Floor`) and never consumed as a bound in either
@@ -320,7 +320,7 @@ own discipline working, not a gap.
 
 1. **The stationary test is the highest-yield fusion killer (4 of 10).** Dynamics
    signals (EMA, drift, calibration loops) need a named mutated state variable; pure/
-   exact surfaces take LEVEL readouts. Standing precedent: `esc_voi`'s own
+   exact surfaces take LEVEL readouts. Standing precedent: the ESC value observer's own
    LEVEL-not-slope retraction. Any future fusion brief should run it before the
    consumer mapping, not after.
 2. **649 §8's consumer veto-gates held everywhere tested.** No documented
@@ -351,7 +351,7 @@ own discipline working, not a gap.
 - **Issue 206 dies if:** arm A misses the pre-registered score-bench bar AND demote
   execution is the only gain ⇒ downgrade to NOTE (fold demote-execution into blueprint
   as an opt-in flag); record the negative.
-- **NS-CSG NOTE unblocks at:** decstat outcome join (esc_voi unblinds) + a second armed
+- **NS-CSG NOTE unblocks at:** decstat outcome join (the ESC value observer unblinds) + a second armed
   suite; smallest step is the consumer-free two-region fixture (§4.1).
 - **LEO NOTE activates at:** the next legitimate re-arm (re-source-gated) — then rung
   (a) replaces the hand rho ladder with probe-derived window centering inside the

@@ -18,7 +18,7 @@
 //! [`compound_failure_bound`] refuses — it never folds the gap into 0.0, and a
 //! perfect atomic accuracy (ε_atom = 0) buys no Level-III guarantee. Thin
 //! support (`q(c) < min_support` on a touched cell) refuses
-//! [`CoverageFactor::Undecidable`] — decline-first, the esc_audit precedent.
+//! [`CoverageFactor::Undecidable`] — decline-first, riir-rethink's ESC audit precedent.
 //!
 //! # Determinism (Issue 940 law)
 //!

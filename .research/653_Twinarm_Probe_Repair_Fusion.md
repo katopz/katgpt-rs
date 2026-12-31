@@ -131,7 +131,7 @@ ladder is over artifact versions):
 Research 650's cross-cutting findings blocked every rethink-aimed fusion on three facts:
 ESC is N=1 armed (`emotion_syn` only); rethink's documented degeneracies are
 **gate-layer threshold/mask shapes** (Bench 062/079/0057), repaired gate-side, none
-head-shaped; and `esc_voi`'s value legs are receipts-only blind until the decstat outcome
+head-shaped; and the ESC value observer's value legs are receipts-only blind until the decstat outcome
 join. **None of the three binds here:**
 
 1. **The board is 8 suites, not N=1.** The twinarm heads seat in instinct's serving board

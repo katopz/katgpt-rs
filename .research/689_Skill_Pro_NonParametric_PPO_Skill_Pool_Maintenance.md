@@ -5,7 +5,7 @@
 > **Status:** RECORD — **Gain (narrow)**. The loop is shipped from three sibling papers; one leg (advantage-over-baseline + confidence-penalised RETENTION) is un-shipped and has no host pool with an outcome feed today. No plan filed.
 > **Related Research:** 105 (SkillOpt — the `ValidationGate` + rejected-edit buffer), 172 (MUSE/ITSE — `skill_lifecycle`, test-gated registration), 381 (SkillAdaptor — `StepAttributionQualifier`, the Δ≥threshold commit gate), 146 (GEPA reflective evolution), 244 (Self-Evolver faithfulness), 249 (DecentMem), 368 (AutoMem LOG/PLAN); riir-ai 313 (per-NPC Δ≥0 commit gate), 347 (Recuris — "0 deprecated", the pruning gap), 059 (GSE validators); riir-reflex 019 (landscape mention only, no arXiv ID pinned)
 > **Related Plans:** 144 (SkillOpt text-space optimization — COMPLETE), 192 (ITSE — 23/23), 450 (step-attribution qualifier — DEFAULT-ON); riir-ai 214 (GSE `skill_lifecycle` — GOAT 13/13, default in 4 crates), 569 (branch wiring)
-> **Cross-ref (riir-ai / riir-rethink / riir-instinct):** riir-ai Research 347 · riir-rethink `src/esc_voi.rs` (production outcome-blind) · riir-instinct `src/serve_edge.rs` (LRU is residency-only)
+> **Cross-ref (riir-ai / riir-rethink / riir-instinct):** riir-ai Research 347 · riir-rethink's private ESC value observer (production outcome-blind) · riir-instinct `src/serve_edge.rs` (LRU is residency-only)
 > **Classification:** Public
 > **Verdict path:** `request_verdict` (claude-sub-agent-verdict) — see §Verdict provenance.
 
@@ -92,7 +92,7 @@ The arithmetic itself already ships in the training vault (`riir-train-gpu/src/l
 
 | Host | Pool with membership control | Outcome per invocation | Usable today |
 |---|---|---|---|
-| Decision family (instinct / rethink) | the arsenal manifest — hand-authored, review-gated | **none in production**: `esc_voi.rs:25-28` "the decstat plane records receipts … never outcomes, so the production posture is `VoiPosture::ReceiptsOnly` and the value legs are BLIND" | offline on harness gold only (`cascade.rs:62-63`) |
+| Decision family (instinct / rethink) | the arsenal manifest — hand-authored, review-gated | **none in production**: the private ESC value observer: "the decstat plane records receipts … never outcomes, so the production posture is `VoiPosture::ReceiptsOnly` and the value legs are BLIND" | offline on harness gold only (`cascade.rs:62-63`) |
 | Rulewright (refine) | the corpus — `ActiveSet::demote` is operator-only, gate is decline-first (`adoption_gate.rs:35-39`) | yes — `.refine/adoption_outcomes.jsonl` | yes, but outcomes are keep/revert, not a scalar to baseline |
 | Game runtime (riir-ai) | `ValidatorCatalog` (deregister via bandit decay); RECURIS consumer (Issue 047 T5 deferred) | validator arena results; kill credit | partially |
 
@@ -103,7 +103,7 @@ Choosing a host, and choosing what `r` is for keep/revert outcomes, are design d
 The user's framing was that this boosts Instinct. It does not, as things stand, and the blocker is a missing signal rather than a missing mechanism:
 
 - Instinct's only residency policy is LRU on *lazy lanes*: "the least-recently-used Ready LAZY lane is released … best-effort, never a refusal; eager rows are never evicted" (`riir-instinct/src/serve_edge.rs:33-38`), fed by `LaneSlot`'s last-use stamp (`arsenal_ops.rs:418-420`). That is cache residency. Pool **membership** is the manifest (law A5). So Skill-Pro's FIFO ablation does not transfer: nothing offered to the selector is governed by recency.
-- The ESC gate mutates only a latch: "`[min_rate, max_rate]` LATCHES the demotion" (`escalating_backend.rs:365`), `latched: Option<&'static str>` (`:377`). There is no score to evolve.
+- The ESC gate mutates only a latch: "`[min_rate, max_rate]` LATCHES the demotion", held as `latched: Option<&'static str>`. There is no score to evolve.
 - `scene_loop` does keep a per-(arm, context-class) Elo book (`scene_loop.rs:200-211`) — a real mutated state, but advisory and opt-in (`runetrace_loop`).
 
 What would unblock it: an **outcome join** on the decstat plane. That is already the named precondition in rethink's own code comment, so it is not filed again here.

@@ -1398,3 +1398,7 @@ Two premises in the issue were wrong: ShardKV's value codebook is k-means on syn
 Full text: `git log --follow -- .issues/1295_rope_gauge_kv_quant_poc.md`.
 
 **Lease closed:** katgpt-rs-15@amo, 1798734833 (claimed), 1798735891 (closed).
+
+## 2027-01-01 — Private file names removed from this public repo (the katgpt-rs half of riir-infer Issue 1398)
+
+Fourteen research notes, one bench, the research skill, three doc comments and six floor-file comments named source files or scripts of riir-rethink, which is private forever. Each is now a label for what the file does. Findings, identifiers, pin values and issue numbers are unchanged. The research skill's row tells agents which identifiers to grep for there, and not to write the file names here. Method and the subtraction list's blind spot: riir-infer `ce872fbd`. The old text is still in git history; removing it would mean rewriting a published branch.

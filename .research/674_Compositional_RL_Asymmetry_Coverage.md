@@ -90,7 +90,7 @@ Both advocates spawned in one round; findings below are merged. Per the spot-che
 No component is marked "covered" by name-match alone; the two adjacency signal-diffs:
 
 - **`coverage_manifest` (katgpt-core, Issue 983)** — adjacent FAMILY (coverage-shaped), distinct SIGNAL: its three suspicion predicates read per-section count/digest censuses against pinned per-query-class expectations (memory-coverage deficits). The paper's C_T is a sup importance-ratio between rollout-context mass and atomic-context mass with mistake-free conditioning — no pinned expectations, no sup-ratio, no rollout conditioning. Consume both; no merge.
-- **`esc_voi` (rethink, Issue 047)** — adjacent observer (escalation rate, precision, value-per-escalation with CI), but window-scoped per decision; the compound bound composes across the session horizon and adds the support-gap type. Not covered by it.
+- **The ESC value observer (rethink, Issue 047)** — adjacent observer (escalation rate, precision, value-per-escalation with CI), but window-scoped per decision; the compound bound composes across the session horizon and adds the support-gap type. Not covered by it.
 - **`traj_store` (refine, Plan 019)** — ships the composed trajectories as DATA (rows + outcome counters) but computes no coverage factor, no compound bound, no context-width census. The substrate for B1; not a cover.
 - **R264 PTG** — the framework cousin: PTGs mine EXECUTED traces for motif promotion (capability growth); 2609.19465's dependency graph is an EVALUATION formalism with a transfer bound (data-design and measurement). Complementary: PTG = what to build next; C_T = will it hold when composed.
 

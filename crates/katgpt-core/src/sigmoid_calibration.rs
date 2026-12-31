@@ -937,7 +937,7 @@ mod tests {
     // ── Issue 144 T4/T1 gates — the maximin objective. Bars pre-registered
     // in each test doc BEFORE the asserted values were read (the
     // calibration-gate law); the T4 digests are pinned as hex literals
-    // (the esc_rho swapped-form insurance: a silently-changed objective
+    // (the ESC-rho swapped-form insurance: a silently-changed objective
     // must fail THIS test, not a downstream consumer). ──
 
     /// A maximin-asymmetric fixture: overconfidence-shaped raw scores whose
@@ -968,7 +968,7 @@ mod tests {
     }
 
     /// The swapped-form objective: maximize the LARGER gain, drop the NLL
-    /// budget — exactly the misreading the esc_rho insurance exists for.
+    /// budget — exactly the misreading the ESC-rho insurance exists for.
     fn swapped_form_pick(preds: &[f32], ys: &[f32]) -> (f32, [u8; 32]) {
         let base_ece = expected_calibration_error(preds, ys, MAXIMIN_ECE_BINS);
         let base_brier = brier_score(preds, ys);
@@ -1045,7 +1045,7 @@ mod tests {
     /// T4 — the swapped form diverges by name; both digests pinned as hex.
     /// Digests are BINDING: any change to the objective's grid, fold
     /// order, tie rule, or budget law that moves either pick breaks this
-    /// test loud (the esc_rho insurance; rethink Research 024 precedent).
+    /// test loud (the ESC-rho insurance; rethink Research 024 precedent).
     #[test]
     fn t4_swapped_form_diverges_and_digests_pin() {
         let (preds, ys) = maximin_asymmetric_corpus(8192);

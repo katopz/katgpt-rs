@@ -5,7 +5,7 @@
 //! escalation manifest, instinct-hosted seats) needs the same three runtime
 //! pieces, and they existed as private per-module copies spelled differently
 //! in each repo. This module is the ONE definition, extracted from
-//! riir-rethink's `escalating_backend.rs` (the first consumer) so consumers
+//! riir-rethink's ESC backend (the first consumer) so consumers
 //! migrate onto it without byte drift:
 //!
 //! | Concept (sibling spellings — vocabulary translation) | Here |
