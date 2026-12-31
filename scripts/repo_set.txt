@@ -25,6 +25,7 @@ riir-dapps
 riir-deployer
 riir-esp32
 riir-game-sdk
+riir-games
 riir-grams
 riir-infer
 riir-infer-watch
