@@ -383,6 +383,7 @@ def main() -> int:
     sizes = {len(v) for v in real.values()}
     n = max(sizes)
     partial_defer: list[str] | None = None
+    known_extra: list[str] = []
     if n <= 1:
         print(f"▸ real-workspace cross-check SKIPPED — the walk under "
               f"{WORKSPACE} found {n} repo(s), so this is a single-checkout "
@@ -444,22 +445,26 @@ def main() -> int:
                       f"repo(s) that are not unregistered-and-present — "
                       f"{stale_extra}. Gone from this box, or since registered "
                       f"in {REPO_SET.name}. Drop them from the marker.")
-            if committed == base:
+            verdict, only_file, only_disk = snapshot_verdict(
+                committed, base, known_extra,
+                os.environ.get(PARTIAL_MARKER) == "1")
+            if verdict == "MATCH":
                 print(f"    ✓ {REPO_SET.name} matches ({len(committed)} repos)")
             else:
-                only_file = sorted(set(committed) - set(base))
-                only_disk = sorted(set(base) - set(committed) - set(known_extra))
                 if known_extra:
                     print(f"    ▸ KNOWN-EXTRA ({KNOWN_EXTRA_MARKER}): "
                           f"{len(known_extra)} on-disk repo(s) acknowledged "
                           f"outside the contract — {known_extra}")
-                if only_disk:
+                if verdict == "EXTRA-ONLY":
+                    print(f"    ✓ {REPO_SET.name} matches apart from the "
+                          f"acknowledged ({len(committed)} repos)")
+                elif verdict == "STALE":
                     # A repo the file does not know: genuine staleness in
                     # every posture — including a marked partial clone.
                     bad = True
                     print(f"    ✗ {REPO_SET.name} disagrees with the derived walk: "
                           f"only-in-file={only_file} missing-from-file={only_disk}")
-                elif os.environ.get(PARTIAL_MARKER) == "1":
+                elif verdict == "DEFERRED":
                     # Issue 765: gone-only disagreement on a marked partial
                     # clone. The predicate agreement above ran at full
                     # strength — only this file-vs-walk comparison is
@@ -485,12 +490,36 @@ def main() -> int:
         print("✗ population sync gate FAILED — the cross-repo instruments do "
               "NOT all audit the same set of repos")
         return 1
+    # An acknowledged repo is disclosed on the line docs_gate.sh forwards.
+    extra = f" [KNOWN-EXTRA: {known_extra} outside the contract]" if known_extra else ""
     if partial_defer:
         print(f"✓ population sync gate PASSED — {len(preds)} predicates agree "
-              f"[PARTIAL CLONE: {n} present, snapshot-vs-walk DEFERRED]")
+              f"[PARTIAL CLONE: {n} present, snapshot-vs-walk DEFERRED]{extra}")
         return 0
-    print(f"✓ population sync gate PASSED — {len(preds)} predicates agree")
+    print(f"✓ population sync gate PASSED — {len(preds)} predicates agree{extra}")
     return 0
+
+
+def snapshot_verdict(
+    committed: "list[str]", base: "list[str]", known_extra: "list[str]",
+    partial: bool,
+) -> "tuple[str, list[str], list[str]]":
+    """The committed snapshot against the derived walk.
+
+    Returns `(verdict, only_in_file, only_on_disk)`. STALE and GONE red. A walk
+    that differs ONLY by repos acknowledged by name is EXTRA-ONLY and passes:
+    it used to fall through to GONE and report "names 0 repo(s) absent", so
+    the marker could never do what its docstring says.
+    """
+    only_file = sorted(set(committed) - set(base))
+    only_disk = sorted(set(base) - set(committed) - set(known_extra))
+    if only_disk:
+        verdict = "STALE"
+    elif only_file:
+        verdict = "DEFERRED" if partial else "GONE"
+    else:
+        verdict = "EXTRA-ONLY" if known_extra else "MATCH"
+    return verdict, only_file, only_disk
 
 
 def canary() -> int:  # population-predicate: not a contract-repo walk (its FIXTURES embed predicate source as data)
@@ -665,6 +694,22 @@ def canary() -> int:  # population-predicate: not a contract-repo walk (its FIXT
                 os.environ.pop(_k, None)
             else:
                 os.environ[_k] = _v
+
+    #    The consuming branch itself: an acknowledged extra passes, and it
+    #    excuses neither an unnamed extra nor a repo gone from this box.
+    snap = ["katgpt-rs", "riir-ai"]
+    for label, walked, ack, partial, want in (
+        ("identical", snap, [], False, "MATCH"),
+        ("only an acknowledged extra", [*snap, "sample-x"], ["sample-x"], False, "EXTRA-ONLY"),
+        ("an unnamed extra", [*snap, "sample-x"], [], False, "STALE"),
+        ("an unnamed extra beside a named one", [*snap, "sample-x", "sample-y"],
+         ["sample-x"], True, "STALE"),
+        ("a repo gone, beside a named extra", ["katgpt-rs", "sample-x"],
+         ["sample-x"], False, "GONE"),
+        ("a repo gone on a partial clone", ["katgpt-rs"], [], True, "DEFERRED"),
+    ):
+        got = snapshot_verdict(snap, walked, ack, partial)[0]
+        arm(f"snapshot verdict: {label} is {want}", got == want, got)
 
     # 10. the docstring must document the suppressing path. A marker that can
     #     remove a finding and is described nowhere is the one nobody audits.
