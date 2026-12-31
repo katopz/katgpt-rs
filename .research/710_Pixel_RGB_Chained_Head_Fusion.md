@@ -370,7 +370,7 @@ never copied — two copies drift).
 
 ## riir-refine follow-up — fuzzy Rust rule recovery (2026-12-17)
 
-[riir-refine Issue 289](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md)
+riir-refine Issue 289 ([parked 2026-12-31](../../riir-refine/.research/WAITING.md); full tables in that repo at `8a2f3965`)
 (filed in riir-refine `0e8d96ec1`) adapts the conditional classifier from
 `riir-rethink Issue 073`.
 The offline experiment asks whether bytes recover verified rule matches missed
@@ -624,7 +624,7 @@ The deterministic five-rule control added 4.64% median time by default
 and 7.20% with MSRV 1.58 versus the incumbent. All 24 paired rounds
 cleared the 10% ceiling, with a worst case of 7.83%. Both recovery arms
 agreed on 3,548 rankings per scenario, including 7 and 47 additions
-respectively. [Timing and host conditions](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#guarded-release-result)
+respectively. Timing and host conditions (Issue 289 at `8a2f3965`)
 cover the lifetime guard. Independent quality evidence remains insufficient
 for promotion. BytePatch training stayed stopped.
 
@@ -662,7 +662,7 @@ every proposed edit removed all five unmatched suggestions. On 14 scored
 projects the incumbent, guarded five and guarded six missed 208/183/170
 at rank one and 181/152/138 at rank five. No verified rule was displaced.
 The gains over five came from four projects. Three incomplete builds
-failed the full gate. The [24-project freeze](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#independent-six-rule-transfer-freeze--2026-12-18-gmt7)
+failed the full gate. The 24-project freeze (Issue 289 at `8a2f3965`)
 precedes the independent replay (amo 557a248f). Six requires its own cost check.
 
 **Independent transfer and regression** (riir-refine `596ad6459`,
@@ -674,7 +674,7 @@ unconfirmed logging calls. It eliminated both while preserving every
 other per-project score count. The same four projects failed to build.
 This replay used observed cases.
 
-The [frozen six-rule comparison](../../riir-refine/.issues/289_bytepatch_fuzzy_rule_recovery.md#frozen-six-rule-cost-verdict)
+The frozen six-rule comparison
 (riir-refine `7625da246`) passed the 10% overhead gate. Median overhead
 against the incumbent was 5.29% by default and 7.56% at MSRV 1.58.
 The worst round reached 8.28%. The binary predates the standalone Cargo
@@ -770,15 +770,16 @@ model confidence nor successful compilation proves name resolution.
 found 9 of 14 historical top-one misses at ranks 2–3 on proposer-linked
 fixtures. On 25 independently labeled composites, structural reranking
 reduced top-one misses from four to one. That improvement is already in
-the baseline. Issue 289 requires fewer held-out misses at both ranks one
+the baseline. The parked gate requires fewer held-out misses at both ranks one
 and five against the incumbent and best qualifying simple control, with
 no lost verified hits or new clean false positives. The
 [Bench 018](../../riir-refine/.benchmarks/018_plan005_latent_suggest_goat.md)
 preallocated-vector control guards against promoting already optimized code.
 
-**Verdict pending.** Before removing the issue, publish the outcome here even
-if negative or inconclusive. Replace the issue link with durable benchmark and
-commit references, measured deltas, limitations and the decision.
+**Verdict (2026-12-31): inconclusive, parked.** Recovery stays offline and
+BytePatch was never trained. The five- and six-rule controls passed the 10%
+cost ceiling. Six rules never showed independent support over five. Reopen only
+on a fresh independent cohort; the bars are in the riir-refine WAITING row.
 
 ## SCoL follow-up, 2026-12-18 — which Pixel predictions should change?
 

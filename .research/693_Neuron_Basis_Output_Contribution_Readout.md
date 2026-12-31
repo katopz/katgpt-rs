@@ -80,7 +80,7 @@ Part 2 turns neurons into zero-training tools on open-weight models: zero-shot d
 
 **Priority #3 (inference-perf league):** 1250 is a direct cost lever on the 1241 sweep (86,016 candidates ≈ 557 CPU-h on Bonsai-27B): a weights-only screen that ranks candidates before the interventional battery attacks exactly the candidates-per-confirmation budget. Caveat carried: the pair's STATISTICS are dense-SwiGLU (Llama/Qwen/OLMo 8–32B); transfer to our ternary GDN Bonsai is an assumption the 1250 cell must measure, not assume (the instruments transfer; the percentile bars may not).
 
-**surgical_read_patch caveat (no filing):** F3 says answer-writer removal alone leaves the answer on top for 15/18 facts — single-concept fact swaps that target only direct readout matches may under-remove, and post-edit substitution answers (Borges-for-Márquez) are the expected failure shape. `plan_fact_swaps` already carries the control arm (same artifact on the unmutated corpus); the multi-hop caveat is recorded here for its next touch, not filed as an issue — the primitive is PRE-REGISTERED NOT RUN and its consumer gate (riir-train Issue 686) owns the re-open.
+**surgical_read_patch caveat (no filing):** F3 says answer-writer removal alone leaves the answer on top for 15/18 facts — single-concept fact swaps that target only direct readout matches may under-remove, and post-edit substitution answers (Borges-for-Márquez) are the expected failure shape. `plan_fact_swaps` already carries the control arm (same artifact on the unmutated corpus); the multi-hop caveat is recorded here for its next touch, not filed as an issue — the primitive is PRE-REGISTERED NOT RUN and its consumer gate (riir-train's WAITING registry, was Issue 686) owns the re-open.
 
 ## 6. What we do NOT claim
 

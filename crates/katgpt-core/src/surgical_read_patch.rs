@@ -74,7 +74,8 @@
 //!
 //! # Pre-registered, NOT RUN (consumer-gated)
 //!
-//! riir-train Issue 686 carries the trigger; until it fires this module
+//! riir-train's WAITING registry (was Issue 686) carries the trigger; until
+//! it fires this module
 //! ships primitives only and makes NO quality claim:
 //!
 //! - fusion quality: closed-form construction vs GD-trained — graded
@@ -1190,7 +1191,7 @@ pub fn select_top_into(
 /// (exact-zero norm) are the typed honest abstain
 /// [`SurgicalPatchError::NoSeparation`].
 ///
-/// PRE-REGISTERED, NOT RUN (riir-train Issue 686 carries the trigger):
+/// PRE-REGISTERED, NOT RUN (riir-train's WAITING registry, was Issue 686):
 /// the QUALITY claim vs GD-trained values — graded in-character
 /// within 5 points of trained on a replicated eval AND persona-corpus
 /// val loss within +0.02 of trained. Until that cell runs, this is a

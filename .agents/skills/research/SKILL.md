@@ -234,7 +234,7 @@ Must include arxiv ID AND full title (so `grep arxiv:ID` AND `grep "Title"` hit)
 
 ### 1.56. The WAITING registry — full law in `katgpt-rs/.research/WAITING.md`
 
-A distilled mechanism with conditional value and no live consumer writes one typed row in the consumer repo's unnumbered `<repo>/.research/WAITING.md` (states UNWIRED → CONSUMABLE → CONSUMED/RETIRED; a fired trigger owes its Flip that session; built-but-unconsumed code stays with goat-audit / feature-gate-audit; a row never upgrades a PASS to Gain).
+A distilled mechanism with conditional value and no live consumer writes one typed row in the consumer repo's unnumbered `<repo>/.research/WAITING.md` (states UNWIRED → CONSUMABLE → CONSUMED/RETIRED; a fired trigger owes its Flip that session; built-but-unconsumed code stays with goat-audit / feature-gate-audit; an issue that only waits on a trigger parks here too, as a Class B row; a row never upgrades a PASS to Gain).
 
 ### 1.57. Implementation-readiness audit for plans (T3 — Issue 977 / EGM plan-readiness)
 

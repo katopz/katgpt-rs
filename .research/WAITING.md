@@ -1,4 +1,4 @@
-# WAITING — mechanisms awaiting consumers (the fleet registry)
+# WAITING — mechanisms and parked issues awaiting a trigger (the fleet registry)
 
 Standing, UNNUMBERED, edit-in-place index of distilled mechanisms with real
 conditional value whose consumer does not exist yet. Same file, same shape, in
@@ -9,15 +9,31 @@ delta-state norm cap waiting on riir-infer's parked GDN state-quant lane
 
 ## Law (the full §1.56; the skill carries only the pointer)
 
-**Class.** A distilled mechanism (paper/note/closed form) with conditional
+**Class A — mechanism.** A distilled mechanism (paper/note/closed form) with conditional
 value, no live consumer, and a NAMED CHECKABLE trigger (a lane re-open
 condition, a profile threshold, an arming posture). Out of scope, by
 disjointness: built-but-unconsumed CODE (`goat-audit` owns stalls,
-`feature-gate-audit` owns flags), parked lanes' own records (rows cite, never
-duplicate), pillar-strength questions (`riir-ai/.docs/04_supergoat_candidates`
-— a different axis). The registry carries MECHANISM material only, never work
-items; keep private-tier detail in the private repo's copy — this public file
-carries no serving-arm or posture detail.
+`feature-gate-audit` owns flags), records a parked plan still owns (rows cite,
+never duplicate), pillar-strength questions
+(`riir-ai/.docs/04_supergoat_candidates` — a different axis). Keep private-tier
+detail in the private repo's copy — a public file carries no serving-arm or
+posture detail.
+
+**Class B — parked issue (owner ask, 2026-12-31).** An issue whose every
+remaining item waits on a named, checkable event is noise in `.issues/`: move
+it to a row here and remove the file. The row then IS the record, so it carries
+what still binds (measured numbers, pre-registered bars, stop lines, do-nots).
+- Qualifies only when nothing in the issue is claimable today, no lease is
+  live, and the trigger was checked UNFIRED in the repos that session. When
+  unsure, keep the issue.
+- Does NOT qualify: work that is decided and only needs a compute window, a
+  credential or an owner click (a queue entry — it stays an issue); an issue a
+  live plan or a script reads; a terminal issue with nothing to watch (that is
+  a `HISTORY.md` record).
+- `Record` names the removed file and the commit that still holds it
+  (`git show <sha>:.issues/<file>`). The issue number stays spent.
+- The Flip of a fired row files a NEW issue with a new number, citing the row
+  and the old number, then collapses the row to `CONSUMED`.
 
 **States.** `UNWIRED` (no consumer; trigger unfired) → `CONSUMABLE` (trigger
 verified FIRED this session — the Flip is owed THIS session under the normal
@@ -53,8 +69,11 @@ flips to RETIRED with the evidence. Before writing a trigger that names a
 lane, search that repo's HISTORY.md for the lane's closure (founding
 worked example: the Thm 29 chunk-lane trigger was nearly written onto lanes
 that closed 2026-11-17 and 2026-11-30).
-R4 — the §5 reviewer checks rows: legal states, live-verified triggers,
+R4 — a session that parks an issue writes the row and removes the file in ONE
+commit, and repoints links to the old path.
+R5 — the §5 reviewer checks rows: legal states, live-verified triggers,
 scope disjointness, CONSUMABLE never left un-flipped.
 
-Seeded 2026-12-30 (SDA-v3 + ESC-g* sessions). Earlier material backfills via
-R1 when a session touches it — never a bulk re-distill sweep.
+Seeded 2026-12-30 (SDA-v3 + ESC-g* sessions). Earlier Class A material
+backfills via R1 when a session touches it — never a bulk re-distill sweep.
+Class B was seeded by the 2026-12-31 fleet sweep of trigger-gated issues.

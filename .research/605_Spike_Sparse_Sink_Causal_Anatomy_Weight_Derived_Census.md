@@ -112,5 +112,5 @@ No healer surface consumes transformer-internal activation statistics: rust_perf
 
 - [x] Research note (this file)
 - [x] katgpt-rs Issue 919 — census (γ-folded + Bonsai scale-aware arm) → validation → quant-policy PoC; delimiter-sink pre-RoPE constancy probe — **CLOSED 2026-10-07 NEGATIVE on all three hypotheses** (verdicts: HISTORY.md)
-- [x] riir-train Issue 614 — recipe levers + sink-ratio health monitor + wd=0 merge-drift gate (owns the merge gate)
+- [x] riir-train Issue 614 — recipe levers + sink-ratio health monitor + wd=0 merge-drift gate (the merge gate is parked in riir-train's WAITING registry)
 - [-] (Issue 919 verdict: neither condition passed) quant GOAT plan + folding follow-on NOT filed — census channel key refuted, KV exemption no-go (QK-norm), delimiter constancy missed its bar; Plan 287's cached variant stays unaffected (position-0 folding was already exact-by-construction and cost-free)

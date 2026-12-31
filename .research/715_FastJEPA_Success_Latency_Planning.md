@@ -2,7 +2,7 @@
 
 > **Source:** [Fast-JEPA: Advancing the Success–Latency Frontier for Latent World Models](https://arxiv.org/abs/2611.25927) — Yao Zhang, Bin Yu, Shijie Lian, Haishan Liu, Changti Wu, Yu Wu, Kai Chen (Zhongguancun Academy / Wuhan U / DeepCybo), arXiv:2611.25927v1, 2026-11-19. Code MIT: github.com/Sofilyzia/Fast-JEPA (the `geohot0199/JEPA-2.0` copy is a security-audited import — torch.load/hydra `_target_` RCE fixes).
 > **Date:** 2026-12-18
-> **Status:** DISTILLED — GAIN both tracks; modelless POC filed (riir-ai Issue 1350), training recipe consumer-gated (riir-train Issue 749)
+> **Status:** DISTILLED — GAIN both tracks; modelless POC filed (riir-ai Issue 1350), training recipe parked in riir-train's WAITING registry (was Issue 749)
 > **Related Research:** 360 (AdaJEPA — **the direct cousin: `riir-poc/adajepa_poc.rs::MpcPlanner` ships the recursive-rollout random-sampling MPC this paper replaces**), 498 (LeVLJEPA SIGReg — the paper's own training regularizer; our `gaussianity_probe` distills the same family), 504 (Orthogonal JEPA — factorized predictive states + riir-train Plan 351 NextLat), 138 (LeJEPA/SiGReg — the λreg lineage), 358 (SMWM — same verdict shape), 123 (Latent Functor Runtime — plan-execute-adapt-replan ships), 288 (KARC — the one-step delay-window forecaster, our closest *forecasting* substrate)
 > **Related Plans:** riir-train Plan 351 (NextLat, per Research 504) — the dock the training recipe would extend
 > **Related Issues:** riir-ai Issue 1350 (modelless POC: proposal-retention CEM + direct composed terminal vs the recursive MpcPlanner), riir-train Issue 749 (anchored multi-horizon supervision recipe — consumer-gated)

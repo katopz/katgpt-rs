@@ -4,7 +4,7 @@
 > **Date:** 2026-11-12
 > **Status:** Active — verdict **Gain** (modelless track) via Claude ping-pong 2026-11-12, 2-round negotiation (R1 REVISE — Jacobian sign/space error, C1 parameterisation mix, F3 ℓ=0 untestability, S2 backwards semantics; R2 AGREE with the F4/S2 fade-rate condition, applied), reviewer session `420f2e77-f1ec-4fa0-9d74-e75058073f9f`; training track = audited discard with re-open trigger (§8)
 > **Related Research:** 266 (FPRM damped fixed-point halting — the iteration-map cousin), 546 (fractal basins / λF loop-map measurement), 152 (KARC delay embedding — riir-ai), 556 (FLYNN — the additive belief kernel's own lineage)
-> **Cross-ref (riir-ai / riir-train):** riir-engine `cwm_runtime::ns_csg_bridge::ObservationGate` (the consumer seam); riir-train `.issues/688` (brain-lane probes)
+> **Cross-ref (riir-ai / riir-train):** riir-engine `cwm_runtime::ns_csg_bridge::ObservationGate` (the consumer seam); riir-train's WAITING registry (brain-lane probes, was Issue 688)
 > **Classification:** Public
 
 ---
@@ -121,7 +121,7 @@ Not all 4 YES → **not Super-GOAT**. Gain (actionable, small, fixture-provable)
 
 **MOAT gate (katgpt-rs):** PASS — base primitive for belief/latent-residual updates, generic math, no game semantics in the primitive itself; the game wiring is the named riir-ai consumer, kept out of this repo.
 
-## 8. Training track: audited discard + two probes filed (riir-train `.issues/688`)
+## 8. Training track: audited discard + two probes filed (riir-train's WAITING registry, was Issue 688)
 
 The Contracting GRU recipe (spectral norm + α on gated residual cells) targets *training stability of unconstrained recurrent heads*. Discard reasoning at mechanism level: (a) the stack's trained recurrent heads (frozen-brain ternary modules, riir-engine `sense::brain::NpcBrain`; drafter heads) show **no documented seed-instability gate failure** — nothing the recipe fixes today; (b) the paper's own finding is that contraction **emerges** in well-trained GRUs, so the expected catch rate of a retrofit is low; (c) a standing detector already exists (λF loop-map measurement, Research 546 addendum / riir-train Issue 532) and the compose side is deterministic enough to probe cheaply. **Re-open trigger:** first demonstrated seed instability in a trained recurrent head, or the next brain re-train cycle running the two ~zero-cost probes filed in riir-train 688 (contraction-emergence probe in the training report; freeze-gate certificate asserting the discrete stability condition at the lane's serving tick rate + recording the measured contraction rate beside the freeze digest, AnchorSidecar precedent). The trajectory-integration loss (windowed kinematic drift) is the one genuine *capability* lever for fog-of-war belief tracking — recorded inside 688 as evidence-gated, not filed as a plan: it needs a state-supervised brain lane that does not exist today.
 

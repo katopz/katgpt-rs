@@ -51,7 +51,7 @@ Merging trained deltas into a training checkpoint is riir-train scope — riir-t
 
 ## Revisit triggers
 
-- A fleet lane actually needs a base-weight consolidation generation (plan 470 Phase 2–3 cells, a serving-checkpoint refresh cadence, or 734's consumer scale-ups) → open 777's proof cell (bars pre-registered there).
+- A fleet lane actually needs a base-weight consolidation generation (plan 470 Phase 2–3 cells, a serving-checkpoint refresh cadence, or 734's consumer scale-ups) → open the proof cell from riir-train's WAITING registry (was Issue 777; bars there).
 - A serving lane gains a deterministic checker and wants honest abstention on impossible inputs → open reflex 150 (reserved-key posture specified there).
 - SymbioteAI gains external replication or citation (today: zero) → re-weigh their magnitudes; the mechanism verdicts above survive independently of their numbers.
 - OBP-style peer capability-cartridge exchange becomes a real product need → re-read Laws 21/22 against adoption_gate/tier_guard; today: corroboration only.

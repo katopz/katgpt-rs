@@ -98,7 +98,7 @@ Quality-parity is NOT claimed — no head-to-head vs the paper's training setup 
 
 - `katgpt-rs/.research/660` (this note) · `katgpt-rs/.plans/634_diffusion_diversity_primitive.md`
 - `riir-ai/.research/407_diffusion_diversity_curriculum_guide.md` · `riir-ai/.plans/646_cgsp_diffusion_diversity_consumer.md`
-- `riir-reflex/.issues/115_synth_corpus_diversity_arm.md` · `riir-refine/.issues/222_batch_intake_diversity_arm.md` · `riir-train/.issues/680_curriculum_diversity_training_recipes.md`
+- `riir-reflex/.issues/115_synth_corpus_diversity_arm.md` · `riir-refine/.issues/222_batch_intake_diversity_arm.md` · `riir-train/.research/WAITING.md`
 
 ## 5. PASS-Redirects
 

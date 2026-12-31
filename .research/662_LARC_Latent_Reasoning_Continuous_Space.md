@@ -99,7 +99,7 @@ No GOAT/Super-GOAT filing is made. Pinned claim, verdict-round-2 form: *a fixed-
 
 - `katgpt-rs/.research/662_LARC_Latent_Reasoning_Continuous_Space.md` (this note)
 - `katgpt-rs/.issues/991_attractor_fixed_point_early_exit.md` (track-a lever idea, reframed at verdict round 1 — the round-1 collapse framing was refuted; the old filename `991_latent_step_cosine_collapse_monitor.md` never committed)
-- `riir-train/.issues/681_larc_self_reward_training_recipes.md` (track-b/c recipes)
+- `riir-train/.research/WAITING.md` (track-b/c recipes)
 - Cousins referenced by name+number (660, 634, 646, 461, 059, 680, 991/Issue 656 record in Bench 656, hint_regret Plan 576) so future greps land here.
 
 ## 5. PASS-Redirects
