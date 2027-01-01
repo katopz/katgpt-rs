@@ -42,6 +42,7 @@ riir-refine
 riir-reflex
 riir-reflexer
 riir-reframe
+riir-remotion
 riir-repack
 riir-retro
 riir-sec

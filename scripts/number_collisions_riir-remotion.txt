@@ -1,0 +1,13 @@
+# riir-remotion's OWN legacy-collision ratchet - the per-repo channel
+# collision_pins_for() reads (katgpt-rs issue 1208, landed 2026-11-13).
+#
+# Measured 2027-01-01 at develop 785c03f (the registration sweep, m3):
+# 0 historical collision(s) over 4 number(s), 0 above the era boundary,
+# families clean (0 collision / 0 rename-residue / 0 hand-read). The
+# warning that named this channel: "legacy collisions 0 < ratchet 60 -
+# re-pin DOWN in this commit" - the 60 was the shared fallback leaking
+# onto this repo's verdict, the Issue-1208 shape.
+#
+# A NEW legacy collision here breaches this ratchet and reds the gate -
+# the commit that grows the count re-pins UP with the reason.
+legacy_ratchet = 0
