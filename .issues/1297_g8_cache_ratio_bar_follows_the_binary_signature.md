@@ -1,5 +1,6 @@
 # Issue 1297 — g8_cached_faster_than_uncached: the aarch64 bar follows the binary's signature, not the code
-**Status:** OPEN — unclaimed. Found by the riir-ai Proposal 072 consumer sweep, 1 January 2027. Not caused by the riir-games move.
+**Status:** IN PROGRESS — signature sensitivity audit. Found by the riir-ai Proposal 072 consumer sweep, 1 January 2027. Not caused by the riir-games move.
+**Claimed:** codex-84382924d5c3@amo, 1798815481, expires 2027-01-03T14:58:01Z
 
 `tests/belief_drafter_goat.rs` asserts a cache-to-MLP time ratio under 0.75 on aarch64. `scripts/test_gate.sh`
 failed on it at `f49b79544` (amo, ratio 0.7727). The bar was calibrated on an M3 (0.6844 to 0.7111); amo and bmo are M5.
