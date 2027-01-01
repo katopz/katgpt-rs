@@ -35,6 +35,9 @@ import pathlib
 import repo_alias  # noqa: E402  (Issue 1206: the foreign-target row lookup is keyed on
 #                   CONTRACT names; this module's only deps are sys+pathlib, and
 #                   import_health_gate covers module-scope imports only)
+import worktree_state  # noqa: E402  (worktree identity: a checkout dir named anything
+#                       else is a VIEW of its main repo — the per-name pin lookups
+#                       below must key the MAIN repo's name, see canonical_repo_dir)
 
 # ── vocabulary: DATA, not derived from the tree ────────────────────────────
 # Deriving both the scope and the population from one walk is what makes a
@@ -187,9 +190,30 @@ def parse_drift_rows(path: Path) -> dict[str, dict[str, int]]:
 def contract_name_of(repo: Path) -> str:
     """The CONTRACT name for an on-disk repo dir (repo_alias.apply, the same
     seam the sweep's population derivation uses, so rows are keyed identically
-    on both instruments). Alias content must never reach stdout — callers print
+    on both instruments). A git WORKTREE resolves to its MAIN repo's name
+    (canonical_repo_dir) — the alias codec still applies, to the identity the
+    pins are keyed on. Alias content must never reach stdout — callers print
     only contract names, which are the tracked vocabulary."""
-    return repo_alias.apply([repo.resolve().name])[0]
+    return repo_alias.apply([canonical_repo_dir(repo).resolve().name])[0]
+
+
+def canonical_repo_dir(repo: Path) -> Path:
+    """The dir whose NAME carries this checkout's repo identity.
+
+    A git WORKTREE (`.git` a FILE) is a view of its main repo: every per-name
+    lookup below — the drift-floors row, the collision pins and their per-repo
+    ratchet, the above-counter pins, the foreign posture — keys the repo, and
+    a worktree named anything else is not a repo with its own pins. Measured
+    false red the resolution closes (2027-01-01): the gate run from a detached
+    checkout of riir-ai read its 8 PINNED above-boundary collisions
+    (702/753/959/1035/1111/1177/1227/1361) as UNPINNED and its per-repo
+    `legacy_ratchet = 65` against the SHARED 60 — nine findings on content
+    identical to a passing run, one of which cost a landed lane a false
+    "pre-existing origin/develop reds" disclosure. Anything but a worktree
+    answers the path itself: a canonical repo, or no `.git` at all, both keep
+    the incumbent basename behavior."""
+    main = worktree_state.main_repo_of(repo)
+    return main if main is not None else Path(repo)
 
 
 def foreign_pins_for(repo: Path) -> dict[str, int] | None:
@@ -703,6 +727,7 @@ def selftest() -> list[str]:
     fails += above_pin_arms()
     fails += foreign_arms()
     fails += legacy_arms()
+    fails += worktree_arms()
 
     return fails
 
@@ -813,6 +838,81 @@ def foreign_arms() -> list[str]:
     return fails
 
 
+def worktree_arms() -> list[str]:
+    """The worktree identity arms (the false-red the canonicalization closes).
+
+    A REAL `git worktree` only — worktree_state.worktree_fixture, whose own
+    first assertion exists because a hand-written worktree-SHAPED `.git` file
+    would certify the probe and not the behavior. The fixture's worktree dir
+    is named `wt` of a repo named `main`, which is exactly the measured
+    incident shape: a checkout dir whose basename is not the repo's name.
+    """
+    import tempfile as _tf, pathlib as _pl
+    fails: list[str] = []
+
+    def eq(label, got, want):
+        if got != want:
+            fails.append(f"    {label}: got {got!r}, want {want!r}")
+
+    with _tf.TemporaryDirectory() as _td:
+        base = _pl.Path(_td)
+        try:
+            main, wt = worktree_state.worktree_fixture(base)
+        except Exception as e:  # noqa: BLE001 - fixture needs git; say so loudly
+            fails.append(f"    worktree_arms fixture needs git and failed: {e}")
+            return fails
+        # 1. the shared resolution: the worktree resolves to its main repo; a
+        #    canonical repo and a plain non-git dir answer themselves (None).
+        eq("main_repo_of resolves a real worktree to its main repo",
+           worktree_state.main_repo_of(wt), main.resolve())
+        eq("main_repo_of answers None for a canonical repo",
+           worktree_state.main_repo_of(main), None)
+        plain = base / "plain"
+        plain.mkdir()
+        eq("main_repo_of answers None off a checkout",
+           worktree_state.main_repo_of(plain), None)
+        # 2. identity: the per-name seams must key the MAIN repo's name
+        #    through the differently-named checkout dir.
+        eq("canonical_repo_dir keys the main repo dir",
+           canonical_repo_dir(wt).resolve(), main.resolve())
+        eq("contract_name_of is repo-stable across the worktree",
+           contract_name_of(wt), contract_name_of(main))
+        eq("contract_name_of does NOT read the checkout dir's name",
+           contract_name_of(wt) != wt.name, True)
+        # 3. the pins keyed on the main repo's name must be found THROUGH the
+        #    worktree — the drift-floors row, the per-repo collision ratchet
+        #    (the measured false-red seam), and the shared above-counter rows.
+        (base / "numbering_drift_floors.txt").write_text(
+            f"{main.name} 10 0 0 0 0 40 0 8 0 1  # the repo's own row\n",
+            encoding="utf-8")
+        saved_floors = globals()["DRIFT_FLOORS_PATH"]
+        saved_selftest_pins = _pl.Path(base)
+        try:
+            globals()["DRIFT_FLOORS_PATH"] = base / "numbering_drift_floors.txt"
+            row = foreign_pins_for(wt)
+            eq("foreign_pins_for finds the row through the worktree",
+               (row is not None and row["min_files"]), 10)
+            (base / "number_collisions_expected.txt").write_text(
+                "era_boundary = 700\nlegacy_ratchet = 64\nmin_dirs = 2\n"
+                "min_numbers = 10\n", encoding="utf-8")
+            (base / f"number_collisions_{main.name}.txt").write_text(
+                "# the repo's own legacy ratchet, measured\nlegacy_ratchet = 9\n",
+                encoding="utf-8")
+            sc, _ovr, _pins = collision_pins_for(wt, pins_dir=base)
+            eq("collision_pins_for reads the per-repo ratchet through the "
+               "worktree (the measured false-red seam)", sc["legacy_ratchet"], 9)
+            (base / "numbering_above_expected.txt").write_text(
+                f"{main.name} .plans 900_x raw home, pinned\n"
+                "other-repo .plans 500_x some other repo\n", encoding="utf-8")
+            apins = above_pins_for(wt, pins_dir=saved_selftest_pins)
+            eq("above_pins_for scopes to the main repo through the worktree",
+               len(apins), 1)
+        finally:
+            globals()["DRIFT_FLOORS_PATH"] = saved_floors
+
+    return fails
+
+
 def legacy_arms() -> list[str]:
     """The Issue 1208 verdict's OWN arithmetic: the per-repo legacy_ratchet
     channel in collision_pins_for.
@@ -912,7 +1012,7 @@ def above_pins_for(repo: Path, pins_dir: Path | None = None) -> dict[tuple[tuple
     if not path.is_file():
         return {}
     rows = parse_above_pins(path)
-    target = repo.resolve().name
+    target = canonical_repo_dir(repo).resolve().name
     return {k: v for k, v in rows.items() if k[0][0] == target}
 
 
@@ -1643,7 +1743,7 @@ def main() -> int:
     # from its own numbering_drift_floors.txt row (one record, two instruments)
     # or, absent a row, runs its floors as ADVISORY — never katgpt-rs's floors
     # wearing another repo's name, and never a silent pass over a blind walk.
-    foreign = repo.resolve().name != REPO_NAME
+    foreign = canonical_repo_dir(repo).resolve().name != REPO_NAME
     frow = foreign_pins_for(repo) if foreign else None
     if foreign:
         cname = contract_name_of(repo)

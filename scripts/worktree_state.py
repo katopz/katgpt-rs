@@ -122,6 +122,58 @@ def is_checkout(root) -> bool:
     return (Path(root) / ".git").exists()
 
 
+def main_repo_of(root) -> Path | None:
+    """The MAIN repo directory behind a `git worktree`, or None.
+
+    A worktree's `.git` is a FILE ("gitdir: <path>"); the gitdir carries a
+    `commondir` file pointing at the shared main `.git`. The MAIN REPO's
+    directory name is the identity every per-name pin lookup must key on —
+    a worktree named anything else is a VIEW of that repo, not a repo with
+    its own pins. Measured false red the resolution closes: the numbering
+    gate run against a detached checkout dir (basename ≠ repo name) read
+    riir-ai's 8 PINNED above-boundary collision rows as UNPINNED and its
+    per-repo legacy ratchet against the SHARED 60 — nine findings on
+    content identical to a passing run under the canonical name.
+
+    None when `root` has no `.git` at all (not a checkout — `git archive`
+    extraction, synthetic fixture), `.git` is a DIRECTORY (a canonical repo
+    — its own name is its identity), the file does not spell `gitdir:`, or
+    any link is unresolvable. The caller falls back to the path itself: the
+    incumbent basename behavior, never a refusal over an identity nicety.
+    """
+    root = Path(root)
+    dotgit = root / ".git"
+    if not dotgit.is_file():
+        return None
+    try:
+        text = dotgit.read_text(encoding="utf-8", errors="replace").strip()
+        if not text.startswith("gitdir:"):
+            return None
+        gitdir = Path(text[len("gitdir:"):].strip())
+        if not gitdir.is_absolute():
+            gitdir = (root / gitdir).resolve()
+        else:
+            gitdir = gitdir.resolve()
+        common = gitdir / "commondir"
+        if common.is_file():
+            rel = common.read_text(encoding="utf-8", errors="replace").strip()
+            main_git = Path(rel)
+            if not main_git.is_absolute():
+                main_git = (gitdir / main_git).resolve()
+            else:
+                main_git = main_git.resolve()
+        else:
+            # A `.git` file with no commondir file is not the linked-worktree
+            # shape git writes; treat the gitdir's parent chain as unknown and
+            # fall back rather than guess.
+            return None
+        if main_git.name != ".git":
+            return None
+        return main_git.parent
+    except OSError:
+        return None
+
+
 # ⛔ Restored: `6c6ca2ee` deleted this while reworking this module's own
 # arms, and its own docstring below says why it is PUBLIC — two external
 # gates' canaries build their worktree arm from it, and both crashed with
