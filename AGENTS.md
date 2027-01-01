@@ -966,7 +966,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > **Repo count:** the **product/distillation set is 7** — `katgpt-rs` (public) +
 > `riir-ai`, `riir-chain`, `riir-neuron-db`, `riir-train`, `riir-game-sdk`,
 > `riir-dapps` (private). That is NOT the repo total: the
-> workspace is **45 repos**, all of which carry a root `BOUNDARY.md`
+> workspace is **46 repos**, all of which carry a root `BOUNDARY.md`
 > (add `riir-mmorpg-examples`, `riir-refine`, `riir-viewbridge`, `riir-auth`,
 > `katgpt-web`, `riir-dao`, `riir-deployer`, `riir-esp32`, `riir-llm`,
 > `mmorpg-remake`, `riir-kat`, `riir-shader`,
@@ -998,6 +998,7 @@ distillation, novelty + GOAT gates, modelless-unblock protocol §3.5):
 > 2026-12-20, develop pushed; katgpt-rs Research 718;
 > zero sibling deps, plan `riir-infer-watch/.plans/001`)),
 > `riir-games` (game domain, riir-ai Proposal 072),
+> `ajian-motion-rs` (native motion library and CLI, registered 2027-01-02),
 > `riir-remotion` (the motiongram/stealth POC — motion document, body machine,
 > sneak-sim town grid; registered 2027-01-01, m3 session; its own BOUNDARY.md is
 > the contract),

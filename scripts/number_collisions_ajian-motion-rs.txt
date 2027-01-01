@@ -1,0 +1,2 @@
+# No historical allocator collisions at f713f1c.
+legacy_ratchet = 0
