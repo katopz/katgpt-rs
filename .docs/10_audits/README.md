@@ -117,3 +117,11 @@ These are kept under `.docs/` rather than `.research/` because each documents a
 evidenced / where consolidation ends), not an academic distillation. If an
 audit's decision is fully absorbed into code + plans and no longer needs a
 standalone record, it can be deleted; until then it lives here.
+
+## M5 belief drafter timing
+
+[Bench 1012](../../.benchmarks/1012_m5_drafter_signature_panels.md) closes
+the issue 1297 measurement audit using probe `4f3e6d203`. Both fixed
+panels failed G8 at 0.75. G2 passed every cell. The performance gate
+remains unchanged. Require new optimization evidence before claiming
+the M5 margin.
