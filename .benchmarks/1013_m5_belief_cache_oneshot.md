@@ -4,8 +4,9 @@
 The small-key path passed the [Bench 1012](1012_m5_drafter_signature_panels.md)
 protocol with unchanged thresholds. Both G8 panels previously failed.
 Separate runs cannot isolate the contribution of the key change.
-Three signed copies (4, 9, 11) still missed at their medians. Keep the
-feature opt-in pending broader regression and allocation checks.
+Three signed copies (4, 9, 11) still missed at their medians. The feature was opt-in during measurement.
+[Follow-up checks](../.docs/10_audits/README.md#m5-belief-drafter-timing)
+passed before root promotion in `535ebb60b`.
 
 | Gate | IDs 1–7 | Omit one | IDs 8–14 | Omit one | Failed cells |
 |---|---:|---:|---:|---:|---:|

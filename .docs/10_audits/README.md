@@ -125,5 +125,18 @@ the issue 1297 measurement audit using probe `4f3e6d203`. Both fixed
 panels failed G8 at 0.75. G2 passed every cell. The performance gate
 remains unchanged. [Bench 1013](../../.benchmarks/1013_m5_belief_cache_oneshot.md)
 closes issue 1298. One-shot hashing for small keys (`32126f0e6`) passed
-both fixed G8 panels and all G2 cells. It remains opt-in with 218
-individual G8 misses across 816 cells.
+both fixed G8 panels and all G2 cells. There were 218 individual G8 misses
+across 816 cells. The panel result does not guarantee individual timings.
+
+Issue 1299 closed with `535ebb60b`. The root default `belief_drafter`
+selects one-shot hashing up to 128 bytes. Larger keys stream. Direct
+`katgpt-speculative/belief_drafter` users retain the streaming option.
+The default Cargo feature graph matched the tested one-shot graph exactly.
+Disabling root defaults left one-shot off.
+
+Release job `8c353e7b` passed 339 library tests and nine drafter checks
+per configuration, the outcome-cache control and strict test Clippy.
+In both modes 3,072 warm misses at 124, 128 and 132 bytes allocated
+nothing. A hit allocated exactly 64 bytes for its owned output.
+Three timing tests were excluded from this shared job. Bench 1013
+supplies the M5 panel evidence.
