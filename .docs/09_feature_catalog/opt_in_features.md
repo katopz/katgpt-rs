@@ -3888,7 +3888,7 @@ metabolic axis + swarm energy commons) re-gates at Phase 4 before any
 promotion decision.
 
 📖 Research: [550](../../.research/550_Metabolic_Gate_Energy_Coupled_Compute.md) ·
-Consumer: riir-ai [Plan 585](../../../riir-ai/.plans/585_metabolic_cognition_self_limiting_defection.md) ·
+Consumer: riir-ai [Plan 585](../../../riir-games/.plans/585_metabolic_cognition_self_limiting_defection.md) ·
 Bench: [716](../../.benchmarks/716_metabolic_gate_goat.md) — G1/G2/G3/G4
 ALL PASS (K-residual 6.7e-6; depth 3 ns / share sub-ns / K-solver 412 ns
 bounded; 0 allocs) ·

@@ -13,9 +13,9 @@
 - [x] Update TUI (tactical_09_fog.rs) with same changes
 - [x] Run benchmark and compare with plan 113 results
 - [x] Commit
-- [x] ~~Investigate why AI trap-luring causes 500-step timeouts~~ → Deferred to [Plan 107](../../riir-ai/.plans/107_riir_games_crate.md) Phase 2 (rocks as alternative lure)
-- [x] ~~Consider boss idle behavior (patrol instead of stay put)~~ → Deferred to [Plan 107](../../riir-ai/.plans/107_riir_games_crate.md) T2.3 (patrol A↔B + idle rotation)
-- [x] ~~Larger map with more traps for richer luring opportunities~~ → Deferred to [Plan 107](../../riir-ai/.plans/107_riir_games_crate.md) T2.1 (24×24 with rooms/corridors) + T2.5 (2 traps + 2 rocks)
+- [x] ~~Investigate why AI trap-luring causes 500-step timeouts~~ → Deferred to [Plan 107](../../riir-games/.plans/107_riir_games_crate.md) Phase 2 (rocks as alternative lure)
+- [x] ~~Consider boss idle behavior (patrol instead of stay put)~~ → Deferred to [Plan 107](../../riir-games/.plans/107_riir_games_crate.md) T2.3 (patrol A↔B + idle rotation)
+- [x] ~~Larger map with more traps for richer luring opportunities~~ → Deferred to [Plan 107](../../riir-games/.plans/107_riir_games_crate.md) T2.1 (24×24 with rooms/corridors) + T2.5 (2 traps + 2 rocks)
 
 ## Problem Statement
 
@@ -275,7 +275,7 @@ Success criteria:
 
 ## Status: ✅ Complete — Graduated to Plan 107
 
-All implementation tasks done. Remaining items deferred to [Plan 107: riir-games Crate](../../riir-ai/.plans/107_riir_games_crate.md) which redesigns the dungeon engine with:
+All implementation tasks done. Remaining items deferred to [Plan 107: riir-games Crate](../../riir-games/.plans/107_riir_games_crate.md) which redesigns the dungeon engine with:
 
 | Plan 114 Item | Plan 107 Equivalent |
 |---------------|---------------------|

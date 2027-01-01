@@ -10,7 +10,7 @@
 
 ## Update (2026-07-18, post-Plan-500)
 
-riir-ai [Plan 500](../../riir-ai/.plans/500_dual_leo_trainer_backprop_fix.md) fixed
+riir-ai [Plan 500](../../riir-games/.plans/500_dual_leo_trainer_backprop_fix.md) fixed
 Issue 554 (riir-ai, removed per noise-reduction rule) — LEO
 last-layer now does real per-sample SGD. The G5 re-run on synthetic data
 (riir-ai Bench 553) reports the SAME 0.00% / 0.50% numbers, but with a

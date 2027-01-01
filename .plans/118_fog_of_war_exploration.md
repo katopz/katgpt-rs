@@ -12,7 +12,7 @@
 - [x] Headless benchmark across seeds (tactical_10_fog_bench.rs)
 - [x] Three-round TUI flow with comparison metrics
 - [x] Boss avoidance heuristics for AI/Hybrid — adjacent dodge (plan 113)
-- [x] ~~Larger map / more rooms for richer exploration decisions~~ → Deferred to [Plan 107](../../riir-ai/.plans/107_riir_games_crate.md) T2.1 (24×24 with rooms/corridors)
+- [x] ~~Larger map / more rooms for richer exploration decisions~~ → Deferred to [Plan 107](../../riir-games/.plans/107_riir_games_crate.md) T2.1 (24×24 with rooms/corridors)
 
 ## Problem Statement
 
@@ -156,7 +156,7 @@ across all 25 seeds), the fog-of-war version produces **measurably different** o
 
 ## Status: ✅ Complete — Graduated to Plan 107
 
-All implementation tasks done. Remaining items deferred to [Plan 107: riir-games Crate](../../riir-ai/.plans/107_riir_games_crate.md).
+All implementation tasks done. Remaining items deferred to [Plan 107: riir-games Crate](../../riir-games/.plans/107_riir_games_crate.md).
 
 ## Next Steps (Superseded by Plan 107)
 

@@ -3,7 +3,7 @@
 **Date:** 2026-06-22
 **Research:** [katgpt-rs/.research/281_Per_Tick_Salience_Tri_Gate_Speak_Silent_Delegate.md](../.research/281_Per_Tick_Salience_Tri_Gate_Speak_Silent_Delegate.md)
 **Private guide:** [riir-ai/.research/363_Per_Tick_Emit_Salience_NPC_Guide.md](../../riir-ai/.research/363_Per_Tick_Emit_Salience_NPC_Guide.md) (renumbered from 148)
-**Runtime plan:** [riir-ai/.plans/330_proactive_npc_salience_gate_runtime.md](../../riir-ai/.plans/330_proactive_npc_salience_gate_runtime.md)
+**Runtime plan:** [riir-ai/.plans/330_proactive_npc_salience_gate_runtime.md](../../riir-games/.plans/330_proactive_npc_salience_gate_runtime.md)
 **Source paper:** [arxiv 2606.14777](https://arxiv.org/abs/2606.14777) — JoyAI-VL-Interaction (Yao et al., JD.com, Jun 2026)
 **Target:** `katgpt-rs/src/salience/` (new module) + Cargo feature `salience_tri_gate`
 **Status:** ✅ COMPLETE (2026-06-23) — All phases shipped. Phase 1 skeleton (G1/G2 property tests, 20/20). Phase 2 GOAT bench (9.11 ns D=8 latency, 120.6 M/s throughput — 4/4 gates PASS). Phase 3+4 delegate helpers + docs. **Phase 5: PROMOTED to default feature** (latency 9.11 ns < 50 ns gate, throughput 120.6 M/s ≥ 50 M gate). NPC wiring deferred to riir-ai Plan 330.

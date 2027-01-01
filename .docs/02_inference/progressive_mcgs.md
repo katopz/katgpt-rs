@@ -425,7 +425,7 @@ larger than in synthetic Bernoulli bandits).
 - [`.research/239_MLEvolve_Progressive_MCGS_Entropy_Schedule.md`](../../.research/239_MLEvolve_Progressive_MCGS_Entropy_Schedule.md) — full paper distillation
 - [`.plans/272_progressive_mcgs.md`](../../.plans/272_progressive_mcgs.md) — implementation plan
 - [`.benchmarks/272_progressive_mcgs_goat.md`](../../.benchmarks/272_progressive_mcgs_goat.md) — Phase 3 GOAT results
-- [`riir-ai/.plans/298_crowd_scale_progressive_mcgs_npc_emergent_behavior.md`](../../../riir-ai/.plans/298_crowd_scale_progressive_mcgs_npc_emergent_behavior.md) — downstream consumer (game runtime)
+- [`riir-ai/.plans/298_crowd_scale_progressive_mcgs_npc_emergent_behavior.md`](../../../riir-games/.plans/298_crowd_scale_progressive_mcgs_npc_emergent_behavior.md) — downstream consumer (game runtime)
 - Paper: [arxiv 2606.06473](https://arxiv.org/abs/2606.06473)
 
 ## TL;DR
