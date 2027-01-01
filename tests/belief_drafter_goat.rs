@@ -146,6 +146,9 @@ fn g2_variable_length_control() {
     // (loose produces more tokens → takes longer per iteration)
     let ratio_tokens = avg_loose / avg_tight.max(0.01);
     let ratio_time = elapsed_loose.as_secs_f64() / elapsed_tight.as_secs_f64().max(1e-9);
+    if std::env::var_os("KATGPT_SIGNATURE_PROBE").is_some() {
+        eprintln!("signature_probe G2 {ratio_time} {}", ratio_tokens * 10.0);
+    }
     // Allow 10× slack — timing is noisy, but gross violations indicate issues
     assert!(
         ratio_time < ratio_tokens * 10.0,
@@ -501,6 +504,9 @@ fn g8_cached_faster_than_uncached() {
     #[cfg(not(target_arch = "aarch64"))]
     const G8_BAR: f64 = 0.5;
 
+    if std::env::var_os("KATGPT_SIGNATURE_PROBE").is_some() {
+        eprintln!("signature_probe G8 {} {G8_BAR}", ab.median);
+    }
     assert!(
         ab.median < G8_BAR,
         "G8: cache lookup ({:.1} ns/iter) vs MLP forward ({:.1} ns/iter) — median time \

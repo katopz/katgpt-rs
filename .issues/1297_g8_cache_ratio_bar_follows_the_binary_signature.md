@@ -34,3 +34,19 @@ Jobs: bmo `e8228364` and `950f2c54`, amo `4a6c8214` and `7cd33994`.
 - [ ] Make the measurement independent of the signature (for example, several re-signed copies, judged together) before
   choosing any number. Do not raise 0.75 to clear this failure.
 - [ ] Check whether other ratio rows in `PERF_ROWS` move the same way.
+
+## Signature comparison protocol, 2027-01-01
+
+Release build b2f7fac4, test blob a6e2f1a31. Only belief_drafter_goat
+among the six PERF_ROWS targets compares elapsed times. Set
+`KATGPT_SIGNATURE_PROBE=1` with `--nocapture` to print G2 and G8 after
+each timed region, including passing runs. Both assertions remain active.
+
+bmo exclusive b57eeb16 uses two disjoint panels of seven ad hoc signing
+identifiers (1–7 and 8–14), plus the original and a byte copy of 1 as
+controls. Each of 51 rounds shuffles all 16 copies. Report each copy's
+median and failure count, then each panel's median of seven medians.
+Check whether both panels agree at the existing G8 bar of 0.75 and
+whether omitting any one identifier changes the decision. Inspect G2
+relative to its own token-scaled limit. A disagreement leaves the
+aggregate unvalidated. No threshold change or automatic retry on a red.
