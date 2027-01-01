@@ -153,6 +153,25 @@ Make it a separate `cdylib` crate in `wasm/` with its own `[workspace]`, over th
 - **Report** raw and gzipped bytes for a fast and a small build, and a scalar build
   to compare. Say what else the scalar build loses (the hardware `sqrt`).
 
+**When asked for the smallest build**, make a second crate for it and leave the
+library readable. Worked example: `wasm/tiny` in `tiny-handwriting-diffusion-rs`,
+22,361 to 5,581 bytes with the same pixels.
+
+- No allocator, no bounds checks, all state in `static`s, input at a fixed address.
+- Constants last: after `wasm-opt`, write `f64.const` (9 bytes) as an integer, an
+  `f32` or a ratio of integers that gives the same bits (`wasm/tiny/shrink.py`).
+- Search, do not guess: build every choice of `inline(never)` or `inline(always)` per
+  function, `s` or `z`, and `-C llvm-args=-disable-lsr`. 12 seconds for a small crate.
+- Say what it costs in speed and in checks.
+
+**Compare sizes end to end.** Source against WASM alone misleads both ways. Count all
+that each side needs to do the same job: for Python in a browser, Pyodide, NumPy and
+the standard library as sent; natively, the files it really opens. Run both, compare
+their output, then count (`scripts/sizes.mjs` there).
+
+**Stage by file, then read `git status`**: `cargo refine` and `clippy` leave a `target/`
+in a nested crate, which the root `.gitignore` may not cover.
+
 Ship a page that runs offline as one file, with the module in base64. Play it in
 Chromium and WebKit, at desktop and phone size, and look at the screenshots.
 
