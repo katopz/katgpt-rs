@@ -4,6 +4,19 @@
 > decision. These are historical records, not living API docs — kept here so the
 > reasoning behind a refactor or rubric stays traceable.
 
+## Workspace registration and feature counts (2027-01-02)
+
+Issue 1301 closed with `9f42dc39f`. Both README files now reflect the
+635 feature flags measured at registration, including 162 default-on.
+Restoring the missing riir-remotion checkout and registering ajian-motion-rs
+brought all 11 population checks into agreement across 46 repositories.
+Job `b64df5ad` passed all 37 documentation checks without exemptions.
+
+The new audit rows record initial findings at ajian-motion-rs `f713f1c`,
+including nine implicit file encodings, four console scripts without
+encoding safeguards and one finding in each subprocess encoding category.
+Registration checks membership. It does not repair these scripts.
+
 ## Workspace registration audit (2027-01-01)
 
 Issue 1296 closed after verifying `5382644b5`. The registration gate
