@@ -3,9 +3,17 @@
 # (katgpt-rs's own 60) never leaks here.
 
 legacy_ratchet = 0
+max_hand_read = 7
 
 # 2027-01-01 (zed@m3, the game-records carve): the repo's numbered records
 # were moved in whole from riir-ai with their original numbers (plans 165 /
 # issues 8 / proposals 32, highwaters 668/1408/072 = the moved max) — the
 # measured legacy-collision census on the moved tree is 0. Growth above 0
 # re-pins UP with the reason in the growing commit.
+
+# 2027-01-01 (zed@m3, the bench/research carve, second slice): 7 hand-read
+# groups arrived with the mixed-number .benchmarks tree moved whole from
+# riir-ai (049 / 355 / 456 / 478 / 489 / 558 / 559 — the same mixed class
+# riir-ai's AGENTS.md documents; discriminator = owner identity per number).
+# They were tolerated there under its hand=18; here they are pinned at the
+# measured census. Growth above 7 re-pins UP with the reason.
