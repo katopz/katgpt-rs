@@ -112,7 +112,7 @@ Hosts that already plug into `thinking_cot` (Plan 194) should prefer
 ## References
 
 - **Paper:** [SwiReasoning: Switching between Explicit and Latent Reasoning](https://arxiv.org/abs/2510.05069) — Shi et al., ICLR 2026
-- **Plan:** ``katgpt-rs/.plans/275_swir_switch_thinking.md``
+- **Plan:** ``katgpt-rs/HISTORY.md#plan-275-swir``
 - **Research:** ``katgpt-rs/.research/241_SwiReasoning_Explicit_Latent_Switch.md``
 - **GOAT results:** ``katgpt-rs/.benchmarks/275_swir_switch_thinking_goat.md``
 - **Precedent:** Plan 271 (`attn_match`) — same synthetic-only GOAT pattern, same engine/fuel split

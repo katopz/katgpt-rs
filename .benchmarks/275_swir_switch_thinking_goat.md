@@ -8,7 +8,7 @@
 > See [`riir-ai/.benchmarks/313_swir_real_model_goat.md`](../../riir-ai/.benchmarks/313_swir_real_model_goat.md) for the real-model results + the T4.2e accuracy-fix writeup. The synthetic-data results below remain valid as algorithmic-correctness proof.
 
 **Date:** 2026-06-15
-**Plan:** [`katgpt-rs/.plans/275_swir_switch_thinking.md`](../.plans/275_swir_switch_thinking.md)
+**Plan:** [`katgpt-rs/HISTORY.md#plan-275-swir`](../HISTORY.md#plan-275-swir)
 **Research:** [`katgpt-rs/.research/241_SwiReasoning_Explicit_Latent_Switch.md`](../.research/241_SwiReasoning_Explicit_Latent_Switch.md)
 **Source paper:** [arXiv:2510.05069](https://arxiv.org/abs/2510.05069) — SwiReasoning (ICLR 2026, Shi et al.)
 **Test file:** `tests/bench_275_swir_goat.rs` (10 tests)

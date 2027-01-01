@@ -3,7 +3,7 @@
 > **Date:** 2026-06-17
 > **Status:** Exploratory — Super-GOAT candidate (per Research 241 §2.3). Novelty gate ⚠️ NOT FULLY CHECKED. No implementation yet.
 > **Fuses:** [Research 241](241_SwiReasoning_Explicit_Latent_Switch.md) (SwiR) × `Research 072` (DMax SPD)
-> **Related Plans:** [Plan 275](../.plans/275_swir_switch_thinking.md) (SwiR), `Plan 109` (DMax SPD)
+> **Related Plans:** [Plan 275](../HISTORY.md#plan-275-swir) (SwiR), `Plan 109` (DMax SPD)
 > **Classification:** Public — generic inference mechanics (WHAT, not HOW)
 
 ---

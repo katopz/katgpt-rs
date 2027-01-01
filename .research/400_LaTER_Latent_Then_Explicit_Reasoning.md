@@ -130,7 +130,7 @@ All NO → NOT Super-GOAT, NOT GOAT, NOT Gain. Pass.
 ## 4. Cross-References
 
 - **Research 241** (`katgpt-rs/.research/241_SwiReasoning_Explicit_Latent_Switch.md`) — **the superset.** LaTER's mechanism is the single-transition special case.
-- **Plan 275** (`katgpt-rs/.plans/275_swir_switch_thinking.md`) — SwiR implementation, DEFAULT-ON (2026-06-27).
+- **Plan 275** (`katgpt-rs/HISTORY.md#plan-275-swir`) — SwiR implementation, DEFAULT-ON (2026-06-27).
 - **Plan 313** — SwiR real-model GOAT (G2 token-efficiency 1.32×+ on Gemma 2 2B + MATH-500).
 - **Research 325** (`katgpt-rs/.research/325_Survey_Latent_Reasoning_Taxonomy_Unifying_Map.md`) — the latent-reasoning survey; §2.1 vocabulary crosswalk maps "explicit↔latent switch" → SwiR; §7.2 G1 lists System-1.5 as the highest-priority modelless gap (not LaTER).
 - **Research 253** (`katgpt-rs/.research/253_SwiR_DMax_Continuous_Router_Fusion.md`) — the sigmoid-blend fusion extension (sub-token continuous router); strictly beyond both SwiR and LaTER.
