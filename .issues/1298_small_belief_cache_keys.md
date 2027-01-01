@@ -1,5 +1,5 @@
 # Issue 1298 — Reduce small belief cache key overhead
-**Status:** IN PROGRESS. Parity passed. Exclusive bmo job 6d87f6b7 queued with a 120 s settling interval before preflight.
+**Status:** IN PROGRESS. Parity passed. Full-drain bmo job 65bc5e74 queued with --exclusive --isolated after the lending lane allowed concurrent inference.
 
 **Claimed:** codex-84382924d5c3@amo, 1798816414, expires 2027-01-03T15:13:34Z
 
@@ -15,3 +15,5 @@ SHA-256 is `eb04aba493d599d3083032aa15b9df3d2f5fb3ed98bdcdb8a8ae6130061d7587`.
 Use the same signing identifiers, shuffle seeds and controls as Bench 1012.
 
 Job `60a76765` failed opening preflight at load 22.89. Job `2c075d1a` failed closing preflight at 6.61 against the same 6.0 ceiling. Exclude both runs. The retry preserves the binary, fixed panels, controls and both checks.
+
+Job `6d87f6b7` failed opening preflight at load 10.24 after 120 s settling. Keep the same protocol and require full isolation.
