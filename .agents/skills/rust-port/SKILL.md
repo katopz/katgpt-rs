@@ -1,6 +1,6 @@
 ---
 name: rust-port
-description: "Port C, C++, Python, Go or JavaScript code to idiomatic Rust with the same observable behavior — tests first, characterization tests when the original has none, keep-or-fix decisions recorded. Use when asked to port, translate, convert, migrate or rewrite code in Rust, or what something would look like in Rust. Target style after the port comes from the rust-developer skill."
+description: "Port C, C++, Python, Go or JavaScript code to idiomatic Rust with the same observable behavior — tests first, characterization tests when the original has none, keep-or-fix decisions recorded. Use when asked to port, translate, convert, migrate or rewrite code in Rust, or what something would look like in Rust. Also covers a WebAssembly SIMD build of a port, the size and speed report, and the README chart and share card. Target style after the port comes from the rust-developer skill."
 ---
 
 # Rust port
@@ -73,6 +73,16 @@ original's shape. Then implement against the ported tests.
 | Stringly-typed modes (`mode="fast"`) | Enums; `FromStr` only at the parse boundary |
 | Runtime reflection / `getattr` | Generics + traits, resolved at compile time |
 
+### From NumPy
+
+| In the original | In Rust |
+|---|---|
+| `resize`, `reshape`, `r_`, `c_`, fancy indexing | Work out the flat index order first, from a small printed example. `resize` of a `(2, n)` array is all of row 0, then all of row 1, not pairs |
+| A view (`x = a.real`) used after `a += ...` | It sees the change. Decide per name whether the original reads the old or the new value |
+| `a[start:stop]` with a computed `start` | A negative `start` counts from the end, and often means an empty slice, not a clamp to 0 |
+| `default_rng(seed).normal()` | Port the bit stream exactly (SeedSequence, PCG64, ziggurat). Working code: `src/random.rs` in tiny-handwriting-diffusion-rs, `src/rng.rs` in ajian-motion-rs |
+| `a @ b` | BLAS adds in its own order, so the last bits cannot match. State a tolerance, and compare the final output (8-bit pixels, the chosen index) exactly |
+
 Go and JavaScript: same table discipline, one mapping pass at port time —
 goroutines → tokio tasks or threads by the blocking profile; JS `any`/prototype
 chaining → enums and traits. Do not carry a bigger table than you will use.
@@ -103,6 +113,73 @@ before handing it back: `.clone()` that exists only to end a borrow,
 `mem::take` check-out/check-in windows, per-call `thread::spawn`. Run
 `cargo clippy --all-targets -- -D warnings` and fix before claiming done.
 
+## 6. Make it fast: less work first, then SIMD
+
+Only once the sweep against the original is clean, and rerun the sweep after.
+
+- **Skip work that cannot change the answer** before touching arithmetic. Array
+  code computes everything because loops are slow in Python; Rust need not. In
+  the handwriting port, visiting only pixels in reach of the pen and updating
+  only the values that move gave most of the 240 to 670 times; SIMD gave at
+  most 2.7 on top.
+- **Let the compiler vectorize**: fixed-size arrays, `as_chunks`, `axpy` loops,
+  a compare-and-select for a minimum. A float sum (`dot`) does not vectorize as
+  written, since that would reorder it: keep 4 or 8 partial sums yourself.
+- **No fused multiply-add, and no platform `exp` or `log`** (use `libm`), if
+  native and WASM are to give the same bits.
+
+## 7. The WebAssembly build
+
+Make it a separate `cdylib` crate in `wasm/` with its own `[workspace]`, over the
+`no_std` library. Target `wasm32-unknown-unknown`, fat LTO, `panic = "abort"`, then
+`wasm-opt -O3` with each feature enabled by name.
+
+- **SIMD is off by default**: `-C target-feature=+simd128`. Prove that it took:
+  count `v128|f64x2|i8x16` in the `wasm-dis` output. `opt-level = "s"` can leave
+  almost none (8 against 1,060), so a "small SIMD" build may be SIMD in name only.
+- **`libm::sqrt` is software on WASM**, slow, and blocks vectorizing. Without `std`,
+  go through `core::arch::wasm32::f64x2_sqrt`. `sqrt` is exact in IEEE 754, so the
+  bits stay. Replace `floor` and `ceil` by casts where the value is not negative.
+- **Look inside before shrinking**: list function sizes with `strip = false`. Tables
+  that can be computed at start (the ziggurat's 6 KB) need not ship.
+- **No home folder in the binary**: `--remap-path-prefix=$HOME=~`, then check with
+  `strings`.
+- **Check native against WASM byte for byte** on random input, in every build, and
+  check that the engine still works after a trap.
+- **Report** raw and gzipped bytes for a fast and a small build, and a scalar build
+  to compare. Say what else the scalar build loses (the hardware `sqrt`).
+
+Ship a page that runs offline as one file, with the module in base64. Play it in
+Chromium and WebKit, at desktop and phone size, and look at the screenshots.
+
+## 8. The report: numbers, figures, card
+
+A published port is not done without these. Compare with the last one (ajian-motion-rs,
+tiny-handwriting-diffusion-rs) file by file before calling it finished.
+
+- [ ] README: what it is, credit to the authors, install, use from Rust and from the
+  browser, size, speed, how it was checked, what differs, what is **not** ported.
+- [ ] `NOTICE.md` for the original and every library whose algorithm was followed, and
+  `UPSTREAM` with the commit.
+- [ ] `scripts/bench.py` writes `bench/results.json`: both sides on one quiet machine, a
+  second run to see the spread, and the machine's load stated. WASM timed in Node is
+  "WebAssembly", not "in the browser".
+- [ ] `scripts/chart.py` draws everything from that file, in light and dark:
+  `bench/chart-*.svg` with every task, and `bench/card-*.png`, 1600 by 900, to post.
+  Load the `dataviz` skill first.
+- [ ] **Every multiplier comes from the raw medians by script**, in the README table too.
+  Typed from rounded values, three of twelve were wrong.
+- [ ] Above about 50 times, bars on a linear scale hide the fast side. Use dots on a
+  logarithmic scale for the chart. On the card the sliver is the point: keep the bars,
+  print the values, and say if a bar was widened to be visible.
+- [ ] Put the program's own output on the card.
+- [ ] Look at every picture, light **and** dark, and check that it is from the last run.
+- [ ] Hand over the path of the card and a draft post that credits the authors. Posting,
+  and checking their handles, is the owner's.
+
+Full Chrome can hang after a headless screenshot; Playwright's `chrome-headless-shell`
+does not. Install from the public URL as a user would, before saying that it works.
+
 ---
 
 *Provenance: procedure synthesized from morganlinton/BeautifulRust `rust-port`
@@ -114,4 +191,6 @@ ecf07b501c206111991a7f0569d55a1c1cce4dd1 (MIT, v5.3.1; distill verdict
 2026-12-11) — packaged golden-master/differential testing; the claim is the
 mechanics (effects beside returns, suite calls as cases, per-module replay,
 subversion refusals, held-out inputs), not the idea. Test-weakening refusal
-stays §4's first bullet pair (not restated).*
+stays §4's first bullet pair (not restated). Amendment A5 (the NumPy table, §6 to
+§8): own experience, tiny-handwriting-diffusion-rs `b77a46d` and `6c3170d`,
+2027-01-01.*
