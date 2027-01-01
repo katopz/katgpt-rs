@@ -34,3 +34,22 @@ Commit versus limit unavailable. Timing canary skipped.
 PROVENANCE: power=AC Power load=2.32 swap=534.19M canary=skipped powermode=0(auto) ane=ok
 PROVENANCE: power=AC Power load=2.11 swap=534.19M canary=skipped powermode=0(auto) ane=ok
 ```
+
+## Individual misses
+
+Issue 1300 replay  uses the captured order, identical across
+both logs. Each copy and execution position appears 51 times.
+
+| G8 misses | Bench 1012 | Bench 1013 |
+|---|---:|---:|
+| Per round, min / median / max | 4 / 10 / 13 | 2 / 4 / 10 |
+| Per execution position, min–max | 25–37 | 9–19 |
+| Per copy, min–max | 16–51 | 0–36 |
+| Rounds where byte twins 1 and 15 disagree | 29 | 5 |
+
+All 51 rounds had misses. Copies 4, 9 and 11 account for 106 of 218
+(36, 34 and 36). These three also miss the median bar. The other 13
+copies still contribute 112 misses. Selecting a favorable copy would
+hide the variation. Even identical bytes can give different decisions
+within a round, so these counts cannot attribute misses to signing.
+The fixed panel rule and both original verdicts are unchanged.

@@ -140,3 +140,6 @@ In both modes 3,072 warm misses at 124, 128 and 132 bytes allocated
 nothing. A hit allocated exactly 64 bytes for its owned output.
 Three timing tests were excluded from this shared job. Bench 1013
 supplies the M5 panel evidence.
+
+Issue 1300 added copy, position, round and byte-twin diagnostics in .
+See Bench 1013 above for the individual miss distribution.
