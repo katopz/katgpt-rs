@@ -1,5 +1,5 @@
 # Issue 1298 — Reduce small belief cache key overhead
-**Status:** IN PROGRESS. Parity passed. Exclusive bmo job 60a76765 queued for the Bench 1012 comparison.
+**Status:** IN PROGRESS. Parity passed. Job 60a76765 refused at preflight (load 22.89, ceiling 6). Exclusive retry 2c075d1a queued on bmo with the same binary and protocol.
 **Claimed:** codex-84382924d5c3@amo, 1798816414, expires 2027-01-03T15:13:34Z
 
 - [x] Compare bounded stack concatenation plus one-shot BLAKE3 against the existing two-update digest. Keep larger inputs streaming.
