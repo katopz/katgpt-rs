@@ -1,0 +1,11 @@
+# riir-games's OWN legacy ratchet (Issue 1208 per-repo channel) — read by
+# katgpt-rs numbering_gate.py when it gates riir-games. The shared value
+# (katgpt-rs's own 60) never leaks here.
+
+legacy_ratchet = 0
+
+# 2027-01-01 (zed@m3, the game-records carve): the repo's numbered records
+# were moved in whole from riir-ai with their original numbers (plans 165 /
+# issues 8 / proposals 32, highwaters 668/1408/072 = the moved max) — the
+# measured legacy-collision census on the moved tree is 0. Growth above 0
+# re-pins UP with the reason in the growing commit.
