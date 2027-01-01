@@ -5,6 +5,7 @@
 > **Date:** 2026-09-14
 > **Related Research:** **438 (Sheaf-ADMM — the SAME FIRST AUTHOR'S SIBLING PAPER**, arXiv:2605.31005 → 31022, 17 numbers apart, both Sakana May-2026; R438's substrate is what this note diffs against)**, 219 (DEC substrate), 296 (Stokes vocabulary crosswalk), 354 (set attention — crowd single-state prior art)
 > **Related Plans:** katgpt-rs 407 (sheaf_admm — shipped), riir-train 401 (PC-ALM NextLat A/B — this note's training track)
+> **Conditioning sequel (2027-01-01):** [arXiv:2612.49276](https://arxiv.org/abs/2612.49276) "Scaling PC to LLMs" (Forasassi/Qi/Salvatori) is this note's family member one generation later — equilibrated per-vertex precisions from measured edge gains (κ ≤ (1+c)²L², weight-independent), band-derived heavy ball (steps linear in depth), and TanPC/ΔPC displacement storage. It answers the three Bench-597 blockers this note's training track recorded (α-cliff, 91–180× wall, unmapped boundary) and transfers as riir-train [Plan 775](../../riir-train/.plans/775_pcalm_conditioning_recipe.md) / [Research 518](../../riir-train/.research/518_PC_Scaling_Conditioning_Recipe.md). The ALM×conditioning fusion is reviewer-posed (NeurIPS 2026 thread: "combining μPC with PC-ALM?"), never published.
 > **Classification:** Public (math + open-primitive direction). Selling-point wiring stays private (riir-ai 952).
 
 ---
