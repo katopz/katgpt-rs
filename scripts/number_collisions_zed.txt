@@ -47,3 +47,9 @@ legacy_ratchet = 13
 # holders gone); citation weight not owed. Ratchet re-pinned at MEASURED 16;
 # a further legacy re-spend reds again.
 legacy_ratchet = 16
+
+# 2027-01-02, Zed 2d2015f777. Issue 159 had two independent holders,
+# Claude mail names (d8f4f2c83d to fdf5eeb6c4) and confirmation jumps
+# (806fe383ad to 6a671bf114). Both files were removed. The watchdog
+# record moved to 161 in c096e5e41b. No live duplicate remains.
+legacy_ratchet = 17
