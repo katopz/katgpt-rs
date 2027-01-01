@@ -100,6 +100,35 @@ Rules:
    taught ~parity for backend swaps. Pilot-only if ever, not worth the pilot
    today. Their multi_tool suite benchmarking Kache 2.5.1 + Forge v0.2.3 is
    independent pressure on the kache axis — advisory, no action.
+   *The patched-rustc fork distilled out too (2026-12-31):* rustc-brr
+   (eisbaw/rustc-brr @ `269823b4`, MIT — patched rustc + patched Cargo + a
+   `brr` wrapper; dev codegen Cranelift with their own unwind patches;
+   claims 2.3–3.9× full / 3–18.6× edit / 1.87–5.2× check vs official 1.100;
+   distill verdict session `27557fdc` r1 REVISE folded) — gates, PLATFORM
+   FIRST: upstream tested ONLY 64-bit Arm Linux (Windows/macOS untested —
+   every rig we own), and a non-host target dies at `can't find crate for
+   std` with "Use your ordinary Cargo there" (their README:529 — our wasm
+   lanes are load-bearing); then the toolchain: one fixed nightly over an
+   UNLICENSED Headstart base (their own disclosure) vs our 1.99.0 pins,
+   plus their own words "research code... Don't use it for daily work";
+   `brr clippy` does not work (a dev driver would need a separate
+   stock-clippy target dir — a cost, not a lone kill); dev=Cranelift vs
+   release=LLVM forks the determinism law, and the class went LIVE in their
+   tree: float→i128/u128 saturation through libgcc_s under mold gave
+   `f64::INFINITY as i128` = −1 on Arm / 0 on x86-64 (a rust-analyzer test
+   failed — FIXED per their details.md, the fixed-divergence record);
+   `std::arch` stops programs only on the default backend
+   (`BRR_BACKEND=llvm` removes that and the split, but the platform gate
+   stands alone). forge's dev-loop negative does NOT decide this one —
+   rustc-brr targets the frontend and skip/link-only rebuilds, not codegen;
+   the refusal rests on the gates. Their "tuned" baseline recipe (mold +
+   line-tables-only + frontend threads) is Linux full/cold-build material
+   only, unmeasured on our rigs, NEVER the edit or check loop: mold is an
+   ELF linker (macOS/Windows rigs fail to link; less on x86-64 Linux where
+   lld is already default), the 8-frontend-thread knob COSTS time after an
+   edit (1 thread = checks 5–13% / builds 5–12% faster; >8 threads = full
+   builds 3–39% slower), and line-tables-only is already §1. Not worth the
+   pilot today.
 4. **Measure the LOOP, not the build half.** The metric is edit→first-frame
    (GUI) or edit→test-green (headless): stimulus apply → incremental build →
    observed result. Interleaved A→B pairs, per-arm isolated `CARGO_TARGET_DIR`,
