@@ -111,7 +111,11 @@ A freshly ported crate is exactly the code the `rust-developer` skill's
 "AI borrow-checker appeasement" block was written for — audit it there
 before handing it back: `.clone()` that exists only to end a borrow,
 `mem::take` check-out/check-in windows, per-call `thread::spawn`. Run
-`cargo clippy --all-targets -- -D warnings` and fix before claiming done.
+`cargo refine <paths>` (the dry run), then `cargo refine fix <paths>`, on a clean git
+tree, and read the diff: it can add code that clippy never asked for (riir-refine
+Issue 320). For a WASM crate add `--verify-args "--target wasm32-unknown-unknown"`.
+Then `cargo clippy --all-targets -- -D warnings`, and fix the rest by hand before
+claiming done.
 
 ## 6. Make it fast: less work first, then SIMD
 
