@@ -15,24 +15,33 @@ struct CacheKey([u8; 16]);
 
 impl CacheKey {
     fn from_slices(h_t: &[f32], next_emb: &[f32]) -> Self {
-        let mut hasher = blake3::Hasher::new();
-        // SAFETY: we're reading the byte representation of &[f32] — no alignment
-        // issues on x86/ARM since f32 and u8 share address boundaries. We only
-        // read, never write through these pointers.
-        unsafe {
-            let h_bytes =
-                std::slice::from_raw_parts(h_t.as_ptr() as *const u8, std::mem::size_of_val(h_t));
-            hasher.update(h_bytes);
-            let emb_bytes = std::slice::from_raw_parts(
-                next_emb.as_ptr() as *const u8,
-                std::mem::size_of_val(next_emb),
-            );
-            hasher.update(emb_bytes);
-        }
-        let hash = hasher.finalize();
+        let h = bytemuck::cast_slice(h_t);
+        let emb = bytemuck::cast_slice(next_emb);
+        let hash = Self::digest(h, emb);
         let mut key = [0u8; 16];
         key.copy_from_slice(&hash.as_bytes()[..16]);
         CacheKey(key)
+    }
+
+    #[inline]
+    fn digest(h: &[u8], emb: &[u8]) -> blake3::Hash {
+        // Bound stack use to two BLAKE3 blocks. Hash only the populated prefix,
+        // preserving the streaming path's exact native byte order and split.
+        #[cfg(feature = "belief_cache_oneshot")]
+        {
+            const LIMIT: usize = 128;
+            let len = h.len().saturating_add(emb.len());
+            if len <= LIMIT {
+                let mut bytes = [0u8; LIMIT];
+                bytes[..h.len()].copy_from_slice(h);
+                bytes[h.len()..len].copy_from_slice(emb);
+                return blake3::hash(&bytes[..len]);
+            }
+        }
+        let mut hasher = blake3::Hasher::new();
+        hasher.update(h);
+        hasher.update(emb);
+        hasher.finalize()
     }
 }
 
@@ -195,6 +204,31 @@ impl LatentTransitionCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cache_key_matches_streaming_at_every_small_split() {
+        let bits = [0, 0x8000_0000, 0x7fc0_0001, 0xff80_0000, 0x3f80_0000];
+        let inputs: Vec<_> = bits
+            .into_iter()
+            .cycle()
+            .take(65)
+            .map(f32::from_bits)
+            .collect();
+        for len in 0..=inputs.len() {
+            for split in 0..=len {
+                let (h, emb) = inputs[..len].split_at(split);
+                let mut hasher = blake3::Hasher::new();
+                for value in h.iter().chain(emb) {
+                    hasher.update(&value.to_ne_bytes());
+                }
+                assert_eq!(
+                    CacheKey::from_slices(h, emb).0,
+                    hasher.finalize().as_bytes()[..16],
+                    "length {len}, split {split}"
+                );
+            }
+        }
+    }
 
     fn make_h(dims: usize, seed: f32) -> Vec<f32> {
         (0..dims).map(|i| seed + i as f32 * 0.1).collect()

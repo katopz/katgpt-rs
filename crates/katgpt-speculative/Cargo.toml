@@ -177,6 +177,8 @@ acceptance_forecast = []
 # NextLat Belief-State Speculative Drafter (Plan 217). Forwards to katgpt-core
 # so BeliefDrafterConfig/traits resolve + pulls papaya (belief_cache) + fastrand.
 belief_drafter = ["katgpt-core/belief_drafter", "dep:papaya", "dep:blake3", "fastrand", "dep:bytemuck"]
+# Issue 1298: opt-in small-key path for the M5 G8 comparison.
+belief_cache_oneshot = ["belief_drafter"]
 # Weak-side probe artifact (Issue 865 T2): the BLAKE3-committed freeze/thaw
 # wire (`probe_artifact` module) around a LatentDynamicsMLP connector + shared
 # trunk lm_head + tap metadata, consumed by katgpt-forward's `probe_guidance`
