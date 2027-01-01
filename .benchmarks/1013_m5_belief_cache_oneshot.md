@@ -37,7 +37,7 @@ PROVENANCE: power=AC Power load=2.11 swap=534.19M canary=skipped powermode=0(aut
 
 ## Individual misses
 
-Issue 1300 replay  uses the captured order, identical across
+Issue 1300 replay `95a492070` uses the captured order, identical across
 both logs. Each copy and execution position appears 51 times.
 
 | G8 misses | Bench 1012 | Bench 1013 |
