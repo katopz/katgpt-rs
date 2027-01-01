@@ -1,0 +1,3264 @@
+cell 1 6 101
+signature_probe G2 1.5946383609865076 10
+signature_probe G8 0.759336060445037 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 10 0
+signature_probe G2 1.3431950754589885 10
+signature_probe G8 0.6965840160705845 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 14 0
+signature_probe G2 1.1155511863325984 10
+signature_probe G8 0.7065202918619514 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+cell 1 3 101
+signature_probe G2 1.4101874248148965 10
+signature_probe G8 0.7529336941813262 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 9 101
+signature_probe G2 1.4835206769931955 10
+signature_probe G8 0.8337190071839926 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s
+cell 1 13 0
+signature_probe G2 1.422403554892217 10
+signature_probe G8 0.7065567149641134 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 0 0
+signature_probe G2 1.327196760875202 10
+signature_probe G8 0.71441173640145 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 5 0
+signature_probe G2 1.4624606147306676 10
+signature_probe G8 0.7497382757352838 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s
+cell 1 11 101
+signature_probe G2 1.2361440686620586 10
+signature_probe G8 0.8002583925627278 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 15 0
+signature_probe G2 1.3517232685525624 10
+signature_probe G8 0.7271231663204075 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 12 101
+signature_probe G2 1.3627047982265392 10
+signature_probe G8 0.79119200018486 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s
+cell 1 2 101
+signature_probe G2 1.0782156927718431 10
+signature_probe G8 0.7572980021229476 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 1 0
+signature_probe G2 1.1580422431144743 10
+signature_probe G8 0.6817683074383343 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+cell 1 8 0
+signature_probe G2 1.1629917706824944 10
+signature_probe G8 0.719611917907603 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 4 101
+signature_probe G2 1.3452536619598925 10
+signature_probe G8 0.764885596707819 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+cell 1 7 101
+signature_probe G2 1.4051795526922337 10
+signature_probe G8 0.7893924843305167 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s
+cell 2 9 101
+signature_probe G2 1.0596912315763176 10
+signature_probe G8 0.8244758128469468 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 14 0
+signature_probe G2 1.016756750699443 10
+signature_probe G8 0.627132963467199 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 6 0
+signature_probe G2 0.899249582903392 10
+signature_probe G8 0.7205222879482822 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 15 101
+signature_probe G2 1.1577824667641294 10
+signature_probe G8 0.7529096132989148 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 10 0
+signature_probe G2 1.007773877155182 10
+signature_probe G8 0.7469572143266048 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 1 0
+signature_probe G2 1.0489465110065004 10
+signature_probe G8 0.6337210818025872 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 12 0
+signature_probe G2 1.02425959309812 10
+signature_probe G8 0.694910741301059 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 13 0
+signature_probe G2 1.0318081525703242 10
+signature_probe G8 0.7091207497353805 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 8 0
+signature_probe G2 0.9995928960358252 10
+signature_probe G8 0.7430880528636525 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 11 0
+signature_probe G2 1.0370487171496832 10
+signature_probe G8 0.7267221801665406 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 3 0
+signature_probe G2 1.0698937308471408 10
+signature_probe G8 0.7192357846853678 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 2 0
+signature_probe G2 1.0192755323464873 10
+signature_probe G8 0.6923063440967009 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 7 101
+signature_probe G2 1.0386346232823531 10
+signature_probe G8 0.7506504931357486 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 4 101
+signature_probe G2 0.8980942755848799 10
+signature_probe G8 0.7725535525770716 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 0 0
+signature_probe G2 1.0434421460852297 10
+signature_probe G8 0.6971471526085428 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 2 5 0
+signature_probe G2 1.1338088951333039 10
+signature_probe G8 0.6525205020742021 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 14 0
+signature_probe G2 1.03195376482738 10
+signature_probe G8 0.6694970531367205 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 11 0
+signature_probe G2 0.9795749823601789 10
+signature_probe G8 0.6758087201125176 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 6 0
+signature_probe G2 1.0092149125031702 10
+signature_probe G8 0.6666666666666666 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 9 0
+signature_probe G2 1.004860238677785 10
+signature_probe G8 0.6853632538569425 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 8 0
+signature_probe G2 1.0426913874359107 10
+signature_probe G8 0.7485650190495288 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 12 0
+signature_probe G2 1.0107550270202463 10
+signature_probe G8 0.7243795086515664 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 13 0
+signature_probe G2 1.032074446091547 10
+signature_probe G8 0.6694243404693506 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 15 0
+signature_probe G2 1.0512553146210561 10
+signature_probe G8 0.7347261447848021 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 4 101
+signature_probe G2 1.3163423689408538 10
+signature_probe G8 0.8212830665059965 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 7 0
+signature_probe G2 1.1020829841928401 10
+signature_probe G8 0.701074014384336 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 5 0
+signature_probe G2 1.0204808523229802 10
+signature_probe G8 0.6789268132973187 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 2 101
+signature_probe G2 1.0662369552373274 10
+signature_probe G8 0.7512919254658386 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 0 101
+signature_probe G2 1.0610448754029576 10
+signature_probe G8 0.8072448892310324 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 1 0
+signature_probe G2 1.0242816295147577 10
+signature_probe G8 0.6881638846737481 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 10 0
+signature_probe G2 1.0217020222864217 10
+signature_probe G8 0.6656056846870375 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 3 3 0
+signature_probe G2 1.1762694772761173 10
+signature_probe G8 0.7431916790490342 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 10 0
+signature_probe G2 1.0032201475402702 10
+signature_probe G8 0.7377619783616692 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 7 0
+signature_probe G2 1.0450268973946335 10
+signature_probe G8 0.7183951551854656 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 3 0
+signature_probe G2 1.1376474129430691 10
+signature_probe G8 0.7176298066478384 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 4 101
+signature_probe G2 1.0366691716351306 10
+signature_probe G8 0.7700578990901572 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 5 0
+signature_probe G2 1.0175283208871708 10
+signature_probe G8 0.6912909841760367 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 0 0
+signature_probe G2 1.1669672696188123 10
+signature_probe G8 0.7197157660991857 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 12 0
+signature_probe G2 1.0068534536067664 10
+signature_probe G8 0.6353274948927338 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 9 101
+signature_probe G2 1.129365271327062 10
+signature_probe G8 0.7748730225913972 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 15 0
+signature_probe G2 1.1364863112084307 10
+signature_probe G8 0.657713074204947 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 13 0
+signature_probe G2 1.0396662637165015 10
+signature_probe G8 0.6726891150400975 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 8 0
+signature_probe G2 1.1542157813412195 10
+signature_probe G8 0.6923991260014567 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 2 0
+signature_probe G2 1.0126315772317043 10
+signature_probe G8 0.72370977025277 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 14 0
+signature_probe G2 1.0816995414441029 10
+signature_probe G8 0.6548797736916548 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 11 0
+signature_probe G2 1.0042956959285114 10
+signature_probe G8 0.7461724415793715 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 6 0
+signature_probe G2 1.0058473479948256 10
+signature_probe G8 0.7324033135132388 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 4 1 0
+signature_probe G2 1.005539847817381 10
+signature_probe G8 0.6973020925116733 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 4 101
+signature_probe G2 1.039612005484739 10
+signature_probe G8 0.8207910189576249 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 0 101
+signature_probe G2 1.022407409292148 10
+signature_probe G8 0.7664279040797259 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 9 101
+signature_probe G2 1.026722489274823 10
+signature_probe G8 0.7766094003241492 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 11 101
+signature_probe G2 1.0625208989666415 10
+signature_probe G8 0.7933310406856781 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 8 0
+signature_probe G2 1.0210911018145503 10
+signature_probe G8 0.6642209516255192 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 5 0
+signature_probe G2 1.1453913503084086 10
+signature_probe G8 0.7134564613044416 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 3 0
+signature_probe G2 1.0052689134108757 10
+signature_probe G8 0.692343023255814 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 14 0
+signature_probe G2 1.024052929985357 10
+signature_probe G8 0.6501440859866241 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 13 0
+signature_probe G2 1.023079142537844 10
+signature_probe G8 0.6621425661914461 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 6 101
+signature_probe G2 1.1035395709392464 10
+signature_probe G8 0.7835282868525897 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 10 0
+signature_probe G2 1.0582415249080797 10
+signature_probe G8 0.6474139914370206 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 2 0
+signature_probe G2 0.9999824264767722 10
+signature_probe G8 0.7292119527449618 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 12 0
+signature_probe G2 1.088962365809395 10
+signature_probe G8 0.7353787335115808 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 7 0
+signature_probe G2 1.0189748756056924 10
+signature_probe G8 0.7373110640398398 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 1 0
+signature_probe G2 1.0443771948927054 10
+signature_probe G8 0.6823189517724205 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 5 15 0
+signature_probe G2 1.0263673820069796 10
+signature_probe G8 0.7486953870799983 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 6 101
+signature_probe G2 1.0369510199855028 10
+signature_probe G8 0.7633111026952777 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 9 101
+signature_probe G2 0.9919863592870335 10
+signature_probe G8 0.8281627012823358 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 15 0
+signature_probe G2 1.0014645973488567 10
+signature_probe G8 0.7125619595499113 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 8 0
+signature_probe G2 1.011703765432468 10
+signature_probe G8 0.7183359278281014 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 10 0
+signature_probe G2 1.011705198357312 10
+signature_probe G8 0.7088305349928776 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 14 0
+signature_probe G2 1.0091226316283017 10
+signature_probe G8 0.7096491754122939 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 7 0
+signature_probe G2 1.0025244581963846 10
+signature_probe G8 0.7234885844748858 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 0 0
+signature_probe G2 1.0313999268605158 10
+signature_probe G8 0.7400890253261704 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 3 101
+signature_probe G2 1.0388291279272008 10
+signature_probe G8 0.752429360694554 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 1 0
+signature_probe G2 1.0368101377494208 10
+signature_probe G8 0.6918473073482888 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 11 101
+signature_probe G2 1.0347199410551036 10
+signature_probe G8 0.7646395058795581 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 2 0
+signature_probe G2 0.9777093821485991 10
+signature_probe G8 0.7333196225803638 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 5 0
+signature_probe G2 1.0243754945225592 10
+signature_probe G8 0.7222336122863586 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 4 101
+signature_probe G2 1.020105194249254 10
+signature_probe G8 0.8290629444599298 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 12 101
+signature_probe G2 1.0189835189231178 10
+signature_probe G8 0.8784006654333204 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 6 13 0
+signature_probe G2 1.0936655685162335 10
+signature_probe G8 0.658116694259251 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 12 0
+signature_probe G2 1.0415440259673348 10
+signature_probe G8 0.6947183477356664 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 14 0
+signature_probe G2 0.9695174743795553 10
+signature_probe G8 0.6302910052910053 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 9 101
+signature_probe G2 1.1285437134427247 10
+signature_probe G8 0.8007619886868006 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 1 0
+signature_probe G2 1.0025093331977009 10
+signature_probe G8 0.6855670103092784 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 3 0
+signature_probe G2 0.9990388222708382 10
+signature_probe G8 0.7122705611068408 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 10 0
+signature_probe G2 1.024865887310525 10
+signature_probe G8 0.6540672769085089 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 5 0
+signature_probe G2 1.020471297362161 10
+signature_probe G8 0.6801971014492754 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 7 0
+signature_probe G2 1.0292641134057343 10
+signature_probe G8 0.6799102885230095 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 13 0
+signature_probe G2 1.0066194729143878 10
+signature_probe G8 0.6114283912931546 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 6 0
+signature_probe G2 1.0200072227948815 10
+signature_probe G8 0.7171841092917736 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 4 0
+signature_probe G2 1.0327518608964885 10
+signature_probe G8 0.7155978308735641 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 2 0
+signature_probe G2 0.9968541653234265 10
+signature_probe G8 0.6757456337263118 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 15 0
+signature_probe G2 1.0042329465643454 10
+signature_probe G8 0.6902101676814227 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 0 0
+signature_probe G2 1.0374708585933519 10
+signature_probe G8 0.6932154637496759 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 8 0
+signature_probe G2 1.0625733237213404 10
+signature_probe G8 0.6619519094766619 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 7 11 101
+signature_probe G2 1.03774908260574 10
+signature_probe G8 0.7921771944216571 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 0 0
+signature_probe G2 1.009678445959909 10
+signature_probe G8 0.674464642195815 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 7 0
+signature_probe G2 1.0085762627021073 10
+signature_probe G8 0.7483216709795759 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 15 0
+signature_probe G2 1.1096264264264264 10
+signature_probe G8 0.6702444603288062 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 14 0
+signature_probe G2 1.0112306081659848 10
+signature_probe G8 0.6455573333333333 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 8 0
+signature_probe G2 0.959224220693204 10
+signature_probe G8 0.6899345662770008 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 12 101
+signature_probe G2 1.0155746919750692 10
+signature_probe G8 0.8244275862068966 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 2 0
+signature_probe G2 1.0035854364915184 10
+signature_probe G8 0.7411805887032618 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 13 101
+signature_probe G2 1.172064727684756 10
+signature_probe G8 0.7871067976311975 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 5 0
+signature_probe G2 1.0131641170810155 10
+signature_probe G8 0.7392861736334405 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 11 101
+signature_probe G2 1.056514500088554 10
+signature_probe G8 0.8167461883408071 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 6 101
+signature_probe G2 1.0122381896770913 10
+signature_probe G8 0.7912281275551921 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 1 0
+signature_probe G2 0.9978757651781234 10
+signature_probe G8 0.6752856866163084 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 4 0
+signature_probe G2 1.0107639931911485 10
+signature_probe G8 0.6985639860266654 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 10 0
+signature_probe G2 0.9993547314803047 10
+signature_probe G8 0.7048115540487171 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 3 0
+signature_probe G2 1.0207171993911721 10
+signature_probe G8 0.7420444347425356 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 8 9 0
+signature_probe G2 1.1605616010638888 10
+signature_probe G8 0.6992635599694423 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 11 101
+signature_probe G2 1.018158495220475 10
+signature_probe G8 0.8292557116554308 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 8 0
+signature_probe G2 1.1615994333990995 10
+signature_probe G8 0.6609235010337698 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 13 0
+signature_probe G2 1.0583725887273663 10
+signature_probe G8 0.7398988931867795 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 4 101
+signature_probe G2 1.0056556008106305 10
+signature_probe G8 0.7516359134587043 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 12 101
+signature_probe G2 1.029194417060136 10
+signature_probe G8 0.7896361677440743 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 3 101
+signature_probe G2 1.066882292962922 10
+signature_probe G8 0.7874352322968278 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 0 0
+signature_probe G2 1.025593357513998 10
+signature_probe G8 0.7318972491909385 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 5 0
+signature_probe G2 1.0024566105799806 10
+signature_probe G8 0.7070049283975982 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 2 0
+signature_probe G2 1.0189787011094944 10
+signature_probe G8 0.7128349943278156 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 6 0
+signature_probe G2 1.0254643392134133 10
+signature_probe G8 0.7073310247688873 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 9 101
+signature_probe G2 1.1357062119400783 10
+signature_probe G8 0.762631343989659 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 1 0
+signature_probe G2 1.0176286674220116 10
+signature_probe G8 0.6563814866760168 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 10 0
+signature_probe G2 1.023951427567866 10
+signature_probe G8 0.6737762579946923 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 15 0
+signature_probe G2 1.0023889805173047 10
+signature_probe G8 0.6854844677714084 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 14 0
+signature_probe G2 1.0537270425301017 10
+signature_probe G8 0.6849125238177723 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 9 7 101
+signature_probe G2 1.033694922323011 10
+signature_probe G8 0.7945203661053847 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 12 101
+signature_probe G2 1.0159993125895326 10
+signature_probe G8 0.7726625502355415 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 6 101
+signature_probe G2 1.0356284710369117 10
+signature_probe G8 0.8518030933803865 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 10 0
+signature_probe G2 1.0544568327317103 10
+signature_probe G8 0.7274114385982758 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 5 0
+signature_probe G2 1.0217348303128333 10
+signature_probe G8 0.6898894796653183 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 14 0
+signature_probe G2 1.1042956801996153 10
+signature_probe G8 0.6737954811949807 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 2 0
+signature_probe G2 1.0160494886688796 10
+signature_probe G8 0.7156156864167528 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 8 101
+signature_probe G2 1.0579126340570233 10
+signature_probe G8 0.7936378466557912 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 15 0
+signature_probe G2 1.031985198129208 10
+signature_probe G8 0.7459025766122884 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 7 101
+signature_probe G2 1.0198758904738003 10
+signature_probe G8 0.8472938961619857 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 11 101
+signature_probe G2 1.041361108672353 10
+signature_probe G8 0.870572972972973 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 0 101
+signature_probe G2 0.9148623373533437 10
+signature_probe G8 0.7667675945244516 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 1 0
+signature_probe G2 1.032287390138986 10
+signature_probe G8 0.7423642533936652 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 13 101
+signature_probe G2 1.0417873396772859 10
+signature_probe G8 0.7732567783094099 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 3 101
+signature_probe G2 0.9064151682392737 10
+signature_probe G8 0.7740701168614357 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 9 101
+signature_probe G2 1.0762408659718088 10
+signature_probe G8 0.8153434433541481 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 10 4 101
+signature_probe G2 1.0091073276078548 10
+signature_probe G8 0.8176385305989096 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 9 101
+signature_probe G2 1.0103749362179815 10
+signature_probe G8 0.8339843331595747 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 0 0
+signature_probe G2 1.0135890774479852 10
+signature_probe G8 0.6912059479553904 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 14 0
+signature_probe G2 0.988477492702412 10
+signature_probe G8 0.6879691755796187 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 8 0
+signature_probe G2 1.0319245292961963 10
+signature_probe G8 0.6479589865845515 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 7 0
+signature_probe G2 1.019345039749499 10
+signature_probe G8 0.742647786909595 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 12 0
+signature_probe G2 1.0049793475360294 10
+signature_probe G8 0.7337209525700051 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 11 101
+signature_probe G2 1.0079968407542699 10
+signature_probe G8 0.7571676170567455 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 3 0
+signature_probe G2 1.0668270645952578 10
+signature_probe G8 0.7095199398779228 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 4 101
+signature_probe G2 1.0599044838658702 10
+signature_probe G8 0.7693655027643516 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 6 0
+signature_probe G2 1.1387778326086273 10
+signature_probe G8 0.7102266798431103 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 15 0
+signature_probe G2 1.0021815230074578 10
+signature_probe G8 0.7278605365627121 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 1 0
+signature_probe G2 1.047564056776386 10
+signature_probe G8 0.6622544702291953 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 10 0
+signature_probe G2 1.1316918873963724 10
+signature_probe G8 0.6734250543084721 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 13 0
+signature_probe G2 1.1182711909992962 10
+signature_probe G8 0.7300045420136261 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 5 0
+signature_probe G2 1.0093434653515172 10
+signature_probe G8 0.720125786163522 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 11 2 0
+signature_probe G2 1.0775813010490618 10
+signature_probe G8 0.7126948775055679 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 14 0
+signature_probe G2 1.0104980606107057 10
+signature_probe G8 0.7008797001679327 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 7 101
+signature_probe G2 1.025200543253149 10
+signature_probe G8 0.8319495398081997 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 12 101
+signature_probe G2 1.1503136728510797 10
+signature_probe G8 0.8466160399569945 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 13 0
+signature_probe G2 1.0251346782139708 10
+signature_probe G8 0.7454682779456193 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 4 101
+signature_probe G2 1.031924046692607 10
+signature_probe G8 0.77162944004471 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 8 0
+signature_probe G2 1.1731878047888626 10
+signature_probe G8 0.7264523576199552 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 6 0
+signature_probe G2 1.008181433323254 10
+signature_probe G8 0.6342397994831812 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 2 0
+signature_probe G2 1.005725857787815 10
+signature_probe G8 0.6965243484630107 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 9 101
+signature_probe G2 0.9897430589768863 10
+signature_probe G8 0.7976807107371318 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 11 101
+signature_probe G2 1.0247754872371988 10
+signature_probe G8 0.7921096495179746 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 5 0
+signature_probe G2 1.0186205912334354 10
+signature_probe G8 0.6535358166189111 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 1 0
+signature_probe G2 1.0318881288007227 10
+signature_probe G8 0.6422208787857713 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 3 0
+signature_probe G2 1.0458100878088625 10
+signature_probe G8 0.6836781712538914 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 10 0
+signature_probe G2 1.0951055949361117 10
+signature_probe G8 0.64637088873338 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 15 0
+signature_probe G2 1.1708120365329593 10
+signature_probe G8 0.7032241795010579 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 12 0 0
+signature_probe G2 1.0223923108722612 10
+signature_probe G8 0.7337154408256535 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 2 0
+signature_probe G2 1.0255034459405625 10
+signature_probe G8 0.6906161206498773 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 4 0
+signature_probe G2 1.0046228133579171 10
+signature_probe G8 0.7258454867457427 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 5 0
+signature_probe G2 1.0176416153671124 10
+signature_probe G8 0.7074679840759749 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 8 0
+signature_probe G2 1.0154665249811672 10
+signature_probe G8 0.7381387388845847 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 0 0
+signature_probe G2 1.3535024181720736 10
+signature_probe G8 0.6909058847851731 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 10 0
+signature_probe G2 1.0534673142215736 10
+signature_probe G8 0.7046206420183954 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 3 101
+signature_probe G2 1.0245254704968476 10
+signature_probe G8 0.7546281368821293 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 15 0
+signature_probe G2 1.1332117407042008 10
+signature_probe G8 0.6949280847842544 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 12 0
+signature_probe G2 1.0268488179099915 10
+signature_probe G8 0.7182756635145644 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 13 0
+signature_probe G2 1.0082973713927428 10
+signature_probe G8 0.648303022257622 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 7 0
+signature_probe G2 1.0542615880412345 10
+signature_probe G8 0.6996661226984667 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 1 0
+signature_probe G2 0.9806916021701809 10
+signature_probe G8 0.6646494250302027 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 9 101
+signature_probe G2 1.0733587135547604 10
+signature_probe G8 0.7603529411764706 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 6 0
+signature_probe G2 1.0608969046918173 10
+signature_probe G8 0.6903409090909091 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 11 101
+signature_probe G2 1.0607342259498662 10
+signature_probe G8 0.7563492063492063 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 13 14 0
+signature_probe G2 1.0389414792278615 10
+signature_probe G8 0.6696610742558674 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 4 0
+signature_probe G2 0.9938390532293059 10
+signature_probe G8 0.7310951740444295 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 15 0
+signature_probe G2 1.0964518570170758 10
+signature_probe G8 0.6538926007855176 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 8 0
+signature_probe G2 1.054614863566644 10
+signature_probe G8 0.6849415204678363 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 5 0
+signature_probe G2 1.1567182879767455 10
+signature_probe G8 0.6933598281801253 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 9 0
+signature_probe G2 1.1441369652987172 10
+signature_probe G8 0.7246435891988724 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 6 0
+signature_probe G2 1.0275177218258797 10
+signature_probe G8 0.7487199354317998 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 14 0
+signature_probe G2 1.049220563463442 10
+signature_probe G8 0.6734476744186046 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 0 0
+signature_probe G2 1.01946705769328 10
+signature_probe G8 0.680833693511982 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 3 0
+signature_probe G2 1.020989291028933 10
+signature_probe G8 0.7199055861526357 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 11 101
+signature_probe G2 0.9940792961443152 10
+signature_probe G8 0.7513576821911355 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 10 0
+signature_probe G2 1.020594005023594 10
+signature_probe G8 0.6538544890780678 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 1 0
+signature_probe G2 1.0049856780306032 10
+signature_probe G8 0.6375321336760925 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 13 0
+signature_probe G2 1.052363297238485 10
+signature_probe G8 0.6616781419569158 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 2 0
+signature_probe G2 1.0037328079902532 10
+signature_probe G8 0.746065899812745 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 7 101
+signature_probe G2 1.0091465866584821 10
+signature_probe G8 0.7729833887043189 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 14 12 101
+signature_probe G2 1.0054915661736172 10
+signature_probe G8 0.7835776623513592 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 3 0
+signature_probe G2 1.0091937151763055 10
+signature_probe G8 0.7005500747384156 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 15 0
+signature_probe G2 1.0200040515368665 10
+signature_probe G8 0.7293955534683688 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 9 0
+signature_probe G2 1.0036888748931576 10
+signature_probe G8 0.7376285936285937 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 4 101
+signature_probe G2 1.1625360947051644 10
+signature_probe G8 0.7621603940583391 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 14 0
+signature_probe G2 1.061606537719082 10
+signature_probe G8 0.6933733905579399 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 11 0
+signature_probe G2 1.0461331817946997 10
+signature_probe G8 0.7348562737642585 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 5 101
+signature_probe G2 1.004022832224087 10
+signature_probe G8 0.752679307502061 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 7 0
+signature_probe G2 1.0662787104748173 10
+signature_probe G8 0.7387635189669088 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 12 101
+signature_probe G2 1.006236525315298 10
+signature_probe G8 0.7569972879749335 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 6 0
+signature_probe G2 0.8900454267976873 10
+signature_probe G8 0.705995092593723 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 1 0
+signature_probe G2 1.0063165203841338 10
+signature_probe G8 0.7452427284228914 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 0 0
+signature_probe G2 1.0086049807653372 10
+signature_probe G8 0.7232068196599462 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 8 0
+signature_probe G2 1.0026896551724138 10
+signature_probe G8 0.6705321259457585 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 13 0
+signature_probe G2 1.001126141120694 10
+signature_probe G8 0.721502886011544 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 2 101
+signature_probe G2 0.9905270104753723 10
+signature_probe G8 0.7784969502527467 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 15 10 0
+signature_probe G2 1.047530953650559 10
+signature_probe G8 0.6992491657397107 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 14 0
+signature_probe G2 1.0159485078993564 10
+signature_probe G8 0.6626249337858211 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 11 101
+signature_probe G2 1.0018610419340028 10
+signature_probe G8 0.8051260807397805 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 7 101
+signature_probe G2 1.0081035671909964 10
+signature_probe G8 0.7948596370438691 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 4 101
+signature_probe G2 1.1532932204523967 10
+signature_probe G8 0.8725449555447554 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 10 0
+signature_probe G2 1.0155541456329136 10
+signature_probe G8 0.6888603199586685 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 15 0
+signature_probe G2 1.028501973260938 10
+signature_probe G8 0.6610428015564203 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 2 0
+signature_probe G2 1.0537349732298291 10
+signature_probe G8 0.7393337341845024 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 6 0
+signature_probe G2 1.0890138117558268 10
+signature_probe G8 0.7295226267372559 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 5 0
+signature_probe G2 0.9992312911421644 10
+signature_probe G8 0.6857562408223201 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 12 101
+signature_probe G2 1.0375110824728808 10
+signature_probe G8 0.7585601346996225 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 3 0
+signature_probe G2 1.0447894548612884 10
+signature_probe G8 0.6899715896072951 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 0 0
+signature_probe G2 1.0428394194592043 10
+signature_probe G8 0.6737452415812591 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 1 0
+signature_probe G2 1.0124053215412692 10
+signature_probe G8 0.6472100506087604 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 9 0
+signature_probe G2 1.0652860471136423 10
+signature_probe G8 0.7080998164073824 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 13 0
+signature_probe G2 1.0201913923543264 10
+signature_probe G8 0.6753971611205114 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 16 8 101
+signature_probe G2 1.0251460222504996 10
+signature_probe G8 0.7561832543443918 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 11 0
+signature_probe G2 1.379341728644596 10
+signature_probe G8 0.7233309663514843 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 14 0
+signature_probe G2 1.013700640994275 10
+signature_probe G8 0.6985597640503085 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 3 101
+signature_probe G2 1.1216273393542477 10
+signature_probe G8 0.7756410256410257 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 1 0
+signature_probe G2 1.0342854169918319 10
+signature_probe G8 0.662109242365937 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 12 101
+signature_probe G2 1.0427210326810776 10
+signature_probe G8 0.7889296569097232 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 4 0
+signature_probe G2 1.0236923661358586 10
+signature_probe G8 0.7498081350729087 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 9 101
+signature_probe G2 1.0164687578036575 10
+signature_probe G8 0.7625616802050187 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 13 0
+signature_probe G2 0.9252982419992666 10
+signature_probe G8 0.6543368780772949 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 2 0
+signature_probe G2 1.0526659759635306 10
+signature_probe G8 0.6970150537634409 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 10 0
+signature_probe G2 1.148709484417868 10
+signature_probe G8 0.6968242418552248 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 15 0
+signature_probe G2 1.054163019249339 10
+signature_probe G8 0.6553262871677923 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 0 0
+signature_probe G2 0.9944475355249891 10
+signature_probe G8 0.7290222078686905 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 7 0
+signature_probe G2 1.0238690263681338 10
+signature_probe G8 0.7392770323599053 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 5 0
+signature_probe G2 1.0876194707522404 10
+signature_probe G8 0.6604579310344828 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 8 0
+signature_probe G2 1.0179528193288134 10
+signature_probe G8 0.6884313737043999 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 17 6 101
+signature_probe G2 1.046071414242728 10
+signature_probe G8 0.7922231520994861 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 13 0
+signature_probe G2 1.0153643102394976 10
+signature_probe G8 0.6702741702741702 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 5 0
+signature_probe G2 1.0116778086399503 10
+signature_probe G8 0.6712902352038282 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 9 0
+signature_probe G2 1.0334458582186445 10
+signature_probe G8 0.6997617021276595 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 3 0
+signature_probe G2 1.0389389114371943 10
+signature_probe G8 0.6968688775266402 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 11 101
+signature_probe G2 1.0046765435112703 10
+signature_probe G8 0.766863347647461 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 6 0
+signature_probe G2 1.0652618493698849 10
+signature_probe G8 0.6367818363470681 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 10 0
+signature_probe G2 1.003603545255626 10
+signature_probe G8 0.664378860672615 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 14 0
+signature_probe G2 1.0299713919354228 10
+signature_probe G8 0.6171725888324873 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 7 0
+signature_probe G2 1.1424955897435898 10
+signature_probe G8 0.6956156308287471 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 1 0
+signature_probe G2 1.005991446261314 10
+signature_probe G8 0.6762733249219736 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 8 0
+signature_probe G2 1.1100650195058517 10
+signature_probe G8 0.700152207001522 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 12 101
+signature_probe G2 1.0492532293223114 10
+signature_probe G8 0.7918508459545222 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 0 0
+signature_probe G2 1.0132698128679913 10
+signature_probe G8 0.7433683506705584 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 2 0
+signature_probe G2 1.1078949353729681 10
+signature_probe G8 0.7228448302360037 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 15 0
+signature_probe G2 1.0064668304668303 10
+signature_probe G8 0.7196613957581829 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 18 4 101
+signature_probe G2 1.0793888856378548 10
+signature_probe G8 0.8050128228855459 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 15 0
+signature_probe G2 1.004980132904161 10
+signature_probe G8 0.6632302405498282 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 8 0
+signature_probe G2 1.0066881600184647 10
+signature_probe G8 0.6942866474588529 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 5 0
+signature_probe G2 1.0099521472392639 10
+signature_probe G8 0.6569148785556933 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 11 101
+signature_probe G2 1.0079423380111485 10
+signature_probe G8 0.7821782178217822 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 9 101
+signature_probe G2 1.0342308590310836 10
+signature_probe G8 0.7583465818759937 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 7 0
+signature_probe G2 1.0131225920651752 10
+signature_probe G8 0.7032727272727273 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 1 101
+signature_probe G2 1.0210747615629168 10
+signature_probe G8 0.7965867560771165 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 3 0
+signature_probe G2 1.0034249861627969 10
+signature_probe G8 0.7102095251465272 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 4 101
+signature_probe G2 1.0221235911883653 10
+signature_probe G8 0.7587697368421052 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 13 0
+signature_probe G2 1.125550460973563 10
+signature_probe G8 0.6664228237015362 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 10 0
+signature_probe G2 1.2001742874718064 10
+signature_probe G8 0.6772795670076637 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 0 0
+signature_probe G2 1.0054955394709162 10
+signature_probe G8 0.7028824833702882 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 6 0
+signature_probe G2 1.007117823564713 10
+signature_probe G8 0.6532532009406846 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 12 0
+signature_probe G2 1.0188288315477088 10
+signature_probe G8 0.744955609362389 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 14 0
+signature_probe G2 1.0503086778151114 10
+signature_probe G8 0.7160208500301319 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 19 2 0
+signature_probe G2 1.0324933453187424 10
+signature_probe G8 0.6567960926091023 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 9 101
+signature_probe G2 1.0072033613527032 10
+signature_probe G8 0.8017430559909712 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 6 101
+signature_probe G2 1.0489867733315132 10
+signature_probe G8 0.7871621621621622 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 13 0
+signature_probe G2 1.0172808684818788 10
+signature_probe G8 0.6994971197621481 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 4 0
+signature_probe G2 1.0017018406805362 10
+signature_probe G8 0.741660684678275 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 7 0
+signature_probe G2 1.0111116800655435 10
+signature_probe G8 0.7493483055945458 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 3 101
+signature_probe G2 1.0058584628554792 10
+signature_probe G8 0.772301443052489 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 5 101
+signature_probe G2 1.0109766129202358 10
+signature_probe G8 0.752856133684108 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 14 0
+signature_probe G2 1.0573222191214466 10
+signature_probe G8 0.6577091572687656 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 11 101
+signature_probe G2 1.025863798042473 10
+signature_probe G8 0.768210197710718 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 1 101
+signature_probe G2 1.0469686463481278 10
+signature_probe G8 0.7717478052673583 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 2 0
+signature_probe G2 1.005330326482497 10
+signature_probe G8 0.7202099706255624 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 15 0
+signature_probe G2 1.0432005830874946 10
+signature_probe G8 0.6965361445783133 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 12 101
+signature_probe G2 1.163552597901203 10
+signature_probe G8 0.8279756733275413 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 8 0
+signature_probe G2 1.1173907821940774 10
+signature_probe G8 0.6780990656539855 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 10 0
+signature_probe G2 1.0156228068376987 10
+signature_probe G8 0.6878872163397834 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 20 0 0
+signature_probe G2 1.0170801582764644 10
+signature_probe G8 0.7355057130765975 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 11 101
+signature_probe G2 1.0080218785739148 10
+signature_probe G8 0.7796533694296255 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 7 0
+signature_probe G2 1.0358113076661981 10
+signature_probe G8 0.6973149174984037 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 12 0
+signature_probe G2 1.0413347456923605 10
+signature_probe G8 0.6758601234715245 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 8 0
+signature_probe G2 1.016102125786153 10
+signature_probe G8 0.6762868773151196 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 10 0
+signature_probe G2 1.0112595270730034 10
+signature_probe G8 0.630886037257995 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 2 0
+signature_probe G2 1.0207493655769517 10
+signature_probe G8 0.7414313578394599 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 3 0
+signature_probe G2 1.1771565735143668 10
+signature_probe G8 0.7195138207244217 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 1 0
+signature_probe G2 0.9986113019856528 10
+signature_probe G8 0.6226632653061225 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 9 101
+signature_probe G2 1.005410459500306 10
+signature_probe G8 0.7672495477646654 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 15 0
+signature_probe G2 1.1337999955668046 10
+signature_probe G8 0.6616823152119315 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 4 101
+signature_probe G2 0.9762469807815397 10
+signature_probe G8 0.8288200745938067 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 0 0
+signature_probe G2 1.1260770336749863 10
+signature_probe G8 0.7034870058267403 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 13 0
+signature_probe G2 1.0417350440376036 10
+signature_probe G8 0.6941241705189944 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 5 0
+signature_probe G2 1.088550018131453 10
+signature_probe G8 0.7028051554207733 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 6 0
+signature_probe G2 1.129180395489905 10
+signature_probe G8 0.6588372614523019 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 21 14 0
+signature_probe G2 1.0334106728538284 10
+signature_probe G8 0.7000776456439626 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 5 0
+signature_probe G2 1.1868330154147548 10
+signature_probe G8 0.7124645975752651 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 4 101
+signature_probe G2 1.00734412470024 10
+signature_probe G8 0.7547797173732336 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 8 0
+signature_probe G2 1.014435893566722 10
+signature_probe G8 0.6515004007164488 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 9 0
+signature_probe G2 1.08845956671396 10
+signature_probe G8 0.6890209084354723 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 6 0
+signature_probe G2 0.9825551370762898 10
+signature_probe G8 0.7249856849960288 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 2 0
+signature_probe G2 1.0380995022594037 10
+signature_probe G8 0.7073440122044241 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 10 0
+signature_probe G2 1.0284679879720817 10
+signature_probe G8 0.6852080924855491 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 0 0
+signature_probe G2 1.0059561224372295 10
+signature_probe G8 0.749337559429477 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 3 0
+signature_probe G2 1.0359415310950415 10
+signature_probe G8 0.7176254785852343 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 13 0
+signature_probe G2 0.960661046816212 10
+signature_probe G8 0.6967212121212121 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 7 101
+signature_probe G2 1.0380390031330058 10
+signature_probe G8 0.822596689479548 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 15 0
+signature_probe G2 1.0219882170151873 10
+signature_probe G8 0.6308922536663794 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 11 101
+signature_probe G2 1.0035439834024897 10
+signature_probe G8 0.7586346313173157 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 14 0
+signature_probe G2 1.1720171767495464 10
+signature_probe G8 0.7145395568488087 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 1 0
+signature_probe G2 1.0363754072819478 10
+signature_probe G8 0.6163655246175229 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 22 12 101
+signature_probe G2 1.0059405893141284 10
+signature_probe G8 0.7982166240568684 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 2 0
+signature_probe G2 1.0205574756497149 10
+signature_probe G8 0.7416413751927957 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 0 0
+signature_probe G2 1.080076732229372 10
+signature_probe G8 0.7476253675800869 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 15 0
+signature_probe G2 1.0011370102768928 10
+signature_probe G8 0.6899902489614862 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 3 101
+signature_probe G2 1.113873594486168 10
+signature_probe G8 0.7887541539761513 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 5 0
+signature_probe G2 1.1299539887898145 10
+signature_probe G8 0.6807181797331232 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 1 0
+signature_probe G2 1.020525623677841 10
+signature_probe G8 0.6622002861394729 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 14 0
+signature_probe G2 1.1482629842107934 10
+signature_probe G8 0.6648170827263177 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 7 101
+signature_probe G2 1.0027271503288282 10
+signature_probe G8 0.7768211215500492 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 8 0
+signature_probe G2 1.025356041871268 10
+signature_probe G8 0.7088777160122273 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 6 101
+signature_probe G2 1.005761806224901 10
+signature_probe G8 0.8112313610652596 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 9 101
+signature_probe G2 1.1404493827160493 10
+signature_probe G8 0.7688278041074249 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 13 0
+signature_probe G2 0.9931777445721878 10
+signature_probe G8 0.6897568165070007 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 4 101
+signature_probe G2 1.1206148541758627 10
+signature_probe G8 0.8504822934232715 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 11 0
+signature_probe G2 1.1784649582003537 10
+signature_probe G8 0.7395960982304789 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 12 101
+signature_probe G2 1.0219118781725889 10
+signature_probe G8 0.8185013117234844 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 23 10 0
+signature_probe G2 1.0418268258142827 10
+signature_probe G8 0.7071912078105828 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 4 101
+signature_probe G2 0.996627931517653 10
+signature_probe G8 0.7952296320232661 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 9 101
+signature_probe G2 1.084425694570047 10
+signature_probe G8 0.8585680085890143 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 3 0
+signature_probe G2 1.0304032191498145 10
+signature_probe G8 0.7063134225763984 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 13 0
+signature_probe G2 1.1028984143222507 10
+signature_probe G8 0.7174725488763908 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 14 0
+signature_probe G2 1.1049568741556688 10
+signature_probe G8 0.6902117683316089 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 12 0
+signature_probe G2 0.9122476080657161 10
+signature_probe G8 0.7342259891913357 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 2 0
+signature_probe G2 1.0219310987929338 10
+signature_probe G8 0.7212986603624901 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 6 0
+signature_probe G2 1.1806654159518828 10
+signature_probe G8 0.7420855038387093 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 5 0
+signature_probe G2 1.065665881262186 10
+signature_probe G8 0.6954941860465116 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 1 0
+signature_probe G2 1.0334424423688773 10
+signature_probe G8 0.7191011235955056 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 0 0
+signature_probe G2 1.0084416593298462 10
+signature_probe G8 0.7131968503937007 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 11 101
+signature_probe G2 1.0277164340609328 10
+signature_probe G8 0.7578512396694215 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 10 0
+signature_probe G2 1.138243831640058 10
+signature_probe G8 0.6531126961483595 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 15 101
+signature_probe G2 1.0371125522115556 10
+signature_probe G8 0.7758064516129032 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 7 0
+signature_probe G2 1.0092480900683554 10
+signature_probe G8 0.7408813559322034 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 24 8 0
+signature_probe G2 1.0103900972055184 10
+signature_probe G8 0.6799065947702096 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 8 0
+signature_probe G2 0.9976924066990736 10
+signature_probe G8 0.699723146416689 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 13 0
+signature_probe G2 1.0465776324528688 10
+signature_probe G8 0.7451456310679612 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 7 101
+signature_probe G2 1.1541244702225284 10
+signature_probe G8 0.7998286192378279 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 2 0
+signature_probe G2 1.0307120258298317 10
+signature_probe G8 0.7014658027357812 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 10 0
+signature_probe G2 1.0722806001150458 10
+signature_probe G8 0.6244127670096 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 0 0
+signature_probe G2 1.0239991726980469 10
+signature_probe G8 0.6807048416246552 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 9 101
+signature_probe G2 1.011147653674238 10
+signature_probe G8 0.7511665299425759 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 15 0
+signature_probe G2 0.9956400910165649 10
+signature_probe G8 0.6829819277108434 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 1 0
+signature_probe G2 1.0288242171874733 10
+signature_probe G8 0.6414926264623496 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 6 0
+signature_probe G2 1.0114249515391431 10
+signature_probe G8 0.7091242138453948 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 12 0
+signature_probe G2 1.0140023877917197 10
+signature_probe G8 0.7191969793726867 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 11 0
+signature_probe G2 1.0276813416603616 10
+signature_probe G8 0.7104683382600699 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 14 0
+signature_probe G2 1.016687021723197 10
+signature_probe G8 0.6742581090407177 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 4 101
+signature_probe G2 1.0364685307574988 10
+signature_probe G8 0.762216480428326 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 3 0
+signature_probe G2 1.0404030430639961 10
+signature_probe G8 0.7157870741102272 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 25 5 0
+signature_probe G2 1.0018486980051167 10
+signature_probe G8 0.7098257790031611 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 14 0
+signature_probe G2 1.0216931316006292 10
+signature_probe G8 0.6308468468468469 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 12 0
+signature_probe G2 1.0059026069847514 10
+signature_probe G8 0.7332231522876439 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 2 0
+signature_probe G2 1.0012031726662598 10
+signature_probe G8 0.7227342549923195 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 6 0
+signature_probe G2 1.0308487101034756 10
+signature_probe G8 0.6748792543861906 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 8 0
+signature_probe G2 1.0318697857618624 10
+signature_probe G8 0.7088 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 10 0
+signature_probe G2 1.0254849307989318 10
+signature_probe G8 0.7159872254727886 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 15 0
+signature_probe G2 1.0368086367805172 10
+signature_probe G8 0.6700366429738202 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 4 0
+signature_probe G2 1.0618303915045486 10
+signature_probe G8 0.7322881776849505 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 7 0
+signature_probe G2 1.0389609528741583 10
+signature_probe G8 0.7423013188938786 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 1 0
+signature_probe G2 1.0322019208264865 10
+signature_probe G8 0.6325459317585301 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 5 0
+signature_probe G2 0.9225287698934536 10
+signature_probe G8 0.6786194452306822 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 11 0
+signature_probe G2 1.131947609147609 10
+signature_probe G8 0.7146141852662998 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 9 101
+signature_probe G2 0.9969340709912918 10
+signature_probe G8 0.7573828482094357 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 0 0
+signature_probe G2 1.0269069875535817 10
+signature_probe G8 0.7197728706624605 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 13 0
+signature_probe G2 1.010093493135816 10
+signature_probe G8 0.6643812276743749 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 26 3 101
+signature_probe G2 1.0478398833308653 10
+signature_probe G8 0.7604121744357758 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 10 0
+signature_probe G2 1.0069416808905212 10
+signature_probe G8 0.6481239436619718 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 8 0
+signature_probe G2 1.0046306098889641 10
+signature_probe G8 0.7098827510322878 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 12 0
+signature_probe G2 1.0358846835943634 10
+signature_probe G8 0.7403624403373869 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 6 0
+signature_probe G2 1.0222667268671461 10
+signature_probe G8 0.6855862584017924 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 0 0
+signature_probe G2 1.0660554638346524 10
+signature_probe G8 0.7419093851132686 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 14 0
+signature_probe G2 1.0044124026456425 10
+signature_probe G8 0.6976047904191617 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 15 0
+signature_probe G2 1.0510473235065942 10
+signature_probe G8 0.6699478664503576 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 3 0
+signature_probe G2 1.0206481822524824 10
+signature_probe G8 0.7186315687836435 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 4 0
+signature_probe G2 1.0041722468321828 10
+signature_probe G8 0.7071739117252921 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 5 0
+signature_probe G2 1.0257404814228035 10
+signature_probe G8 0.6463896382060841 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 7 0
+signature_probe G2 1.0653590654249188 10
+signature_probe G8 0.6517709497206704 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 13 0
+signature_probe G2 1.0290143612456266 10
+signature_probe G8 0.6233843080414095 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 2 0
+signature_probe G2 1.0080827029051584 10
+signature_probe G8 0.641604037107676 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 11 101
+signature_probe G2 1.0416400469923206 10
+signature_probe G8 0.7870437451427217 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 9 101
+signature_probe G2 1.2324591312345259 10
+signature_probe G8 0.786522236712533 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 27 1 0
+signature_probe G2 1.0253071684407002 10
+signature_probe G8 0.6756104914078988 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 12 101
+signature_probe G2 0.9964039036829974 10
+signature_probe G8 0.7581094071007182 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 13 0
+signature_probe G2 1.0207327412045064 10
+signature_probe G8 0.6610256762323219 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 6 0
+signature_probe G2 0.9980877527673705 10
+signature_probe G8 0.7089502614127882 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 3 0
+signature_probe G2 1.011879736143286 10
+signature_probe G8 0.7216545222866898 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 1 0
+signature_probe G2 1.130383389865351 10
+signature_probe G8 0.6058401475068141 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 14 0
+signature_probe G2 1.0055887968825314 10
+signature_probe G8 0.6693214542836573 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 5 0
+signature_probe G2 1.0242710396039603 10
+signature_probe G8 0.6381785714285715 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 2 0
+signature_probe G2 1.081700111738374 10
+signature_probe G8 0.727251743036731 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 9 101
+signature_probe G2 1.0925478917364286 10
+signature_probe G8 0.75217246534828 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 0 0
+signature_probe G2 1.027984494542487 10
+signature_probe G8 0.734736283655334 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 10 0
+signature_probe G2 1.0145997486928504 10
+signature_probe G8 0.7333469100603547 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 11 101
+signature_probe G2 1.0371360658119826 10
+signature_probe G8 0.7576974652493867 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 8 0
+signature_probe G2 1.0382453862412688 10
+signature_probe G8 0.7276841349605169 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 7 101
+signature_probe G2 1.0409897525618597 10
+signature_probe G8 0.7602945205021815 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 4 101
+signature_probe G2 1.0283896090374305 10
+signature_probe G8 0.7508762434926035 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 28 15 0
+signature_probe G2 0.9969950881014078 10
+signature_probe G8 0.6531376113740874 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 7 0
+signature_probe G2 1.0031993601279743 10
+signature_probe G8 0.7205639846743295 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 9 101
+signature_probe G2 1.0439028892127036 10
+signature_probe G8 0.7947244676916574 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 15 0
+signature_probe G2 1.0359896630404102 10
+signature_probe G8 0.7173518331233772 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 14 0
+signature_probe G2 1.060346710407779 10
+signature_probe G8 0.6612679156399892 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 8 0
+signature_probe G2 1.0793641079381713 10
+signature_probe G8 0.7176504243348908 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 4 0
+signature_probe G2 1.0246559628395435 10
+signature_probe G8 0.6997043646851273 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 2 0
+signature_probe G2 1.0828867266767261 10
+signature_probe G8 0.6943135464231355 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 11 101
+signature_probe G2 1.0036322970325293 10
+signature_probe G8 0.795324147128926 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 6 101
+signature_probe G2 1.0053879417879419 10
+signature_probe G8 0.7507429324512894 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 5 0
+signature_probe G2 1.0005841257131418 10
+signature_probe G8 0.6668958770090846 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 12 0
+signature_probe G2 1.031277464715918 10
+signature_probe G8 0.7042569081404033 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 10 0
+signature_probe G2 1.11545229774138 10
+signature_probe G8 0.6831468634686347 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 1 0
+signature_probe G2 1.0289320930361818 10
+signature_probe G8 0.6899495986787175 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 3 0
+signature_probe G2 1.0064762041995756 10
+signature_probe G8 0.7202188081363116 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 0 0
+signature_probe G2 1.0044291828406489 10
+signature_probe G8 0.7429599912422484 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 29 13 0
+signature_probe G2 1.101090054298887 10
+signature_probe G8 0.681328779955652 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 14 0
+signature_probe G2 1.0021052070352352 10
+signature_probe G8 0.6900613188038338 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 1 0
+signature_probe G2 0.9961375099655709 10
+signature_probe G8 0.6500157030692363 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 6 0
+signature_probe G2 0.8591155115511552 10
+signature_probe G8 0.6688716067498166 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 12 101
+signature_probe G2 1.0342152149462012 10
+signature_probe G8 0.8289659175719379 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 5 0
+signature_probe G2 1.0060540252187937 10
+signature_probe G8 0.6997829199575077 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 3 101
+signature_probe G2 1.0202613044809634 10
+signature_probe G8 0.7555527785268448 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 7 101
+signature_probe G2 0.9229376646943735 10
+signature_probe G8 0.7650688 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 9 0
+signature_probe G2 1.0097163985109072 10
+signature_probe G8 0.7450582605076987 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 2 0
+signature_probe G2 1.0338807727134367 10
+signature_probe G8 0.7035134692093328 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 13 0
+signature_probe G2 1.0956032132676858 10
+signature_probe G8 0.6997041420118343 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 4 101
+signature_probe G2 1.0291580665154176 10
+signature_probe G8 0.7732196709168827 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 10 0
+signature_probe G2 1.0326301343870359 10
+signature_probe G8 0.6519737898870617 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 8 0
+signature_probe G2 1.0825781086813475 10
+signature_probe G8 0.6956521739130435 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 0 101
+signature_probe G2 1.0173544281649154 10
+signature_probe G8 0.7574899944728203 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 15 0
+signature_probe G2 1.024548192154051 10
+signature_probe G8 0.6590953458195056 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 30 11 101
+signature_probe G2 1.1225470155355683 10
+signature_probe G8 0.7992774066483911 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 11 101
+signature_probe G2 1.059765207230964 10
+signature_probe G8 0.7586918622126926 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 12 0
+signature_probe G2 1.0542289582521194 10
+signature_probe G8 0.7125842849964953 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 2 0
+signature_probe G2 1.0001726916877736 10
+signature_probe G8 0.7298541826554106 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 15 0
+signature_probe G2 0.9528418973867846 10
+signature_probe G8 0.692425493222306 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 0 0
+signature_probe G2 0.8771492074921384 10
+signature_probe G8 0.7349105360374648 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 3 0
+signature_probe G2 1.000408498402399 10
+signature_probe G8 0.7213240954580447 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 4 0
+signature_probe G2 1.0024839034414545 10
+signature_probe G8 0.6804759251604091 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 7 101
+signature_probe G2 1.023470023859079 10
+signature_probe G8 0.8080067170445004 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 8 0
+signature_probe G2 0.9306498848406477 10
+signature_probe G8 0.7096249510263686 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 5 0
+signature_probe G2 1.008896340975844 10
+signature_probe G8 0.6785081967213115 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 14 0
+signature_probe G2 1.0017680176459094 10
+signature_probe G8 0.6606175499699657 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 13 0
+signature_probe G2 1.0517842925294685 10
+signature_probe G8 0.6967085336289113 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 1 0
+signature_probe G2 0.8862300328023746 10
+signature_probe G8 0.6665208652273982 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 10 0
+signature_probe G2 1.0064843879398706 10
+signature_probe G8 0.6625429082206725 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 6 0
+signature_probe G2 1.0302144175361985 10
+signature_probe G8 0.7272669613806313 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 31 9 0
+signature_probe G2 1.019367787255394 10
+signature_probe G8 0.7342745309126653 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 3 0
+signature_probe G2 1.0091771664761582 10
+signature_probe G8 0.73200148479003 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 9 0
+signature_probe G2 1.0172024732392955 10
+signature_probe G8 0.7376811862036677 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 11 0
+signature_probe G2 1.0595453109189559 10
+signature_probe G8 0.7470918885158873 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 4 0
+signature_probe G2 1.0008560350470819 10
+signature_probe G8 0.7264810553187209 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 1 0
+signature_probe G2 1.031380931279989 10
+signature_probe G8 0.6898529016619311 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 12 101
+signature_probe G2 1.0075399689590896 10
+signature_probe G8 0.7712025931928688 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 14 0
+signature_probe G2 1.0795159447387557 10
+signature_probe G8 0.6948056661061851 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 13 0
+signature_probe G2 1.0287075900451557 10
+signature_probe G8 0.7144700936647246 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 5 0
+signature_probe G2 1.0241745982374286 10
+signature_probe G8 0.6082474226804123 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 0 101
+signature_probe G2 1.0250283219970175 10
+signature_probe G8 0.7591658456486042 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 8 0
+signature_probe G2 1.0420828131502287 10
+signature_probe G8 0.6676795362891902 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 10 0
+signature_probe G2 1.023595274368895 10
+signature_probe G8 0.7147305344740068 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 15 0
+signature_probe G2 1.0017449311952251 10
+signature_probe G8 0.6575657659343744 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 6 101
+signature_probe G2 1.2068145197367377 10
+signature_probe G8 0.7540860072063172 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 2 0
+signature_probe G2 1.0287439128199576 10
+signature_probe G8 0.70269075768061 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 32 7 0
+signature_probe G2 1.0345626154604561 10
+signature_probe G8 0.7049636896979817 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 11 101
+signature_probe G2 1.0893476123958818 10
+signature_probe G8 0.8110717863105176 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 4 101
+signature_probe G2 1.0760620359673898 10
+signature_probe G8 0.8075339130434782 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 7 0
+signature_probe G2 1.0949103900302175 10
+signature_probe G8 0.7110711846115872 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 13 0
+signature_probe G2 1.0073146080581592 10
+signature_probe G8 0.7175597159457715 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 2 101
+signature_probe G2 1.0299262349699148 10
+signature_probe G8 0.7819530516431925 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 8 0
+signature_probe G2 1.0385252504807208 10
+signature_probe G8 0.6919880894674884 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 6 101
+signature_probe G2 1.010007999584437 10
+signature_probe G8 0.7798701824462917 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 9 101
+signature_probe G2 1.0508782422228786 10
+signature_probe G8 0.8149249914189376 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 1 0
+signature_probe G2 1.1560975306724648 10
+signature_probe G8 0.6963746223564955 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 15 0
+signature_probe G2 1.0352125387385012 10
+signature_probe G8 0.732515251295403 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 14 0
+signature_probe G2 1.0209308246886832 10
+signature_probe G8 0.6887072808320951 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 10 0
+signature_probe G2 0.9904648279228705 10
+signature_probe G8 0.7038259261753596 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 0 101
+signature_probe G2 1.0113942144777444 10
+signature_probe G8 0.7841483979763912 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 3 101
+signature_probe G2 1.0121170859065118 10
+signature_probe G8 0.7589701114914489 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 12 101
+signature_probe G2 1.0231001363024954 10
+signature_probe G8 0.8184764878919265 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 33 5 0
+signature_probe G2 1.0076049672909473 10
+signature_probe G8 0.6725304385047085 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 5 0
+signature_probe G2 1.0025406504065042 10
+signature_probe G8 0.7068631087383481 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 11 101
+signature_probe G2 1.1348993166783123 10
+signature_probe G8 0.7698642155005683 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 14 0
+signature_probe G2 1.0555938093755255 10
+signature_probe G8 0.6537749703822195 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 9 101
+signature_probe G2 1.0498229048551697 10
+signature_probe G8 0.7582236842105263 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 12 0
+signature_probe G2 0.9933649706663563 10
+signature_probe G8 0.6545394646533974 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 1 0
+signature_probe G2 1.109753855708519 10
+signature_probe G8 0.6940622519423665 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 15 0
+signature_probe G2 0.9977529199897092 10
+signature_probe G8 0.6714754098360656 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 4 0
+signature_probe G2 1.0219767114479301 10
+signature_probe G8 0.7379903097778465 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 7 101
+signature_probe G2 1.043305049668874 10
+signature_probe G8 0.7670714625178219 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 0 101
+signature_probe G2 0.9950430774274847 10
+signature_probe G8 0.7742569105691057 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 2 0
+signature_probe G2 1.3769618043291372 10
+signature_probe G8 0.7312888710893328 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 10 0
+signature_probe G2 1.0831121360945335 10
+signature_probe G8 0.7108249348985366 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 6 0
+signature_probe G2 1.005414988582105 10
+signature_probe G8 0.684029761904762 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 13 0
+signature_probe G2 1.048195737840878 10
+signature_probe G8 0.6960866580212068 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 8 0
+signature_probe G2 1.0512899420423656 10
+signature_probe G8 0.6311362268302302 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 34 3 101
+signature_probe G2 0.9964571128167875 10
+signature_probe G8 0.7563878604578401 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 7 101
+signature_probe G2 1.0083629596734278 10
+signature_probe G8 0.8205546942291129 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 6 101
+signature_probe G2 1.0216632604423086 10
+signature_probe G8 0.7879027777777777 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 13 0
+signature_probe G2 1.0359796216364459 10
+signature_probe G8 0.6452827889509862 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 2 0
+signature_probe G2 1.0510032551214934 10
+signature_probe G8 0.6748540245566167 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 4 101
+signature_probe G2 1.0521725837027793 10
+signature_probe G8 0.8492417484388939 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 0 101
+signature_probe G2 1.0052444993807126 10
+signature_probe G8 0.7531035107353331 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 15 0
+signature_probe G2 1.0436719953745885 10
+signature_probe G8 0.6435087719298246 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 8 0
+signature_probe G2 1.126629504849413 10
+signature_probe G8 0.7148600204332082 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 14 0
+signature_probe G2 1.0337921005836193 10
+signature_probe G8 0.7188806884357518 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 11 101
+signature_probe G2 1.026369898454575 10
+signature_probe G8 0.7683591022443891 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 5 0
+signature_probe G2 1.0003947887879983 10
+signature_probe G8 0.6916601530649542 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 10 0
+signature_probe G2 1.0207323185382822 10
+signature_probe G8 0.7238377696119578 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 12 101
+signature_probe G2 1.0084219941586559 10
+signature_probe G8 0.8161965786374433 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 9 101
+signature_probe G2 1.005235199619108 10
+signature_probe G8 0.7592285834427044 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 3 101
+signature_probe G2 1.161697588141544 10
+signature_probe G8 0.7803227848101266 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 35 1 0
+signature_probe G2 1.069023109074883 10
+signature_probe G8 0.7324251207729469 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 1 0
+signature_probe G2 1.0608892687559355 10
+signature_probe G8 0.6522755910556778 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 4 101
+signature_probe G2 0.999300202097452 10
+signature_probe G8 0.7679364627021937 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 10 0
+signature_probe G2 1.046553953574566 10
+signature_probe G8 0.6852087903671407 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 3 0
+signature_probe G2 1.0420179544088235 10
+signature_probe G8 0.6700186647523331 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 13 0
+signature_probe G2 1.0694495666888877 10
+signature_probe G8 0.6704165924154543 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 8 0
+signature_probe G2 1.0656586123322425 10
+signature_probe G8 0.6973617796599737 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 12 0
+signature_probe G2 1.0227812563476404 10
+signature_probe G8 0.743957570894573 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 2 0
+signature_probe G2 1.0140077519379846 10
+signature_probe G8 0.7449260696013943 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 11 101
+signature_probe G2 1.0623211777558135 10
+signature_probe G8 0.7813899623781128 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 0 0
+signature_probe G2 1.0750603839418356 10
+signature_probe G8 0.7353249508402137 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 7 101
+signature_probe G2 1.0553553173948886 10
+signature_probe G8 0.7773144286905754 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 9 101
+signature_probe G2 1.0080607335876266 10
+signature_probe G8 0.791615017366438 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 5 0
+signature_probe G2 1.0260945374443582 10
+signature_probe G8 0.695432305905267 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 6 101
+signature_probe G2 1.1355018838903035 10
+signature_probe G8 0.8364246771083335 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 14 0
+signature_probe G2 1.055695587250914 10
+signature_probe G8 0.70272 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 36 15 0
+signature_probe G2 1.0664985147455663 10
+signature_probe G8 0.6558635188621567 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 0 0
+signature_probe G2 1.0371136198860693 10
+signature_probe G8 0.6938940998487141 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 3 0
+signature_probe G2 1.0452024514386622 10
+signature_probe G8 0.7130833970925784 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 8 0
+signature_probe G2 1.0384032476545086 10
+signature_probe G8 0.6662070882557332 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 4 101
+signature_probe G2 1.1557213492347853 10
+signature_probe G8 0.7660796423587782 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 7 0
+signature_probe G2 1.0410699354047779 10
+signature_probe G8 0.7386914504668912 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 14 0
+signature_probe G2 1.0397382061599338 10
+signature_probe G8 0.6918310729328176 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 15 0
+signature_probe G2 1.0166691114085546 10
+signature_probe G8 0.6876869593338184 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 1 0
+signature_probe G2 1.1146468431771894 10
+signature_probe G8 0.6205748593979171 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 6 101
+signature_probe G2 1.1439498385316889 10
+signature_probe G8 0.7678256658595641 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 5 101
+signature_probe G2 1.01903060425543 10
+signature_probe G8 0.7713516496176864 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 12 0
+signature_probe G2 1.1373282008718215 10
+signature_probe G8 0.6985363048166786 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 9 101
+signature_probe G2 1.144102090001821 10
+signature_probe G8 0.7983391501642211 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 11 101
+signature_probe G2 1.04776459617676 10
+signature_probe G8 0.822582574973783 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 2 0
+signature_probe G2 1.0369347780787663 10
+signature_probe G8 0.7197709328164154 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 10 0
+signature_probe G2 1.0078324486928123 10
+signature_probe G8 0.703364960145243 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 37 13 0
+signature_probe G2 1.0117106825600906 10
+signature_probe G8 0.6736392496392496 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 13 0
+signature_probe G2 0.8827169872476627 10
+signature_probe G8 0.6869116452429875 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 6 0
+signature_probe G2 1.012398591764886 10
+signature_probe G8 0.7456435458866968 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 7 101
+signature_probe G2 1.0020171118530883 10
+signature_probe G8 0.8208152657726215 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 3 101
+signature_probe G2 1.0019034533849733 10
+signature_probe G8 0.7596120135561528 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 8 0
+signature_probe G2 1.0254457549462361 10
+signature_probe G8 0.6635761736912736 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 14 0
+signature_probe G2 0.7930004810326001 10
+signature_probe G8 0.6556666251570761 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 15 0
+signature_probe G2 1.0401247922404442 10
+signature_probe G8 0.6903002947159625 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 10 0
+signature_probe G2 0.9986509763427215 10
+signature_probe G8 0.6769338135708498 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 2 0
+signature_probe G2 1.0720338326519996 10
+signature_probe G8 0.6972481937951551 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 0 0
+signature_probe G2 1.0439299238047954 10
+signature_probe G8 0.7024232455469882 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 1 0
+signature_probe G2 1.1181545046881372 10
+signature_probe G8 0.6544898175706236 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 9 0
+signature_probe G2 1.0313135560946598 10
+signature_probe G8 0.6943772885175101 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 4 101
+signature_probe G2 1.002053767820774 10
+signature_probe G8 0.7592549019607843 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 12 101
+signature_probe G2 1.026505654198434 10
+signature_probe G8 0.7978478703434418 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 5 0
+signature_probe G2 1.035210542571811 10
+signature_probe G8 0.7096249510263686 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 38 11 101
+signature_probe G2 1.052774096238428 10
+signature_probe G8 0.7974348343609153 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 2 0
+signature_probe G2 1.0060724692572987 10
+signature_probe G8 0.6403668240053945 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 14 0
+signature_probe G2 1.10217955699445 10
+signature_probe G8 0.6399736195339107 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 11 101
+signature_probe G2 1.0100746945306343 10
+signature_probe G8 0.7829002514668902 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 7 0
+signature_probe G2 1.0517776090268445 10
+signature_probe G8 0.6846321922796795 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 12 0
+signature_probe G2 1.0038211241579285 10
+signature_probe G8 0.7435010693414287 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 6 0
+signature_probe G2 1.0842241273389535 10
+signature_probe G8 0.6730073206442166 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 4 101
+signature_probe G2 0.9692685752656574 10
+signature_probe G8 0.7685657444990387 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 0 0
+signature_probe G2 1.0602920155197058 10
+signature_probe G8 0.7113189172699433 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 8 0
+signature_probe G2 1.0180130957836708 10
+signature_probe G8 0.7282818442981503 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 5 0
+signature_probe G2 1.0038983683071685 10
+signature_probe G8 0.6976918193361147 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 3 0
+signature_probe G2 1.0623072995424285 10
+signature_probe G8 0.7210352220520674 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 13 0
+signature_probe G2 1.007561508852964 10
+signature_probe G8 0.6764254104211278 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 10 0
+signature_probe G2 1.0257058248256574 10
+signature_probe G8 0.6823785351704134 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 15 0
+signature_probe G2 1.0207920216061017 10
+signature_probe G8 0.7049741248097412 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 1 0
+signature_probe G2 1.031738452220115 10
+signature_probe G8 0.6740725388601037 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 39 9 0
+signature_probe G2 1.0062962734832153 10
+signature_probe G8 0.7253141170043642 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 10 0
+signature_probe G2 1.1382846488502176 10
+signature_probe G8 0.6641301180866197 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 15 0
+signature_probe G2 1.0105496087249612 10
+signature_probe G8 0.6626218125487525 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 14 0
+signature_probe G2 1.03114954873164 10
+signature_probe G8 0.7072017649839786 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 2 0
+signature_probe G2 1.1176733474255591 10
+signature_probe G8 0.6817127222982217 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 8 0
+signature_probe G2 1.036018639328984 10
+signature_probe G8 0.6675972027972028 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 12 101
+signature_probe G2 1.0357727798810257 10
+signature_probe G8 0.7575906810600688 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 1 0
+signature_probe G2 1.0253149504516916 10
+signature_probe G8 0.6220933902906084 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 7 0
+signature_probe G2 1.0611100124348318 10
+signature_probe G8 0.7288851556983906 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 4 0
+signature_probe G2 1.0590333761057622 10
+signature_probe G8 0.7103444920202413 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 0 0
+signature_probe G2 1.069987700183459 10
+signature_probe G8 0.7093517987287052 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 13 0
+signature_probe G2 1.0341391761235452 10
+signature_probe G8 0.6163132328397524 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 9 0
+signature_probe G2 1.030771072163261 10
+signature_probe G8 0.6938471688856558 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 3 0
+signature_probe G2 1.1763883133029422 10
+signature_probe G8 0.6698169028883002 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 5 0
+signature_probe G2 1.0353111261491628 10
+signature_probe G8 0.6857756803597358 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 11 101
+signature_probe G2 1.0075235615246014 10
+signature_probe G8 0.7697330630731749 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 40 6 0
+signature_probe G2 1.045080620950553 10
+signature_probe G8 0.7100100493730065 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 15 0
+signature_probe G2 1.0206400978493526 10
+signature_probe G8 0.7015309971093906 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 0 101
+signature_probe G2 1.006461492853771 10
+signature_probe G8 0.7783018867924528 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 2 0
+signature_probe G2 0.9968363527717407 10
+signature_probe G8 0.7035358647802443 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 11 101
+signature_probe G2 1.0536613416737963 10
+signature_probe G8 0.7532786885245901 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 10 0
+signature_probe G2 1.0086009764982264 10
+signature_probe G8 0.6657894585963524 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 3 0
+signature_probe G2 1.0868523018054355 10
+signature_probe G8 0.6904787071618161 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 14 0
+signature_probe G2 1.047378624710353 10
+signature_probe G8 0.7160697067331436 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 6 101
+signature_probe G2 0.9679492379226621 10
+signature_probe G8 0.7600071091451253 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 13 0
+signature_probe G2 0.9110899327647669 10
+signature_probe G8 0.713228306486362 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 5 0
+signature_probe G2 1.028478593896476 10
+signature_probe G8 0.704269597069597 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 8 0
+signature_probe G2 1.0490182121797214 10
+signature_probe G8 0.7107296898079764 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 12 0
+signature_probe G2 1.1423691384871533 10
+signature_probe G8 0.7362397786506584 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 9 0
+signature_probe G2 1.1344413807252651 10
+signature_probe G8 0.7481598868428635 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 1 0
+signature_probe G2 0.949060209591989 10
+signature_probe G8 0.6589006999075163 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 7 101
+signature_probe G2 1.063174106391197 10
+signature_probe G8 0.7719357103361726 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 41 4 0
+signature_probe G2 1.036556183493712 10
+signature_probe G8 0.7406874027593833 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 11 0
+signature_probe G2 1.0146042031609097 10
+signature_probe G8 0.6937467106836993 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 6 101
+signature_probe G2 1.0223102527224164 10
+signature_probe G8 0.7679490804363407 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 4 101
+signature_probe G2 0.9566106392985853 10
+signature_probe G8 0.7789907795473596 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 1 0
+signature_probe G2 1.0515935253658788 10
+signature_probe G8 0.7035177404861938 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 8 0
+signature_probe G2 1.0267319747653025 10
+signature_probe G8 0.6176452320814874 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 13 0
+signature_probe G2 1.0570860681114551 10
+signature_probe G8 0.7020758725341426 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 3 0
+signature_probe G2 1.0127251199346738 10
+signature_probe G8 0.7109750458049674 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 5 0
+signature_probe G2 1.1263468984708802 10
+signature_probe G8 0.6147230283911672 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 7 101
+signature_probe G2 1.0200792903095581 10
+signature_probe G8 0.7635633173990518 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 0 0
+signature_probe G2 1.0817801024004083 10
+signature_probe G8 0.7233973531019651 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 10 0
+signature_probe G2 0.8865583249092016 10
+signature_probe G8 0.7208564631245044 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 9 101
+signature_probe G2 1.0038991997343465 10
+signature_probe G8 0.8218441698606633 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 14 0
+signature_probe G2 1.0521265870797731 10
+signature_probe G8 0.6652360515021459 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 12 0
+signature_probe G2 1.1229462044693086 10
+signature_probe G8 0.7017291066282421 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 15 0
+signature_probe G2 1.00973045288967 10
+signature_probe G8 0.6536885245901639 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 42 2 0
+signature_probe G2 1.021433381736191 10
+signature_probe G8 0.6955039653929344 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 9 101
+signature_probe G2 1.1081998653756535 10
+signature_probe G8 0.7848640304475983 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 6 0
+signature_probe G2 1.0443680674894547 10
+signature_probe G8 0.7146851243605683 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 1 0
+signature_probe G2 1.0046433167041373 10
+signature_probe G8 0.6334923928438899 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 7 0
+signature_probe G2 1.0105141005518707 10
+signature_probe G8 0.7013825701624815 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 11 0
+signature_probe G2 1.0243520755659514 10
+signature_probe G8 0.7444285835337674 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 10 0
+signature_probe G2 1.0323261293144583 10
+signature_probe G8 0.6908205315849775 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 15 0
+signature_probe G2 1.0004821401569457 10
+signature_probe G8 0.7151852367603698 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 4 101
+signature_probe G2 1.0381616140713916 10
+signature_probe G8 0.7544803327513608 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 3 0
+signature_probe G2 1.0457218543926547 10
+signature_probe G8 0.7106264160765732 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 5 0
+signature_probe G2 1.0316084272060801 10
+signature_probe G8 0.6812835253650206 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 2 0
+signature_probe G2 1.0386840572900915 10
+signature_probe G8 0.6607961942639295 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 12 101
+signature_probe G2 1.0074006076358268 10
+signature_probe G8 0.7696747148902007 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 14 0
+signature_probe G2 1.0058904757012226 10
+signature_probe G8 0.6861604509405519 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 8 0
+signature_probe G2 1.0223663817951634 10
+signature_probe G8 0.695010766210116 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 13 0
+signature_probe G2 0.9991870738936544 10
+signature_probe G8 0.6589142243762808 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 43 0 0
+signature_probe G2 1.093047045775141 10
+signature_probe G8 0.7274034400330703 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 7 0
+signature_probe G2 0.9552779308505911 10
+signature_probe G8 0.733999002655719 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 2 0
+signature_probe G2 0.9092861013372375 10
+signature_probe G8 0.6861290488637729 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 6 0
+signature_probe G2 1.0024924311651298 10
+signature_probe G8 0.6490371439278263 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 11 101
+signature_probe G2 1.053943621399177 10
+signature_probe G8 0.7939314892546444 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 10 0
+signature_probe G2 0.9828681991033043 10
+signature_probe G8 0.653151982123004 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 12 0
+signature_probe G2 1.0353039481930228 10
+signature_probe G8 0.6788780767029193 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 5 0
+signature_probe G2 1.029772757510334 10
+signature_probe G8 0.7048615884895183 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 3 0
+signature_probe G2 1.1119710823745037 10
+signature_probe G8 0.7163886926641204 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 15 0
+signature_probe G2 1.014129382757914 10
+signature_probe G8 0.6950138553892377 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 0 101
+signature_probe G2 1.0311698249272128 10
+signature_probe G8 0.8016128817442031 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 13 0
+signature_probe G2 1.0014932591110723 10
+signature_probe G8 0.6533732193732193 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 8 0
+signature_probe G2 0.9401576442615892 10
+signature_probe G8 0.7033717598454055 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 1 0
+signature_probe G2 1.005496176853056 10
+signature_probe G8 0.6637047163362952 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 4 101
+signature_probe G2 1.0083473240235883 10
+signature_probe G8 0.7845778358057172 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 9 0
+signature_probe G2 1.005606728238997 10
+signature_probe G8 0.7480033085194375 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 44 14 0
+signature_probe G2 1.049503128145349 10
+signature_probe G8 0.664205123515358 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 11 0
+signature_probe G2 1.0633179032200883 10
+signature_probe G8 0.7154689297687825 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 3 0
+signature_probe G2 1.0112586002343342 10
+signature_probe G8 0.7174300217548949 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 14 0
+signature_probe G2 0.9989551850006149 10
+signature_probe G8 0.6289702113444303 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 10 0
+signature_probe G2 1.008007903905153 10
+signature_probe G8 0.6831615720524018 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 0 0
+signature_probe G2 1.0270173280016406 10
+signature_probe G8 0.7314682924049911 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 13 0
+signature_probe G2 1.012370830807637 10
+signature_probe G8 0.6836729182295573 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 15 0
+signature_probe G2 1.0297544861337682 10
+signature_probe G8 0.6396729402544034 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 2 0
+signature_probe G2 1.0024317198978794 10
+signature_probe G8 0.7391975308641975 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 9 101
+signature_probe G2 1.162932040203047 10
+signature_probe G8 0.767748135874068 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 5 0
+signature_probe G2 1.0046080391756784 10
+signature_probe G8 0.7209453325557766 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 6 101
+signature_probe G2 1.0030781079170272 10
+signature_probe G8 0.7900826446280992 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 8 0
+signature_probe G2 1.1364495988207972 10
+signature_probe G8 0.6823077984817115 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 7 101
+signature_probe G2 1.0046404870016465 10
+signature_probe G8 0.7849086419753086 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 1 0
+signature_probe G2 1.0284980710518008 10
+signature_probe G8 0.7398479441427463 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 4 101
+signature_probe G2 1.0349647409061309 10
+signature_probe G8 0.7677202367553396 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 45 12 101
+signature_probe G2 0.9545378596594141 10
+signature_probe G8 0.8513113742293859 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 5 0
+signature_probe G2 0.9909081188529779 10
+signature_probe G8 0.6646785950960902 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 4 101
+signature_probe G2 1.011187158434826 10
+signature_probe G8 0.8360071301247772 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 13 0
+signature_probe G2 1.0337756671656428 10
+signature_probe G8 0.6798391123439668 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 3 101
+signature_probe G2 1.006734223019431 10
+signature_probe G8 0.7672541829317981 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 7 0
+signature_probe G2 1.0136702714208663 10
+signature_probe G8 0.7416789505629947 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 15 0
+signature_probe G2 1.0031939384894666 10
+signature_probe G8 0.672537700965562 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 6 0
+signature_probe G2 1.0265554493343036 10
+signature_probe G8 0.6851946618214435 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 1 0
+signature_probe G2 1.0315051279233403 10
+signature_probe G8 0.6823052866716307 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 2 0
+signature_probe G2 1.0307008476328303 10
+signature_probe G8 0.648721399730821 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 12 0
+signature_probe G2 1.0493050705275198 10
+signature_probe G8 0.7355106746959262 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 9 101
+signature_probe G2 1.0404238821400877 10
+signature_probe G8 0.761188244638602 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 8 0
+signature_probe G2 1.0030333316575337 10
+signature_probe G8 0.7181351150705271 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 14 0
+signature_probe G2 1.0493960376225737 10
+signature_probe G8 0.6874570629073787 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 11 0
+signature_probe G2 1.0045919914252952 10
+signature_probe G8 0.7149598811292719 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 0 101
+signature_probe G2 1.0035412242936128 10
+signature_probe G8 0.7696857621619456 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 46 10 0
+signature_probe G2 1.007579456963237 10
+signature_probe G8 0.6466704904573929 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 3 0
+signature_probe G2 1.041194642133625 10
+signature_probe G8 0.6962205663189269 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 13 0
+signature_probe G2 1.0073970979565194 10
+signature_probe G8 0.6659556335764114 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 12 0
+signature_probe G2 1.010660641662901 10
+signature_probe G8 0.7355980580792314 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 1 0
+signature_probe G2 1.031409788166545 10
+signature_probe G8 0.6868259587020649 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 2 0
+signature_probe G2 1.033670207280602 10
+signature_probe G8 0.7432830961310884 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 9 101
+signature_probe G2 1.016662435220342 10
+signature_probe G8 0.8246799893272764 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 4 0
+signature_probe G2 1.022169428793797 10
+signature_probe G8 0.7255773920527901 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 14 0
+signature_probe G2 1.0052063492063492 10
+signature_probe G8 0.681844776119403 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 11 101
+signature_probe G2 1.0145508972796147 10
+signature_probe G8 0.7579139542786325 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 5 0
+signature_probe G2 1.028474587110493 10
+signature_probe G8 0.7156618431073877 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 0 0
+signature_probe G2 0.9888163306553485 10
+signature_probe G8 0.7049242310577645 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 15 0
+signature_probe G2 1.0320378698107502 10
+signature_probe G8 0.7122026093630084 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 6 0
+signature_probe G2 1.010597450468438 10
+signature_probe G8 0.6711139051876688 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 7 101
+signature_probe G2 1.0156522580516638 10
+signature_probe G8 0.7555217060167555 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 10 0
+signature_probe G2 1.005726564933043 10
+signature_probe G8 0.6281091222609629 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 47 8 0
+signature_probe G2 1.0958723467713873 10
+signature_probe G8 0.7042845673451127 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 0 0
+signature_probe G2 1.0374986482102304 10
+signature_probe G8 0.6969821540842482 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 10 0
+signature_probe G2 1.0359810918913301 10
+signature_probe G8 0.6637868970482361 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 14 0
+signature_probe G2 1.0341576673688233 10
+signature_probe G8 0.6919048305695746 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 11 0
+signature_probe G2 1.0106943662692522 10
+signature_probe G8 0.7266719031897789 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 3 0
+signature_probe G2 1.0252615651764452 10
+signature_probe G8 0.7160229987353037 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 5 0
+signature_probe G2 1.0031758946700327 10
+signature_probe G8 0.6795451895043731 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 1 0
+signature_probe G2 1.0256451726745652 10
+signature_probe G8 0.6551428364551829 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 7 101
+signature_probe G2 1.033664367816092 10
+signature_probe G8 0.7559554539420311 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 13 0
+signature_probe G2 1.001883739107065 10
+signature_probe G8 0.6633849659362917 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 9 0
+signature_probe G2 0.9844287955377374 10
+signature_probe G8 0.692198548968021 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 2 0
+signature_probe G2 1.0318827709435663 10
+signature_probe G8 0.6977462951335337 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 8 0
+signature_probe G2 1.0601557794612027 10
+signature_probe G8 0.7003589646703193 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 12 0
+signature_probe G2 1.0379723637581872 10
+signature_probe G8 0.7372669773635153 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 4 101
+signature_probe G2 1.0752907599474106 10
+signature_probe G8 0.7666262802815129 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 15 101
+signature_probe G2 1.0116437386358117 10
+signature_probe G8 0.779708703560726 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 48 6 0
+signature_probe G2 1.0573858043522473 10
+signature_probe G8 0.6850564568462038 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 3 101
+signature_probe G2 1.0186077894633796 10
+signature_probe G8 0.7583532726853145 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 2 0
+signature_probe G2 1.0437999900492563 10
+signature_probe G8 0.7497421383647799 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 11 101
+signature_probe G2 1.0410205071367926 10
+signature_probe G8 0.8187081508332075 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 13 0
+signature_probe G2 1.053477907154116 10
+signature_probe G8 0.7006907137375288 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 7 101
+signature_probe G2 1.0564521763141304 10
+signature_probe G8 0.7703193999715098 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 9 101
+signature_probe G2 1.0508561042737705 10
+signature_probe G8 0.824486301369863 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 10 0
+signature_probe G2 1.0293935643564358 10
+signature_probe G8 0.6614820645709919 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 6 101
+signature_probe G2 1.0661698845695948 10
+signature_probe G8 0.7624172185430463 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 14 0
+signature_probe G2 1.0065828337581506 10
+signature_probe G8 0.6372990387440709 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 15 0
+signature_probe G2 1.0735173920756262 10
+signature_probe G8 0.6715864106351551 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 12 0
+signature_probe G2 1.147132711001825 10
+signature_probe G8 0.7321746709219312 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 8 0
+signature_probe G2 1.0057284830034936 10
+signature_probe G8 0.6816573463914986 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 5 0
+signature_probe G2 1.0370332057515257 10
+signature_probe G8 0.6875294117647058 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 0 0
+signature_probe G2 1.0253517596073474 10
+signature_probe G8 0.6889744360902256 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 1 0
+signature_probe G2 1.0025336689095485 10
+signature_probe G8 0.6252743823146945 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 49 4 101
+signature_probe G2 1.0001334578940344 10
+signature_probe G8 0.756414442700157 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 1 0
+signature_probe G2 1.0310853804829707 10
+signature_probe G8 0.7150711766225806 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 8 101
+signature_probe G2 1.036623674284803 10
+signature_probe G8 0.7510182467197092 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 13 0
+signature_probe G2 1.02299250695187 10
+signature_probe G8 0.7147552870090634 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 15 0
+signature_probe G2 1.1142099653334714 10
+signature_probe G8 0.653399414872713 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 0 0
+signature_probe G2 1.0296733245462841 10
+signature_probe G8 0.6997541325102543 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 4 101
+signature_probe G2 1.0045867122545311 10
+signature_probe G8 0.7629470804119914 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 3 0
+signature_probe G2 1.0056273562618327 10
+signature_probe G8 0.6897700866453306 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 5 0
+signature_probe G2 1.0319811899103826 10
+signature_probe G8 0.6572464695118221 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 6 0
+signature_probe G2 0.9534107069620286 10
+signature_probe G8 0.6797978078234986 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 9 0
+signature_probe G2 0.952354623511335 10
+signature_probe G8 0.7101134400655352 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 11 0
+signature_probe G2 0.9969948053937844 10
+signature_probe G8 0.7387861075594291 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 7 0
+signature_probe G2 1.0039454397842866 10
+signature_probe G8 0.7244274809160305 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 14 0
+signature_probe G2 1.1053679783520818 10
+signature_probe G8 0.7027719117378074 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 10 0
+signature_probe G2 1.055672463097096 10
+signature_probe G8 0.7007923700183714 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 12 0
+signature_probe G2 1.0031496354113176 10
+signature_probe G8 0.6764855375159932 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 50 2 0
+signature_probe G2 0.9975909090909092 10
+signature_probe G8 0.6937379256735903 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 6 101
+signature_probe G2 1.019341680627305 10
+signature_probe G8 0.8098034682080925 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 11 101
+signature_probe G2 1.0323456639628896 10
+signature_probe G8 0.7651654472566582 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 2 0
+signature_probe G2 1.0132185198537365 10
+signature_probe G8 0.70942611393119 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 12 101
+signature_probe G2 1.0344396578377821 10
+signature_probe G8 0.7669039611604748 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 1 0
+signature_probe G2 1.0081606100892349 10
+signature_probe G8 0.6390712622930069 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 14 0
+signature_probe G2 1.0030548359018996 10
+signature_probe G8 0.7418682055604432 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 15 0
+signature_probe G2 1.0343973437657132 10
+signature_probe G8 0.6775606190986998 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 9 101
+signature_probe G2 1.062630182827904 10
+signature_probe G8 0.7532373862696443 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 3 101
+signature_probe G2 1.034376271474193 10
+signature_probe G8 0.7628997594226142 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 4 101
+signature_probe G2 0.8193477323571283 10
+signature_probe G8 0.777185854229061 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 10 0
+signature_probe G2 1.0275125241279173 10
+signature_probe G8 0.673773016479687 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 13 0
+signature_probe G2 1.0375607908087674 10
+signature_probe G8 0.6636526481527965 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 5 0
+signature_probe G2 1.0121736643170904 10
+signature_probe G8 0.6476506575091876 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 7 101
+signature_probe G2 1.0217010997511742 10
+signature_probe G8 0.7656071475397553 0.75
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 8 0
+signature_probe G2 1.0344233299128014 10
+signature_probe G8 0.6889333445811591 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+cell 51 0 0
+signature_probe G2 1.0270357131118237 10
+signature_probe G8 0.666436005625879 0.75
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s

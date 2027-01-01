@@ -123,5 +123,7 @@ standalone record, it can be deleted; until then it lives here.
 [Bench 1012](../../.benchmarks/1012_m5_drafter_signature_panels.md) closes
 the issue 1297 measurement audit using probe `4f3e6d203`. Both fixed
 panels failed G8 at 0.75. G2 passed every cell. The performance gate
-remains unchanged. Require new optimization evidence before claiming
-the M5 margin.
+remains unchanged. [Bench 1013](../../.benchmarks/1013_m5_belief_cache_oneshot.md)
+closes issue 1298. One-shot hashing for small keys (`32126f0e6`) passed
+both fixed G8 panels and all G2 cells. It remains opt-in with 218
+individual G8 misses across 816 cells.
