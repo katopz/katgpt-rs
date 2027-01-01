@@ -1215,7 +1215,7 @@ Y ← Â · V                         // value aggregation
 
 **Feature gate:** `ega_attn` (opt-in)
 
-## ShardKV (`src/shard_kv/`, Plan 147, Research 109)
+## ShardKV (`crates/katgpt-kv/src/shard_kv/`, Plan 147, Research 109)
 
 Asymmetric K/V cache compression inspired by the Shard paper. K and V have different structural properties requiring different compression methods.
 
@@ -1232,9 +1232,17 @@ Reuses `spectralquant`'s `SpectralRotation`, `LloydMaxQuantizer`, `BitAllocator`
 
 | Module | Description |
 |--------|-------------|
+| `gauge` | `ShardKVCache::from_samples` fits the basis, key widths and codebooks on calibration rows |
 | `kv_cache` | `ShardKVCache` implementation |
 | `rope` | `undo_rope` / `reapply_rope` with `RopeFreqs` |
 | `types` | `ShardConfig`, `ShardCalibration`, `ShardLayer`, `VqCodebook` |
+
+Use `from_samples` with representative rows for each layer. Centering removes the
+per-channel mean before row normalization and restores it after decoding.
+Even with centering disabled, this constructor fits key codebooks to the
+projected samples and distributes the key budget across all dimensions.
+See [the calibration comparison](../../.benchmarks/1011_i1295_shardkv_gauge_ladder.md)
+and [implementation](../../crates/katgpt-kv/src/shard_kv/gauge.rs) (`c73f71a3e`).
 
 **Feature gate:** `shard_kv` (the root pipeline feature is opt-in in this crate, requires `spectral_quant`, `turboquant`; the katgpt-kv f16-cache substrate flag of the same name is transitively default-on via `mla_attention` since the `mla_absorbed` promotion, 2026-10-12 — Issue 926)
 

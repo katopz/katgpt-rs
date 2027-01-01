@@ -212,6 +212,7 @@ src/
   ega_attn.rs       Energy-Gated Attention — spectral salience gating with z-normalized sigmoid gate (Plan 139) ⍰
   shard_kv/         ShardKV asymmetric K/V compression (Plan 147) ⎘:
     mod.rs          Module root (re-exports)
+    gauge.rs        Fit ShardKV on layer samples and apply reversible channel transforms
     types.rs        ShardKV layer + config types
     rope.rs         RoPE undo for PCA rotation path
     kv_cache.rs     ShardKV KV cache impl (K: PCA+water-fill, V: Hadamard+K-means)

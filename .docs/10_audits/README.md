@@ -4,6 +4,12 @@
 > decision. These are historical records, not living API docs — kept here so the
 > reasoning behind a refactor or rubric stays traceable.
 
+## Workspace registration audit (2027-01-01)
+
+Issue 1296 closed after verifying `5382644b5`. The registration gate
+found the riir-remotion entry across the governed files. With the clone
+present, all 37 checks in `scripts/docs_gate.sh` passed.
+
 ## Least-squares migration audit (2026-12-30)
 
 Issue 1294 closed in `1846d695b`. Five callers adopted the
