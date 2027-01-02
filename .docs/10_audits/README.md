@@ -145,7 +145,10 @@ Issue 1299 closed with `535ebb60b`. The root default `belief_drafter`
 selects one-shot hashing up to 128 bytes. Larger keys stream. Direct
 `katgpt-speculative/belief_drafter` users retain the streaming option.
 The default Cargo feature graph matched the tested one-shot graph exactly.
-Disabling root defaults left one-shot off.
+Disabling root defaults left one-shot off. (Doc-sync 1288th pass: the
+feature row lives in this audit + Bench 1013 — the catalog tables do not
+enumerate `belief_cache_oneshot`, which sits inside the default-on
+`belief_drafter` graph, matching the overview's default-on row.)
 
 Release job `8c353e7b` passed 339 library tests and nine drafter checks
 per configuration, the outcome-cache control and strict test Clippy.
