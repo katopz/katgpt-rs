@@ -262,3 +262,21 @@ legacy_ratchet = 13
 # is folded prose in 640. 641 not reusable below the era boundary. Ratchet at
 # measured.
 legacy_ratchet = 14
+
+# ── pair 17 (2027-01-02, found by numbering_gate on the sprint!625 close lane
+# zed-3c8379e4@amo during its fold gate — the same-day re-spend class, the
+# 126/484/508/542/641 family's 17th member): .issues/676 —
+# 676_rustc_brr_macos_pilot_build_patch_measure (allocated 148ecbc7 2027-01-01
+# 15:18+0700 by the rustc-brr lane katgpt-rs-78@m3; REVERTED 3 minutes later
+# b521cbed 15:21+0700 — the filing pulled back in full, .highwater restored)
+# × 676_sdf_ao_premise_what_does_screen_space_ao_cost (allocated dee8dd3d
+# 21:16+0700 by the zed-b2@amo sdf-ao lane — LIVE, lease to 2027-01-03). The
+# revert is a full revert commit, so the removed-doc walk counts the 3-minute
+# holder as 676's second historical document; the revert lane skipped its own
+# re-pin (a 3-minute life — plausibly never gated). The LIVE sdf-ao holder
+# keeps the number (the 508/250/542/641 precedent); the reverted filing lives
+# in git history only. 676 not reusable below the era boundary. Re-pinned UP
+# to the measured 15 by the discovering lane (the discovering-lane re-pin
+# precedent; measured via numbering_gate.historical_collisions() = 15 rows
+# over 868 numbers walked, this repo at f1ebc7e6+).
+legacy_ratchet = 15
