@@ -1,6 +1,6 @@
 ---
 name: rust-port
-description: "Port C, C++, Python, Go or JavaScript code to idiomatic Rust with the same observable behavior — tests first, characterization tests when the original has none, keep-or-fix decisions recorded. Use when asked to port, translate, convert, migrate or rewrite code in Rust, or what something would look like in Rust. Also covers a WebAssembly SIMD build of a port, the size and speed report, and the README chart and share card. Target style after the port comes from the rust-developer skill."
+description: "Port C, C++, Python, Go or JavaScript code to idiomatic Rust with the same observable behavior — tests first, characterization tests when the original has none, keep-or-fix decisions recorded. Use when asked to port, translate, convert, migrate or rewrite code in Rust, or what something would look like in Rust, and when asked to re-upstream, sync or update an existing port. Also covers a WebAssembly SIMD build of a port, the size and speed report, the README chart and share card, and every later sync with the original (re-upstream), which ends with a release to main. Target style after the port comes from the rust-developer skill."
 ---
 
 # Rust port
@@ -203,6 +203,40 @@ tiny-handwriting-diffusion-rs) file by file before calling it finished.
 Full Chrome can hang after a headless screenshot; Playwright's `chrome-headless-shell`
 does not. Install from the public URL as a user would, before saying that it works.
 
+## 9. Re-upstream: sync, release to main, check again
+
+Users install from `main`. **A sync that stops on `develop` is not done.** The
+owner had to ask for this on 2027-01-02: ajian-motion-rs had 21 tested commits on
+`develop` while `main` stayed at the previous state.
+
+1. **Look first.** `scripts/upstream.sh status` (give a port this script if it has
+   none), then `git log origin/main..origin/develop`. Unreleased work is part of this
+   sync, also when upstream did not move. Check for another agent's live claim.
+2. **Sort what changed** between the pin and upstream's head. Can it change an output
+   byte? Port it, tests first (§2 to §5). Is it a web page, prose or a viewer? Move the
+   pin only, and say so in the commit. Prove it: the diff over the engine's files is
+   empty. Look for new folders too, since a new engine can sit outside the old list.
+3. **Run every gate against the new head, on the exact commit to release**: the tests
+   with default and with all features, clippy, the sweep for each feature, the WASM
+   check. When output or speed changed: bench, chart, card and example page again.
+4. **Move together**: `UPSTREAM`, the recorded cases, the version (only when upstream's
+   version moved) and the README's release line.
+5. **Release**: push to `develop`, then fast-forward `main` to that same commit.
+   Never force, never a merge commit. If `main` has commits that `develop` lacks, stop
+   and bring them into `develop` first.
+
+   ```sh
+   git fetch origin
+   git merge-base --is-ancestor origin/main origin/develop   # must succeed
+   git push origin origin/develop:refs/heads/main
+   ```
+
+   A port with only a `main` branch skips the second push, not the gates.
+6. **Prove the release**: `origin/main` and `origin/develop` are the same commit, and
+   `cargo install --git <public URL> --root <temp folder>` gives a program that answers.
+7. **Check upstream once more.** If it moved while you worked, go back to step 1.
+   Stop when `status` says current and both branches are equal. Report both commits.
+
 ---
 
 *Provenance: procedure synthesized from morganlinton/BeautifulRust `rust-port`
@@ -216,4 +250,5 @@ mechanics (effects beside returns, suite calls as cases, per-module replay,
 subversion refusals, held-out inputs), not the idea. Test-weakening refusal
 stays §4's first bullet pair (not restated). Amendment A5 (the NumPy table, §6 to
 §8): own experience, tiny-handwriting-diffusion-rs `b77a46d` and `6c3170d`,
-2027-01-01.*
+2027-01-01. Amendment A6 (§9): owner request,
+2027-01-02, after ajian-motion-rs was synced but not released.*
