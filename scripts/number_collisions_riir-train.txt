@@ -15,3 +15,11 @@ legacy_ratchet = 9
 # (token-disjoint holders are unpinnable; the loser-renumber precedent is the
 # 2026-10-25 batch). The DSpine file keeps 497 (riir-infer 1179/1183 + train
 # 679 cite it plan-wide); the git-history feat(497 T*) names are historical.
+
+# ── riir-train's own above-boundary historical collision, pinned 2027-01-02 ─
+# The .issues/121 recycling-bug class measured HERE (the second allocator
+# derived 798 from the directory after the first holder was closed+removed;
+# .highwater was not read at allocation). Both holders closed+removed — the
+# number is retired in history; the pin is the historical-collision remedy
+# (token-disjoint stems, the wall-by-membership regime above 700).
+collision = .issues 798 tr714_decode_carry_with_armed_adapter (added fbe04533f 2026-12-29, closed 65c86008c same-day) x decode_fixture_chunks (added ed4644305 2027-01-02, closed 9a63b1761 minutes later) — the recycling-bug dual allocation (the second allocator read the directory, not .highwater)
