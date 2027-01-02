@@ -277,9 +277,8 @@ PEP 604 annotations ride `from __future__ import annotations`). RUNTIME tomllib
 imports go through the shared shim `scripts/toml_compat.py` — `from toml_compat
 import tomllib` resolves stdlib 3.11+ → the `tomli` backport → a loud refusal
 naming both remedies (uv interpreter or setup-python 3.11); never a bare
-`import tomllib` in a gate (Issue 1245 T1: the macOS runner image and the
-workstation both sit below 3.11, and the CI workflows invoking family gates
-with bare `python3` pin `actions/setup-python@v6` python 3.11 ahead of them).
+`import tomllib` in a gate (Issue 1245: the CI workflows invoking family
+gates pin `actions/setup-python@v6` python 3.11 ahead of bare `python3`).
 
 ⛔ **Before fixing a rule-in-one-instrument class, grep the whole family and
 land the repair as one shared mechanism.** ⛔ **A cross-repo repair is not
@@ -761,7 +760,7 @@ Precedent: `katgpt-core/src/closure/bridge_certified.rs`.
 
 ## Epiplexity marginal-gain estimator — `katgpt-core/src/epiplexity_gain.rs` (Plan 641)
 
-Opt-in under the `estimators` umbrella (keyless — the Plan 635 Tranche 2 Q4 shape; pruners forward `epiplexity_gain`): `GainEstimator::fit` — the ONLINE allocation half of the epiplexity family (Research 685, arXiv:2608.11746 EpiSelect; the post-hoc screening half stays `katgpt-pruners::epiplexity`, Plan 130). Fits the error-gap resolution curve `u = ε + β·N^(−α)` (u = 1−accuracy; N = Σ γ_k·(n_k+1)) GD-free — grid over (α, ε) + coordinate descent on γ (log-space Huber, median/MAD robustness; deterministic: fixed grids, ascending folds, upper-median quickselect, strict-improvement ties → first). The mix-variation gate reads the centered Gram's singular spectrum (cyclic Jacobi, closed-form-tested pairing) — eff10 (σ ≥ 10%·σmax) ≥ K−1 arms the cross-domain γ; under the bar the typed `Saturation::Sparse(RankCensus)` verdict refuses γ and falls back to univariate per-domain curves (constant columns typed `GainCell::NoCurve` — never a silent γ). Gains: the guide's exposure-weighted `marginal_gain` + the FD-verified (≤ 1e-3) `derivative_gain`; weights sigmoid-tempered around the median (never softmax) + `momentum_into` hysteresis. Consumer + census verdict (SPARSE, eff10 = 1 vs bar 7 — the mining queue arms the univariate path): riir-refine Plan 392. Bounds: `MAX_DOMAINS` 16, `MAX_OBSERVATIONS` 4096, `MIN_OBSERVATIONS` 8; decision path alloc-free (G4 integration gate), refit bounded (grids × CD × K²·W). Stationary-surface ban: allocation surfaces only — never routes scan/decide. **G2 (allocation value) FAILED 2026-11-20 (Bench 991)** — the pre-registered falsifier fired: the closed-form marginal LOST to the raw-slope LP arm on the module's own shared-curve family (LB95 −0.00093; beat uniform +0.00045; misspec fixtures tied LP; refit wall 1.42 s ≤ 12 s at release + bench_preflight PROVENANCE). Root causes: cross-arm γ noise-dominated at the decision window (the winning grid cell lands off-truth; direct LSQ recovers the family — the robust-location grid+CD search misses it), the Sparse fallback ranks correctly but weakly (≈2:1 → max concentration p(d0) ≈ 0.5 = LP's steady state), and per-pick slope attribution with an honest floor is near-optimal on stationary bandits. The primitive STAYS OPT-IN under `estimators`; Plan 392's mining-queue promotion is REFUSED; re-open bar = a world class where fitted shape knowledge beats per-pick attribution (non-stationary domains) or a gain read beating the sparse spread. Harness: `crates/katgpt-core/tests/epiplexity_gain_g2_bandit.rs`.
+Opt-in under the `estimators` umbrella (keyless — the Plan 635 Tranche 2 Q4 shape; pruners forward `epiplexity_gain`): `GainEstimator::fit` — the ONLINE allocation half of the epiplexity family (Research 685, arXiv:2608.11746 EpiSelect; the post-hoc screening half stays `katgpt-pruners::epiplexity`, Plan 130). Fits the error-gap resolution curve `u = ε + β·N^(−α)` (u = 1−accuracy; N = Σ γ_k·(n_k+1)) GD-free — grid over (α, ε) + coordinate descent on γ (log-space Huber, median/MAD robustness; deterministic: fixed grids, ascending folds, upper-median quickselect, strict-improvement ties → first). The mix-variation gate reads the centered Gram's singular spectrum (cyclic Jacobi, closed-form-tested pairing) — eff10 (σ ≥ 10%·σmax) ≥ K−1 arms the cross-domain γ; under the bar the typed `Saturation::Sparse(RankCensus)` verdict refuses γ and falls back to univariate per-domain curves (constant columns typed `GainCell::NoCurve` — never a silent γ). Gains: the guide's exposure-weighted `marginal_gain` + the FD-verified (≤ 1e-3) `derivative_gain`; weights sigmoid-tempered around the median (never softmax) + `momentum_into` hysteresis. Consumer + census verdict (SPARSE, eff10 = 1 vs bar 7 — the mining queue arms the univariate path): riir-refine Plan 392. Bounds: `MAX_DOMAINS` 16, `MAX_OBSERVATIONS` 4096, `MIN_OBSERVATIONS` 8; decision path alloc-free (G4 integration gate), refit bounded (grids × CD × K²·W). Stationary-surface ban: allocation surfaces only — never routes scan/decide. **G2 (allocation value) FAILED 2026-11-20 (Bench 991)** — the pre-registered falsifier fired: the closed-form marginal LOST to the raw-slope LP arm on the module's own shared-curve family (stationary synthetic bandits; root causes + measured numbers: Bench 991, plan 641). The primitive STAYS OPT-IN under `estimators`; Plan 392's mining-queue promotion is REFUSED; re-open bar = a world class where fitted shape knowledge beats per-pick attribution (non-stationary domains) or a gain read beating the sparse spread. Harness: `crates/katgpt-core/tests/epiplexity_gain_g2_bandit.rs`.
 
 ## Fixed-form softmax numerics family — `katgpt-core/src/softmax_fix.rs` (Issue 959)
 
@@ -777,21 +776,21 @@ Offline CLI: `scripts/margin_equilibrium_audit.py` (`--self-test`, `--sweep`).
 
 ## ANE M2 numerics oracle — `katgpt-core/src/ane_m2_numerics.rs` (Plan 642)
 
-Opt-in, KEYLESS member of the `diagnostics` umbrella (no new feature key; the Issue-959 posture — **instrument-grade only, never a serving forward**): the bit-exact software model of the M2 (H14G) ANE MAC + epilogue arithmetic over raw fp16 bit patterns — exact 2^-16-grid products ties-away, NaN-as-inf-with-own-sign, `0×inf → +0`, denormals kept, product drop at `Ea+Eb < −16`; the 32-bit signed fixed-point accumulator (LSB 2^-16, sticky ±Inf at |sum| ≥ 2^15, `Inf−Inf → +0`, sequential index order); ties-away fp16 output; the epilogue (fp32 bias pre-rounded to fp16 RNE accumulated FIRST, convert, scale = separate ties-away fp16 mul with zero-loses-sign, ReLU). Generation-pinned `AneGeneration::M2H14g` (fully modeled) + `AneGeneration::M4BinaryPoint { b }` (Issue 1287, 2026-12-24 — the ANE-native PR #26 measured band, 4..=31: the accumulator half modeled (increment `2^-b`, quantization exact-on-grid/strictly-sub-increment→0, sticky ±Inf absolute at 2^(31−b), exact-only fp16 output); the product-drop/NaN/denormal/rounding-mode halves are TYPED refusals (`M4_REFUSAL_PREFIX`), never interpolated — a partial model that answers a full-model question is the M1-class misuse). Future variants still refuse at compile time — never interpolate. The falsification twin (the paper's M1 model: radix-4 12-bit-register tiles, half-even, NaN→+Inf, bias-last) FAILS all 9 differing goldens incl. the paper's own `[4096]+[1]×1024 → 5116` probe and PASSES the 3 agreeing goldens — the supersession of Research 377's item 5 is a checked test. G2 2.52–2.69 ns/MAC ≤ 5.0 (Bench 999), G4 alloc-free. Activation tables are measured data NOT carried — only the published regime constants. No license at the source pin: authored from the published rule prose, goldens = published probe values; the M2 band's full-56-probe extension rides the delegated-verdict lane (issue 1287's wording correction per verdict session `e24fecc4` condition 3 — the only owner gates are credential touches). Consumer: the ANE lanes' parity work (the stage-parity gate's WHAT); riir-refine Batch 449 / Research 469 consumes the rules half.
+Opt-in, KEYLESS member of the `diagnostics` umbrella (no new feature key; the Issue-959 posture — **instrument-grade only, never a serving forward**): the bit-exact software model of the M2 (H14G) ANE MAC + epilogue arithmetic over raw fp16 bit patterns — exact 2^-16-grid products ties-away, NaN-as-inf-with-own-sign, `0×inf → +0`, denormals kept, product drop at `Ea+Eb < −16`; the 32-bit signed fixed-point accumulator (LSB 2^-16, sticky ±Inf at |sum| ≥ 2^15, `Inf−Inf → +0`, sequential index order); ties-away fp16 output; the epilogue (fp32 bias pre-rounded to fp16 RNE accumulated FIRST, convert, scale = separate ties-away fp16 mul with zero-loses-sign, ReLU). Generation-pinned `AneGeneration::M2H14g` (fully modeled) + `AneGeneration::M4BinaryPoint { b }` (Issue 1287, 2026-12-24 — the ANE-native PR #26 measured band, 4..=31: the accumulator half modeled (increment `2^-b`, quantization exact-on-grid/strictly-sub-increment→0, sticky ±Inf absolute at 2^(31−b), exact-only fp16 output); the product-drop/NaN/denormal/rounding-mode halves are TYPED refusals (`M4_REFUSAL_PREFIX`), never interpolated — a partial model that answers a full-model question is the M1-class misuse). Future variants still refuse at compile time — never interpolate. The falsification twin (the paper's M1 model) FAILS all 9 differing goldens and PASSES the 3 agreeing goldens — the supersession of Research 377's item 5 is a checked test. G2 2.52–2.69 ns/MAC ≤ 5.0 (Bench 999), G4 alloc-free. Activation tables are measured data NOT carried — only the published regime constants. No license at the source pin: authored from the published rule prose, goldens = published probe values; the M2 band's full-56-probe extension rides the delegated-verdict lane (issue 1287's wording correction per verdict session `e24fecc4` condition 3 — the only owner gates are credential touches). Consumer: the ANE lanes' parity work (the stage-parity gate's WHAT); riir-refine Batch 449 / Research 469 consumes the rules half.
 
 ## Concept-geometry target constructors + linear-CKA scorer — `katgpt-core/src/geometry_targets.rs` + `katgpt-core/src/data_probe/linear_cka.rs` (Issue 1258)
 
-POC substrate, KEYLESS member of the `diagnostics` umbrella (the `ane_m2_numerics` posture — no new feature key, measurement-grade, never a serving forward). From riir-train Research 509 (arXiv:2611.38504 "Manifold Pretraining Engineering"); consumers riir-train Issue 729 (prior-loss target side + forward scorer) and riir-infer Issue 1270 (target-geometry census) — consume, never fork (the DRY law is the issue's reason to exist). **1270 T1+T2 consumed it** (riir-infer `a4b9ac72`, Bench 1292, qwen3.5-0.8B): the `shape_degenerate` flag fired on EVERY first-cell row (d = 1024 ≥ n − 1 for months n = 12 and numbers n = 1000) — real-model reads at n ≤ d certify relation shape only against their shuffled-pairing floor, never by the raw value.
+POC substrate, KEYLESS member of the `diagnostics` umbrella (the `ane_m2_numerics` posture — no new feature key, measurement-grade, never a serving forward). From riir-train Research 509 (arXiv:2611.38504 "Manifold Pretraining Engineering"); consumers riir-train Issue 729 (prior-loss target side + forward scorer) and riir-infer Issue 1270 (target-geometry census) — consume, never fork (the DRY law is the issue's reason to exist). **1270 T1+T2 consumed it** (riir-infer `a4b9ac72`, Bench 1292): the `shape_degenerate` flag fired on EVERY first-cell row — real-model reads at n ≤ d certify relation shape only against their shuffled-pairing floor, never by the raw value.
 
 - **Constructors** (`geometry_targets.rs`): deterministic f64 closed-form target rows into caller `out` — `helix3_into` (periods {2,5,10,100} ⊕ x/100, 9 dims), `helix3_n_into` (adds T=1000 ⊕ x/1000, 11 dims; `helix_n_into` the parameterized base), `circle_into` (cyclic), `line_into` (standardized [0,1]), `lattice_into` ({−1,0,1}^k), `digit_onehot_into` (place-value, `places`·10 dims; overflow refuses loud). Exact wraparound: the phase is reduced `x mod T` before the trig call, so the trig block of `x` vs `x + 1000` (the joint period) is bit-identical — the place term is the deliberate non-periodic coordinate.
 - **Scorer** (`data_probe/linear_cka.rs`): centred-Gram linear CKA (Kornblith) in the FEATURE-SPACE cross-covariance form — `‖HcᵀFc‖²_F/(‖C_H‖_F·‖C_F‖_F)`, O(n·d²), the n×n Gram never materializes; f32 states in, f64 folds throughout, Issue-940 fold orders pinned at every accumulation site; zero-alloc after `LinearCkaScratch::with_capacity` (G4 pinned by `tests/i1258_linear_cka_g4_g2.rs`, live counter).
 - **Shape-degeneracy law carried as a measured flag** (the paper's Appendix B — the pre-registered falsifier): `LinearCka { value, shape_degenerate, rank_h }`; a tolerance-based rank-revealing Cholesky count over `C_H` (tol `1e-10·max_diag`) flags `rank(Hc) ≥ n−1` — a high value there certifies nothing about relation matching (a read-out fits any target when n ≤ rank). The walk runs only when `d ≥ n−1` (the only regime where the flag can fire); below it `rank_h` carries the dimension bound `d` and the flag is structurally false (documented contract, test-pinned). `cca.rs` (SVCCA) stays the CCA-side degenerate-control instrument.
-- **Substrate reconciliation (verdict round 1; riir-train side EXECUTED 2026-12-02)**: the GRAM-form centred CKA ships in riir-train `drift_thermometer::linear_cka` (n×n, f32-in/f64-folds, degenerate→0); the hoist re-point (option (a)) rides the first riir-train lane that touches that file — riir-train Issue 729 (commit `73dad434f`) executed the CONSUMPTION half without touching the gram instrument: its differentiable twin (`concept_geometry::cka_prior_term_into`, value + closed-form gradient — a representation the scorer does not carry) P1-parity-pins against THIS scorer (`< 1e-9`) and P2-parity-pins against the REAL `drift_thermometer::linear_cka` on the implied raw grams (`< 2e-6`, f32-gram-cast budget) at the combined `concept_geometry,kimi_k3_train` posture (riir-train `scripts/test_gate.sh` row `concept_geometry,kimi_k3_train|2209`) — the gram form stays (representation-different, n³-eig hoist would be negative-value churn on the i638 instrument) but is now PINNED-equivalent by a standing gate instead of a test-local replica. A future lane touching `drift_thermometer.rs` itself still owns option (a)'s literal form. `mag::transfer`'s private `cka_linear` is the uncentred f32 transfer metric — a different instrument, untouched.
+- **Substrate reconciliation**: the GRAM-form centred CKA ships in riir-train `drift_thermometer::linear_cka` (n×n, f32-in/f64-folds, degenerate→0); riir-train Issue 729 (commit `73dad434f`) executed the CONSUMPTION half — its differentiable twin (`concept_geometry::cka_prior_term_into`, value + closed-form gradient — a representation the scorer does not carry) P1-parity-pins against THIS scorer (`< 1e-9`) and P2-parity-pins against the REAL `drift_thermometer::linear_cka` (`< 2e-6`, f32-gram-cast budget) at the combined `concept_geometry,kimi_k3_train` posture (riir-train `scripts/test_gate.sh` row `concept_geometry,kimi_k3_train|2209`) — the gram form stays, now PINNED-equivalent by a standing gate instead of a test-local replica. A future lane touching `drift_thermometer.rs` itself still owns option (a)'s literal form (the hoist re-point). `mag::transfer`'s private `cka_linear` is the uncentred f32 transfer metric — a different instrument, untouched.
 - **Gates**: G1 known-answer + invariance fixtures (rotation/isotropic-scale/translation ≥ 1−1e-9 as separate arms, permutational identity 1±1e-9, shuffled-pairing floor, planted-on-helix 1±1e-9, degenerate→0.0 exact); the flag falsifier pinned on measured full-rank (n=10, d=16 → rank 9 = n−1, flag fires on a ~1.0 self-read) vs measured restricted rank (rank 3 < 7, clear); G2 pinned shape n=1024/d=512 ratio 1.058× (the algebraic tie point — MAC-equal by construction, the margin absorbs pipeline overhead), win regime n=2048 0.561× (1.8× — the form's actual value proposition; d≪n wins grow with n/d); G4 zero-alloc.
 
 ## Surgical read-patch artifact class — `katgpt-core/src/surgical_read_patch.rs` (Issue 996)
 
-Opt-in, KEYLESS under the `formats_weights` umbrella (the Issue-1222 cap-era ride; katgpt-core at 198/300 of the feature cap after plan 635 tier 2): the row-sparse, WRITE-FROZEN weight-delta container from Research 492 (owl Sparse Rewiring distill) — per-layer shared read directions `a [rank × in_dim]` + per-neuron coefficient rows `b [n × rank]` for gate/up; merge = `W[idx] += scale · b_i @ a` into the selected rows ONLY (Issue-940 fold order pinned, zero-alloc, two merges bit-identical, out-of-range refuses atomically). Canonical bytes (f32-as-bits) + BLAKE3 `SurgicalPatchArtifact` + `SurgicalPatchSlot` monotonic mount (the GraftSlot A2 law — fork/downgrade/corrupt refuse, refusal leaves the mount). Runtime apply = `projection_to_lora` → dense-b `LoraAdapter` riding the EXISTING `lora_apply` (no new kernel); ternary models take the runtime side-patch shape, NEVER an fp merge into ternary rows. Carries the three Issue-996 lanes: (a) census scorer (`census_scores_into` + Issue-940 `select_top_into`, random-ranking control mandatory), (b) closed-form rank-1 constructor (`construct_from_census_into`, typed `NoSeparation` abstain), (c) fact-swap plan (`plan_fact_swaps`, BLAKE3 manifest; control = the same artifact on the UNmutated corpus). PROVEN hermetically (27 lib tests + 3 integration gates: determinism, write-path identity, tamper, ranking preservation on orthogonal inputs, G4 merge-path alloc-free, KB-scale ≈1.25 MiB vs ≥7× dense twin, golden digest pins). PRE-REGISTERED NOT RUN (consumer-gated, riir-train's WAITING registry carries the trigger, was riir-train Issue 686): closed-form-vs-trained fusion quality (in-character within 5 points; val loss within +0.02) and census-vs-trained-L0 ranking. owl weights/datasets CC BY-NC 4.0 — local comparison only, never a shipped artifact.
+Opt-in, KEYLESS under the `formats_weights` umbrella (the Issue-1222 cap-era ride; katgpt-core at 198/300 of the feature cap after plan 635 tier 2): the row-sparse, WRITE-FROZEN weight-delta container from Research 492 (owl Sparse Rewiring distill) — per-layer shared read directions `a [rank × in_dim]` + per-neuron coefficient rows `b [n × rank]` for gate/up; merge = `W[idx] += scale · b_i @ a` into the selected rows ONLY (Issue-940 fold order pinned, zero-alloc, two merges bit-identical, out-of-range refuses atomically). Canonical bytes (f32-as-bits) + BLAKE3 `SurgicalPatchArtifact` + `SurgicalPatchSlot` monotonic mount (the GraftSlot A2 law — fork/downgrade/corrupt refuse, refusal leaves the mount). Runtime apply = `projection_to_lora` → dense-b `LoraAdapter` riding the EXISTING `lora_apply` (no new kernel); ternary models take the runtime side-patch shape, NEVER an fp merge into ternary rows. Carries the three Issue-996 lanes: (a) census scorer (`census_scores_into` + Issue-940 `select_top_into`, random-ranking control mandatory), (b) closed-form rank-1 constructor (`construct_from_census_into`, typed `NoSeparation` abstain), (c) fact-swap plan (`plan_fact_swaps`, BLAKE3 manifest; control = the same artifact on the UNmutated corpus). PROVEN hermetically (27 lib tests + 3 integration gates: determinism, write-path identity, tamper, ranking preservation on orthogonal inputs, G4 merge-path alloc-free; golden digest pins). PRE-REGISTERED NOT RUN (consumer-gated, riir-train's WAITING registry carries the trigger, was riir-train Issue 686): closed-form-vs-trained fusion quality (in-character within 5 points; val loss within +0.02) and census-vs-trained-L0 ranking. owl weights/datasets CC BY-NC 4.0 — local comparison only, never a shipped artifact.
 
 ## Tail-subspace weight-delta substrate — `katgpt-core/src/sst_certified.rs` (Issue 958)
 
@@ -827,17 +826,13 @@ triggers, so the original "monotone in 1 − c" scope was unsatisfiable for
 it; (c) by construction. Gap events = 0 at c = 1 for ALL predicates.
 **Blind spot (docs + the TraceLinter coverage note):** (b) cannot detect
 gaps in sparse memory — low-coverage detection belongs to (a) alone. GOAT
-cell (synthetic, disclosed): lookup-anomaly posture 1/1 > full-trigger 1/2
-> the static coverage-report cousin 1/3 (the full-trigger margin is the F4
-gate alone). **Boundary pin (verdict note i, `f0e6cddf3`): (b) fires AT
-covered == cap by construction** — the observation carries returned_tokens
-only, "exactly fills" is indistinguishable from "was cut"; the narrowed
-re-issue (F3's TP criterion) adjudicates, never a suppression. **Digest
-integrity fix (same commit, v2):** `manifest_digest_of` folded only the
-census digest per row — two stamps differing only in covered/gap state
-collided (found by the consumer's epoch test); the fold now binds counts,
-all three digests, the retention flag, and the retained gap keys;
-`MANIFEST_FORMAT_VERSION` 1→2 (nothing persisted in the wild; v1 refuses
+cell (synthetic, disclosed): lookup-anomaly posture > full-trigger > the
+static coverage-report cousin (the full-trigger margin is the F4
+gate alone). **Boundary pin (`f0e6cddf3`): (b) fires AT
+covered == cap by construction** — "exactly fills" is indistinguishable
+from "was cut"; the narrowed re-issue adjudicates, never a suppression. **Digest
+integrity (v2):** the fold binds counts, all three digests, the retention
+flag, and the retained gap keys; `MANIFEST_FORMAT_VERSION` 2 (v1 refuses
 loud at the version check). **Consumer WIRED:** the riir-refine heal-lane
 corpus-gap event (`riir-refine` `494f70e96` — `--corpus-gap`, report-only,
 content-addressed intake rows at `.refine/misses/corpus-gap/`, the
@@ -897,8 +892,7 @@ consume it; if not, file an issue in the right repo FIRST.
 **Claim-lease check before implementing a FILED issue/plan (Issue 943):**
 `git fetch origin && py ../katgpt-rs/scripts/claim_lease_check.py --item <NNN>`
 — a foreign live `Claimed:` line means yield. **The scan covers
-`.issues/`, `.plans/` AND `.proposals/` (Issue 1286, after the
-seal-tactics 005 live proposal lease read as claimable — item numbers
+`.issues/`, `.plans/` AND `.proposals/` (Issue 1286); item numbers
 match the filename's zero-padded prefix exactly: `--item 005`, never
 `--item 5`).** To claim, append
 `**Claimed:** <session>, <epoch>, expires <ISO-UTC>` under the Status line and
@@ -907,24 +901,21 @@ not read, never a silent pass). **The lease line must be its OWN line, with
 NOTHING after the expiry token** — the checker is line-anchored: a claim
 embedded mid-line inside a `**Status:**` line parses NONE (the item reads
 UNCLAIMED fleet-wide while `--lint` still passes), and trailing prose after
-the expiry breaks the parse MALFORMED (both variants measured live 2026-11-18:
-riir-refine 385/387 for the first, 310 + mmorpg-sprints 052 for the second —
-fixes fa53897e08a/6a1adc8f736/6f018b12/d46b1b3 in their repos). Lint first:
+the expiry breaks the parse MALFORMED. Lint first:
 `py ../katgpt-rs/scripts/claim_lease_check.py --lint <file>` (malformed or
 ambiguous lines blind the check for every lane). **EMBEDDED-CLAIM is its own
-lint class now (2026-11-25, `d11c34972`)** — claim fields riding inside ANY
+lint class (`d11c34972`)** — claim fields riding inside ANY
 line the grammar cannot anchor (the paren-qualified `**Claimed (T3a/T3b):** ...`
 shape, or a mid-line claimed-by) parse NONE: `--lint` fires the class at birth
 (exit 1, reshape printed), at read time the row surfaces EMBEDDED and `--item`
 refuses the unclaimed verdict (the MALFORMED treatment); the detector arms on
 the FULL shape only (claim word + 9-10-digit epoch + parsable `expires` —
 `**Lease closed:**` rows/templates/closure narrative suppressed, 13-digit
-ms-epochs out). Corpus repaired same-day: mmorpg-sprints 141 `a87934c`,
-riir-refine 331 `63c4bcb0`, mmorpg-remake 076 `bebc5b11`. **PLACEHOLDER-CLAIM
+ms-epochs out). **PLACEHOLDER-CLAIM
 (Issue 1265, `a70476722`)**: a holder field equal to the `UNCLAIMED` token
 (token-exact) is neither a lease nor blank — read time prints PLACEHOLDER,
 `--lint` exits 1 (reshape: delete the line; the Status line is the record).
-**RENEWAL rows are checker-honored (Issue 1270, 2026-12-12)**:
+**RENEWAL rows are checker-honored (Issue 1270)**:
 `**Claim renewal:**` / `**Claim renewal N (label):**` rows under the base
 line (the label may hold colons — the body is found by shape, not a colon
 split) form a supersession chain — the LIVE lease is the MAX-EPOCH row
@@ -935,8 +926,8 @@ REWRITING it on renewal (the riir-train `621737064` shape; renewal rows
 stay as history) — both shapes read identically now. Phantom census:
 `py ../katgpt-rs/scripts/claim_lease_check.py --renewal-sweep`
 (report-only, workspace-wide).
-**The epoch is the WRITE time (`date +%s`), never a planned date (2026-12-27,
-riir-infer 1356):** a future epoch wins the max-epoch pick and blocks every
+**The epoch is the WRITE time (`date +%s`), never a planned date (riir-infer
+1356):** a future epoch wins the max-epoch pick and blocks every
 honest re-claim until it passes — `--lint` reds it (FUTURE-EPOCH); a live
 lease longer than 48 h reads OVERLONG (disclosed, never expired).
 **The check also
@@ -947,10 +938,8 @@ allocation; `--allow-stale-highwater` is the read-only foreign-repo
 escape hatch) and warns under `--lint`/plain scan. **Closing a lease FOLDS the
 claim line into the `**Lease closed:**` row** (delete `**Claimed:**`, carry
 session/epoch/expiry); `--lint` reds leftovers as STALE-CLAIM. **A lane-branch
-worktree's `.issues`/`.plans` copy can lag the LIVE lease by days** (measured
-2026-11-26, riir-train 693: the i707-t2 worktree carried an expired line while
-d `develop` held a live lease + the landed work — one erroneous double-claim
-filed and folded same-day): the checker reads the file it is GIVEN; any sweep
+worktree's `.issues`/`.plans` copy can lag the LIVE lease by days**: the
+checker reads the file it is GIVEN; any sweep
 claiming an expired line found on a lane branch must read the file at
 `origin/<default>` first and claim on the branch the live lane actually uses.
 
@@ -1046,15 +1035,13 @@ git fetch origin && py ../katgpt-rs/scripts/dual_allocation_gate.py
   `scripts/numbering_drift_sweep.py` (`max_hist` ratchet; `min_numbers` floors
   the history walk; `min_bench`; the stale-allocator census is ALL-dirs with
   the same `numbering_above_expected.txt` pins — Issue 1252). **Per-repo
-  ratchet channel (issue 1208,
-  landed 2026-11-13):** a foreign target may carry
+  ratchet channel (issue 1208):** a foreign target may carry
   `scripts/number_collisions_<repo>.txt` with a `legacy_ratchet` scalar —
   the legacy ratchet has no drift-row column, so the per-repo file is the
   only per-repo record, and the shared value (katgpt-rs's own pre-gate
   archive count) never leaks into another repo's verdict. First landing:
-  riir-refine (`legacy_ratchet = 9`) — the permanent `re-pin DOWN` note
-  (9 < 64 every run) is gone, and the growth direction is watched again.
-  A NEW legacy collision in that repo breaches its own ratchet and reds —
+  riir-refine (`legacy_ratchet = 9`). A NEW legacy collision in that repo
+  breaches its own ratchet and reds —
   the growing commit re-pins UP with the reason, per the discipline.
 - **On-disk duplicate classifier** (`numbering_gate.classify_stems`): a
   ≥2-holder (number, directory) group is COLLISION (token-disjoint — walled at
